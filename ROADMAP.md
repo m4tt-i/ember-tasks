@@ -19,7 +19,7 @@
 | Implement basic startup logging | Complete |
 | Complete a local build | Complete |
 | Generate and validate a local mod package | Complete |
-| Configure GitHub Actions | Complete locally; remote execution pending |
+| Configure GitHub Actions | Complete; remote build, packaging, and artifact upload succeeded |
 | Verify mod loading in supported environments | Pending a supported Kiln test server |
 
 ## Next version
