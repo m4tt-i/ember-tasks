@@ -1,0 +1,36 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore packages
+        run: dotnet restore EmberTasks.csproj --configfile NuGet.Config
+
+      - name: Build and package
+        run: dotnet build EmberTasks.csproj --configuration Release --no-restore --target:KilnPack
+
+      - name: Upload packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: ember-tasks-package
+          path: |
+            **/*.kiln
+            **/*.zip
+          if-no-files-found: error
