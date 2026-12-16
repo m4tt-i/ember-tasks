@@ -9,7 +9,7 @@
 | Verify required .NET SDK | Complete |
 | Configure local Git identity and GitHub remote | Complete |
 | Preserve the legacy project as read-only reference material | Complete |
-| Create a separate rewrite branch | Complete |
+| Create a separate development branch | Complete; later promoted to `main` after verification |
 | Initialize the new project | Complete |
 | Configure the MIT License | Complete |
 | Create initial documentation | Complete |
@@ -20,7 +20,7 @@
 | Complete a local build | Complete |
 | Generate and validate a local mod package | Complete |
 | Configure GitHub Actions | Complete; remote build, packaging, and artifact upload succeeded |
-| Verify mod loading in supported environments | Pending a supported Kiln test server |
+| Verify mod loading in supported environments | Dedicated server and local single-player verified; local host and connected Ember Tasks client pending |
 
 ## Next version
 

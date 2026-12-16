@@ -17,7 +17,7 @@ No automated behavior tests are defined for version 0.0.1, so no unit-test suite
 
 ## Continuous integration results
 
-The GitHub Actions `Build` workflow completed successfully for commit `7ec8db0527307d160f8827e51179dc19b60dbca3` on the `rewrite/0.0.1` branch on 2026-12-16.
+The GitHub Actions `Build` workflow completed successfully for commit `7ec8db0527307d160f8827e51179dc19b60dbca3` on 2026-12-16.
 
 - Source checkout, .NET setup, package restore, Release build, and Kiln packaging completed successfully.
 - The package upload completed successfully.
@@ -30,7 +30,26 @@ GitHub Actions builds the project in Release configuration and runs the Kiln pac
 
 ## In-game verification
 
-No in-game test has been performed for version 0.0.1. A supported Kiln test server is required before load behavior can be verified.
+### Dedicated server
+
+A dedicated server test with Kiln 0.2.0-dev.33.8 passed.
+
+- The server staged `ember-tasks.kiln` as version 0.0.1 and removed the previous `ember-tasks-server.kiln` package.
+- The mod logged `Ember Tasks 0.0.1 initialized.` during startup.
+- Kiln reported that `ember-tasks` loaded successfully in 35.0 ms.
+- The server reported three loaded mods, zero failed mods, and zero skipped mods.
+- Runtime statistics reported zero faults for Ember Tasks.
+- A Kiln client without Ember Tasks joined successfully. Kiln logged that the server mod was missing on that client; this is expected because the manifest declares `clients: none`.
+
+### Local single-player world
+
+A local single-player test with Ember Tasks activated passed. The game recognized and loaded the mod.
+
+### Pending in-game tests
+
+- Locally hosted cooperative world behavior.
+- Client-side behavior when the same Ember Tasks package is installed on a client and on a dedicated server.
+- Runtime detection and capability behavior, planned for version 0.0.2.
 
 ## Manual build command
 
