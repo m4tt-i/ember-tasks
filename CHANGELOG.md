@@ -2,6 +2,19 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.0.2 - Unreleased
+
+### Added
+
+- Runtime diagnostics for client, dedicated-server, local-host, and remote-client contexts.
+- Capability-aware logging for Kiln client and network services.
+- Shutdown logging.
+
+### Verified
+
+- Runtime detection on a dedicated server, a remote client, and a local single-player host.
+- Client-server mod handshake with matching Ember Tasks 0.0.2 packages.
+
 ## 0.0.1 - Unreleased
 
 ### Added

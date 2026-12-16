@@ -10,11 +10,49 @@ namespace EmberTasks;
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
+    private EmberTasksRuntime? lastRuntime;
+
     /// <summary>
-    /// Records that Kiln loaded the Ember Tasks foundation.
+    /// Records the available runtime environment when Kiln loads Ember Tasks.
     /// </summary>
     public override void OnLoad()
     {
-        Log.Info("Ember Tasks 0.0.1 initialized.");
+        LogRuntimeIfChanged();
+
+        if (Client.Available && Client.IsClient)
+        {
+            Client.Tick += OnClientTick;
+        }
+    }
+
+    /// <summary>
+    /// Records that Kiln unloaded Ember Tasks.
+    /// </summary>
+    public override void OnUnload()
+    {
+        if (Client.Available && Client.IsClient)
+        {
+            Client.Tick -= OnClientTick;
+        }
+
+        Log.Info("Ember Tasks 0.0.2 unloaded.");
+    }
+
+    private void OnClientTick(in TickInfo _)
+    {
+        LogRuntimeIfChanged();
+    }
+
+    private void LogRuntimeIfChanged()
+    {
+        var runtime = EmberTasksRuntime.Detect();
+
+        if (lastRuntime == runtime)
+        {
+            return;
+        }
+
+        lastRuntime = runtime;
+        Log.Info($"Ember Tasks 0.0.2 runtime changed. {runtime.Describe()}");
     }
 }

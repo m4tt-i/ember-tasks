@@ -20,8 +20,19 @@
 | Complete a local build | Complete |
 | Generate and validate a local mod package | Complete |
 | Configure GitHub Actions | Complete; remote build, packaging, and artifact upload succeeded |
-| Verify mod loading in supported environments | Dedicated server and local single-player verified; local host and connected Ember Tasks client pending |
+| Verify mod loading in supported environments | Dedicated server and local single-player verified; connected Ember Tasks client verified in version 0.0.2; cooperative host pending |
 
-## Next version
+## Version 0.0.2 - Runtime Detection
 
-Version 0.0.2 will investigate and implement only verified runtime detection and capability checks. No task management functionality is planned before version 0.1.0.
+| Item | Status |
+| --- | --- |
+| Investigate supported runtime environments | Complete |
+| Detect game-client runtime | Complete; verified in the client main menu and on a remote connection |
+| Detect dedicated-server runtime | Complete; verified on a dedicated server |
+| Detect local-host runtime | Complete; verified in a local single-player world |
+| Detect remote-client runtime | Complete; verified while connected to a dedicated server |
+| Check client and network service availability | Complete; verified on client and dedicated server |
+| Handle unavailable services safely | Implemented; explicit unavailable-service test pending |
+| Implement startup and shutdown diagnostics | Startup verified; shutdown test pending |
+
+No task management functionality is planned before version 0.1.0.

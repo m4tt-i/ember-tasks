@@ -7,11 +7,12 @@
 
     <KilnModId>ember-tasks</KilnModId>
     <KilnModName>Ember Tasks</KilnModName>
-    <Version>0.0.1</Version>
+    <Version>0.0.2</Version>
     <Description>A universal task management foundation for Enshrouded.</Description>
     <Authors>M4TT-i</Authors>
     <KilnSide>both</KilnSide>
     <KilnClients>none</KilnClients>
+    <KilnServices>Client;Network</KilnServices>
     <KilnPackExclude>**/*.pdb</KilnPackExclude>
   </PropertyGroup>
 </Project>

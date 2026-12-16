@@ -1,10 +1,21 @@
 # Testing
 
-## Version 0.0.1 scope
+## Version 0.0.2 scope
 
-The initial verification target is successful restore, compilation, manifest generation, and package creation.
+The verification target is successful restore, compilation, manifest generation, package creation, and runtime diagnostic logging.
 
-## Results
+## Local build and package results
+
+### Version 0.0.2
+
+On 2026-12-16, the following local checks passed:
+
+- `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack` completed with zero compiler warnings and zero errors.
+- The generated manifest declares version `0.0.2`, `side: both`, and `clients: none`.
+- The `.kiln` package contains only `kiln.mod.json` and `EmberTasks.dll`.
+- Integrity checks passed for both the `.kiln` package and its release ZIP.
+
+### Version 0.0.1
 
 On 2026-12-16, the following local checks passed:
 
@@ -28,7 +39,7 @@ The GitHub Actions `Build` workflow completed successfully for commit `7ec8db052
 
 GitHub Actions builds the project in Release configuration and runs the Kiln packaging target. The resulting packages are uploaded as workflow artifacts.
 
-## In-game verification
+## In-game verification for version 0.0.1
 
 ### Dedicated server
 
@@ -50,6 +61,36 @@ A local single-player test with Ember Tasks activated passed. The game recognize
 - Locally hosted cooperative world behavior.
 - Client-side behavior when the same Ember Tasks package is installed on a client and on a dedicated server.
 - Runtime detection and capability behavior, planned for version 0.0.2.
+
+## In-game verification for version 0.0.2
+
+### Dedicated server
+
+A dedicated server test with Kiln 0.2.0-dev.33.8 passed.
+
+- The server loaded Ember Tasks 0.0.2 without errors.
+- The diagnostic reported `dedicated-server`, an available network transport, and no connection to an upstream Kiln server.
+- Kiln reported three loaded mods, zero failed mods, and zero skipped mods.
+- Runtime statistics reported zero faults for Ember Tasks.
+
+### Client connected to the dedicated server
+
+A client test with the same Ember Tasks 0.0.2 package activated passed.
+
+- The client loaded Ember Tasks in the main menu and reported the `client` runtime context.
+- After joining the dedicated server, the client reported `remote-client`, `in-game=True`, an available network transport, and a connected Kiln server.
+- The dedicated server handshake reported one client mod and no Ember Tasks mismatch warning.
+- Runtime statistics reported zero faults on both client and server.
+
+### Local single-player world
+
+A local single-player test with Ember Tasks 0.0.2 activated passed. The diagnostic reported `local-host` with `in-game=True`.
+
+### Pending in-game tests
+
+- Locally hosted cooperative-world behavior.
+- Shutdown diagnostic logging.
+- A runtime where the required client or network service is unavailable.
 
 ## Manual build command
 
