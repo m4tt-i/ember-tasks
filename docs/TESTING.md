@@ -4,6 +4,40 @@
 
 The verification target is successful restore, compilation, manifest generation, package creation, and runtime diagnostic logging.
 
+## Version 0.0.3 scope
+
+The verification target is the architectural separation, Kiln TestKit loading, runtime diagnostic logging, manifest license metadata, compilation, and package creation. No task-management behavior exists or is tested in this version.
+
+### Automated test result
+
+On 2026-12-17, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release
+```
+
+- One test loaded Ember Tasks through Kiln TestKit's offline harness and verified the 0.0.3 runtime diagnostic.
+- One generated KilnTestSuite placeholder was skipped because the mod does not yet define an in-server `[KilnTest]` method.
+- The test run reported zero failures.
+
+### Local build and package result
+
+On 2026-12-17, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --no-restore --target:KilnPack
+```
+
+- The generated manifest declares version `0.0.3`, `side: both`, `clients: none`, and `license: MIT`.
+- The official Kiln manifest validator reported zero errors, zero warnings, and zero informational findings.
+- The `.kiln` package contains only `kiln.mod.json` and `EmberTasks.dll`.
+- Integrity checks passed for both the `.kiln` package and its release ZIP.
+
+### Pending verification
+
+- GitHub Actions verification for the new automated test step.
+- In-game verification after the diagnostic-only refactoring.
+
 ## Local build and package results
 
 ### Version 0.0.2

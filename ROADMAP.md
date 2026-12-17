@@ -36,3 +36,17 @@
 | Implement startup and shutdown diagnostics | Startup verified; shutdown test pending |
 
 No task management functionality is planned before version 0.1.0.
+
+## Version 0.0.3 - Architectural Foundation
+
+| Item | Status |
+| --- | --- |
+| Establish the initial modular directory structure | Complete; `Core`, `Kiln`, and `tests` now have explicit responsibilities |
+| Separate framework-independent logic from Kiln-specific code | Complete; runtime classification is in Core and Kiln observation is in an adapter |
+| Establish client and server responsibilities | Complete; boundaries are documented without enabling task features |
+| Establish configuration handling | Complete; client and server configuration conventions are documented; no persisted configuration exists yet |
+| Establish logging conventions | Complete; lifecycle and runtime diagnostics are documented as state-transition logs |
+| Introduce the automated testing environment | Complete; Kiln TestKit load and diagnostic verification added |
+| Document architectural decisions | Complete; see `docs/ARCHITECTURE.md` |
+
+No task management functionality is planned before version 0.1.0.

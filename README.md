@@ -4,7 +4,7 @@ Ember Tasks is an open-source task management mod for Enshrouded, built with Kil
 
 ## Status
 
-Version 0.0.2 establishes runtime diagnostics for client, dedicated server, local host, and connected-client contexts. Dedicated-server, remote-client, and local single-player diagnostics have been verified in-game. It does not create tasks, persist data, open networking channels, or provide a user interface.
+Version 0.0.3 establishes the architectural foundation for future features. Runtime classification is framework-independent, Kiln runtime detection is isolated in an adapter, and a Kiln TestKit project verifies that the mod loads in an offline harness. Dedicated-server, remote-client, and local single-player diagnostics have been verified in-game. It does not create tasks, persist data, open networking channels, or provide a user interface.
 
 ## Requirements
 
@@ -24,9 +24,15 @@ dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
 
 Kiln packaging creates a `.kiln` package and a release ZIP in the build output when the build succeeds.
 
+Run the available automated tests with:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release
+```
+
 ## Testing
 
-The project currently has no automated behavior tests because it contains no task-management behavior yet. Build, packaging, and in-game verification are documented in [docs/TESTING.md](docs/TESTING.md).
+The test project verifies the load and runtime-diagnostic foundation. It does not yet test task-management behavior because no such behavior exists. Build, packaging, and in-game verification are documented in [docs/TESTING.md](docs/TESTING.md).
 
 ## AI-Assisted Development
 

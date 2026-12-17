@@ -2,6 +2,20 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.0.3 - Unreleased
+
+### Added
+
+- Initial separation between framework-independent runtime classification and Kiln-specific runtime detection.
+- Initial architecture, configuration, and logging conventions.
+- Kiln TestKit project generated from the official Kiln unit-test template.
+- Automated load and runtime-diagnostic verification.
+- MIT license metadata in the generated Kiln manifest.
+
+### Changed
+
+- GitHub Actions restores and runs the automated test project before publishing package artifacts.
+
 ## 0.0.2 - Unreleased
 
 ### Added
