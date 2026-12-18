@@ -2,6 +2,20 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.1.1 - Unreleased
+
+### Added
+
+- In-memory task creation, editing, completion, reopening, and deletion.
+- Search, filter, and sort queries for task collections.
+- Task change events for creation, editing, completion, reopening, and deletion.
+- Validation for task-operation inputs and monotonic modification timestamps.
+- Automated tests for task operations, queries, transitions, and events.
+
+### Not included
+
+- Persistent storage, task scopes, ownership, permissions, networking, commands, or user interfaces.
+
 ## 0.1.0 - Unreleased
 
 ### Added

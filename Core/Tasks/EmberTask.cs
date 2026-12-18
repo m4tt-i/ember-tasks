@@ -91,4 +91,69 @@ internal sealed class EmberTask
             createdAt: normalizedCreatedAt,
             modifiedAt: normalizedCreatedAt);
     }
+
+    /// <summary>
+    /// Creates an updated copy with new editable values and a later modification timestamp.
+    /// </summary>
+    public EmberTask Update(TaskDraft draft, DateTimeOffset modifiedAt)
+    {
+        ArgumentNullException.ThrowIfNull(draft);
+
+        var title = TaskModelValidation.NormalizeTitle(draft.Title);
+        var description = TaskModelValidation.NormalizeDescription(draft.Description);
+        var category = TaskModelValidation.ValidateEnum(draft.Category, nameof(draft.Category));
+        var priority = TaskModelValidation.ValidateEnum(draft.Priority, nameof(draft.Priority));
+
+        if (Title == title && Description == description && Category == category && Priority == priority)
+        {
+            return this;
+        }
+
+        return new EmberTask(
+            Id,
+            title,
+            description,
+            category,
+            priority,
+            Status,
+            CreatedAt,
+            NormalizeModifiedAt(modifiedAt));
+    }
+
+    /// <summary>
+    /// Creates an updated copy with a different lifecycle status and a later modification timestamp.
+    /// </summary>
+    public EmberTask ChangeStatus(EmberTaskStatus status, DateTimeOffset modifiedAt)
+    {
+        TaskModelValidation.ValidateEnum(status, nameof(status));
+
+        if (Status == status)
+        {
+            return this;
+        }
+
+        return new EmberTask(
+            Id,
+            Title,
+            Description,
+            Category,
+            Priority,
+            status,
+            CreatedAt,
+            NormalizeModifiedAt(modifiedAt));
+    }
+
+    private DateTimeOffset NormalizeModifiedAt(DateTimeOffset modifiedAt)
+    {
+        var normalizedModifiedAt = modifiedAt.ToUniversalTime();
+
+        if (normalizedModifiedAt < ModifiedAt)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(modifiedAt),
+                "A task modification timestamp cannot be earlier than its previous modification timestamp.");
+        }
+
+        return normalizedModifiedAt;
+    }
 }

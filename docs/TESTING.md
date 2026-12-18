@@ -33,6 +33,41 @@ dotnet build EmberTasks.csproj --configuration Release --no-restore --target:Kil
 - The `.kiln` package contains only `kiln.mod.json` and `EmberTasks.dll`.
 - Integrity checks passed for both the `.kiln` package and its release ZIP.
 
+## Version 0.1.1 scope
+
+The verification target is framework-independent in-memory task operations. Persistence, scope, ownership, permissions, networking, commands, and user interfaces are outside this version.
+
+### Automated test result
+
+On 2026-12-18, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+- Nine task-operation test cases verified creation, editing, no-op edits, completion, reopening, deletion, queries, events, and timestamp ordering.
+- Ten task-model test cases and one existing mod-load test also passed.
+- One generated KilnTestSuite placeholder was skipped because the mod does not yet define an in-server `[KilnTest]` method.
+- The test run reported twenty passed tests and zero failures.
+
+### Pending verification
+
+- GitHub Actions verification for version 0.1.1.
+- In-game verification after the version update. The in-memory task operations have no user-facing entry point yet.
+
+### Local build and package result
+
+On 2026-12-18, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --no-restore --target:KilnPack
+```
+
+- The generated manifest declares version `0.1.1`, `side: both`, `clients: none`, and `license: MIT`.
+- The official Kiln manifest validator reported zero errors, zero warnings, and zero informational findings.
+- The `.kiln` package contains only `kiln.mod.json` and `EmberTasks.dll`.
+- Integrity checks passed for both the `.kiln` package and its release ZIP.
+
 ### Pending verification
 
 - GitHub Actions verification for the new automated test step.

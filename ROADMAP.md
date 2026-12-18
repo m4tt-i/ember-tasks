@@ -53,6 +53,23 @@ No task management functionality is planned before version 0.1.0.
 
 Task operations, persistence, task scopes, and user-facing features remain deferred to later roadmap versions.
 
+## Version 0.1.1 - Task Operations
+
+| Item | Status |
+| --- | --- |
+| Create tasks | Complete; `TaskManager` creates validated in-memory tasks |
+| Edit tasks | Complete; editable fields preserve task identity and creation time |
+| Complete tasks | Complete; open and in-progress tasks can transition to completed |
+| Reopen tasks | Complete; completed tasks can transition to open |
+| Delete tasks | Complete; tasks are removed from the in-memory collection |
+| Search tasks | Complete; title and description searches are case-insensitive |
+| Filter tasks | Complete; category, priority, and status filters are supported |
+| Sort tasks | Complete; created time, modified time, title, and priority sort fields are supported |
+| Implement task-related application events | Complete; collection changes raise typed change events |
+| Add unit tests for task operations | Complete; operations, transitions, queries, timestamps, and events are covered |
+
+Task data is in-memory only. Persistence, task scopes, ownership, permissions, and user-facing access remain deferred.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |
