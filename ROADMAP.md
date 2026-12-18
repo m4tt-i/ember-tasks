@@ -37,6 +37,22 @@
 
 No task management functionality is planned before version 0.1.0.
 
+## Version 0.1.0 - Task Models
+
+| Item | Status |
+| --- | --- |
+| Implement the foundational task model | Complete; `EmberTask` is a validated, framework-independent model |
+| Implement stable task identifiers | Complete; non-empty GUID-backed `EmberTaskId` values |
+| Implement task titles and descriptions | Complete; title and optional description validation with documented limits |
+| Implement task categories | Complete; initial built-in categories |
+| Implement task priorities | Complete; low, normal, and high priorities |
+| Implement task status | Complete; open, in-progress, completed, cancelled, and archived status values |
+| Implement creation and modification timestamps | Complete; initial timestamps are normalized to UTC |
+| Implement task validation | Complete; text and enum validation are centralized in Core |
+| Add unit tests for task models | Complete; validation, metadata, and identifier rules are covered by automated tests |
+
+Task operations, persistence, task scopes, and user-facing features remain deferred to later roadmap versions.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

@@ -2,6 +2,20 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.1.0 - Unreleased
+
+### Added
+
+- Framework-independent task model with stable task identifiers.
+- Validated task titles and optional descriptions.
+- Initial task categories, priorities, and lifecycle statuses.
+- UTC creation and modification timestamps for newly created task models.
+- Automated unit tests for task model validation and metadata.
+
+### Not included
+
+- Task operations, persistence, task scopes, synchronization, commands, or user interfaces.
+
 ## 0.0.3 - Unreleased
 
 ### Added

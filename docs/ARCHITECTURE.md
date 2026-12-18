@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.0.3 contains a minimal Kiln mod entry point, runtime diagnostics, and the first intentional module boundary. It does not create domain data, change game state, open network channels, or provide a user interface.
+Version 0.1.0 contains a minimal Kiln mod entry point, runtime diagnostics, framework-independent task data models, and the first intentional module boundary. It does not perform task operations, persist data, change game state, open network channels, or provide a user interface.
 
 The generated manifest declares `side: both`, `clients: none`, Kiln API version `0.2.64`, and the SPDX license expression `MIT`. This preserves the universal deployment direction while allowing players without Ember Tasks to join a server that runs the mod.
 
@@ -11,19 +11,20 @@ The generated manifest declares `side: both`, `clients: none`, Kiln API version 
 | Area | Responsibility | Kiln dependency |
 | --- | --- | --- |
 | `Core/Runtime` | Classifies runtime facts and formats diagnostic text. | None |
+| `Core/Tasks` | Defines validated task data, identifiers, categories, priorities, statuses, and timestamps. | None |
 | `Kiln/Runtime` | Reads Kiln services after availability checks and translates their facts for Core. | Kiln APIs |
 | `Kiln/EmberTasksMod.cs` | Owns the Kiln lifecycle and client tick subscription. | Kiln APIs |
 | `tests/EmberTasks.Tests` | Loads the mod in Kiln TestKit's offline harness. | Kiln TestKit |
 
-Future application logic belongs in `Core` unless it must directly access a Kiln API. Client, server, storage, networking, and public API modules will be introduced only when their roadmap milestones require them.
+Future application logic belongs in `Core` unless it must directly access a Kiln API. Task operations, client, server, storage, networking, and public API modules will be introduced only when their roadmap milestones require them.
 
 ## Client and server responsibilities
 
-The current version only observes execution context. A dedicated server, local host, remote client, client main menu, and generic server runtime are classified without enabling different task features. Future server-owned data and permissions must remain server-side; future local client data must remain separate until an explicit synchronization feature exists.
+The current version only observes execution context. A dedicated server, local host, remote client, client main menu, and generic server runtime are classified without enabling different task features. The task model has no owner or scope yet. Future server-owned data and permissions must remain server-side; future local client data must remain separate until an explicit synchronization feature exists.
 
 ## Configuration convention
 
-Version 0.0.3 introduces no persisted configuration because no configurable behavior exists yet. When configuration is introduced, client preferences and server policy must use separate models and storage. Configuration loading, validation, migrations, and persistence are deferred to the roadmap milestone that implements them.
+Version 0.1.0 introduces no persisted configuration because no configurable behavior exists yet. When configuration is introduced, client preferences and server policy must use separate models and storage. Configuration loading, validation, migrations, and persistence are deferred to the roadmap milestone that implements them.
 
 ## Logging convention
 

@@ -4,7 +4,7 @@ Ember Tasks is an open-source task management mod for Enshrouded, built with Kil
 
 ## Status
 
-Version 0.0.3 establishes the architectural foundation for future features. Runtime classification is framework-independent, Kiln runtime detection is isolated in an adapter, and a Kiln TestKit project verifies that the mod loads in an offline harness. Dedicated-server, remote-client, and local single-player diagnostics have been verified in-game. It does not create tasks, persist data, open networking channels, or provide a user interface.
+Version 0.1.0 introduces framework-independent task data models with stable identifiers, validated titles and descriptions, categories, priorities, statuses, and UTC timestamps. Runtime classification remains isolated from Kiln APIs, and Kiln TestKit verifies the model rules and mod loading in an offline harness. It does not yet provide task operations, persistence, networking channels, or a user interface.
 
 ## Requirements
 

@@ -1,0 +1,77 @@
+namespace EmberTasks.Core.Tasks;
+
+/// <summary>
+/// Validates and normalizes values that belong to the task domain model.
+/// </summary>
+internal static class TaskModelValidation
+{
+    /// <summary>
+    /// Gets the maximum number of characters allowed in a task title.
+    /// </summary>
+    public const int MaximumTitleLength = 120;
+
+    /// <summary>
+    /// Gets the maximum number of characters allowed in a task description.
+    /// </summary>
+    public const int MaximumDescriptionLength = 4_000;
+
+    /// <summary>
+    /// Validates and normalizes a task title.
+    /// </summary>
+    public static string NormalizeTitle(string? title)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+
+        var normalizedTitle = title.Trim();
+
+        if (normalizedTitle.Length == 0)
+        {
+            throw new ArgumentException("A task title cannot be empty.", nameof(title));
+        }
+
+        if (normalizedTitle.Length > MaximumTitleLength)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(title),
+                $"A task title cannot exceed {MaximumTitleLength} characters.");
+        }
+
+        return normalizedTitle;
+    }
+
+    /// <summary>
+    /// Validates and normalizes an optional task description.
+    /// </summary>
+    public static string? NormalizeDescription(string? description)
+    {
+        if (string.IsNullOrWhiteSpace(description))
+        {
+            return null;
+        }
+
+        var normalizedDescription = description.Trim();
+
+        if (normalizedDescription.Length > MaximumDescriptionLength)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(description),
+                $"A task description cannot exceed {MaximumDescriptionLength} characters.");
+        }
+
+        return normalizedDescription;
+    }
+
+    /// <summary>
+    /// Verifies that an enum value belongs to its declared enum type.
+    /// </summary>
+    public static TEnum ValidateEnum<TEnum>(TEnum value, string parameterName)
+        where TEnum : struct, Enum
+    {
+        if (!Enum.IsDefined(value))
+        {
+            throw new ArgumentOutOfRangeException(parameterName, value, "The enum value is not supported.");
+        }
+
+        return value;
+    }
+}
