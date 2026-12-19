@@ -2,6 +2,19 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.3.3 - Unreleased
+
+### Changed
+
+- Redesigned the client task window as a personal/world task overview with a selected-task detail panel.
+- Added priority-dependent task-row accents while preserving text-based priority information.
+- Moved task creation and editing into a separate client window.
+- Added Escape-to-close behavior for the task overview and task editor windows.
+
+### Not included
+
+- The client window still shows only local tasks and locally hosted world tasks. Remote server tasks require the later synchronization protocol.
+
 ## 0.3.2 - Unreleased
 
 ### Changed

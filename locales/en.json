@@ -27,7 +27,9 @@
   },
   "list": {
     "tasks": "Tasks",
-    "empty": "No local tasks match the current filters."
+    "empty": "No tasks match the current filters.",
+    "personalTasks": "Personal Tasks",
+    "worldTasks": "World Tasks"
   },
   "filter": {
     "search": "Search",
@@ -47,12 +49,19 @@
     "category": "Category",
     "priority": "Priority"
   },
+  "detail": {
+    "heading": "Task Details",
+    "noSelection": "Select a task to view its details.",
+    "description": "Description",
+    "noDescription": "No description was added."
+  },
   "categoryManagement": {
     "label": "Category name"
   },
   "button": {
     "create": "Create task",
     "save": "Save changes",
+    "edit": "Edit task",
     "complete": "Complete",
     "reopen": "Reopen",
     "delete": "Delete",

@@ -1,5 +1,32 @@
 # Testing
 
+## Version 0.3.3 scope
+
+The verification target is the client task-window redesign. Personal and locally hosted world tasks must remain in separate sections; selecting either must show the correct detail panel and route its actions to the correct storage scope. The separate task editor must create and edit only in the scope that opened it. Escape must close both the overview and editor windows without changing task data.
+
+### Automated verification
+
+The existing Kiln TestKit mod-load test verifies the mod lifecycle only. Kiln TestKit does not simulate the client overlay, interactive keyboard input, or rendering for this window; those checks require a real client.
+
+### Local build and package result
+
+On 2026-12-19, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore
+```
+
+- The generated manifest declares version `0.3.3`, `side: both`, `clients: none`, `apiVersion: 0.2.64`, and `license: MIT`.
+- The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+- The generated package was inspected successfully after the build.
+
+### Remaining in-game verification
+
+- Open the window with `Alt+Q`, select personal and hosted-world tasks, and verify the matching details appear on the right.
+- Create and edit tasks through each `New task` button and confirm they remain in their intended scope after restarting.
+- Verify high, normal, and low priority rows remain readable without relying only on their background accents.
+- Verify Escape closes the overview and the separate task editor without changing task data.
+
 ## Version 0.3.2 scope
 
 The verification target is safe title-based chat selection. Task listings must not expose GUIDs. A case-insensitive title search must change a task only when it returns exactly one matching task; a multiple-match response must leave every task unchanged. The edit, category, and priority commands must parse their task search and new value through the documented ` | ` separator.

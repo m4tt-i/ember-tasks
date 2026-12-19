@@ -169,7 +169,7 @@ Custom categories are never transferred between scopes. Private categories stay 
 | Verify persistence across server restarts | Pending; automated PlayerData persistence is covered, but a real dedicated-server restart remains required |
 | Investigate migration from the legacy 0.3.0 release | Complete; the legacy task book uses incompatible numeric identifiers and unversioned fields, so this release does not import it automatically |
 
-Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.4, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
+Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.5, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
 
 ## Version 0.3.1 - Chat Commands
 
@@ -201,6 +201,19 @@ Personal commands require an authenticated player and operate only on that playe
 | Verify title selection on a dedicated server | Pending; requires a real-server test with similar task titles |
 
 Task GUIDs remain the internal stable identifiers and are never accepted or displayed by the chat command. A title search must identify exactly one task before a server mutation can proceed.
+
+## Version 0.3.3 - Client Task Window Redesign
+
+| Item | Status |
+| --- | --- |
+| Show separate personal and locally hosted world task sections | Complete in implementation; the world section appears only when its guarded view is available |
+| Show details for the selected task | Complete in implementation; the right panel displays title, status, priority, category, and description |
+| Add priority-dependent visual accents | Complete in implementation; written priority remains visible for accessibility |
+| Move task creation and editing into a separate window | Complete in implementation; the task's selected scope determines its storage route |
+| Close task windows with Escape | Complete in implementation through Kiln's captured `UiKey.Escape` input |
+| Verify interactive behavior in a real client | Pending; automated tests cover composition but do not simulate interactive overlay input |
+
+Remote-server task sections are intentionally absent. They depend on the later compatible-server discovery and synchronization protocol.
 
 ## Version 0.0.3 - Architectural Foundation
 

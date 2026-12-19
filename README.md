@@ -4,7 +4,7 @@ Ember Tasks is an open-source task management mod for Enshrouded, built with Kil
 
 ## Status
 
-Version 0.3.2 keeps private local tasks available everywhere and shows `World tasks` only while the player hosts a world. It also provides server chat commands for personal and shared server tasks, selected by title instead of exposed identifiers. Press `Alt+Q` to open the current client window, or use `/todo help` on a server running Ember Tasks. Tasks can use built-in or custom categories; custom categories are stored only in their matching local or hosted-world scope. The mod never transfers local task data or categories to a server. Server windows and remote client synchronization are not included.
+Version 0.3.3 keeps private local tasks available everywhere and shows `World tasks` only while the player hosts a world. Its client window has personal and world task sections, a selected-task detail panel, priority accents, a separate task editor, and Escape-to-close behavior. It also provides server chat commands for personal and shared server tasks, selected by title instead of exposed identifiers. Press `Alt+Q` to open the current client window, or use `/todo help` on a server running Ember Tasks. Tasks can use built-in or custom categories; custom categories are stored only in their matching local or hosted-world scope. The mod never transfers local task data or categories to a server. Server windows and remote client synchronization are not included.
 
 ## Server commands
 

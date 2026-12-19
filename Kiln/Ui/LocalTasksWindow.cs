@@ -27,11 +27,15 @@ internal sealed class LocalTasksWindow : IDisposable
     private readonly WorldTaskService worldTasks;
     private readonly Action<Action> postToServer;
     private readonly UiWindow window;
+    private readonly UiWindow taskEditorWindow;
     private readonly KeyBinding openBinding;
 
     private volatile IReadOnlyList<EmberTask> displayedTasks = [];
     private TaskStorageLoadResult loadResult;
     private EmberTaskId? selectedTaskId;
+    private bool selectedTaskIsWorld;
+    private EmberTaskId? editorTaskId;
+    private bool editorTaskIsWorld;
     private string title = string.Empty;
     private string description = string.Empty;
     private string categoryName = string.Empty;
@@ -53,7 +57,8 @@ internal sealed class LocalTasksWindow : IDisposable
         string dataDirectory,
         Func<string, string> text,
         WorldTaskService worldTasks,
-        Action<Action> postToServer)
+        Action<Action> postToServer,
+        string version)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
         this.text = text ?? throw new ArgumentNullException(nameof(text));
@@ -71,11 +76,29 @@ internal sealed class LocalTasksWindow : IDisposable
             new UiWindowOptions
             {
                 StartOpen = false,
-                Width = 760,
-                Height = 560,
+                Width = 900,
+                Height = 620,
                 Position = (0.5f, 0.5f),
                 FirstUsePivot = (0.5f, 0.5f),
+                Interactive = true,
                 PlacementId = "local-tasks",
+                RememberPlacement = true,
+                Style = UiStyle.Player
+            });
+        window.TitleNote = $"v{version}";
+
+        taskEditorWindow = KilnUi.Window(
+            Text("editor.newTask"),
+            DrawTaskEditorWindow,
+            new UiWindowOptions
+            {
+                StartOpen = false,
+                Width = 520,
+                Height = 500,
+                Position = (0.5f, 0.5f),
+                FirstUsePivot = (0.5f, 0.5f),
+                Interactive = true,
+                PlacementId = "task-editor",
                 RememberPlacement = true,
                 Style = UiStyle.Player
             });
@@ -98,12 +121,20 @@ internal sealed class LocalTasksWindow : IDisposable
     public void Dispose()
     {
         openBinding.Dispose();
+        taskEditorWindow.Dispose();
         window.Dispose();
         persistence.Dispose();
     }
 
     private void Draw(UiDraw ui)
     {
+        if (ui.KeyPressed(UiKey.Escape, claim: true))
+        {
+            taskEditorWindow.Hide();
+            window.Hide();
+            return;
+        }
+
         if (!loadResult.CanRestore)
         {
             ui.TextWrapped(Text("storage.unavailable"));
@@ -119,42 +150,23 @@ internal sealed class LocalTasksWindow : IDisposable
 
         EnsureAvailableScope();
         EnsureCategorySelection();
-        DrawScopeSelector(ui);
         DrawFilters(ui);
         ui.Separator();
 
-        if (ui.BeginChild("task-list", 310 * ui.Scale, 0))
+        if (ui.BeginChild("task-list", 350 * ui.Scale, 0))
         {
-            DrawTaskList(ui);
+            DrawTaskLists(ui);
         }
 
         ui.EndChild();
         ui.SameLine();
 
-        if (ui.BeginChild("task-editor", 0, 0))
+        if (ui.BeginChild("task-details", 0, 0))
         {
-            DrawTaskEditor(ui);
+            DrawTaskDetails(ui);
         }
 
         ui.EndChild();
-    }
-
-    private void DrawScopeSelector(UiDraw ui)
-    {
-        if (!worldTasks.View.IsAvailable)
-        {
-            return;
-        }
-
-        ui.Text(Text("scope.label"));
-
-        if (!ui.Combo("##task-scope", ref scopeIndex, ScopeLabels()))
-        {
-            return;
-        }
-
-        ClearEditor();
-        QueueRefresh(CreateQuery());
     }
 
     private void DrawFilters(UiDraw ui)
@@ -206,95 +218,101 @@ internal sealed class LocalTasksWindow : IDisposable
         }
     }
 
-    private void DrawTaskList(UiDraw ui)
+    private void DrawTaskLists(UiDraw ui)
     {
-        var activeTasks = ActiveTasks;
+        DrawTaskListSection(ui, Text("list.personalTasks"), displayedTasks, isWorld: false);
 
-        ui.Text($"{Text("list.tasks")}: {activeTasks.Count}");
+        if (!worldTasks.View.IsAvailable)
+        {
+            return;
+        }
+
+        ui.Spacing();
+        DrawTaskListSection(ui, Text("list.worldTasks"), worldTasks.View.Tasks, isWorld: true);
+    }
+
+    private void DrawTaskListSection(UiDraw ui, string heading, IReadOnlyList<EmberTask> tasks, bool isWorld)
+    {
+        ui.Text(heading);
+        ui.SameLine();
+
+        if (ui.Button($"+ {Text("button.new")}##{(isWorld ? "world" : "personal")}"))
+        {
+            OpenNewTask(isWorld);
+        }
+
+        ui.TextDisabled($"{tasks.Count} {Text("list.tasks")}");
         ui.Separator();
 
-        if (activeTasks.Count == 0)
+        if (tasks.Count == 0)
         {
             ui.TextDisabled(Text("list.empty"));
             return;
         }
 
-        foreach (var task in activeTasks)
+        foreach (var task in tasks)
         {
-            var isSelected = selectedTaskId == task.Id;
+            var isSelected = selectedTaskId == task.Id && selectedTaskIsWorld == isWorld;
             var label = $"{task.Title}##{task.Id}";
 
-            if (ui.Selectable(label, isSelected))
+            using (ui.PushColor(UiColorSlot.Header, PriorityColor(task.Priority)))
             {
-                SelectTask(task);
+                if (ui.Selectable(label, isSelected))
+                {
+                    SelectTask(task, isWorld);
+                }
             }
 
-            ui.TextDisabled($"{StatusText(task.Status)} · {CategoryText(task.Category)} · {PriorityText(task.Priority)}");
+            ui.TextDisabled($"{StatusText(task.Status)} · {CategoryText(task.Category, isWorld)} · {PriorityText(task.Priority)}");
         }
     }
 
-    private void DrawTaskEditor(UiDraw ui)
+    private void DrawTaskDetails(UiDraw ui)
     {
-        var activeTasks = ActiveTasks;
-        var selectedTask = selectedTaskId.HasValue
-            ? activeTasks.FirstOrDefault(task => task.Id == selectedTaskId.Value)
-            : null;
+        var selectedTask = SelectedTask;
 
-        ui.Text(selectedTask is null ? Text("editor.newTask") : Text("editor.editTask"));
+        ui.Text(Text("detail.heading"));
         ui.Separator();
-
-        ui.Text(Text("editor.title"));
-        ui.InputText("##title", ref title, TaskModelValidation.MaximumTitleLength * 4);
-        ui.Text(Text("editor.description"));
-        ui.InputMultiline("##description", ref description, TaskModelValidation.MaximumDescriptionLength * 4, height: 110 * ui.Scale);
-        ui.Text(Text("editor.category"));
-        ui.Combo("##category", ref categoryIndex, CategoryLabels());
-        DrawCategoryManagement(ui);
-        ui.Text(Text("editor.priority"));
-        ui.Combo("##priority", ref priorityIndex, PriorityLabels());
-        ui.Spacing();
 
         if (selectedTask is null)
         {
-            if (ui.Button(Text("button.create")))
-            {
-                QueueCreate();
-            }
+            ui.TextDisabled(Text("detail.noSelection"));
+            return;
         }
-        else
+
+        ui.Text(selectedTask.Title);
+        ui.TextDisabled($"{StatusText(selectedTask.Status)} · {PriorityText(selectedTask.Priority)} · {CategoryText(selectedTask.Category, selectedTaskIsWorld)}");
+        ui.Spacing();
+        ui.Text(Text("detail.description"));
+        ui.TextWrapped(string.IsNullOrWhiteSpace(selectedTask.Description)
+            ? Text("detail.noDescription")
+            : selectedTask.Description);
+        ui.Spacing();
+
+        if (ui.Button(Text("button.edit")))
         {
-            if (ui.Button(Text("button.save")))
-            {
-                QueueEdit(selectedTask.Id);
-            }
-
-            ui.SameLine();
-
-            if (selectedTask.Status == EmberTaskStatus.Completed)
-            {
-                if (ui.Button(Text("button.reopen")))
-                {
-                    QueueReopen(selectedTask.Id);
-                }
-            }
-            else if (ui.Button(Text("button.complete")))
-            {
-                QueueComplete(selectedTask.Id);
-            }
-
-            ui.SameLine();
-
-            if (ui.Button(Text("button.delete")))
-            {
-                QueueDelete(selectedTask.Id);
-            }
+            OpenEditorForTask(selectedTask, selectedTaskIsWorld);
         }
 
         ui.SameLine();
 
-        if (ui.Button(Text("button.new")))
+        if (selectedTask.Status == EmberTaskStatus.Completed)
         {
-            ClearEditor();
+            if (ui.Button(Text("button.reopen")))
+            {
+                QueueReopen(selectedTask.Id, selectedTaskIsWorld);
+            }
+        }
+        else if (ui.Button(Text("button.complete")))
+        {
+            QueueComplete(selectedTask.Id, selectedTaskIsWorld);
+        }
+
+        ui.SameLine();
+
+        if (ui.Button(Text("button.delete")))
+        {
+            QueueDelete(selectedTask.Id, selectedTaskIsWorld);
         }
 
         if (!string.IsNullOrEmpty(actionError))
@@ -302,16 +320,64 @@ internal sealed class LocalTasksWindow : IDisposable
             ui.Spacing();
             ui.TextWrapped(actionError);
         }
-        else if (IsWorldScope && worldTasks.View.LastActionFailed)
+        else if (selectedTaskIsWorld && worldTasks.View.LastActionFailed)
         {
             ui.Spacing();
             ui.TextWrapped(Text("error.operationFailed"));
         }
     }
 
+    private void DrawTaskEditorWindow(UiDraw ui)
+    {
+        if (ui.KeyPressed(UiKey.Escape, claim: true))
+        {
+            taskEditorWindow.Hide();
+            return;
+        }
+
+        var editedTask = EditorTask;
+        ui.Text(editedTask is null ? Text("editor.newTask") : Text("editor.editTask"));
+        ui.Separator();
+        ui.Text(Text("editor.title"));
+        ui.InputText("##title", ref title, TaskModelValidation.MaximumTitleLength * 4);
+        ui.Text(Text("editor.description"));
+        ui.InputMultiline("##description", ref description, TaskModelValidation.MaximumDescriptionLength * 4, height: 110 * ui.Scale);
+        ui.Text(Text("editor.category"));
+        ui.Combo("##category", ref categoryIndex, EditorCategoryLabels());
+        DrawCategoryManagement(ui);
+        ui.Text(Text("editor.priority"));
+        ui.Combo("##priority", ref priorityIndex, PriorityLabels());
+        ui.Spacing();
+
+        if (editedTask is null)
+        {
+            if (ui.Button(Text("button.create")))
+            {
+                QueueCreate(editorTaskIsWorld);
+            }
+        }
+        else if (ui.Button(Text("button.save")))
+        {
+            QueueEdit(editedTask.Id, editorTaskIsWorld);
+        }
+
+        ui.SameLine();
+
+        if (ui.Button(Text("button.close")))
+        {
+            taskEditorWindow.Hide();
+        }
+
+        if (!string.IsNullOrEmpty(actionError))
+        {
+            ui.Spacing();
+            ui.TextWrapped(actionError);
+        }
+    }
+
     private void DrawCategoryManagement(UiDraw ui)
     {
-        var categories = ActiveCategories;
+        var categories = EditorCategories;
         var selectedCategory = categories[categoryIndex];
 
         ui.Text(Text("categoryManagement.label"));
@@ -319,7 +385,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
         if (ui.Button(Text("button.addCategory")))
         {
-            QueueCategoryAction((_, catalog) => catalog.Create(categoryName));
+            QueueCategoryAction(editorTaskIsWorld, (_, catalog) => catalog.Create(categoryName));
         }
 
         if (selectedCategory.IsBuiltIn)
@@ -330,7 +396,7 @@ internal sealed class LocalTasksWindow : IDisposable
         ui.SameLine();
         if (ui.Button(Text("button.renameCategory")))
         {
-            QueueCategoryAction((_, catalog) => catalog.Rename(selectedCategory.Id, categoryName));
+            QueueCategoryAction(editorTaskIsWorld, (_, catalog) => catalog.Rename(selectedCategory.Id, categoryName));
         }
 
         ui.SameLine();
@@ -341,61 +407,60 @@ internal sealed class LocalTasksWindow : IDisposable
                 categoryFilterIndex = 0;
             }
 
-            QueueCategoryAction((manager, catalog) => catalog.Delete(selectedCategory.Id, manager.Snapshot()));
+            QueueCategoryAction(editorTaskIsWorld, (manager, catalog) => catalog.Delete(selectedCategory.Id, manager.Snapshot()));
         }
     }
 
-    private void QueueCreate()
+    private void QueueCreate(bool isWorld)
     {
         var draft = CreateDraft();
         var query = CreateQuery();
 
-        QueueTaskAction(manager => manager.Create(draft, DateTimeOffset.UtcNow), query);
+        QueueTaskAction(isWorld, manager => manager.Create(draft, DateTimeOffset.UtcNow), query);
     }
 
-    private void QueueEdit(EmberTaskId id)
+    private void QueueEdit(EmberTaskId id, bool isWorld)
     {
         var draft = CreateDraft();
         var query = CreateQuery();
 
-        QueueTaskAction(manager => manager.Edit(id, draft, DateTimeOffset.UtcNow), query);
+        QueueTaskAction(isWorld, manager => manager.Edit(id, draft, DateTimeOffset.UtcNow), query);
     }
 
-    private void QueueComplete(EmberTaskId id)
+    private void QueueComplete(EmberTaskId id, bool isWorld)
     {
         var query = CreateQuery();
 
-        QueueTaskAction(manager => manager.Complete(id, DateTimeOffset.UtcNow), query);
+        QueueTaskAction(isWorld, manager => manager.Complete(id, DateTimeOffset.UtcNow), query);
     }
 
-    private void QueueReopen(EmberTaskId id)
+    private void QueueReopen(EmberTaskId id, bool isWorld)
     {
         var query = CreateQuery();
 
-        QueueTaskAction(manager => manager.Reopen(id, DateTimeOffset.UtcNow), query);
+        QueueTaskAction(isWorld, manager => manager.Reopen(id, DateTimeOffset.UtcNow), query);
     }
 
-    private void QueueDelete(EmberTaskId id)
+    private void QueueDelete(EmberTaskId id, bool isWorld)
     {
         var query = CreateQuery();
 
-        QueueTaskAction(manager => manager.Delete(id), query);
+        QueueTaskAction(isWorld, manager => manager.Delete(id), query);
     }
 
     private void QueueRefresh(TaskQuery query)
     {
-        if (IsWorldScope)
+        Client.Post(() => RefreshDisplayedTasks(query));
+
+        if (worldTasks.View.IsAvailable)
         {
             postToServer(() => worldTasks.Refresh(query));
-            return;
         }
-
-        Client.Post(() => RefreshDisplayedTasks(query));
     }
 
-    private void QueueTaskAction(Action<TaskManager> operation, TaskQuery query)
+    private void QueueTaskAction(bool isWorld, Action<TaskManager> operation, TaskQuery query)
     {
-        if (IsWorldScope)
+        if (isWorld)
         {
             postToServer(() => worldTasks.TryApply(operation, query));
             return;
@@ -404,11 +469,11 @@ internal sealed class LocalTasksWindow : IDisposable
         Client.Post(() => RunLocalTaskAction(() => operation(taskManager), query));
     }
 
-    private void QueueCategoryAction(Action<TaskManager, TaskCategoryCatalog> operation)
+    private void QueueCategoryAction(bool isWorld, Action<TaskManager, TaskCategoryCatalog> operation)
     {
         var query = CreateQuery();
 
-        if (IsWorldScope)
+        if (isWorld)
         {
             postToServer(() => worldTasks.TryApply(operation, query));
             return;
@@ -468,34 +533,51 @@ internal sealed class LocalTasksWindow : IDisposable
         }
 
         scopeIndex = 0;
-        ClearEditor();
+        selectedTaskId = null;
+        taskEditorWindow.Hide();
         QueueRefresh(CreateQuery());
     }
 
-    private void SelectTask(EmberTask task)
+    private void SelectTask(EmberTask task, bool isWorld)
     {
         selectedTaskId = task.Id;
-        title = task.Title;
-        description = task.Description ?? string.Empty;
-        categoryIndex = ActiveCategories.ToList().FindIndex(category => category.Id == task.Category);
-        priorityIndex = Array.IndexOf(Priorities, task.Priority);
+        selectedTaskIsWorld = isWorld;
+        scopeIndex = isWorld ? 1 : 0;
         actionError = null;
     }
 
-    private void ClearEditor()
+    private void OpenNewTask(bool isWorld)
     {
-        selectedTaskId = null;
+        editorTaskId = null;
+        editorTaskIsWorld = isWorld;
+        scopeIndex = isWorld ? 1 : 0;
         title = string.Empty;
         description = string.Empty;
         categoryIndex = 0;
         categoryName = string.Empty;
         priorityIndex = 0;
         actionError = null;
+        taskEditorWindow.Title = Text("editor.newTask");
+        taskEditorWindow.Show();
+    }
+
+    private void OpenEditorForTask(EmberTask task, bool isWorld)
+    {
+        editorTaskId = task.Id;
+        editorTaskIsWorld = isWorld;
+        scopeIndex = isWorld ? 1 : 0;
+        title = task.Title;
+        description = task.Description ?? string.Empty;
+        categoryIndex = EditorCategories.ToList().FindIndex(category => category.Id == task.Category);
+        priorityIndex = Array.IndexOf(Priorities, task.Priority);
+        actionError = null;
+        taskEditorWindow.Title = Text("editor.editTask");
+        taskEditorWindow.Show();
     }
 
     private TaskDraft CreateDraft()
     {
-        return new TaskDraft(title, description, ActiveCategories[categoryIndex].Id, Priorities[priorityIndex]);
+        return new TaskDraft(title, description, EditorCategories[categoryIndex].Id, Priorities[priorityIndex]);
     }
 
     private TaskQuery CreateQuery()
@@ -509,20 +591,27 @@ internal sealed class LocalTasksWindow : IDisposable
             SortDirection: SortDirections[sortDirectionIndex]);
     }
 
-    private IReadOnlyList<EmberTask> ActiveTasks => IsWorldScope ? worldTasks.View.Tasks : displayedTasks;
-
     private IReadOnlyList<TaskCategoryDefinition> ActiveCategories =>
         IsWorldScope ? worldTasks.View.Categories : categoryCatalog.Snapshot();
 
+    private IReadOnlyList<TaskCategoryDefinition> EditorCategories =>
+        editorTaskIsWorld && worldTasks.View.IsAvailable ? worldTasks.View.Categories : categoryCatalog.Snapshot();
+
+    private EmberTask? SelectedTask => selectedTaskId.HasValue
+        ? TasksFor(selectedTaskIsWorld).FirstOrDefault(task => task.Id == selectedTaskId.Value)
+        : null;
+
+    private EmberTask? EditorTask => editorTaskId.HasValue
+        ? TasksFor(editorTaskIsWorld).FirstOrDefault(task => task.Id == editorTaskId.Value)
+        : null;
+
     private bool IsWorldScope => scopeIndex == 1 && worldTasks.View.IsAvailable;
 
-    private string[] ScopeLabels() => [Text("scope.local"), Text("scope.world")];
-
-    private string[] CategoryLabels() => ActiveCategories.Select(CategoryText).ToArray();
+    private string[] EditorCategoryLabels() => EditorCategories.Select(CategoryText).ToArray();
 
     private string[] PriorityLabels() => Priorities.Select(PriorityText).ToArray();
 
-    private string[] CategoryFilterLabels() => [Text("filter.allCategories"), .. CategoryLabels()];
+    private string[] CategoryFilterLabels() => [Text("filter.allCategories"), .. ActiveCategories.Select(CategoryText)];
 
     private string[] PriorityFilterLabels() => [Text("filter.allPriorities"), .. PriorityLabels()];
 
@@ -536,12 +625,25 @@ internal sealed class LocalTasksWindow : IDisposable
         ? Text($"category.{category.Id.Value}")
         : category.Name;
 
-    private string CategoryText(TaskCategoryId categoryId) => CategoryText(ActiveCategories.FirstOrDefault(category => category.Id == categoryId)
+    private string CategoryText(TaskCategoryId categoryId, bool isWorld) => CategoryText(CategoriesFor(isWorld).FirstOrDefault(category => category.Id == categoryId)
         ?? new TaskCategoryDefinition(categoryId, categoryId.Value, false));
 
     private string PriorityText(TaskPriority priority) => Text($"priority.{priority.ToString().ToLowerInvariant()}");
 
     private string StatusText(EmberTaskStatus status) => Text($"status.{status.ToString().ToLowerInvariant()}");
+
+    private static Color PriorityColor(TaskPriority priority) => priority switch
+    {
+        TaskPriority.Low => new Color(61, 91, 118, 120),
+        TaskPriority.High => new Color(140, 76, 42, 140),
+        _ => new Color(91, 91, 86, 96)
+    };
+
+    private IReadOnlyList<EmberTask> TasksFor(bool isWorld) =>
+        isWorld && worldTasks.View.IsAvailable ? worldTasks.View.Tasks : displayedTasks;
+
+    private IReadOnlyList<TaskCategoryDefinition> CategoriesFor(bool isWorld) =>
+        isWorld && worldTasks.View.IsAvailable ? worldTasks.View.Categories : categoryCatalog.Snapshot();
 
     private string Text(string key) => text(key);
 
