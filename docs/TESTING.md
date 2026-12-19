@@ -1,25 +1,26 @@
 # Testing
 
-## Version 0.3.6 scope
+## Version 0.3.7 scope
 
-The verification target is direct task completion and priority visibility. A row checkbox must complete an open task and reopen a completed task without selecting a different scope. Task-row metadata must omit the redundant open-status text. Low, normal, and high priority labels must be readable in green, yellow, and red while remaining understandable without color. Existing filters, selection, and task-storage behavior must remain unchanged.
+The verification target is the Kiln ServerUi window for server-owned tasks. A player with Kiln but without the Ember Tasks client mod must be able to find the `Ember Tasks` entry under `Kiln menu > Server` after joining a compatible server. The window must isolate personal server tasks by verified player identity, expose shared tasks according to permissions, and revalidate every submitted action on the server.
 
 ### Automated verification
 
-Kiln TestKit verifies mod loading and the versioned runtime diagnostic, but it does not simulate the client overlay, interactive mouse input, or rendering. The checkbox interaction and color rendering therefore require a real-client check.
+Kiln TestKit verifies mod loading and the versioned runtime diagnostic, but it does not simulate the interactive ServerUi transport or a real client menu. The server-window behavior therefore requires a dedicated-server and Kiln-client check.
 
 On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 40 passing tests, zero failures, and one expected skipped TestKit harness check.
 
 ### Local build and package result
 
-On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.3.6.kiln` package declares version `0.3.6` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.3.7.kiln` package declares version `0.3.7` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
 
 ### Remaining in-game verification
 
-- Click an open task's checkbox and verify that it becomes completed; click it again and verify that it reopens.
-- Perform both actions for personal tasks and, in a hosted world, for world tasks.
-- Confirm that clicking a task title still selects its detail panel and that the row no longer displays `Open`.
-- Confirm that low, normal, and high priority labels are respectively green, yellow, and red, while their written labels remain visible.
+- On a dedicated server with Ember Tasks, join using Kiln without the Ember Tasks client mod and open `Kiln menu > Server > Ember Tasks`.
+- Create, complete, reopen, and delete a personal server task. Rejoin the server and verify the task collection persisted for that player only.
+- As a non-administrator, verify shared tasks can be viewed but shared controls are absent. As an administrator, create, complete, reopen, and delete a shared task.
+- Confirm a player without the personal or shared-view permission cannot see or submit to the window.
+- Confirm server logs show no Ember Tasks errors or faults during the interactions.
 
 ## Version 0.3.3 scope
 

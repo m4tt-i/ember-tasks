@@ -1,5 +1,6 @@
 using EmberTasks.Core.Server;
 using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Server;
 using EmberTasks.Kiln.Storage;
 using Kiln;
 
@@ -14,10 +15,6 @@ namespace EmberTasks.Kiln.Commands;
 /// </remarks>
 internal sealed class TodoCommands : IDisposable
 {
-    private const string PersonalNode = "ember-tasks.todo.personal";
-    private const string SharedViewNode = "ember-tasks.todo.shared.view";
-    private const string SharedManageNode = "ember-tasks.todo.shared.manage";
-
     private readonly WorldTaskService sharedTasks;
     private readonly PersonalServerTaskService personalTasks;
     private CommandRegistration? registration;
@@ -36,14 +33,13 @@ internal sealed class TodoCommands : IDisposable
     /// </summary>
     public void Register()
     {
+        ServerTaskPermissions.Register();
+
         if (!Capabilities.Is("kiln.chat"))
         {
             return;
         }
 
-        Permissions.Register(PersonalNode, PermissionLevel.Everyone, "Manage your personal Ember Tasks.");
-        Permissions.Register(SharedViewNode, PermissionLevel.Everyone, "View shared Ember Tasks.");
-        Permissions.Register(SharedManageNode, PermissionLevel.Admin, "Manage shared Ember Tasks.");
         registration = global::Kiln.Commands.Register(
             "todo",
             Handle,
@@ -84,7 +80,7 @@ internal sealed class TodoCommands : IDisposable
             return;
         }
 
-        if (!Permissions.Has(context.Source, PersonalNode))
+        if (!Permissions.Has(context.Source, ServerTaskPermissions.Personal))
         {
             context.Fail("You may not manage personal tasks on this server.");
             return;
@@ -115,7 +111,7 @@ internal sealed class TodoCommands : IDisposable
             return;
         }
 
-        if (!Permissions.Has(context.Source, SharedViewNode))
+        if (!Permissions.Has(context.Source, ServerTaskPermissions.SharedView))
         {
             context.Fail("You may not view shared tasks on this server.");
             return;
@@ -131,7 +127,7 @@ internal sealed class TodoCommands : IDisposable
             context,
             argumentOffset: 1,
             list: sharedTasks.Query,
-            apply: operation => Permissions.Has(context.Source, SharedManageNode)
+            apply: operation => Permissions.Has(context.Source, ServerTaskPermissions.SharedManage)
                 && sharedTasks.TryApply(operation, new TaskQuery()),
             title: "Shared tasks");
     }

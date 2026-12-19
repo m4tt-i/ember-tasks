@@ -2,6 +2,22 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.3.7 - Unreleased
+
+### Added
+
+- Added an optional Kiln ServerUi window for personal server tasks and shared server tasks.
+- Added server-side task creation, completion, reopening, and deletion through that window.
+- Added ServerUi-specific permission and ownership validation for every submitted action.
+
+### Changed
+
+- Centralized the existing server permission-node definitions so chat commands and ServerUi use the same nodes.
+
+### Not included
+
+- Remote Ember Tasks client synchronization, server task editing, custom server categories, and assignments are not included.
+
 ## 0.3.6 - Unreleased
 
 ### Changed

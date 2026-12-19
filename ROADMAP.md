@@ -249,13 +249,15 @@ The checkboxes do not bypass validation or persistence; they route through the s
 
 | Item | Status |
 | --- | --- |
-| Implement Kiln ServerUi windows | Planned |
-| Display personal server-side tasks | Planned |
-| Display shared tasks | Planned |
-| Implement task management through server windows | Planned |
-| Ensure chat commands and server windows use the same application logic | Planned |
-| Implement permission-dependent interface elements | Planned |
-| Verify compatibility with players using Kiln without Ember Tasks | Planned |
+| Implement Kiln ServerUi windows | Complete in implementation; the window registers only when `ui.server_windows` is available |
+| Display personal server-side tasks | Complete in implementation; the server derives the collection owner only from `ServerUiViewer.SteamId` |
+| Display shared tasks | Complete in implementation; the shared collection is visible only with the shared-view permission |
+| Implement task management through server windows | Complete for creating, completing, reopening, and deleting; title/category/priority editing remains chat-only for now |
+| Ensure chat commands and server windows use the same application logic | Complete; both adapters use the same task managers, storage services, and centralized permission nodes |
+| Implement permission-dependent interface elements | Complete in implementation; shared controls appear only with shared-management permission and every submit rechecks it |
+| Verify compatibility with players using Kiln without Ember Tasks | Pending; requires a real dedicated-server and Kiln-client check |
+
+The selected task's stable identifier travels only as an opaque choice value and is validated on the server; it is not displayed. The first server window supports up to 64 selectable tasks per collection, while its table can display up to 256; `/todo` remains available for every task and for title, category, and priority editing.
 
 ## Version 0.3.8 - Permission Management
 
