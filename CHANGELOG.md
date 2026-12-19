@@ -2,6 +2,12 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.3.5 - Unreleased
+
+### Fixed
+
+- Replaced the full-width task-section headers with separate tree controls so each compact `+` button receives its own click.
+
 ## 0.3.4 - Unreleased
 
 ### Changed

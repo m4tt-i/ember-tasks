@@ -169,7 +169,7 @@ Custom categories are never transferred between scopes. Private categories stay 
 | Verify persistence across server restarts | Pending; automated PlayerData persistence is covered, but a real dedicated-server restart remains required |
 | Investigate migration from the legacy 0.3.0 release | Complete; the legacy task book uses incompatible numeric identifiers and unversioned fields, so this release does not import it automatically |
 
-Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.6, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
+Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.7, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
 
 ## Version 0.3.1 - Chat Commands
 
@@ -223,9 +223,18 @@ Task GUIDs remain the internal stable identifiers and are never accepted or disp
 | Remove section task counts | Complete in implementation; section headers do not display task counts |
 | Verify interactive behavior in a real client | Pending; Kiln TestKit does not render or click the client overlay |
 
-The refinement affects presentation only. Filters, task storage, and the existing client/server thread routing are unchanged.
+The refinement affects presentation only. Filters, task storage, and the existing client/server thread routing are unchanged. Its first real-client check found that the full-width task-section headers intercepted clicks on the compact creation buttons; version 0.3.5 corrects that interaction defect.
 
-## Version 0.3.5 - Server Windows
+## Version 0.3.5 - Client Task Creation Fix
+
+| Item | Status |
+| --- | --- |
+| Give each task-section expansion control and creation control separate click targets | Complete in implementation; sections use tree-node controls and a distinct compact `+` button |
+| Verify task creation in a real client | Pending; a player must confirm that `+` opens the matching editor without toggling its section |
+
+The task-section tree control preserves the expected disclosure arrow but does not occupy the creation button's click area. No task data or routing changes.
+
+## Version 0.3.6 - Server Windows
 
 | Item | Status |
 | --- | --- |
@@ -237,7 +246,7 @@ The refinement affects presentation only. Filters, task storage, and the existin
 | Implement permission-dependent interface elements | Planned |
 | Verify compatibility with players using Kiln without Ember Tasks | Planned |
 
-## Version 0.3.6 - Permission Management
+## Version 0.3.7 - Permission Management
 
 | Item | Status |
 | --- | --- |

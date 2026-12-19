@@ -1,5 +1,5 @@
 # Public API
 
-Ember Tasks does not expose a public API in version 0.3.4.
+Ember Tasks does not expose a public API in version 0.3.5.
 
 Public integration contracts, versioning, and optional community-library integration are planned for version 0.5.0 or later.

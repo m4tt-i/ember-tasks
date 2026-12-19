@@ -48,6 +48,8 @@ internal sealed class LocalTasksWindow : IDisposable
     private int sortFieldIndex;
     private int sortDirectionIndex = 1;
     private int scopeIndex;
+    private bool personalTasksInitialStateApplied;
+    private bool worldTasksInitialStateApplied;
     private volatile string? actionError;
 
     /// <summary>
@@ -238,7 +240,21 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawTaskListSection(UiDraw ui, string heading, IReadOnlyList<EmberTask> tasks, bool isWorld)
     {
-        var isOpen = ui.CollapsingHeader($"{heading}##{(isWorld ? "world" : "personal")}-tasks", defaultOpen: true);
+        if (isWorld ? !worldTasksInitialStateApplied : !personalTasksInitialStateApplied)
+        {
+            ui.SetNextItemOpen(true);
+
+            if (isWorld)
+            {
+                worldTasksInitialStateApplied = true;
+            }
+            else
+            {
+                personalTasksInitialStateApplied = true;
+            }
+        }
+
+        var isOpen = ui.TreeNode($"{heading}##{(isWorld ? "world" : "personal")}-tasks");
         ui.SameLine();
 
         if (ui.SmallButton($"+##new-{(isWorld ? "world" : "personal")}-task"))
@@ -248,33 +264,34 @@ internal sealed class LocalTasksWindow : IDisposable
 
         ui.Tooltip(Text("button.new"));
 
-        if (!isOpen)
+        if (isOpen)
         {
-            return;
-        }
+            ui.Separator();
 
-        ui.Separator();
-
-        if (tasks.Count == 0)
-        {
-            ui.TextDisabled(Text("list.empty"));
-            return;
-        }
-
-        foreach (var task in tasks)
-        {
-            var isSelected = selectedTaskId == task.Id && selectedTaskIsWorld == isWorld;
-            var label = $"{task.Title}##{task.Id}";
-
-            using (ui.PushColor(UiColorSlot.Header, PriorityColor(task.Priority)))
+            if (tasks.Count == 0)
             {
-                if (ui.Selectable(label, isSelected))
+                ui.TextDisabled(Text("list.empty"));
+            }
+            else
+            {
+                foreach (var task in tasks)
                 {
-                    SelectTask(task, isWorld);
+                    var isSelected = selectedTaskId == task.Id && selectedTaskIsWorld == isWorld;
+                    var label = $"{task.Title}##{task.Id}";
+
+                    using (ui.PushColor(UiColorSlot.Header, PriorityColor(task.Priority)))
+                    {
+                        if (ui.Selectable(label, isSelected))
+                        {
+                            SelectTask(task, isWorld);
+                        }
+                    }
+
+                    ui.TextDisabled($"{StatusText(task.Status)} · {CategoryText(task.Category, isWorld)} · {PriorityText(task.Priority)}");
                 }
             }
 
-            ui.TextDisabled($"{StatusText(task.Status)} · {CategoryText(task.Category, isWorld)} · {PriorityText(task.Priority)}");
+            ui.TreePop();
         }
     }
 

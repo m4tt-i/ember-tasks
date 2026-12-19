@@ -1,24 +1,24 @@
 # Testing
 
-## Version 0.3.4 scope
+## Version 0.3.5 scope
 
-The verification target is the compact client-window refinement. Filter controls must be collapsed when the window first opens, while personal and locally hosted world task sections must each be independently expandable and collapsible. The small `+` control beside each section heading must open the task editor for the matching scope. No task-count label should be rendered. These presentation changes must not alter filtering, selection, or task-storage behavior.
+The verification target is the compact client-window interaction fix. Filter controls must be collapsed when the window first opens, while personal and locally hosted world task sections must each be independently expandable and collapsible. The small `+` control beside each section heading must open the task editor for the matching scope rather than toggling the section. No task-count label should be rendered. These presentation changes must not alter filtering, selection, or task-storage behavior.
 
 ### Automated verification
 
-Kiln TestKit verifies mod loading and the versioned runtime diagnostic, but it does not simulate the client overlay, interactive mouse input, or rendering. The compact layout therefore requires a real-client check.
+Kiln TestKit verifies mod loading and the versioned runtime diagnostic, but it does not simulate the client overlay, interactive mouse input, or rendering. The corrected click target therefore requires a real-client check.
 
 On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 40 passing tests, zero failures, and one expected skipped TestKit harness check.
 
 ### Local build and package result
 
-On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.3.4.kiln` package declares version `0.3.4` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.3.5.kiln` package declares version `0.3.5` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
 
 ### Remaining in-game verification
 
 - Open the window with `Alt+Q`; confirm that `Filters` starts collapsed and expands when its arrow is selected.
 - Expand and collapse `Personal Tasks` and `World Tasks` independently; confirm that neither action affects the other section.
-- Use each `+` button and confirm that the editor creates a task in the corresponding personal or hosted-world scope.
+- Use each `+` button and confirm that it opens the editor for the corresponding personal or hosted-world scope without toggling that section.
 - Confirm no task-count text is shown and that task selection, editing, completion, and deletion still behave as before.
 
 ## Version 0.3.3 scope
