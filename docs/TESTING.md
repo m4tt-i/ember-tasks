@@ -28,12 +28,14 @@ dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-re
 - The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
 - The package archive was inspected successfully after the build.
 
-### Remaining in-game verification
+### In-game verification
 
-- Create a local custom category, assign it to a task, restart the game, and verify both persist.
-- Rename a custom category and verify its existing tasks show the new name.
-- Verify that attempting to delete a category used by a task fails without deleting data; reassign or remove the task, then verify deletion succeeds.
-- In a locally hosted world, verify that world custom categories do not appear in private local tasks and survive reopening that world.
+On 2026-12-19, the project owner verified version 0.2.3 in a real client:
+
+- A local custom category can be created, assigned to a task, and retained after restarting the game.
+- Renaming a custom category updates the existing task display without losing its category reference.
+- A custom category that still has a task cannot be deleted; it can be deleted after the task is reassigned or removed.
+- Hosted-world categories remain separate from private local categories and persist with their hosted world.
 
 ## Version 0.2.2 scope
 

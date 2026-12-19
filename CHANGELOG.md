@@ -15,8 +15,11 @@ All notable changes to Ember Tasks are documented in this file.
 
 ### Not included
 
-- In-game verification of custom category controls.
 - Remote-server categories, task assignment, ownership, permissions, synchronization, import, or export.
+
+### Verified
+
+- The project owner verified custom-category creation, assignment, renaming, deletion protection, persistence, and local/hosted-world separation in a real client.
 
 ## 0.2.2 - Unreleased
 

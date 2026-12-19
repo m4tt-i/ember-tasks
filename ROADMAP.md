@@ -153,7 +153,7 @@ When no hosted world is active, the window presents only private local tasks. Th
 | Prevent category deletion while tasks use it | Complete; deletion is rejected until every referencing task is reassigned or removed |
 | Validate category identifiers, names, and scope ownership | Complete; invalid, duplicate, and missing category references are rejected without overwriting storage |
 | Add automated migration and category tests | Complete; migration, persistence, naming, deletion, and failed-write recovery are covered |
-| Verify custom categories in a real client | Pending; requires a local and hosted-world client check |
+| Verify custom categories in a real client | Complete; the owner verified creation, assignment, renaming, deletion protection, persistence, and local/hosted-world separation |
 
 Custom categories are never transferred between scopes. Private categories stay in client-local data; hosted-world categories stay only in that world. Version 0.2.3 does not add remote-server access, synchronization, player ownership, or import/export.
 
