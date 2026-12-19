@@ -4,7 +4,7 @@ Ember Tasks is an open-source task management mod for Enshrouded, built with Kil
 
 ## Status
 
-Version 0.2.2 keeps private local tasks available everywhere and shows `World tasks` only while the player hosts a world. Press `Alt+Q` to open the window. In the main menu or on a remote server, only private local tasks are shown. World tasks are stored in Kiln's data for the hosted world; the mod never transfers local task data to a server. Server tasks, commands, ownership, permissions, networking, and synchronization are not included.
+Version 0.2.3 keeps private local tasks available everywhere and shows `World tasks` only while the player hosts a world. Press `Alt+Q` to open the window. Tasks can use built-in or custom categories; custom categories are stored only in their matching local or hosted-world scope. In the main menu or on a remote server, only private local tasks are shown. The mod never transfers local task data or categories to a server. Server tasks, commands, ownership, permissions, networking, and synchronization are not included.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Relea
 
 ## Testing
 
-The test project verifies task models, in-memory operations, local file persistence, backup behavior, corrupt-data protection, failed-write recovery, configuration defaults, and the runtime diagnostic foundation. Real-game verification is required for hosted-world storage and client rendering. Build, packaging, and in-game verification are documented in [docs/TESTING.md](docs/TESTING.md).
+The test project verifies task models, category migration and validation, in-memory operations, local file persistence, backup behavior, corrupt-data protection, failed-write recovery, configuration defaults, and the runtime diagnostic foundation. Real-game verification is required for custom-category controls, hosted-world storage, and client rendering. Build, packaging, and in-game verification are documented in [docs/TESTING.md](docs/TESTING.md).
 
 ## AI-Assisted Development
 

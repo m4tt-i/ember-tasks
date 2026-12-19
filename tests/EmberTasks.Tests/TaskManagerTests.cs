@@ -12,7 +12,7 @@ public sealed class TaskManagerTests
         TaskChangedEventArgs? change = null;
         manager.TaskChanged += (_, eventArgs) => change = eventArgs;
 
-        var task = manager.Create(Draft("Gather resin", TaskCategory.Gathering, TaskPriority.High), Timestamp(0));
+        var task = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.High), Timestamp(0));
 
         Assert.Same(task, manager.Get(task.Id));
         Assert.NotNull(change);
@@ -24,19 +24,19 @@ public sealed class TaskManagerTests
     public void Edit_preserves_the_identifier_and_updates_editable_fields()
     {
         var manager = new TaskManager();
-        var original = manager.Create(Draft("Gather resin", TaskCategory.Gathering, TaskPriority.Low), Timestamp(0));
+        var original = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Low), Timestamp(0));
         TaskChangedEventArgs? change = null;
         manager.TaskChanged += (_, eventArgs) => change = eventArgs;
 
         var updated = manager.Edit(
             original.Id,
-            Draft("Gather more resin", TaskCategory.Logistics, TaskPriority.High, "Check the northern forest."),
+            Draft("Gather more resin", TaskCategories.Logistics, TaskPriority.High, "Check the northern forest."),
             Timestamp(5));
 
         Assert.Equal(original.Id, updated.Id);
         Assert.Equal("Gather more resin", updated.Title);
         Assert.Equal("Check the northern forest.", updated.Description);
-        Assert.Equal(TaskCategory.Logistics, updated.Category);
+        Assert.Equal(TaskCategories.Logistics, updated.Category);
         Assert.Equal(TaskPriority.High, updated.Priority);
         Assert.Equal(original.CreatedAt, updated.CreatedAt);
         Assert.Equal(Timestamp(5), updated.ModifiedAt);
@@ -49,11 +49,11 @@ public sealed class TaskManagerTests
     public void Edit_with_unchanged_values_preserves_the_task_without_an_event()
     {
         var manager = new TaskManager();
-        var original = manager.Create(Draft("Gather resin", TaskCategory.Gathering, TaskPriority.Low), Timestamp(0));
+        var original = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Low), Timestamp(0));
         var eventCount = 0;
         manager.TaskChanged += (_, _) => eventCount++;
 
-        var result = manager.Edit(original.Id, Draft("Gather resin", TaskCategory.Gathering, TaskPriority.Low), Timestamp(5));
+        var result = manager.Edit(original.Id, Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Low), Timestamp(5));
 
         Assert.Same(original, result);
         Assert.Equal(0, eventCount);
@@ -63,7 +63,7 @@ public sealed class TaskManagerTests
     public void Complete_and_reopen_update_status_and_raise_events()
     {
         var manager = new TaskManager();
-        var task = manager.Create(Draft("Gather resin", TaskCategory.Gathering, TaskPriority.Normal), Timestamp(0));
+        var task = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Normal), Timestamp(0));
         var changes = new List<TaskChangeKind>();
         manager.TaskChanged += (_, eventArgs) => changes.Add(eventArgs.Kind);
 
@@ -81,7 +81,7 @@ public sealed class TaskManagerTests
     public void Complete_and_reopen_reject_invalid_status_transitions()
     {
         var manager = new TaskManager();
-        var task = manager.Create(Draft("Gather resin", TaskCategory.Gathering, TaskPriority.Normal), Timestamp(0));
+        var task = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Normal), Timestamp(0));
 
         Assert.Throws<InvalidOperationException>(() => manager.Reopen(task.Id, Timestamp(5)));
 
@@ -94,7 +94,7 @@ public sealed class TaskManagerTests
     public void Delete_removes_the_task_and_raises_a_deleted_event()
     {
         var manager = new TaskManager();
-        var task = manager.Create(Draft("Gather resin", TaskCategory.Gathering, TaskPriority.Normal), Timestamp(0));
+        var task = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Normal), Timestamp(0));
         TaskChangedEventArgs? change = null;
         manager.TaskChanged += (_, eventArgs) => change = eventArgs;
 
@@ -110,13 +110,13 @@ public sealed class TaskManagerTests
     public void Query_searches_filters_and_sorts_a_snapshot()
     {
         var manager = new TaskManager();
-        var wood = manager.Create(Draft("Gather wood", TaskCategory.Gathering, TaskPriority.High), Timestamp(0));
-        var shelter = manager.Create(Draft("Build shelter", TaskCategory.Building, TaskPriority.Low), Timestamp(5));
-        var stone = manager.Create(Draft("Gather stone", TaskCategory.Gathering, TaskPriority.Normal, "Bring ore as well."), Timestamp(10));
+        var wood = manager.Create(Draft("Gather wood", TaskCategories.Gathering, TaskPriority.High), Timestamp(0));
+        var shelter = manager.Create(Draft("Build shelter", TaskCategories.Building, TaskPriority.Low), Timestamp(5));
+        var stone = manager.Create(Draft("Gather stone", TaskCategories.Gathering, TaskPriority.Normal, "Bring ore as well."), Timestamp(10));
 
         var gatheredTasks = manager.Query(new TaskQuery(
             SearchText: "gather",
-            Category: TaskCategory.Gathering,
+            Category: TaskCategories.Gathering,
             SortField: TaskSortField.Priority,
             SortDirection: TaskSortDirection.Descending));
 
@@ -143,17 +143,17 @@ public sealed class TaskManagerTests
     public void Operations_reject_a_modification_timestamp_that_moves_backwards()
     {
         var manager = new TaskManager();
-        var task = manager.Create(Draft("Gather resin", TaskCategory.Gathering, TaskPriority.Normal), Timestamp(10));
+        var task = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Normal), Timestamp(10));
 
         Assert.Throws<ArgumentOutOfRangeException>(() => manager.Edit(
             task.Id,
-            Draft("Gather more resin", TaskCategory.Gathering, TaskPriority.Normal),
+            Draft("Gather more resin", TaskCategories.Gathering, TaskPriority.Normal),
             Timestamp(5)));
     }
 
     private static TaskDraft Draft(
         string title,
-        TaskCategory category,
+        TaskCategoryId category,
         TaskPriority priority,
         string? description = null)
     {

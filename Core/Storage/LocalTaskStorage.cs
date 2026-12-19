@@ -48,8 +48,8 @@ internal sealed class LocalTaskStorage : ITaskStorage
     }
 
     /// <inheritdoc />
-    public void Save(IReadOnlyCollection<EmberTask> tasks)
+    public void Save(TaskCollectionSnapshot snapshot)
     {
-        fileStorage.Save(tasks);
+        fileStorage.Save(snapshot);
     }
 }

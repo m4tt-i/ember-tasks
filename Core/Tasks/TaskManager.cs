@@ -212,7 +212,7 @@ internal sealed class TaskManager
     {
         if (query.Category.HasValue)
         {
-            TaskModelValidation.ValidateEnum(query.Category.Value, nameof(query.Category));
+            TaskModelValidation.ValidateCategoryId(query.Category.Value, nameof(query.Category));
         }
 
         if (query.Priority.HasValue)

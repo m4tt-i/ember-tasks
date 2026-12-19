@@ -74,15 +74,15 @@ Task data is in-memory only. Persistence, task scopes, ownership, permissions, a
 
 | Item | Status |
 | --- | --- |
-| Define versioned storage schemas | Complete; schema version 1 is explicit and validates every restored task |
+| Define versioned storage schemas | Complete; schema version 2 stores stable category identifiers and custom category definitions while retaining an explicit version-1 migration |
 | Implement local task storage | Complete; local JSON storage accepts a runtime-provided local data directory |
 | Implement server-side storage adapters | Complete; a Kiln `WorldData` adapter is guarded by the `kiln.saves` capability |
 | Implement world-specific storage | Complete; the world adapter uses one private key in Kiln's per-world data |
-| Validate stored data | Complete; stored identifiers, text, enums, timestamps, and duplicate identifiers are rejected safely |
+| Validate stored data | Complete; stored identifiers, text, category definitions, priorities, statuses, timestamps, and duplicate identifiers are rejected safely |
 | Implement safe write operations | Complete; local writes use a same-directory temporary file and replacement |
 | Handle corrupted data safely | Complete; malformed or unsupported documents remain untouched and do not enable writes |
 | Establish backup and recovery mechanisms | Complete; local storage keeps one replaceable backup that can be read without changing the current document |
-| Establish a migration strategy | Complete; unknown schemas are preserved until an explicit migration is implemented |
+| Establish a migration strategy | Complete; schema version 1 maps its numeric built-in categories explicitly to version 2 identifiers, while unknown schemas remain preserved |
 
 No current in-game feature creates tasks or chooses a storage scope. Local-file behavior is covered by automated tests. The Kiln world adapter compiles with capability checks but still requires real-world verification.
 
@@ -135,12 +135,27 @@ The owner verified world-task persistence, separate world collections, and the f
 | --- | --- |
 | Improve interface usability | Complete; unavailable world-task controls are hidden instead of presented as a disabled choice |
 | Add configurable display preferences | Deferred; no preference is added without a defined player-facing behavior |
-| Add custom categories | Deferred; custom category persistence and migration require a dedicated data-model design |
+| Add custom categories | Complete in version 0.2.3; custom categories use scope-owned storage and stable task references |
 | Implement task import and export | Deferred; import and export require an explicit format, conflict policy, and privacy review |
 | Improve accessibility | Deferred; broader accessibility work needs a dedicated interaction review and real-client evaluation |
 | Evaluate client performance | Complete for this change; the window performs no file I/O or world-data access during rendering |
 
 When no hosted world is active, the window presents only private local tasks. The world-task selector appears after hosted-world storage becomes available and disappears again when that world stops.
+
+## Version 0.2.3 - Custom Categories
+
+| Item | Status |
+| --- | --- |
+| Replace fixed category values with stable identifiers | Complete; tasks store permanent identifiers while names remain editable metadata |
+| Migrate schema-one task documents | Complete; legacy numeric category values map explicitly to the original built-in identifiers |
+| Store custom categories per task scope | Complete; local JSON and hosted-world `WorldData` persist custom definitions with their matching task collection |
+| Create and rename categories in the client window | Complete in implementation; built-in categories remain permanent |
+| Prevent category deletion while tasks use it | Complete; deletion is rejected until every referencing task is reassigned or removed |
+| Validate category identifiers, names, and scope ownership | Complete; invalid, duplicate, and missing category references are rejected without overwriting storage |
+| Add automated migration and category tests | Complete; migration, persistence, naming, deletion, and failed-write recovery are covered |
+| Verify custom categories in a real client | Pending; requires a local and hosted-world client check |
+
+Custom categories are never transferred between scopes. Private categories stay in client-local data; hosted-world categories stay only in that world. Version 0.2.3 does not add remote-server access, synchronization, player ownership, or import/export.
 
 ## Version 0.0.3 - Architectural Foundation
 

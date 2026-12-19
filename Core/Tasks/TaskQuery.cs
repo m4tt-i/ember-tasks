@@ -5,7 +5,7 @@ namespace EmberTasks.Core.Tasks;
 /// </summary>
 internal sealed record TaskQuery(
     string? SearchText = null,
-    TaskCategory? Category = null,
+    TaskCategoryId? Category = null,
     TaskPriority? Priority = null,
     EmberTaskStatus? Status = null,
     TaskSortField SortField = TaskSortField.CreatedAt,

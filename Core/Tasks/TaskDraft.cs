@@ -6,5 +6,5 @@ namespace EmberTasks.Core.Tasks;
 internal sealed record TaskDraft(
     string Title,
     string? Description,
-    TaskCategory Category,
+    TaskCategoryId Category,
     TaskPriority Priority);

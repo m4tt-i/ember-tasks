@@ -7,7 +7,7 @@ namespace EmberTasks.Core.Storage;
 /// </summary>
 internal sealed record TaskStorageLoadResult(
     TaskStorageLoadStatus Status,
-    IReadOnlyList<EmberTask> Tasks,
+    TaskCollectionSnapshot Snapshot,
     string? Message = null)
 {
     /// <summary>
@@ -15,20 +15,27 @@ internal sealed record TaskStorageLoadResult(
     /// </summary>
     public bool CanRestore => Status is TaskStorageLoadStatus.Missing or TaskStorageLoadStatus.Loaded;
 
+    /// <summary>Gets the restored tasks for callers that only need task data.</summary>
+    public IReadOnlyList<EmberTask> Tasks => Snapshot.Tasks;
+
+    /// <summary>Gets the restored custom categories for this scope.</summary>
+    public IReadOnlyList<TaskCategoryDefinition> CustomCategories => Snapshot.CustomCategories;
+
     /// <summary>
     /// Creates a result for storage that has not yet been created.
     /// </summary>
     public static TaskStorageLoadResult Missing()
     {
-        return new TaskStorageLoadResult(TaskStorageLoadStatus.Missing, []);
+        return new TaskStorageLoadResult(TaskStorageLoadStatus.Missing, TaskCollectionSnapshot.Empty);
     }
 
     /// <summary>
     /// Creates a result containing a validated stored snapshot.
     /// </summary>
-    public static TaskStorageLoadResult Loaded(IReadOnlyList<EmberTask> tasks)
+    public static TaskStorageLoadResult Loaded(TaskCollectionSnapshot snapshot)
     {
-        return new TaskStorageLoadResult(TaskStorageLoadStatus.Loaded, tasks);
+        ArgumentNullException.ThrowIfNull(snapshot);
+        return new TaskStorageLoadResult(TaskStorageLoadStatus.Loaded, snapshot);
     }
 
     /// <summary>
@@ -36,7 +43,7 @@ internal sealed record TaskStorageLoadResult(
     /// </summary>
     public static TaskStorageLoadResult Invalid(string message)
     {
-        return new TaskStorageLoadResult(TaskStorageLoadStatus.Invalid, [], message);
+        return new TaskStorageLoadResult(TaskStorageLoadStatus.Invalid, TaskCollectionSnapshot.Empty, message);
     }
 
     /// <summary>
@@ -44,6 +51,6 @@ internal sealed record TaskStorageLoadResult(
     /// </summary>
     public static TaskStorageLoadResult Unavailable(string message)
     {
-        return new TaskStorageLoadResult(TaskStorageLoadStatus.Unavailable, [], message);
+        return new TaskStorageLoadResult(TaskStorageLoadStatus.Unavailable, TaskCollectionSnapshot.Empty, message);
     }
 }

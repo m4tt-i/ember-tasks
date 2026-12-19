@@ -11,7 +11,7 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.2.2 hides hosted-world controls when no hosted world is available. It deliberately
+/// Version 0.2.3 adds scope-owned custom categories with an explicit schema migration. It deliberately
 /// does not synchronize task data with remote servers.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
@@ -54,7 +54,7 @@ public sealed class EmberTasksMod : Mod
 
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.2.2 unloaded.");
+            Log.Info("Ember Tasks 0.2.3 unloaded.");
         }
     }
 
@@ -78,7 +78,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.2.2 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.2.3 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -92,12 +92,12 @@ public sealed class EmberTasksMod : Mod
     {
         if (!Ui.Available)
         {
-            Log.Info("Ember Tasks 0.2.2 client UI is unavailable in this runtime.");
+            Log.Info("Ember Tasks 0.2.3 client UI is unavailable in this runtime.");
             return;
         }
 
         localTasksWindow = new LocalTasksWindow(Context.DataDirectory, key => Text(key), worldTasks, Context.Scheduler.Post);
-        Log.Info("Ember Tasks 0.2.2 task window registered. Press Alt+Q to open it.");
+        Log.Info("Ember Tasks 0.2.3 task window registered. Press Alt+Q to open it.");
     }
 
     [Subscribe]

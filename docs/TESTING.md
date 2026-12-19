@@ -1,5 +1,40 @@
 # Testing
 
+## Version 0.2.3 scope
+
+The verification target is safe custom-category storage. Schema-one documents must map every prior numeric built-in category to its permanent identifier, while schema-two documents keep custom category identifiers and names in their owning local or hosted-world scope. Renaming must preserve the identifier used by tasks; deletion must fail while a task still references the category. This version does not add remote-server category access or synchronization.
+
+### Automated test result
+
+On 2026-12-19, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+- Task, storage, configuration, and mod-load tests passed.
+- Migration, custom-category persistence, rename stability, deletion protection, duplicate-name validation, and failed-write recovery are covered by automated tests.
+- The test run reported thirty-six passed tests, zero failures, and one expected skipped KilnTestSuite placeholder.
+
+### Local build and package result
+
+On 2026-12-19, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore
+```
+
+- The generated manifest declares version `0.2.3`, `side: both`, `clients: none`, `apiVersion: 0.2.64`, and `license: MIT`.
+- The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+- The package archive was inspected successfully after the build.
+
+### Remaining in-game verification
+
+- Create a local custom category, assign it to a task, restart the game, and verify both persist.
+- Rename a custom category and verify its existing tasks show the new name.
+- Verify that attempting to delete a category used by a task fails without deleting data; reassign or remove the task, then verify deletion succeeds.
+- In a locally hosted world, verify that world custom categories do not appear in private local tasks and survive reopening that world.
+
 ## Version 0.2.2 scope
 
 The verification target is the client-window behavior when hosted-world storage is unavailable. The UI must hide the hosted-world selector in the main menu and on a joined client, while preserving the selector and world-task behavior for a locally hosted world. This version does not add network communication or modify stored task documents.

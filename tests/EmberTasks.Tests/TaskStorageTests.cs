@@ -13,7 +13,7 @@ public sealed class TaskStorageTests
         var storage = new LocalTaskStorage(temporaryDirectory.Path);
         var task = CreateTask("Gather resin", 0);
 
-        storage.Save([task]);
+        storage.Save(Snapshot([task]));
         var result = storage.Load();
 
         Assert.Equal(TaskStorageLoadStatus.Loaded, result.Status);
@@ -37,8 +37,8 @@ public sealed class TaskStorageTests
         var firstTask = CreateTask("Gather resin", 0);
         var secondTask = CreateTask("Build shelter", 5);
 
-        storage.Save([firstTask]);
-        storage.Save([secondTask]);
+        storage.Save(Snapshot([firstTask]));
+        storage.Save(Snapshot([secondTask]));
 
         var currentResult = storage.Load();
         var backupResult = storage.LoadBackup();
@@ -71,7 +71,7 @@ public sealed class TaskStorageTests
     {
         using var temporaryDirectory = new TemporaryDirectory();
         var storage = new LocalTaskStorage(temporaryDirectory.Path);
-        const string futureDocument = "{\"schemaVersion\": 2, \"tasks\": []}";
+        const string futureDocument = "{\"schemaVersion\": 3, \"tasks\": [], \"categories\": []}";
         Directory.CreateDirectory(temporaryDirectory.Path);
         File.WriteAllText(storage.FilePath, futureDocument);
 
@@ -82,16 +82,59 @@ public sealed class TaskStorageTests
     }
 
     [Fact]
+    public void Version_one_document_migrates_legacy_categories_to_stable_identifiers()
+    {
+        using var temporaryDirectory = new TemporaryDirectory();
+        var storage = new LocalTaskStorage(temporaryDirectory.Path);
+        const string legacyDocument = """
+            {"schemaVersion":1,"tasks":[{"id":"d5d7d2d0-1aa9-4dac-a4a5-9876889d548a","title":"Gather resin","description":null,"category":2,"priority":1,"status":0,"createdAt":"2026-12-19T12:00:00+00:00","modifiedAt":"2026-12-19T12:00:00+00:00"}]}
+            """;
+        Directory.CreateDirectory(temporaryDirectory.Path);
+        File.WriteAllText(storage.FilePath, legacyDocument);
+
+        var result = storage.Load();
+
+        var task = Assert.Single(result.Tasks);
+        Assert.Equal(TaskStorageLoadStatus.Loaded, result.Status);
+        Assert.Equal(TaskCategories.Gathering, task.Category);
+        Assert.Empty(result.CustomCategories);
+
+        storage.Save(Snapshot(result.Tasks));
+        var migratedDocument = File.ReadAllText(storage.FilePath);
+        Assert.Contains("\"schemaVersion\": 2", migratedDocument, StringComparison.Ordinal);
+        Assert.Contains("\"category\": \"gathering\"", migratedDocument, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void File_storage_round_trips_custom_categories_with_their_tasks()
+    {
+        using var temporaryDirectory = new TemporaryDirectory();
+        var storage = new LocalTaskStorage(temporaryDirectory.Path);
+        var categories = new TaskCategoryCatalog();
+        var category = categories.Create("Expedition");
+        var task = EmberTask.Create("Prepare supplies", null, category.Id, TaskPriority.Normal, Timestamp(0));
+
+        storage.Save(new TaskCollectionSnapshot([task], categories.CustomSnapshot()));
+        var result = storage.Load();
+
+        var restoredCategory = Assert.Single(result.CustomCategories);
+        Assert.Equal(category.Id, restoredCategory.Id);
+        Assert.Equal("Expedition", restoredCategory.Name);
+        Assert.Equal(category.Id, Assert.Single(result.Tasks).Category);
+    }
+
+    [Fact]
     public void Coordinator_writes_changes_only_after_a_safe_load()
     {
         using var temporaryDirectory = new TemporaryDirectory();
         var storage = new LocalTaskStorage(temporaryDirectory.Path);
         var manager = new TaskManager();
-        using var coordinator = new TaskPersistenceCoordinator(manager, storage);
+        var categories = new TaskCategoryCatalog();
+        using var coordinator = new TaskPersistenceCoordinator(manager, categories, storage);
 
         var loadResult = coordinator.Load();
         var createdTask = manager.Create(
-            new TaskDraft("Gather resin", "Check the northern forest.", TaskCategory.Gathering, TaskPriority.High),
+            new TaskDraft("Gather resin", "Check the northern forest.", TaskCategories.Gathering, TaskPriority.High),
             Timestamp(0));
 
         var reloadedTasks = storage.Load().Tasks;
@@ -109,11 +152,12 @@ public sealed class TaskStorageTests
         Directory.CreateDirectory(temporaryDirectory.Path);
         File.WriteAllText(storage.FilePath, invalidDocument);
         var manager = new TaskManager();
-        using var coordinator = new TaskPersistenceCoordinator(manager, storage);
+        var categories = new TaskCategoryCatalog();
+        using var coordinator = new TaskPersistenceCoordinator(manager, categories, storage);
 
         var loadResult = coordinator.Load();
         manager.Create(
-            new TaskDraft("Gather resin", null, TaskCategory.Gathering, TaskPriority.High),
+            new TaskDraft("Gather resin", null, TaskCategories.Gathering, TaskPriority.High),
             Timestamp(0));
 
         Assert.Equal(TaskStorageLoadStatus.Invalid, loadResult.Status);
@@ -124,14 +168,28 @@ public sealed class TaskStorageTests
     public void Coordinator_restores_the_last_persisted_snapshot_when_a_write_fails()
     {
         var manager = new TaskManager();
-        using var coordinator = new TaskPersistenceCoordinator(manager, new FailingTaskStorage());
+        var categories = new TaskCategoryCatalog();
+        using var coordinator = new TaskPersistenceCoordinator(manager, categories, new FailingTaskStorage());
 
         coordinator.Load();
 
         Assert.Throws<IOException>(() => manager.Create(
-            new TaskDraft("Gather resin", null, TaskCategory.Gathering, TaskPriority.High),
+            new TaskDraft("Gather resin", null, TaskCategories.Gathering, TaskPriority.High),
             Timestamp(0)));
         Assert.Empty(manager.Snapshot());
+    }
+
+    [Fact]
+    public void Coordinator_restores_categories_when_a_category_write_fails()
+    {
+        var manager = new TaskManager();
+        var categories = new TaskCategoryCatalog();
+        using var coordinator = new TaskPersistenceCoordinator(manager, categories, new FailingTaskStorage());
+
+        coordinator.Load();
+
+        Assert.Throws<IOException>(() => categories.Create("Expedition"));
+        Assert.Empty(categories.CustomSnapshot());
     }
 
     private static EmberTask CreateTask(string title, int minutes)
@@ -139,7 +197,7 @@ public sealed class TaskStorageTests
         return EmberTask.Create(
             title,
             "Check the northern forest.",
-            TaskCategory.Gathering,
+            TaskCategories.Gathering,
             TaskPriority.High,
             Timestamp(minutes));
     }
@@ -175,9 +233,11 @@ public sealed class TaskStorageTests
             return TaskStorageLoadResult.Missing();
         }
 
-        public void Save(IReadOnlyCollection<EmberTask> tasks)
+        public void Save(TaskCollectionSnapshot snapshot)
         {
             throw new IOException("The test storage cannot write.");
         }
     }
+
+    private static TaskCollectionSnapshot Snapshot(IReadOnlyList<EmberTask> tasks) => new(tasks, []);
 }

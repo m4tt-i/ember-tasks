@@ -1,47 +1,49 @@
+using System.Text.Json;
 using EmberTasks.Core.Tasks;
 
 namespace EmberTasks.Core.Storage;
 
 /// <summary>
-/// Defines the versioned JSON-compatible envelope for one collection of tasks.
+/// Defines the versioned JSON-compatible envelope for one collection of tasks and its custom categories.
 /// </summary>
 internal sealed class TaskStorageDocument
 {
-    /// <summary>
-    /// Gets or sets the version of the document format.
-    /// </summary>
+    /// <summary>Gets or sets the version of the document format.</summary>
     public int SchemaVersion { get; set; }
 
-    /// <summary>
-    /// Gets or sets the tasks stored in this document.
-    /// </summary>
+    /// <summary>Gets or sets the tasks stored in this document.</summary>
     public List<StoredTask> Tasks { get; set; } = [];
 
-    /// <summary>
-    /// Creates the first supported storage document from a task snapshot.
-    /// </summary>
-    public static TaskStorageDocument Create(IReadOnlyCollection<EmberTask> tasks)
+    /// <summary>Gets or sets custom category definitions owned by this storage scope.</summary>
+    public List<StoredTaskCategory> Categories { get; set; } = [];
+
+    /// <summary>Creates the current storage document from a validated scope snapshot.</summary>
+    public static TaskStorageDocument Create(TaskCollectionSnapshot snapshot)
     {
-        ArgumentNullException.ThrowIfNull(tasks);
+        ArgumentNullException.ThrowIfNull(snapshot);
 
         return new TaskStorageDocument
         {
             SchemaVersion = TaskStorageSchema.CurrentVersion,
-            Tasks = tasks.Select(StoredTask.FromTask).ToList()
+            Tasks = snapshot.Tasks.Select(StoredTask.FromTask).ToList(),
+            Categories = snapshot.CustomCategories.Select(StoredTaskCategory.FromCategory).ToList()
         };
     }
 
-    /// <summary>
-    /// Validates this document and converts it back to task models.
-    /// </summary>
-    public IReadOnlyList<EmberTask> RestoreTasks()
+    /// <summary>Validates this document and converts it back to a task collection snapshot.</summary>
+    public TaskCollectionSnapshot Restore()
     {
         TaskStorageSchema.EnsureSupported(SchemaVersion);
 
-        if (Tasks is null)
+        if (Tasks is null || Categories is null)
         {
-            throw new InvalidDataException("The task storage document does not contain a task collection.");
+            throw new InvalidDataException("The task storage document does not contain its required collections.");
         }
+
+        var restoredCategories = Categories.Select(category => category?.Restore()
+            ?? throw new InvalidDataException("The task storage document contains an empty category entry.")).ToList();
+        var catalog = new TaskCategoryCatalog();
+        catalog.ReplaceCustom(restoredCategories);
 
         var restoredTasks = new List<EmberTask>(Tasks.Count);
         var identifiers = new HashSet<EmberTaskId>();
@@ -53,7 +55,12 @@ internal sealed class TaskStorageDocument
                 throw new InvalidDataException("The task storage document contains an empty task entry.");
             }
 
-            var task = storedTask.Restore();
+            var task = storedTask.Restore(SchemaVersion);
+
+            if (!catalog.Contains(task.Category))
+            {
+                throw new InvalidDataException("The task storage document references a category that does not exist in this scope.");
+            }
 
             if (!identifiers.Add(task.Id))
             {
@@ -63,52 +70,39 @@ internal sealed class TaskStorageDocument
             restoredTasks.Add(task);
         }
 
-        return restoredTasks;
+        return new TaskCollectionSnapshot(restoredTasks, catalog.CustomSnapshot());
     }
 }
 
-/// <summary>
-/// Represents one task in the storage document using JSON-compatible primitive values.
-/// </summary>
+/// <summary>Represents one task in the storage document using JSON-compatible primitive values.</summary>
 internal sealed class StoredTask
 {
-    /// <summary>Gets or sets the stable task identifier.</summary>
     public Guid Id { get; set; }
-
-    /// <summary>Gets or sets the task title.</summary>
     public string? Title { get; set; }
-
-    /// <summary>Gets or sets the optional task description.</summary>
     public string? Description { get; set; }
 
-    /// <summary>Gets or sets the task category.</summary>
-    public TaskCategory Category { get; set; }
+    /// <summary>
+    /// Gets or sets the category. Schema version 1 used a number; version 2 stores a stable identifier string.
+    /// </summary>
+    public JsonElement Category { get; set; }
 
-    /// <summary>Gets or sets the task priority.</summary>
     public TaskPriority Priority { get; set; }
-
-    /// <summary>Gets or sets the task lifecycle status.</summary>
     public EmberTaskStatus Status { get; set; }
-
-    /// <summary>Gets or sets the task creation timestamp.</summary>
     public DateTimeOffset CreatedAt { get; set; }
-
-    /// <summary>Gets or sets the task modification timestamp.</summary>
     public DateTimeOffset ModifiedAt { get; set; }
 
-    /// <summary>
-    /// Copies a validated domain task into its stored representation.
-    /// </summary>
+    /// <summary>Copies a validated domain task into its stored representation.</summary>
     public static StoredTask FromTask(EmberTask task)
     {
         ArgumentNullException.ThrowIfNull(task);
+        using var categoryDocument = JsonDocument.Parse(JsonSerializer.Serialize(task.Category.Value));
 
         return new StoredTask
         {
             Id = task.Id.Value,
             Title = task.Title,
             Description = task.Description,
-            Category = task.Category,
+            Category = categoryDocument.RootElement.Clone(),
             Priority = task.Priority,
             Status = task.Status,
             CreatedAt = task.CreatedAt,
@@ -116,11 +110,33 @@ internal sealed class StoredTask
         };
     }
 
-    /// <summary>
-    /// Restores this stored representation through the task domain validation rules.
-    /// </summary>
-    public EmberTask Restore()
+    /// <summary>Restores this stored representation through the task domain validation rules.</summary>
+    public EmberTask Restore(int schemaVersion)
     {
-        return EmberTask.Restore(Id, Title, Description, Category, Priority, Status, CreatedAt, ModifiedAt);
+        var categoryId = schemaVersion switch
+        {
+            1 when Category.ValueKind == JsonValueKind.Number && Category.TryGetInt32(out var legacyValue) => TaskCategories.FromLegacyValue(legacyValue),
+            2 when Category.ValueKind == JsonValueKind.String => TaskCategoryId.From(Category.GetString()),
+            _ => throw new InvalidDataException("The task storage document contains an invalid category value.")
+        };
+
+        return EmberTask.Restore(Id, Title, Description, categoryId, Priority, Status, CreatedAt, ModifiedAt);
     }
+}
+
+/// <summary>Represents a custom task category in the storage document.</summary>
+internal sealed class StoredTaskCategory
+{
+    public string? Id { get; set; }
+    public string? Name { get; set; }
+
+    /// <summary>Copies a custom category into its stored representation.</summary>
+    public static StoredTaskCategory FromCategory(TaskCategoryDefinition category)
+    {
+        ArgumentNullException.ThrowIfNull(category);
+        return new StoredTaskCategory { Id = category.Id.Value, Name = category.Name };
+    }
+
+    /// <summary>Restores the custom category as a non-built-in definition.</summary>
+    public TaskCategoryDefinition Restore() => new(TaskCategoryId.From(Id), TaskCategoryCatalog.NormalizeName(Name), false);
 }

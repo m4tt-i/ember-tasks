@@ -12,18 +12,21 @@ namespace EmberTasks.Core.Storage;
 internal sealed class TaskPersistenceCoordinator : IDisposable
 {
     private readonly TaskManager taskManager;
+    private readonly TaskCategoryCatalog categoryCatalog;
     private readonly ITaskStorage storage;
-    private IReadOnlyList<EmberTask> persistedTasks = [];
+    private TaskCollectionSnapshot persistedSnapshot = TaskCollectionSnapshot.Empty;
     private bool canSave;
 
     /// <summary>
     /// Initializes a coordinator for one manager and one storage scope.
     /// </summary>
-    public TaskPersistenceCoordinator(TaskManager taskManager, ITaskStorage storage)
+    public TaskPersistenceCoordinator(TaskManager taskManager, TaskCategoryCatalog categoryCatalog, ITaskStorage storage)
     {
         this.taskManager = taskManager ?? throw new ArgumentNullException(nameof(taskManager));
+        this.categoryCatalog = categoryCatalog ?? throw new ArgumentNullException(nameof(categoryCatalog));
         this.storage = storage ?? throw new ArgumentNullException(nameof(storage));
         taskManager.TaskChanged += OnTaskChanged;
+        categoryCatalog.CategoriesChanged += OnCategoriesChanged;
     }
 
     /// <summary>
@@ -38,8 +41,9 @@ internal sealed class TaskPersistenceCoordinator : IDisposable
             return result;
         }
 
+        categoryCatalog.ReplaceCustom(result.CustomCategories);
         taskManager.ReplaceAll(result.Tasks);
-        persistedTasks = taskManager.Snapshot();
+        persistedSnapshot = Snapshot();
         canSave = true;
         return result;
     }
@@ -48,6 +52,7 @@ internal sealed class TaskPersistenceCoordinator : IDisposable
     public void Dispose()
     {
         taskManager.TaskChanged -= OnTaskChanged;
+        categoryCatalog.CategoriesChanged -= OnCategoriesChanged;
     }
 
     private void OnTaskChanged(object? sender, TaskChangedEventArgs eventArgs)
@@ -57,17 +62,35 @@ internal sealed class TaskPersistenceCoordinator : IDisposable
             return;
         }
 
-        var currentTasks = taskManager.Snapshot();
+        PersistOrRestore();
+    }
+
+    private void OnCategoriesChanged(object? sender, EventArgs eventArgs)
+    {
+        if (!canSave)
+        {
+            return;
+        }
+
+        PersistOrRestore();
+    }
+
+    private void PersistOrRestore()
+    {
+        var currentSnapshot = Snapshot();
 
         try
         {
-            storage.Save(currentTasks);
-            persistedTasks = currentTasks;
+            storage.Save(currentSnapshot);
+            persistedSnapshot = currentSnapshot;
         }
         catch
         {
-            taskManager.ReplaceAll(persistedTasks);
+            categoryCatalog.ReplaceCustom(persistedSnapshot.CustomCategories);
+            taskManager.ReplaceAll(persistedSnapshot.Tasks);
             throw;
         }
     }
+
+    private TaskCollectionSnapshot Snapshot() => new(taskManager.Snapshot(), categoryCatalog.CustomSnapshot());
 }

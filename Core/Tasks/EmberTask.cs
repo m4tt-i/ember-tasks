@@ -13,7 +13,7 @@ internal sealed class EmberTask
         EmberTaskId id,
         string title,
         string? description,
-        TaskCategory category,
+        TaskCategoryId category,
         TaskPriority priority,
         EmberTaskStatus status,
         DateTimeOffset createdAt,
@@ -47,7 +47,7 @@ internal sealed class EmberTask
     /// <summary>
     /// Gets the gameplay category of this task.
     /// </summary>
-    public TaskCategory Category { get; }
+    public TaskCategoryId Category { get; }
 
     /// <summary>
     /// Gets the relative importance of this task.
@@ -75,7 +75,7 @@ internal sealed class EmberTask
     public static EmberTask Create(
         string title,
         string? description,
-        TaskCategory category,
+        TaskCategoryId category,
         TaskPriority priority,
         DateTimeOffset createdAt)
     {
@@ -85,7 +85,7 @@ internal sealed class EmberTask
             id: EmberTaskId.CreateNew(),
             title: TaskModelValidation.NormalizeTitle(title),
             description: TaskModelValidation.NormalizeDescription(description),
-            category: TaskModelValidation.ValidateEnum(category, nameof(category)),
+            category: TaskModelValidation.ValidateCategoryId(category, nameof(category)),
             priority: TaskModelValidation.ValidateEnum(priority, nameof(priority)),
             status: EmberTaskStatus.Open,
             createdAt: normalizedCreatedAt,
@@ -102,7 +102,7 @@ internal sealed class EmberTask
         Guid id,
         string? title,
         string? description,
-        TaskCategory category,
+        TaskCategoryId category,
         TaskPriority priority,
         EmberTaskStatus status,
         DateTimeOffset createdAt,
@@ -122,7 +122,7 @@ internal sealed class EmberTask
             EmberTaskId.From(id),
             TaskModelValidation.NormalizeTitle(title),
             TaskModelValidation.NormalizeDescription(description),
-            TaskModelValidation.ValidateEnum(category, nameof(category)),
+            TaskModelValidation.ValidateCategoryId(category, nameof(category)),
             TaskModelValidation.ValidateEnum(priority, nameof(priority)),
             TaskModelValidation.ValidateEnum(status, nameof(status)),
             normalizedCreatedAt,
@@ -138,7 +138,7 @@ internal sealed class EmberTask
 
         var title = TaskModelValidation.NormalizeTitle(draft.Title);
         var description = TaskModelValidation.NormalizeDescription(draft.Description);
-        var category = TaskModelValidation.ValidateEnum(draft.Category, nameof(draft.Category));
+        var category = TaskModelValidation.ValidateCategoryId(draft.Category, nameof(draft.Category));
         var priority = TaskModelValidation.ValidateEnum(draft.Priority, nameof(draft.Priority));
 
         if (Title == title && Description == description && Category == category && Priority == priority)

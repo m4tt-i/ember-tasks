@@ -14,6 +14,7 @@ internal sealed class WorldTaskService : IDisposable
 {
     private volatile WorldTaskView view = WorldTaskView.Unavailable;
     private TaskManager? taskManager;
+    private TaskCategoryCatalog? categoryCatalog;
     private TaskPersistenceCoordinator? persistence;
 
     /// <summary>
@@ -29,7 +30,8 @@ internal sealed class WorldTaskService : IDisposable
         Deactivate();
 
         var manager = new TaskManager();
-        var coordinator = new TaskPersistenceCoordinator(manager, new WorldTaskStorage());
+        var catalog = new TaskCategoryCatalog();
+        var coordinator = new TaskPersistenceCoordinator(manager, catalog, new WorldTaskStorage());
         var loadResult = coordinator.Load();
 
         if (!loadResult.CanRestore)
@@ -39,8 +41,9 @@ internal sealed class WorldTaskService : IDisposable
         }
 
         taskManager = manager;
+        categoryCatalog = catalog;
         persistence = coordinator;
-        view = new WorldTaskView(true, manager.Query(), false);
+        view = new WorldTaskView(true, manager.Query(), catalog.Snapshot(), false);
     }
 
     /// <summary>
@@ -51,6 +54,7 @@ internal sealed class WorldTaskService : IDisposable
         persistence?.Dispose();
         persistence = null;
         taskManager = null;
+        categoryCatalog = null;
         view = WorldTaskView.Unavailable;
     }
 
@@ -66,7 +70,7 @@ internal sealed class WorldTaskService : IDisposable
             return;
         }
 
-        view = new WorldTaskView(true, taskManager.Query(query), false);
+        view = new WorldTaskView(true, taskManager.Query(query), categoryCatalog!.Snapshot(), false);
     }
 
     /// <summary>
@@ -74,6 +78,16 @@ internal sealed class WorldTaskService : IDisposable
     /// </summary>
     /// <returns><see langword="true"/> when the operation and persistence succeeded.</returns>
     public bool TryApply(Action<TaskManager> operation, TaskQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(operation);
+        return TryApply((manager, _) => operation(manager), query);
+    }
+
+    /// <summary>
+    /// Applies one task or category operation and then publishes the matching task and category view.
+    /// </summary>
+    /// <returns><see langword="true"/> when the operation and persistence succeeded.</returns>
+    public bool TryApply(Action<TaskManager, TaskCategoryCatalog> operation, TaskQuery query)
     {
         ArgumentNullException.ThrowIfNull(operation);
         ArgumentNullException.ThrowIfNull(query);
@@ -86,14 +100,14 @@ internal sealed class WorldTaskService : IDisposable
 
         try
         {
-            operation(taskManager);
-            view = new WorldTaskView(true, taskManager.Query(query), false);
+            operation(taskManager, categoryCatalog!);
+            view = new WorldTaskView(true, taskManager.Query(query), categoryCatalog!.Snapshot(), false);
             return true;
         }
         catch (Exception)
         {
             // The persistence coordinator restores its last saved snapshot before rethrowing a write failure.
-            view = new WorldTaskView(true, taskManager.Query(query), true);
+            view = new WorldTaskView(true, taskManager.Query(query), categoryCatalog!.Snapshot(), true);
             return false;
         }
     }
@@ -108,10 +122,14 @@ internal sealed class WorldTaskService : IDisposable
 /// <summary>
 /// Contains the immutable world-task state visible to the client window.
 /// </summary>
-internal sealed record WorldTaskView(bool IsAvailable, IReadOnlyList<EmberTask> Tasks, bool LastActionFailed)
+internal sealed record WorldTaskView(
+    bool IsAvailable,
+    IReadOnlyList<EmberTask> Tasks,
+    IReadOnlyList<TaskCategoryDefinition> Categories,
+    bool LastActionFailed)
 {
     /// <summary>
     /// Gets the state used while no hosted world is available to the client.
     /// </summary>
-    public static WorldTaskView Unavailable { get; } = new(false, [], false);
+    public static WorldTaskView Unavailable { get; } = new(false, [], [], false);
 }

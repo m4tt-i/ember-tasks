@@ -32,7 +32,7 @@ internal sealed class WorldTaskStorage : ITaskStorage
         try
         {
             var document = WorldData.Get<TaskStorageDocument>(StorageKey);
-            return TaskStorageLoadResult.Loaded(document.RestoreTasks());
+            return TaskStorageLoadResult.Loaded(document.Restore());
         }
         catch (Exception exception) when (exception is InvalidDataException or ArgumentException)
         {
@@ -42,9 +42,9 @@ internal sealed class WorldTaskStorage : ITaskStorage
     }
 
     /// <inheritdoc />
-    public void Save(IReadOnlyCollection<EmberTask> tasks)
+    public void Save(TaskCollectionSnapshot snapshot)
     {
-        ArgumentNullException.ThrowIfNull(tasks);
+        ArgumentNullException.ThrowIfNull(snapshot);
 
         if (!Capabilities.Is("kiln.saves") || !Saves.Available || !Saves.WorldDataReady)
         {
@@ -52,6 +52,6 @@ internal sealed class WorldTaskStorage : ITaskStorage
                 "World task storage is unavailable until Kiln has loaded the current world's persistent data.");
         }
 
-        WorldData.Set(StorageKey, TaskStorageDocument.Create(tasks));
+        WorldData.Set(StorageKey, TaskStorageDocument.Create(snapshot));
     }
 }

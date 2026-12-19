@@ -18,5 +18,5 @@ internal interface ITaskStorage
     /// <summary>
     /// Replaces the current storage document with a validated snapshot.
     /// </summary>
-    void Save(IReadOnlyCollection<EmberTask> tasks);
+    void Save(TaskCollectionSnapshot snapshot);
 }

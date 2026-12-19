@@ -13,14 +13,14 @@ public sealed class TaskModelTests
         var task = EmberTask.Create(
             title: "  Prepare building materials  ",
             description: "  Gather wood and stone before the build.  ",
-            category: TaskCategory.Building,
+            category: TaskCategories.Building,
             priority: TaskPriority.High,
             createdAt: createdAt);
 
         Assert.NotEqual(Guid.Empty, task.Id.Value);
         Assert.Equal("Prepare building materials", task.Title);
         Assert.Equal("Gather wood and stone before the build.", task.Description);
-        Assert.Equal(TaskCategory.Building, task.Category);
+        Assert.Equal(TaskCategories.Building, task.Category);
         Assert.Equal(TaskPriority.High, task.Priority);
         Assert.Equal(EmberTaskStatus.Open, task.Status);
         Assert.Equal(createdAt.ToUniversalTime(), task.CreatedAt);
@@ -33,7 +33,7 @@ public sealed class TaskModelTests
         var task = EmberTask.Create(
             title: "Check the altar",
             description: " \t ",
-            category: TaskCategory.Exploration,
+            category: TaskCategories.Exploration,
             priority: TaskPriority.Normal,
             createdAt: DateTimeOffset.UtcNow);
 
@@ -46,7 +46,7 @@ public sealed class TaskModelTests
         Assert.Throws<ArgumentNullException>(() => EmberTask.Create(
             title: null!,
             description: null,
-            category: TaskCategory.Other,
+            category: TaskCategories.Other,
             priority: TaskPriority.Normal,
             createdAt: DateTimeOffset.UtcNow));
     }
@@ -59,7 +59,7 @@ public sealed class TaskModelTests
         Assert.Throws<ArgumentException>(() => EmberTask.Create(
             title: title,
             description: null,
-            category: TaskCategory.Other,
+            category: TaskCategories.Other,
             priority: TaskPriority.Normal,
             createdAt: DateTimeOffset.UtcNow));
     }
@@ -72,7 +72,7 @@ public sealed class TaskModelTests
         Assert.Throws<ArgumentOutOfRangeException>(() => EmberTask.Create(
             title: title,
             description: null,
-            category: TaskCategory.Other,
+            category: TaskCategories.Other,
             priority: TaskPriority.Normal,
             createdAt: DateTimeOffset.UtcNow));
     }
@@ -85,25 +85,25 @@ public sealed class TaskModelTests
         Assert.Throws<ArgumentOutOfRangeException>(() => EmberTask.Create(
             title: "Review supplies",
             description: description,
-            category: TaskCategory.Logistics,
+            category: TaskCategories.Logistics,
             priority: TaskPriority.Low,
             createdAt: DateTimeOffset.UtcNow));
     }
 
     [Fact]
-    public void Create_rejects_unsupported_enum_values()
+    public void Create_rejects_an_uninitialized_category_identifier()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => EmberTask.Create(
+        Assert.Throws<ArgumentException>(() => EmberTask.Create(
             title: "Review supplies",
             description: null,
-            category: (TaskCategory)999,
+            category: default,
             priority: TaskPriority.Normal,
             createdAt: DateTimeOffset.UtcNow));
 
         Assert.Throws<ArgumentOutOfRangeException>(() => EmberTask.Create(
             title: "Review supplies",
             description: null,
-            category: TaskCategory.Logistics,
+            category: TaskCategories.Logistics,
             priority: (TaskPriority)999,
             createdAt: DateTimeOffset.UtcNow));
     }

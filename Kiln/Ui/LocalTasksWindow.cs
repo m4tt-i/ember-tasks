@@ -15,7 +15,6 @@ namespace EmberTasks.Kiln.Ui;
 /// </remarks>
 internal sealed class LocalTasksWindow : IDisposable
 {
-    private static readonly TaskCategory[] Categories = Enum.GetValues<TaskCategory>();
     private static readonly TaskPriority[] Priorities = Enum.GetValues<TaskPriority>();
     private static readonly EmberTaskStatus[] Statuses = Enum.GetValues<EmberTaskStatus>();
     private static readonly TaskSortField[] SortFields = Enum.GetValues<TaskSortField>();
@@ -23,6 +22,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private readonly Func<string, string> text;
     private readonly TaskManager taskManager = new();
+    private readonly TaskCategoryCatalog categoryCatalog = new();
     private readonly TaskPersistenceCoordinator persistence;
     private readonly WorldTaskService worldTasks;
     private readonly Action<Action> postToServer;
@@ -34,6 +34,7 @@ internal sealed class LocalTasksWindow : IDisposable
     private EmberTaskId? selectedTaskId;
     private string title = string.Empty;
     private string description = string.Empty;
+    private string categoryName = string.Empty;
     private int categoryIndex;
     private int priorityIndex;
     private string searchText = string.Empty;
@@ -59,7 +60,7 @@ internal sealed class LocalTasksWindow : IDisposable
         this.worldTasks = worldTasks ?? throw new ArgumentNullException(nameof(worldTasks));
         this.postToServer = postToServer ?? throw new ArgumentNullException(nameof(postToServer));
 
-        persistence = new TaskPersistenceCoordinator(taskManager, new LocalTaskStorage(dataDirectory));
+        persistence = new TaskPersistenceCoordinator(taskManager, categoryCatalog, new LocalTaskStorage(dataDirectory));
         loadResult = persistence.Load();
 
         // The Player style intentionally uses Kiln's modern in-game look rather than the legacy classic window scale.
@@ -117,6 +118,7 @@ internal sealed class LocalTasksWindow : IDisposable
         }
 
         EnsureAvailableScope();
+        EnsureCategorySelection();
         DrawScopeSelector(ui);
         DrawFilters(ui);
         ui.Separator();
@@ -247,6 +249,7 @@ internal sealed class LocalTasksWindow : IDisposable
         ui.InputMultiline("##description", ref description, TaskModelValidation.MaximumDescriptionLength * 4, height: 110 * ui.Scale);
         ui.Text(Text("editor.category"));
         ui.Combo("##category", ref categoryIndex, CategoryLabels());
+        DrawCategoryManagement(ui);
         ui.Text(Text("editor.priority"));
         ui.Combo("##priority", ref priorityIndex, PriorityLabels());
         ui.Spacing();
@@ -303,6 +306,42 @@ internal sealed class LocalTasksWindow : IDisposable
         {
             ui.Spacing();
             ui.TextWrapped(Text("error.operationFailed"));
+        }
+    }
+
+    private void DrawCategoryManagement(UiDraw ui)
+    {
+        var categories = ActiveCategories;
+        var selectedCategory = categories[categoryIndex];
+
+        ui.Text(Text("categoryManagement.label"));
+        ui.InputText("##category-name", ref categoryName, 48);
+
+        if (ui.Button(Text("button.addCategory")))
+        {
+            QueueCategoryAction((_, catalog) => catalog.Create(categoryName));
+        }
+
+        if (selectedCategory.IsBuiltIn)
+        {
+            return;
+        }
+
+        ui.SameLine();
+        if (ui.Button(Text("button.renameCategory")))
+        {
+            QueueCategoryAction((_, catalog) => catalog.Rename(selectedCategory.Id, categoryName));
+        }
+
+        ui.SameLine();
+        if (ui.Button(Text("button.deleteCategory")))
+        {
+            if (categoryFilterIndex > 0 && ActiveCategories[categoryFilterIndex - 1].Id == selectedCategory.Id)
+            {
+                categoryFilterIndex = 0;
+            }
+
+            QueueCategoryAction((manager, catalog) => catalog.Delete(selectedCategory.Id, manager.Snapshot()));
         }
     }
 
@@ -365,6 +404,19 @@ internal sealed class LocalTasksWindow : IDisposable
         Client.Post(() => RunLocalTaskAction(() => operation(taskManager), query));
     }
 
+    private void QueueCategoryAction(Action<TaskManager, TaskCategoryCatalog> operation)
+    {
+        var query = CreateQuery();
+
+        if (IsWorldScope)
+        {
+            postToServer(() => worldTasks.TryApply(operation, query));
+            return;
+        }
+
+        Client.Post(() => RunLocalCategoryAction(operation, query));
+    }
+
     private void RunLocalTaskAction(Action action, TaskQuery query)
     {
         var previousTasks = taskManager.Snapshot();
@@ -378,6 +430,27 @@ internal sealed class LocalTasksWindow : IDisposable
         catch (Exception)
         {
             taskManager.ReplaceAll(previousTasks);
+            actionError = Text("error.operationFailed");
+        }
+    }
+
+    private void RunLocalCategoryAction(Action<TaskManager, TaskCategoryCatalog> action, TaskQuery query)
+    {
+        var previousTasks = taskManager.Snapshot();
+        var previousCategories = categoryCatalog.CustomSnapshot();
+
+        try
+        {
+            action(taskManager, categoryCatalog);
+            actionError = null;
+            categoryName = string.Empty;
+            EnsureCategorySelection();
+            RefreshDisplayedTasks(query);
+        }
+        catch (Exception)
+        {
+            taskManager.ReplaceAll(previousTasks);
+            categoryCatalog.ReplaceCustom(previousCategories);
             actionError = Text("error.operationFailed");
         }
     }
@@ -404,7 +477,7 @@ internal sealed class LocalTasksWindow : IDisposable
         selectedTaskId = task.Id;
         title = task.Title;
         description = task.Description ?? string.Empty;
-        categoryIndex = Array.IndexOf(Categories, task.Category);
+        categoryIndex = ActiveCategories.ToList().FindIndex(category => category.Id == task.Category);
         priorityIndex = Array.IndexOf(Priorities, task.Priority);
         actionError = null;
     }
@@ -415,20 +488,21 @@ internal sealed class LocalTasksWindow : IDisposable
         title = string.Empty;
         description = string.Empty;
         categoryIndex = 0;
+        categoryName = string.Empty;
         priorityIndex = 0;
         actionError = null;
     }
 
     private TaskDraft CreateDraft()
     {
-        return new TaskDraft(title, description, Categories[categoryIndex], Priorities[priorityIndex]);
+        return new TaskDraft(title, description, ActiveCategories[categoryIndex].Id, Priorities[priorityIndex]);
     }
 
     private TaskQuery CreateQuery()
     {
         return new TaskQuery(
             SearchText: searchText,
-            Category: categoryFilterIndex == 0 ? null : Categories[categoryFilterIndex - 1],
+            Category: categoryFilterIndex == 0 ? null : ActiveCategories[categoryFilterIndex - 1].Id,
             Priority: priorityFilterIndex == 0 ? null : Priorities[priorityFilterIndex - 1],
             Status: statusFilterIndex == 0 ? null : Statuses[statusFilterIndex - 1],
             SortField: SortFields[sortFieldIndex],
@@ -437,11 +511,14 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private IReadOnlyList<EmberTask> ActiveTasks => IsWorldScope ? worldTasks.View.Tasks : displayedTasks;
 
+    private IReadOnlyList<TaskCategoryDefinition> ActiveCategories =>
+        IsWorldScope ? worldTasks.View.Categories : categoryCatalog.Snapshot();
+
     private bool IsWorldScope => scopeIndex == 1 && worldTasks.View.IsAvailable;
 
     private string[] ScopeLabels() => [Text("scope.local"), Text("scope.world")];
 
-    private string[] CategoryLabels() => Categories.Select(CategoryText).ToArray();
+    private string[] CategoryLabels() => ActiveCategories.Select(CategoryText).ToArray();
 
     private string[] PriorityLabels() => Priorities.Select(PriorityText).ToArray();
 
@@ -455,11 +532,23 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private string[] SortDirectionLabels() => SortDirections.Select(direction => Text($"sort.{direction.ToString().ToLowerInvariant()}")).ToArray();
 
-    private string CategoryText(TaskCategory category) => Text($"category.{category.ToString().ToLowerInvariant()}");
+    private string CategoryText(TaskCategoryDefinition category) => category.IsBuiltIn
+        ? Text($"category.{category.Id.Value}")
+        : category.Name;
+
+    private string CategoryText(TaskCategoryId categoryId) => CategoryText(ActiveCategories.FirstOrDefault(category => category.Id == categoryId)
+        ?? new TaskCategoryDefinition(categoryId, categoryId.Value, false));
 
     private string PriorityText(TaskPriority priority) => Text($"priority.{priority.ToString().ToLowerInvariant()}");
 
     private string StatusText(EmberTaskStatus status) => Text($"status.{status.ToString().ToLowerInvariant()}");
 
     private string Text(string key) => text(key);
+
+    private void EnsureCategorySelection()
+    {
+        var categories = ActiveCategories;
+        categoryIndex = Math.Clamp(categoryIndex, 0, categories.Count - 1);
+        categoryFilterIndex = Math.Clamp(categoryFilterIndex, 0, categories.Count);
+    }
 }

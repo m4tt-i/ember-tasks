@@ -57,13 +57,13 @@ internal sealed class JsonFileTaskStorage : ITaskStorage
     }
 
     /// <inheritdoc />
-    public void Save(IReadOnlyCollection<EmberTask> tasks)
+    public void Save(TaskCollectionSnapshot snapshot)
     {
-        ArgumentNullException.ThrowIfNull(tasks);
+        ArgumentNullException.ThrowIfNull(snapshot);
 
         var directoryPath = Path.GetDirectoryName(FilePath)
             ?? throw new InvalidOperationException("The task storage path does not have a directory.");
-        var document = TaskStorageDocument.Create(tasks);
+        var document = TaskStorageDocument.Create(snapshot);
         var serializedDocument = JsonSerializer.Serialize(document, SerializerOptions);
 
         Directory.CreateDirectory(directoryPath);
@@ -105,7 +105,7 @@ internal sealed class JsonFileTaskStorage : ITaskStorage
                 return TaskStorageLoadResult.Invalid("The task storage document is empty.");
             }
 
-            return TaskStorageLoadResult.Loaded(document.RestoreTasks());
+            return TaskStorageLoadResult.Loaded(document.Restore());
         }
         catch (Exception exception) when (exception is JsonException
                                          or InvalidDataException

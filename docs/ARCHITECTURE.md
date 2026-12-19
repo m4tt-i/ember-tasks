@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.2.2 contains a client task window with private local tasks and a hosted-world scope that is shown only while available, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not open network channels or synchronize local task data with a remote server.
+Version 0.2.3 contains a client task window with private local tasks and a hosted-world scope that is shown only while available, scope-owned custom categories, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not open network channels or synchronize local task data with a remote server.
 
 The generated manifest declares `side: both`, `clients: none`, Kiln API version `0.2.64`, and the SPDX license expression `MIT`. This preserves the universal deployment direction while allowing players without Ember Tasks to join a server that runs the mod.
 
@@ -25,13 +25,13 @@ Future application logic belongs in `Core` unless it must directly access a Kiln
 
 ## Storage boundaries and responsibilities
 
-`TaskManager` remains an in-memory application service with no owner or scope. `TaskPersistenceCoordinator` connects exactly one manager to exactly one storage adapter; it never chooses a scope or transfers data between adapters. If a write fails, it restores the manager to the last successfully persisted snapshot before rethrowing the failure.
+`TaskManager` remains an in-memory application service with no owner or scope. `TaskCategoryCatalog` owns the custom categories for one scope and always exposes the permanent built-in categories. A task stores a stable `TaskCategoryId`; category names are separate metadata so renaming cannot change task references. `TaskPersistenceCoordinator` connects exactly one manager and one category catalog to exactly one storage adapter; it never chooses a scope or transfers data between adapters. If a write fails, it restores both tasks and categories to the last successfully persisted snapshot before rethrowing the failure.
 
 `LocalTaskStorage` accepts a caller-provided local data directory and writes `local-tasks.json` there. Before replacing an existing document, it copies that document to the fixed `local-tasks.json.backup` path. No accumulating backup history is created. A malformed document or an unsupported schema returns an invalid load result and remains unchanged; the coordinator will not enable later writes for that result.
 
-`WorldTaskStorage` keeps world-owned data under a single private `WorldData` key. It has no local fallback: if `kiln.saves` is unavailable or Kiln has not finished loading world data, it reports that state instead of mixing world and local task data. Kiln owns the durable world sidecar and its consistent world backups. `WorldTaskService` activates this storage only from `WorldLoadedEvent` on the server tick, then publishes immutable snapshots for the client UI. The integration has not yet been verified in a real hosted world.
+`WorldTaskStorage` keeps world-owned tasks and world-owned custom categories under a single private `WorldData` key. It has no local fallback: if `kiln.saves` is unavailable or Kiln has not finished loading world data, it reports that state instead of mixing world and local task data. Kiln owns the durable world sidecar and its consistent world backups. `WorldTaskService` activates this storage only from `WorldLoadedEvent` on the server tick, then publishes immutable snapshots for the client UI. The integration has not yet been verified with custom categories in a real hosted world.
 
-`LocalTasksWindow` is initialized only when the current process has a Kiln client UI. It owns one `TaskManager` connected to `LocalTaskStorage(Context.DataDirectory)`. Rendering reads immutable task snapshots; local button actions are posted to the client main thread, while host-world actions are posted to the server tick through `Context.Scheduler`. The hosted-world selector is rendered only when `WorldTaskService` has a safely loaded world view. The default `Alt+Q` binding is registered through Kiln and can be remapped, reset, or removed through Kiln's key-binding UI. The window remembers its placement through Kiln.
+`LocalTasksWindow` is initialized only when the current process has a Kiln client UI. It owns one `TaskManager` and one `TaskCategoryCatalog` connected to `LocalTaskStorage(Context.DataDirectory)`. Rendering reads immutable snapshots; local button actions are posted to the client main thread, while host-world actions are posted to the server tick through `Context.Scheduler`. The category editor can create and rename custom categories, but cannot alter built-in categories or delete a category still referenced by a task. The hosted-world selector is rendered only when `WorldTaskService` has a safely loaded world view. The default `Alt+Q` binding is registered through Kiln and can be remapped, reset, or removed through Kiln's key-binding UI. The window remembers its placement through Kiln.
 
 A dedicated server does not initialize the task window. A local host can select the hosted-world scope after the world has loaded. A joined client, including one connected to a dedicated server, sees only private local tasks because the unavailable hosted-world scope is hidden. No local task is sent to a host or dedicated server. Personal server tasks, player ownership, permissions, and synchronization remain later work.
 
@@ -45,7 +45,7 @@ This policy depends on the future compatible-server discovery and capability pro
 
 ## Schema and migration policy
 
-The first durable document has schema version `1`. Every stored task is restored through the same identifier, text, enum, and timestamp validation used for new tasks. An unknown schema is preserved and rejected rather than guessed or overwritten. Future releases must add an explicit migration from each supported earlier schema before accepting it; version 0.1.2 has no prior Ember Tasks storage format to migrate.
+The current durable document has schema version `2`. Version `1` stored the original category enum number; version `2` stores each task's stable category identifier plus custom category definitions. The migration maps every version-one numeric value explicitly to its original permanent built-in identifier. Every stored task and custom category is validated before storage is enabled. A task that references a missing category, a duplicate custom category, an attempt to redefine a built-in category, or an unknown schema is preserved and rejected rather than guessed or overwritten. Future releases must add an explicit migration from each supported earlier schema before accepting it.
 
 ## Configuration convention
 
@@ -53,7 +53,7 @@ The first durable document has schema version `1`. Every stored task is restored
 
 ## Localization convention
 
-`locales/en.json` is the required English source of truth. New visible text must use stable, descriptive keys there before optional translation files are added. Kiln resolves a player's language and falls back to English when a locale or key is missing. Version 0.2.2 uses these keys for every visible task-window label, available scope choice, and action.
+`locales/en.json` is the required English source of truth. New visible text must use stable, descriptive keys there before optional translation files are added. Kiln resolves a player's language and falls back to English when a locale or key is missing. Version 0.2.3 uses these keys for visible task-window labels, built-in category names, scope choice, category controls, and actions. Custom category names are player-created data and are not localization keys.
 
 ## Logging convention
 

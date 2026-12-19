@@ -2,6 +2,22 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.2.3 - Unreleased
+
+### Added
+
+- Scope-owned custom task categories that can be created and renamed in the client window.
+- Stable category identifiers, so renaming a custom category never changes existing task references.
+- Custom category persistence in both private local storage and hosted-world storage.
+- Automatic schema-one migration from the original numeric built-in category values to stable identifiers.
+- Validation that prevents duplicate names, invalid stored categories, built-in category edits, and deletion while tasks still reference a custom category.
+- Automated tests for migration, category persistence, rename stability, deletion protection, and failed category writes.
+
+### Not included
+
+- In-game verification of custom category controls.
+- Remote-server categories, task assignment, ownership, permissions, synchronization, import, or export.
+
 ## 0.2.2 - Unreleased
 
 ### Changed

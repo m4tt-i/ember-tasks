@@ -16,6 +16,19 @@ internal static class TaskModelValidation
     public const int MaximumDescriptionLength = 4_000;
 
     /// <summary>
+    /// Verifies that a category identifier is initialized and has a valid persisted representation.
+    /// </summary>
+    public static TaskCategoryId ValidateCategoryId(TaskCategoryId categoryId, string parameterName)
+    {
+        if (string.IsNullOrEmpty(categoryId.Value))
+        {
+            throw new ArgumentException("A task category identifier is required.", parameterName);
+        }
+
+        return TaskCategoryId.From(categoryId.Value);
+    }
+
+    /// <summary>
     /// Validates and normalizes a task title.
     /// </summary>
     public static string NormalizeTitle(string? title)

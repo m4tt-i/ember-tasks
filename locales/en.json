@@ -47,6 +47,9 @@
     "category": "Category",
     "priority": "Priority"
   },
+  "categoryManagement": {
+    "label": "Category name"
+  },
   "button": {
     "create": "Create task",
     "save": "Save changes",
@@ -54,6 +57,9 @@
     "reopen": "Reopen",
     "delete": "Delete",
     "new": "New task",
+    "addCategory": "Add category",
+    "renameCategory": "Rename category",
+    "deleteCategory": "Delete category",
     "close": "Close"
   },
   "error": {
