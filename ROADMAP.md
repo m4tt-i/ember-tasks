@@ -127,7 +127,7 @@ The owner verified the local-task window and key-binding remapping in a real cli
 | Implement world-specific task scopes | Complete in implementation; the host's world tasks use Kiln `WorldData` after `WorldLoadedEvent` |
 | Prevent unauthorized transmission of local data | Complete; this version defines no Ember Tasks network channel and local storage is never read by world storage |
 
-The owner verified world-task persistence, separate world collections, and the fallback to private local tasks after leaving a hosted world. Joined clients and dedicated-server users can see but cannot select the world scope; server-side access and synchronization remain intentionally deferred.
+The owner verified world-task persistence, separate world collections, and the fallback to private local tasks after leaving a hosted world. Joined clients and dedicated-server users can see but cannot select the world scope; server-side access and synchronization remain intentionally deferred. The agreed future remote-server display policy is documented in `docs/ARCHITECTURE.md`.
 
 ## Version 0.0.3 - Architectural Foundation
 

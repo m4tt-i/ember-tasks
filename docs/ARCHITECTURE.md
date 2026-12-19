@@ -35,6 +35,14 @@ Future application logic belongs in `Core` unless it must directly access a Kiln
 
 A dedicated server does not initialize the task window. A local host can select the hosted-world scope after the world has loaded. A joined client, including one connected to a dedicated server, can use only private local tasks. No local task is sent to a host or dedicated server. Personal server tasks, player ownership, permissions, and synchronization remain later work.
 
+## Deferred remote-server display policy
+
+When a remote Ember Tasks server later advertises that server tasks are available, the connected client's primary task window will hide private local tasks and show only tasks owned by that server. This keeps an active server session focused on its personal and shared server tasks.
+
+The policy does not delete, move, merge, or transmit local tasks. They remain in client-local storage and become visible again when the player leaves the compatible server, connects to a server without Ember Tasks task capability, or plays offline. A locally hosted or single-player world continues to expose local and hosted-world scopes.
+
+This policy depends on the future compatible-server discovery and capability protocol. It must not be inferred merely from a generic Kiln connection or implemented before server-owned task storage and permission validation exist.
+
 ## Schema and migration policy
 
 The first durable document has schema version `1`. Every stored task is restored through the same identifier, text, enum, and timestamp validation used for new tasks. An unknown schema is preserved and rejected rather than guessed or overwritten. Future releases must add an explicit migration from each supported earlier schema before accepting it; version 0.1.2 has no prior Ember Tasks storage format to migrate.
