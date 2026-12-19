@@ -28,9 +28,12 @@ dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
 - The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
 - Package integrity verification passed for the `.kiln` archive.
 
-### Pending in-game verification
+### In-game verification
 
-- In the main menu and on a connected dedicated-server client, open the window and verify that no task-scope selector is visible.
+The project owner connected a client with Ember Tasks 0.2.2 to a dedicated server started with `KILN_DISABLE=1`, so the server ran without Kiln or Ember Tasks. Local tasks remained usable.
+
+### Remaining in-game verification
+
 - In a locally hosted world, open the window and verify that `Local tasks` and `World tasks` remain selectable.
 - Leave that hosted world and verify that the selector disappears without changing private local tasks.
 
