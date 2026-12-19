@@ -169,7 +169,7 @@ Custom categories are never transferred between scopes. Private categories stay 
 | Verify persistence across server restarts | Pending; automated PlayerData persistence is covered, but a real dedicated-server restart remains required |
 | Investigate migration from the legacy 0.3.0 release | Complete; the legacy task book uses incompatible numeric identifiers and unversioned fields, so this release does not import it automatically |
 
-Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.5, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
+Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.6, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
 
 ## Version 0.3.1 - Chat Commands
 
@@ -212,6 +212,42 @@ Task GUIDs remain the internal stable identifiers and are never accepted or disp
 | Move task creation and editing into a separate window | Complete in implementation; the task's selected scope determines its storage route |
 | Close task windows with Escape | Complete in implementation through Kiln's captured `UiKey.Escape` input |
 | Verify interactive behavior in a real client | Pending; automated tests cover composition but do not simulate interactive overlay input |
+
+## Version 0.3.4 - Client Window Refinement
+
+| Item | Status |
+| --- | --- |
+| Make filter controls collapsible | Complete in implementation; filters use Kiln's native collapsing header and begin closed |
+| Make task sections independently collapsible | Complete in implementation; personal and hosted-world sections have separate native disclosure headers |
+| Use compact task creation controls | Complete in implementation; each section header has a small `+` button that opens the matching task editor |
+| Remove section task counts | Complete in implementation; section headers do not display task counts |
+| Verify interactive behavior in a real client | Pending; Kiln TestKit does not render or click the client overlay |
+
+The refinement affects presentation only. Filters, task storage, and the existing client/server thread routing are unchanged.
+
+## Version 0.3.5 - Server Windows
+
+| Item | Status |
+| --- | --- |
+| Implement Kiln ServerUi windows | Planned |
+| Display personal server-side tasks | Planned |
+| Display shared tasks | Planned |
+| Implement task management through server windows | Planned |
+| Ensure chat commands and server windows use the same application logic | Planned |
+| Implement permission-dependent interface elements | Planned |
+| Verify compatibility with players using Kiln without Ember Tasks | Planned |
+
+## Version 0.3.6 - Permission Management
+
+| Item | Status |
+| --- | --- |
+| Integrate Kiln's permission system for chat commands | Complete in version 0.3.1 |
+| Define personal-task, shared-view, and shared-management permissions | Complete in version 0.3.1 |
+| Implement authenticated personal-task ownership validation | Complete in version 0.3.1 |
+| Implement administrator privileges for shared-task changes | Complete in version 0.3.1 |
+| Validate permissions for every chat operation | Complete in version 0.3.1 |
+| Test unauthorized shared-task access in Kiln TestKit | Complete in version 0.3.1 |
+| Design configuration or UI for server operators to manage Ember Tasks-specific permissions | Planned |
 
 Remote-server task sections are intentionally absent. They depend on the later compatible-server discovery and synchronization protocol.
 

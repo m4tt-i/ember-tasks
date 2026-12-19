@@ -2,6 +2,15 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.3.4 - Unreleased
+
+### Changed
+
+- Made the filter controls collapsible, closed by default, so task lists receive the window's primary vertical space.
+- Made personal and hosted-world task sections independently collapsible with native Kiln disclosure arrows.
+- Replaced prominent task-creation buttons with a compact `+` button in each section header.
+- Removed task-count labels from section headers.
+
 ## 0.3.3 - Unreleased
 
 ### Changed

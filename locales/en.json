@@ -26,12 +26,12 @@
     "world": "World tasks"
   },
   "list": {
-    "tasks": "Tasks",
     "empty": "No tasks match the current filters.",
     "personalTasks": "Personal Tasks",
     "worldTasks": "World Tasks"
   },
   "filter": {
+    "heading": "Filters",
     "search": "Search",
     "category": "Category",
     "priority": "Priority",

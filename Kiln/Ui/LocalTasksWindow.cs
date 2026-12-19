@@ -171,6 +171,11 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawFilters(UiDraw ui)
     {
+        if (!ui.CollapsingHeader(Text("filter.heading")))
+        {
+            return;
+        }
+
         var refreshNeeded = false;
 
         ui.Text(Text("filter.search"));
@@ -233,15 +238,21 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawTaskListSection(UiDraw ui, string heading, IReadOnlyList<EmberTask> tasks, bool isWorld)
     {
-        ui.Text(heading);
+        var isOpen = ui.CollapsingHeader($"{heading}##{(isWorld ? "world" : "personal")}-tasks", defaultOpen: true);
         ui.SameLine();
 
-        if (ui.Button($"+ {Text("button.new")}##{(isWorld ? "world" : "personal")}"))
+        if (ui.SmallButton($"+##new-{(isWorld ? "world" : "personal")}-task"))
         {
             OpenNewTask(isWorld);
         }
 
-        ui.TextDisabled($"{tasks.Count} {Text("list.tasks")}");
+        ui.Tooltip(Text("button.new"));
+
+        if (!isOpen)
+        {
+            return;
+        }
+
         ui.Separator();
 
         if (tasks.Count == 0)
