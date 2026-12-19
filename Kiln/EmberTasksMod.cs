@@ -8,7 +8,8 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.1.1 contains in-memory task operations only; it deliberately contains no storage, networking, or user-interface functionality.
+/// Version 0.1.2 establishes storage adapters and schemas. It deliberately does not create or synchronize task data
+/// until a later user-facing feature selects an appropriate storage scope.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
@@ -37,7 +38,7 @@ public sealed class EmberTasksMod : Mod
             Client.Tick -= OnClientTick;
         }
 
-        Log.Info("Ember Tasks 0.1.1 unloaded.");
+        Log.Info("Ember Tasks 0.1.2 unloaded.");
     }
 
     private void OnClientTick(in TickInfo _)
@@ -55,6 +56,6 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.1.1 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.1.2 runtime changed. {runtime.Describe()}");
     }
 }

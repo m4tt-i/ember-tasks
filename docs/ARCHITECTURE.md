@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.1.1 contains a minimal Kiln mod entry point, runtime diagnostics, framework-independent task data models, and in-memory task operations. It does not persist data, change game state, open network channels, or provide a user interface.
+Version 0.1.2 contains a minimal Kiln mod entry point, runtime diagnostics, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not yet create task data in-game, select a task-storage scope, open network channels, or provide a user interface.
 
 The generated manifest declares `side: both`, `clients: none`, Kiln API version `0.2.64`, and the SPDX license expression `MIT`. This preserves the universal deployment direction while allowing players without Ember Tasks to join a server that runs the mod.
 
@@ -12,15 +12,27 @@ The generated manifest declares `side: both`, `clients: none`, Kiln API version 
 | --- | --- | --- |
 | `Core/Runtime` | Classifies runtime facts and formats diagnostic text. | None |
 | `Core/Tasks` | Defines validated task data, identifiers, categories, priorities, statuses, timestamps, operations, queries, and change events. | None |
+| `Core/Storage` | Defines the versioned storage document, validation, local JSON storage, fixed backup behavior, and scope-neutral coordination. | None |
 | `Kiln/Runtime` | Reads Kiln services after availability checks and translates their facts for Core. | Kiln APIs |
+| `Kiln/Storage` | Adapts world-owned task storage to Kiln `WorldData` after `kiln.saves` capability and readiness checks. | Kiln Saves API |
 | `Kiln/EmberTasksMod.cs` | Owns the Kiln lifecycle and client tick subscription. | Kiln APIs |
 | `tests/EmberTasks.Tests` | Loads the mod in Kiln TestKit's offline harness. | Kiln TestKit |
 
 Future application logic belongs in `Core` unless it must directly access a Kiln API. Client, server, storage, networking, and public API modules will be introduced only when their roadmap milestones require them.
 
-## Client and server responsibilities
+## Storage boundaries and responsibilities
 
-The current version only observes execution context. A dedicated server, local host, remote client, client main menu, and generic server runtime are classified without enabling different task features. `TaskManager` is an in-memory application service with no owner or scope. Future server-owned data and permissions must remain server-side; future local client data must remain separate until an explicit synchronization feature exists.
+`TaskManager` remains an in-memory application service with no owner or scope. `TaskPersistenceCoordinator` connects exactly one manager to exactly one storage adapter; it never chooses a scope or transfers data between adapters.
+
+`LocalTaskStorage` accepts a caller-provided local data directory and writes `local-tasks.json` there. Before replacing an existing document, it copies that document to the fixed `local-tasks.json.backup` path. No accumulating backup history is created. A malformed document or an unsupported schema returns an invalid load result and remains unchanged; the coordinator will not enable later writes for that result.
+
+`WorldTaskStorage` keeps world-owned data under a single private `WorldData` key. It has no local fallback: if `kiln.saves` is unavailable or Kiln has not finished loading world data, it reports that state instead of mixing world and local task data. Kiln owns the durable world sidecar and its consistent world backups. The adapter is compiled and covered by capability checks, but has not yet been verified in a real world.
+
+The current version only observes execution context. A dedicated server, local host, remote client, client main menu, and generic server runtime are classified without enabling different task features. Personal server tasks, player ownership, permissions, and synchronization remain later work.
+
+## Schema and migration policy
+
+The first durable document has schema version `1`. Every stored task is restored through the same identifier, text, enum, and timestamp validation used for new tasks. An unknown schema is preserved and rejected rather than guessed or overwritten. Future releases must add an explicit migration from each supported earlier schema before accepting it; version 0.1.2 has no prior Ember Tasks storage format to migrate.
 
 ## Configuration convention
 

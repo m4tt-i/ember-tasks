@@ -126,6 +126,44 @@ internal sealed class TaskManager
         return Sort(filteredTasks, effectiveQuery).ToList();
     }
 
+    /// <summary>
+    /// Returns a stable snapshot for persistence without applying a user-facing query or sort order.
+    /// </summary>
+    public IReadOnlyList<EmberTask> Snapshot()
+    {
+        return tasks.Values.OrderBy(task => task.Id.Value).ToList();
+    }
+
+    /// <summary>
+    /// Replaces the in-memory collection with validated data loaded from a storage adapter.
+    /// </summary>
+    /// <remarks>
+    /// Loading is intentionally silent: restoring persisted state is not a user operation and must not trigger a write.
+    /// </remarks>
+    public void ReplaceAll(IEnumerable<EmberTask> restoredTasks)
+    {
+        ArgumentNullException.ThrowIfNull(restoredTasks);
+
+        var replacement = new Dictionary<EmberTaskId, EmberTask>();
+
+        foreach (var task in restoredTasks)
+        {
+            ArgumentNullException.ThrowIfNull(task);
+
+            if (!replacement.TryAdd(task.Id, task))
+            {
+                throw new ArgumentException($"The restored tasks contain duplicate identifier '{task.Id}'.", nameof(restoredTasks));
+            }
+        }
+
+        tasks.Clear();
+
+        foreach (var pair in replacement)
+        {
+            tasks.Add(pair.Key, pair.Value);
+        }
+    }
+
     private static bool Matches(EmberTask task, TaskQuery query, string? searchText)
     {
         if (query.Category.HasValue && task.Category != query.Category.Value)

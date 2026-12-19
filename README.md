@@ -4,7 +4,7 @@ Ember Tasks is an open-source task management mod for Enshrouded, built with Kil
 
 ## Status
 
-Version 0.1.1 introduces framework-independent in-memory task operations. Tasks can be created, edited, completed, reopened, deleted, searched, filtered, and sorted through Core application logic. Runtime classification remains isolated from Kiln APIs, and Kiln TestKit verifies the model and operation rules in an offline harness. It does not yet provide persistence, task scopes, networking channels, commands, or a user interface.
+Version 0.1.2 adds a versioned persistence foundation to the framework-independent task operations. Local task storage uses a JSON document and one replaceable backup copy. World task storage uses Kiln's official `WorldData` service only after its capability and readiness checks succeed. No current feature selects a storage scope or creates task data in-game, so the version does not yet provide a user interface, commands, ownership, permissions, networking, or synchronization.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Relea
 
 ## Testing
 
-The test project verifies the load and runtime-diagnostic foundation. It does not yet test task-management behavior because no such behavior exists. Build, packaging, and in-game verification are documented in [docs/TESTING.md](docs/TESTING.md).
+The test project verifies task models, in-memory operations, file persistence, backup behavior, corrupt-data protection, and the runtime diagnostic foundation. World storage requires a real Kiln world and has not yet been tested in-game. Build, packaging, and in-game verification are documented in [docs/TESTING.md](docs/TESTING.md).
 
 ## AI-Assisted Development
 

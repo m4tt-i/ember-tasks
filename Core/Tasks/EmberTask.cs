@@ -93,6 +93,43 @@ internal sealed class EmberTask
     }
 
     /// <summary>
+    /// Restores a task that was previously validated and stored by Ember Tasks.
+    /// </summary>
+    /// <remarks>
+    /// Storage adapters must use this method instead of bypassing the domain validation rules.
+    /// </remarks>
+    public static EmberTask Restore(
+        Guid id,
+        string? title,
+        string? description,
+        TaskCategory category,
+        TaskPriority priority,
+        EmberTaskStatus status,
+        DateTimeOffset createdAt,
+        DateTimeOffset modifiedAt)
+    {
+        var normalizedCreatedAt = createdAt.ToUniversalTime();
+        var normalizedModifiedAt = modifiedAt.ToUniversalTime();
+
+        if (normalizedModifiedAt < normalizedCreatedAt)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(modifiedAt),
+                "A restored task modification timestamp cannot be earlier than its creation timestamp.");
+        }
+
+        return new EmberTask(
+            EmberTaskId.From(id),
+            TaskModelValidation.NormalizeTitle(title),
+            TaskModelValidation.NormalizeDescription(description),
+            TaskModelValidation.ValidateEnum(category, nameof(category)),
+            TaskModelValidation.ValidateEnum(priority, nameof(priority)),
+            TaskModelValidation.ValidateEnum(status, nameof(status)),
+            normalizedCreatedAt,
+            normalizedModifiedAt);
+    }
+
+    /// <summary>
     /// Creates an updated copy with new editable values and a later modification timestamp.
     /// </summary>
     public EmberTask Update(TaskDraft draft, DateTimeOffset modifiedAt)

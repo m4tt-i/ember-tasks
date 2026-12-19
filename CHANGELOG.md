@@ -2,6 +2,24 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.1.2 - Unreleased
+
+### Added
+
+- Versioned schema-one task storage documents with validation during restore.
+- Local JSON task storage with atomic replacement and one replaceable backup copy.
+- Safe local recovery access that reads the backup without modifying current task data.
+- Protection against malformed, duplicate, invalid, and unsupported-schema task documents.
+- A storage coordinator that enables writes only after a safe load result.
+- A Kiln `WorldData` storage adapter guarded by `kiln.saves` capability and readiness checks.
+- Automated tests for task persistence, backup retention, malformed data, unsupported schemas, and overwrite protection.
+
+### Not included
+
+- A user interface, commands, or another entry point that creates or selects a task-storage scope.
+- Personal server task ownership, permissions, player data, networking, synchronization, or automatic transfer of local tasks.
+- In-game verification of world persistence.
+
 ## 0.1.1 - Unreleased
 
 ### Added

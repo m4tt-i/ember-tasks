@@ -70,6 +70,22 @@ Task operations, persistence, task scopes, and user-facing features remain defer
 
 Task data is in-memory only. Persistence, task scopes, ownership, permissions, and user-facing access remain deferred.
 
+## Version 0.1.2 - Data Persistence
+
+| Item | Status |
+| --- | --- |
+| Define versioned storage schemas | Complete; schema version 1 is explicit and validates every restored task |
+| Implement local task storage | Complete; local JSON storage accepts a runtime-provided local data directory |
+| Implement server-side storage adapters | Complete; a Kiln `WorldData` adapter is guarded by the `kiln.saves` capability |
+| Implement world-specific storage | Complete; the world adapter uses one private key in Kiln's per-world data |
+| Validate stored data | Complete; stored identifiers, text, enums, timestamps, and duplicate identifiers are rejected safely |
+| Implement safe write operations | Complete; local writes use a same-directory temporary file and replacement |
+| Handle corrupted data safely | Complete; malformed or unsupported documents remain untouched and do not enable writes |
+| Establish backup and recovery mechanisms | Complete; local storage keeps one replaceable backup that can be read without changing the current document |
+| Establish a migration strategy | Complete; unknown schemas are preserved until an explicit migration is implemented |
+
+No current in-game feature creates tasks or chooses a storage scope. Local-file behavior is covered by automated tests. The Kiln world adapter compiles with capability checks but still requires real-world verification.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |
