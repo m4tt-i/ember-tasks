@@ -28,13 +28,17 @@ dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
 - The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
 - Package integrity verification passed for the `.kiln` archive.
 
-### Pending verification
+### In-game verification
 
-- In a locally hosted world, select `World tasks`, create a task, restart the world, and verify that the task remains only in that world.
-- Open a second hosted world and verify it has a separate empty world-task collection while local tasks remain unchanged.
-- Leave a hosted world for the menu or a remote server and verify that the UI automatically falls back to `Local tasks`.
-- Join an unmodified server and a Kiln-enabled server with only the client mod, then verify that local tasks remain usable and no Ember Tasks task data appears in server logs.
-- Confirm that a remote client cannot select or modify host-world tasks.
+The project owner verified the following scenarios with version 0.2.1 on 2026-12-19:
+
+- A locally hosted world can select `World tasks`, create tasks, and retain them when that world is reopened.
+- A second world has a separate world-task collection while private local tasks remain unchanged.
+- Leaving a hosted world for a dedicated server falls back to `Local tasks`.
+- A connected client can see `World tasks` in the scope selector but cannot select or modify it.
+- The dedicated-server test did not receive or synchronize local task data.
+
+`World tasks` remains visible but unavailable for a connected client so the scope boundary is explicit. It will become selectable only when later server-side access and synchronization work exists.
 
 ## Version 0.2.0 scope
 

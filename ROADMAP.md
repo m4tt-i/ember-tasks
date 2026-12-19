@@ -119,7 +119,7 @@ The owner verified the local-task window and key-binding remapping in a real cli
 
 | Item | Status |
 | --- | --- |
-| Verify single-player compatibility | Complete; the owner verified the 0.2.0 local interface in a real single-player world; hosted-world tasks require the 0.2.1 follow-up test |
+| Verify single-player compatibility | Complete; the owner verified local and hosted-world tasks in a real single-player world |
 | Verify compatibility with unmodified multiplayer servers | Complete for local tasks; an Ember Tasks client keeps local tasks private without a server mod |
 | Verify compatibility with Kiln-enabled servers | Complete for local tasks; the 0.2.0 client and Kiln server connection reported the matching mod without task synchronization |
 | Handle transitions between worlds and servers | Complete in implementation; host world shutdown withdraws the world scope and the client falls back to local tasks |
@@ -127,7 +127,7 @@ The owner verified the local-task window and key-binding remapping in a real cli
 | Implement world-specific task scopes | Complete in implementation; the host's world tasks use Kiln `WorldData` after `WorldLoadedEvent` |
 | Prevent unauthorized transmission of local data | Complete; this version defines no Ember Tasks network channel and local storage is never read by world storage |
 
-World-task persistence and host-to-menu/world transitions still require a real host test. Joined clients and dedicated-server users have no world-task UI in this version; those capabilities remain intentionally deferred.
+The owner verified world-task persistence, separate world collections, and the fallback to private local tasks after leaving a hosted world. Joined clients and dedicated-server users can see but cannot select the world scope; server-side access and synchronization remain intentionally deferred.
 
 ## Version 0.0.3 - Architectural Foundation
 
