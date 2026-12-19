@@ -1,5 +1,29 @@
 # Testing
 
+## Version 0.3.0 scope
+
+The verification target is the durable server-side storage boundary. Personal server tasks are stored in Kiln `PlayerData` under the verified SteamID64 of their owner and current world. Shared tasks remain in the existing `WorldData` collection. Neither collection reads client-local files, and no command, ServerUi, client network protocol, or player-facing permission operation exists in this version.
+
+### Automated test result
+
+On 2026-12-19, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+- Task, storage, category, configuration, server identity, PlayerData isolation, and mod-load tests passed.
+- The PlayerData test stores a personal task for one SteamID64 and verifies that another SteamID64 receives an empty, separate collection.
+- The test run reported thirty-nine passed tests, zero failures, and one expected skipped KilnTestSuite placeholder.
+
+### Pending dedicated-server verification
+
+- Install the 0.3.0 package on a dedicated test server and verify a clean load with no Ember Tasks errors.
+- After version 0.3.1 exposes a safe user-facing operation, create a personal server task, restart the server, and verify that it remains available only to the same Steam account.
+- Verify that shared world tasks remain after a dedicated-server restart and do not expose personal PlayerData.
+
+The final two checks require the planned commands or ServerUi from later 0.3.x milestones; version 0.3.0 intentionally has no user-facing server operation.
+
 ## Version 0.2.3 scope
 
 The verification target is safe custom-category storage. Schema-one documents must map every prior numeric built-in category to its permanent identifier, while schema-two documents keep custom category identifiers and names in their owning local or hosted-world scope. Renaming must preserve the identifier used by tasks; deletion must fail while a task still references the category. This version does not add remote-server category access or synchronization.

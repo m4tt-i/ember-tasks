@@ -2,6 +2,23 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.3.0 - Unreleased
+
+### Added
+
+- A server-owned personal task storage foundation using Kiln `PlayerData`, isolated by verified SteamID64 and current world.
+- A server-side personal task service that opens and mutates only the collection selected by its server identity.
+- Explicit lifecycle ownership for personal server task collections after `WorldLoadedEvent` and before server shutdown.
+- Automated coverage for Steam identity validation and PlayerData isolation between two server players.
+
+### Changed
+
+- The existing world task collection is now documented as the shared task collection for its hosted or dedicated world.
+
+### Not included
+
+- Chat commands, ServerUi windows, player-facing permissions, remote client synchronization, assignments, or legacy 0.3.0 data import.
+
 ## 0.2.3 - Unreleased
 
 ### Added

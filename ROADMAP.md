@@ -157,6 +157,20 @@ When no hosted world is active, the window presents only private local tasks. Th
 
 Custom categories are never transferred between scopes. Private categories stay in client-local data; hosted-world categories stay only in that world. Version 0.2.3 does not add remote-server access, synchronization, player ownership, or import/export.
 
+## Version 0.3.0 - Server Task Management
+
+| Item | Status |
+| --- | --- |
+| Implement personal server-side tasks | Complete in implementation; one collection is opened only for its verified SteamID64 owner |
+| Implement shared server-side tasks | Complete in implementation; the existing world task collection is the shared collection for its world |
+| Associate personal tasks with verified player identities | Complete in implementation; `ServerTaskOwner` validates the non-zero SteamID64 supplied by a future Kiln command or server-window context |
+| Implement server-owned task storage | Complete in implementation; personal collections use Kiln `PlayerData` and never local client files |
+| Implement world-owned task storage | Complete; the existing guarded `WorldData` collection remains the shared world collection |
+| Verify persistence across server restarts | Pending; automated PlayerData persistence is covered, but a real dedicated-server restart remains required |
+| Investigate migration from the legacy 0.3.0 release | Complete; the legacy task book uses incompatible numeric identifiers and unversioned fields, so this release does not import it automatically |
+
+Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.3, where every player-triggered operation will validate the authenticated caller and the applicable Kiln permission node.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

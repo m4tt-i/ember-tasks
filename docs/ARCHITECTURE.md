@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.2.3 contains a client task window with private local tasks and a hosted-world scope that is shown only while available, scope-owned custom categories, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not open network channels or synchronize local task data with a remote server.
+Version 0.3.0 contains a client task window with private local tasks and a hosted-world scope that is shown only while available, scope-owned custom categories, server-owned personal task storage, shared world task storage, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not open network channels or synchronize local task data with a remote server.
 
 The generated manifest declares `side: both`, `clients: none`, Kiln API version `0.2.64`, and the SPDX license expression `MIT`. This preserves the universal deployment direction while allowing players without Ember Tasks to join a server that runs the mod.
 
@@ -29,7 +29,9 @@ Future application logic belongs in `Core` unless it must directly access a Kiln
 
 `LocalTaskStorage` accepts a caller-provided local data directory and writes `local-tasks.json` there. Before replacing an existing document, it copies that document to the fixed `local-tasks.json.backup` path. No accumulating backup history is created. A malformed document or an unsupported schema returns an invalid load result and remains unchanged; the coordinator will not enable later writes for that result.
 
-`WorldTaskStorage` keeps world-owned tasks and world-owned custom categories under a single private `WorldData` key. It has no local fallback: if `kiln.saves` is unavailable or Kiln has not finished loading world data, it reports that state instead of mixing world and local task data. Kiln owns the durable world sidecar and its consistent world backups. `WorldTaskService` activates this storage only from `WorldLoadedEvent` on the server tick, then publishes immutable snapshots for the client UI. The integration has not yet been verified with custom categories in a real hosted world.
+`WorldTaskStorage` keeps shared world tasks and world-owned custom categories under a single private `WorldData` key. It has no local fallback: if `kiln.saves` is unavailable or Kiln has not finished loading world data, it reports that state instead of mixing world and local task data. Kiln owns the durable world sidecar and its consistent world backups. `WorldTaskService` activates this storage only from `WorldLoadedEvent` on the server tick, then publishes immutable snapshots for the client UI.
+
+`PersonalServerTaskStorage` stores one personal collection under a private `PlayerData` key. Kiln keys that data by SteamID64 and current world, so the same player receives a separate server-owned collection in another world and no client-local data is involved. `ServerTaskOwner` rejects an empty identity; later command and ServerUi adapters must construct it only from their authenticated Kiln caller context. `PersonalServerTaskService` owns loaded collections after `WorldLoadedEvent` and disposes them before server shutdown. No player-triggered adapter exists yet, so no unvalidated client or chat data can reach this service in version 0.3.0.
 
 `LocalTasksWindow` is initialized only when the current process has a Kiln client UI. It owns one `TaskManager` and one `TaskCategoryCatalog` connected to `LocalTaskStorage(Context.DataDirectory)`. Rendering reads immutable snapshots; local button actions are posted to the client main thread, while host-world actions are posted to the server tick through `Context.Scheduler`. The category editor can create and rename custom categories, but cannot alter built-in categories or delete a category still referenced by a task. The hosted-world selector is rendered only when `WorldTaskService` has a safely loaded world view. The default `Alt+Q` binding is registered through Kiln and can be remapped, reset, or removed through Kiln's key-binding UI. The window remembers its placement through Kiln.
 
@@ -45,7 +47,7 @@ This policy depends on the future compatible-server discovery and capability pro
 
 ## Schema and migration policy
 
-The current durable document has schema version `2`. Version `1` stored the original category enum number; version `2` stores each task's stable category identifier plus custom category definitions. The migration maps every version-one numeric value explicitly to its original permanent built-in identifier. Every stored task and custom category is validated before storage is enabled. A task that references a missing category, a duplicate custom category, an attempt to redefine a built-in category, or an unknown schema is preserved and rejected rather than guessed or overwritten. Future releases must add an explicit migration from each supported earlier schema before accepting it.
+The current durable document has schema version `2`. Version `1` stored the original category enum number; version `2` stores each task's stable category identifier plus custom category definitions. The migration maps every version-one numeric value explicitly to its original permanent built-in identifier. The same document format is used independently for local storage, shared `WorldData`, and personal `PlayerData`. Every stored task and custom category is validated before storage is enabled. A task that references a missing category, a duplicate custom category, an attempt to redefine a built-in category, or an unknown schema is preserved and rejected rather than guessed or overwritten. Future releases must add an explicit migration from each supported earlier schema before accepting it.
 
 ## Configuration convention
 
@@ -53,7 +55,7 @@ The current durable document has schema version `2`. Version `1` stored the orig
 
 ## Localization convention
 
-`locales/en.json` is the required English source of truth. New visible text must use stable, descriptive keys there before optional translation files are added. Kiln resolves a player's language and falls back to English when a locale or key is missing. Version 0.2.3 uses these keys for visible task-window labels, built-in category names, scope choice, category controls, and actions. Custom category names are player-created data and are not localization keys.
+`locales/en.json` is the required English source of truth. New visible text must use stable, descriptive keys there before optional translation files are added. Kiln resolves a player's language and falls back to English when a locale or key is missing. Version 0.3.0 uses these keys for visible task-window labels, built-in category names, scope choice, category controls, and actions. Custom category names are player-created data and are not localization keys.
 
 ## Logging convention
 
