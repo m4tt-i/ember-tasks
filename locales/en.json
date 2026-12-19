@@ -9,5 +9,80 @@
   },
   "runtime": {
     "diagnosticsDisabled": "Runtime diagnostics are disabled by configuration."
+  },
+  "window": {
+    "title": "Ember Tasks"
+  },
+  "key": {
+    "openLocalTasks": "Open local tasks",
+    "category": "Ember Tasks"
+  },
+  "storage": {
+    "unavailable": "Local task data could not be loaded safely. It has been left unchanged."
+  },
+  "list": {
+    "tasks": "Tasks",
+    "empty": "No local tasks match the current filters."
+  },
+  "filter": {
+    "search": "Search",
+    "category": "Category",
+    "priority": "Priority",
+    "status": "Status",
+    "sort": "Sort",
+    "allCategories": "All categories",
+    "allPriorities": "All priorities",
+    "allStatuses": "All statuses"
+  },
+  "editor": {
+    "newTask": "New task",
+    "editTask": "Edit task",
+    "title": "Title",
+    "description": "Description",
+    "category": "Category",
+    "priority": "Priority"
+  },
+  "button": {
+    "create": "Create task",
+    "save": "Save changes",
+    "complete": "Complete",
+    "reopen": "Reopen",
+    "delete": "Delete",
+    "new": "New task",
+    "close": "Close"
+  },
+  "error": {
+    "operationFailed": "The task could not be changed. Review its values and try again."
+  },
+  "category": {
+    "building": "Building",
+    "crafting": "Crafting",
+    "gathering": "Gathering",
+    "farming": "Farming",
+    "exploration": "Exploration",
+    "combat": "Combat",
+    "trading": "Trading",
+    "logistics": "Logistics",
+    "other": "Other"
+  },
+  "priority": {
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High"
+  },
+  "status": {
+    "open": "Open",
+    "inprogress": "In progress",
+    "completed": "Completed",
+    "cancelled": "Cancelled",
+    "archived": "Archived"
+  },
+  "sort": {
+    "createdat": "Created",
+    "modifiedat": "Modified",
+    "title": "Title",
+    "priority": "Priority",
+    "ascending": "Ascending",
+    "descending": "Descending"
   }
 }

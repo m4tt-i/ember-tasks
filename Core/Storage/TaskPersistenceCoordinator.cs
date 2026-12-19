@@ -13,6 +13,7 @@ internal sealed class TaskPersistenceCoordinator : IDisposable
 {
     private readonly TaskManager taskManager;
     private readonly ITaskStorage storage;
+    private IReadOnlyList<EmberTask> persistedTasks = [];
     private bool canSave;
 
     /// <summary>
@@ -38,6 +39,7 @@ internal sealed class TaskPersistenceCoordinator : IDisposable
         }
 
         taskManager.ReplaceAll(result.Tasks);
+        persistedTasks = taskManager.Snapshot();
         canSave = true;
         return result;
     }
@@ -55,6 +57,17 @@ internal sealed class TaskPersistenceCoordinator : IDisposable
             return;
         }
 
-        storage.Save(taskManager.Snapshot());
+        var currentTasks = taskManager.Snapshot();
+
+        try
+        {
+            storage.Save(currentTasks);
+            persistedTasks = currentTasks;
+        }
+        catch
+        {
+            taskManager.ReplaceAll(persistedTasks);
+            throw;
+        }
     }
 }

@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.1.3 contains a minimal Kiln mod entry point, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not yet create task data in-game, select a task-storage scope, open network channels, or provide a user interface.
+Version 0.2.0 contains a client-only local task window, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not open network channels or synchronize local task data with a server.
 
 The generated manifest declares `side: both`, `clients: none`, Kiln API version `0.2.64`, and the SPDX license expression `MIT`. This preserves the universal deployment direction while allowing players without Ember Tasks to join a server that runs the mod.
 
@@ -16,6 +16,7 @@ The generated manifest declares `side: both`, `clients: none`, Kiln API version 
 | `Configuration` | Defines independently registered client and server configuration models. | Kiln config registration at the composition boundary |
 | `Kiln/Runtime` | Reads Kiln services after availability checks and translates their facts for Core. | Kiln APIs |
 | `Kiln/Storage` | Adapts world-owned task storage to Kiln `WorldData` after `kiln.saves` capability and readiness checks. | Kiln Saves API |
+| `Kiln/Ui` | Connects the client-only local task window and remappable key binding to Core task and storage behavior. | Kiln UI and Client APIs |
 | `Kiln/EmberTasksMod.cs` | Owns the Kiln lifecycle and client tick subscription. | Kiln APIs |
 | `locales` | Ships English text resources for Kiln locale lookup and future translation files. | Kiln locale loader |
 | `tests/EmberTasks.Tests` | Loads the mod in Kiln TestKit's offline harness. | Kiln TestKit |
@@ -24,13 +25,15 @@ Future application logic belongs in `Core` unless it must directly access a Kiln
 
 ## Storage boundaries and responsibilities
 
-`TaskManager` remains an in-memory application service with no owner or scope. `TaskPersistenceCoordinator` connects exactly one manager to exactly one storage adapter; it never chooses a scope or transfers data between adapters.
+`TaskManager` remains an in-memory application service with no owner or scope. `TaskPersistenceCoordinator` connects exactly one manager to exactly one storage adapter; it never chooses a scope or transfers data between adapters. If a write fails, it restores the manager to the last successfully persisted snapshot before rethrowing the failure.
 
 `LocalTaskStorage` accepts a caller-provided local data directory and writes `local-tasks.json` there. Before replacing an existing document, it copies that document to the fixed `local-tasks.json.backup` path. No accumulating backup history is created. A malformed document or an unsupported schema returns an invalid load result and remains unchanged; the coordinator will not enable later writes for that result.
 
 `WorldTaskStorage` keeps world-owned data under a single private `WorldData` key. It has no local fallback: if `kiln.saves` is unavailable or Kiln has not finished loading world data, it reports that state instead of mixing world and local task data. Kiln owns the durable world sidecar and its consistent world backups. The adapter is compiled and covered by capability checks, but has not yet been verified in a real world.
 
-The current version only observes execution context. A dedicated server, local host, remote client, client main menu, and generic server runtime are classified without enabling different task features. Personal server tasks, player ownership, permissions, and synchronization remain later work.
+`LocalTasksWindow` is initialized only when the current process has a Kiln client UI. It owns one `TaskManager` connected to `LocalTaskStorage(Context.DataDirectory)`. Rendering reads immutable task snapshots; button actions are posted to the client main thread, where validation and persistence occur. The default `Alt+Q` binding is registered through Kiln and can be remapped, reset, or removed through Kiln's key-binding UI. The window remembers its placement through Kiln.
+
+A dedicated server does not initialize the task window. A local host can use the client window, but its tasks remain local and are never sent to the locally hosted or dedicated server. Personal server tasks, player ownership, permissions, and synchronization remain later work.
 
 ## Schema and migration policy
 
@@ -42,7 +45,7 @@ The first durable document has schema version `1`. Every stored task is restored
 
 ## Localization convention
 
-`locales/en.json` is the required English source of truth. New visible text must use stable, descriptive keys there before optional translation files are added. Kiln resolves a player's language and falls back to English when a locale or key is missing. Version 0.1.3 packages the resource but does not yet expose a localized user interface.
+`locales/en.json` is the required English source of truth. New visible text must use stable, descriptive keys there before optional translation files are added. Kiln resolves a player's language and falls back to English when a locale or key is missing. Version 0.2.0 uses these keys for every visible local-task window label and action.
 
 ## Logging convention
 

@@ -99,6 +99,22 @@ No current in-game feature creates tasks or chooses a storage scope. Local-file 
 
 Only runtime diagnostics are configurable in this version. Task behavior, UI preferences, permissions, and synchronization settings remain deferred until those features exist.
 
+## Version 0.2.0 - Client Interface
+
+| Item | Status |
+| --- | --- |
+| Implement a basic client-side task window | Complete; a local Ember Tasks window uses Kiln's Player UI style |
+| Implement a configurable keyboard shortcut | Complete; `Alt+Q` is registered through Kiln key bindings and can be remapped or removed by the player |
+| Verify potential keyboard shortcut conflicts | Complete; Kiln owns conflict detection and remapping for the registered binding |
+| Display local tasks | Complete; the window reads client-local task snapshots only |
+| Create and edit tasks through the interface | Complete; the editor validates the same task draft rules as Core |
+| Complete and delete tasks through the interface | Complete; completed tasks can also be reopened |
+| Implement categories and priorities | Complete; the editor and list expose the initial built-in values |
+| Implement search, filters and sorting | Complete; title and description search, metadata filters, and all Core sort fields are available |
+| Persist interface settings | Complete; Kiln remembers the window placement and the key binding; local task changes persist through the existing local store |
+
+The UI has not yet been verified in a real client. It works only with local task data and deliberately does not display, send, or modify server-owned tasks.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

@@ -1,6 +1,7 @@
 using EmberTasks.Configuration;
 using EmberTasks.Core.Runtime;
 using EmberTasks.Kiln.Runtime;
+using EmberTasks.Kiln.Ui;
 using Kiln;
 
 namespace EmberTasks;
@@ -9,14 +10,14 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.1.3 registers separated client and server configuration. It deliberately does not create or synchronize
-/// task data until a later user-facing feature selects an appropriate storage scope.
+/// Version 0.2.0 provides a client-only local task window. It deliberately does not synchronize task data with servers.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
     private EmberTasksRuntime? lastRuntime;
     private ModConfig<EmberTasksClientConfiguration>? clientConfiguration;
     private ModConfig<EmberTasksServerConfiguration>? serverConfiguration;
+    private LocalTasksWindow? localTasksWindow;
 
     /// <summary>
     /// Records the available runtime environment when Kiln loads Ember Tasks.
@@ -30,6 +31,7 @@ public sealed class EmberTasksMod : Mod
         if (Client.Available && Client.IsClient)
         {
             Client.Tick += OnClientTick;
+            InitializeClientWindow();
         }
     }
 
@@ -43,9 +45,12 @@ public sealed class EmberTasksMod : Mod
             Client.Tick -= OnClientTick;
         }
 
+        localTasksWindow?.Dispose();
+        localTasksWindow = null;
+
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.1.3 unloaded.");
+            Log.Info("Ember Tasks 0.2.0 unloaded.");
         }
     }
 
@@ -69,7 +74,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.1.3 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.2.0 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -77,5 +82,17 @@ public sealed class EmberTasksMod : Mod
         return Client.Available && Client.IsClient
             ? clientConfiguration?.Value.EnableRuntimeDiagnostics == true
             : serverConfiguration?.Value.EnableRuntimeDiagnostics == true;
+    }
+
+    private void InitializeClientWindow()
+    {
+        if (!Ui.Available)
+        {
+            Log.Info("Ember Tasks 0.2.0 client UI is unavailable in this runtime.");
+            return;
+        }
+
+        localTasksWindow = new LocalTasksWindow(Context.DataDirectory, key => Text(key));
+        Log.Info("Ember Tasks 0.2.0 local task window registered. Press Alt+Q to open it.");
     }
 }

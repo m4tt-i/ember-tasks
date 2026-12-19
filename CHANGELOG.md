@@ -2,6 +2,21 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.2.0 - Unreleased
+
+### Added
+
+- A client-only local task window with the default `Alt+Q` key binding.
+- Local task creation, editing, completion, reopening, deletion, search, category and priority filters, status filters, and sorting.
+- English localized labels for the task window, task metadata, actions, filters, and errors.
+- Client-main-thread task mutation and file persistence, while the render thread reads task snapshots only.
+- Rollback to the last successfully persisted snapshot when a local write fails.
+
+### Not included
+
+- In-game client verification of the visible window and key binding.
+- Server-owned tasks, world-task interaction through the UI, chat commands, permissions, networking, or synchronization.
+
 ## 0.1.3 - Unreleased
 
 ### Added

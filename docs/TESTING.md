@@ -1,5 +1,41 @@
 # Testing
 
+## Version 0.2.0 scope
+
+The verification target is the client-only local task window integration. The window reads local task snapshots, posts mutations to the client main thread, and uses the existing local persistence path. Rendering, input, Kiln key-binding conflict behavior, and local file placement require a real client test.
+
+### Automated test result
+
+On 2026-12-19, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+- A storage-coordinator test verified that a failed write restores the last successfully persisted task snapshot.
+- Existing model, operation, storage, configuration, and mod-load tests also passed.
+- One generated KilnTestSuite placeholder was skipped because the mod does not yet define an in-server `[KilnTest]` method.
+- The test run reported twenty-nine passed tests, zero failures, and one expected skip.
+
+### Local build and package result
+
+On 2026-12-19, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
+```
+
+- The generated manifest declares version `0.2.0`, `side: both`, `clients: none`, `apiVersion: 0.2.64`, and `license: MIT`.
+- The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+- Package integrity verification passed for the `.kiln` archive.
+
+### Pending verification
+
+- Open the window with `Alt+Q` on a real client and verify that the key can be remapped or removed in Kiln's key-binding UI.
+- Create, edit, complete, reopen, delete, search, filter, and sort local tasks in a real client.
+- Restart the client and verify local task persistence, one-backup behavior, and remembered window placement.
+- Confirm that a connected dedicated server receives no local task data.
+
 ## Version 0.1.3 scope
 
 The verification target is separated Kiln configuration registration, the runtime-diagnostic switch defaults, and English locale packaging. Configuration-file editing and locale lookup require a real Kiln runtime and are not represented by the offline harness.

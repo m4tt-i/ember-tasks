@@ -120,6 +120,20 @@ public sealed class TaskStorageTests
         Assert.Equal(invalidDocument, File.ReadAllText(storage.FilePath));
     }
 
+    [Fact]
+    public void Coordinator_restores_the_last_persisted_snapshot_when_a_write_fails()
+    {
+        var manager = new TaskManager();
+        using var coordinator = new TaskPersistenceCoordinator(manager, new FailingTaskStorage());
+
+        coordinator.Load();
+
+        Assert.Throws<IOException>(() => manager.Create(
+            new TaskDraft("Gather resin", null, TaskCategory.Gathering, TaskPriority.High),
+            Timestamp(0)));
+        Assert.Empty(manager.Snapshot());
+    }
+
     private static EmberTask CreateTask(string title, int minutes)
     {
         return EmberTask.Create(
@@ -151,6 +165,19 @@ public sealed class TaskStorageTests
             {
                 Directory.Delete(Path, recursive: true);
             }
+        }
+    }
+
+    private sealed class FailingTaskStorage : ITaskStorage
+    {
+        public TaskStorageLoadResult Load()
+        {
+            return TaskStorageLoadResult.Missing();
+        }
+
+        public void Save(IReadOnlyCollection<EmberTask> tasks)
+        {
+            throw new IOException("The test storage cannot write.");
         }
     }
 }
