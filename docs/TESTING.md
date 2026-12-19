@@ -52,8 +52,22 @@ dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Relea
 
 ### Pending verification
 
-- GitHub Actions verification for version 0.1.1.
+- GitHub Actions verification for the CI restore correction.
 - In-game verification after the version update. The in-memory task operations have no user-facing entry point yet.
+
+### Continuous integration follow-up
+
+The first GitHub Actions run for version 0.1.1 failed during package restore because the test-project restore did not explicitly select the project NuGet configuration. Build, test, and package steps were skipped.
+
+The workflow now restores the test project with `NuGet.Config`. On 2026-12-19, the corrected three-step CI sequence was reproduced with a fresh temporary package cache:
+
+```sh
+dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config
+dotnet build EmberTasks.csproj --configuration Release --no-restore --target:KilnPack
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+The local reproduction restored both projects, built and packaged successfully with zero warnings and zero errors, and reported twenty passed tests with one expected skip. The corrected workflow still requires a GitHub Actions run.
 
 ### Local build and package result
 

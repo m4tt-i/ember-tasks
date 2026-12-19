@@ -21,7 +21,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore packages
-        run: dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj
+        run: dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config
 
       - name: Build and package
         run: dotnet build EmberTasks.csproj --configuration Release --no-restore --target:KilnPack

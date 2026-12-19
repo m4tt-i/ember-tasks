@@ -12,6 +12,10 @@ All notable changes to Ember Tasks are documented in this file.
 - Validation for task-operation inputs and monotonic modification timestamps.
 - Automated tests for task operations, queries, transitions, and events.
 
+### Changed
+
+- GitHub Actions explicitly uses the trusted project NuGet configuration when restoring the test project.
+
 ### Not included
 
 - Persistent storage, task scopes, ownership, permissions, networking, commands, or user interfaces.
