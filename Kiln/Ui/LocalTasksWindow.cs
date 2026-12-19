@@ -278,16 +278,21 @@ internal sealed class LocalTasksWindow : IDisposable
                 {
                     var isSelected = selectedTaskId == task.Id && selectedTaskIsWorld == isWorld;
                     var label = $"{task.Title}##{task.Id}";
+                    var isCompleted = task.Status == EmberTaskStatus.Completed;
 
-                    using (ui.PushColor(UiColorSlot.Header, PriorityColor(task.Priority)))
+                    if (ui.Checkbox($"##completed-{task.Id}", ref isCompleted))
                     {
-                        if (ui.Selectable(label, isSelected))
-                        {
-                            SelectTask(task, isWorld);
-                        }
+                        QueueCompletionChange(task.Id, isWorld, isCompleted);
                     }
 
-                    ui.TextDisabled($"{StatusText(task.Status)} · {CategoryText(task.Category, isWorld)} · {PriorityText(task.Priority)}");
+                    ui.SameLine();
+
+                    if (ui.Selectable(label, isSelected))
+                    {
+                        SelectTask(task, isWorld);
+                    }
+
+                    DrawTaskMetadata(ui, task, isWorld);
                 }
             }
 
@@ -320,20 +325,6 @@ internal sealed class LocalTasksWindow : IDisposable
         if (ui.Button(Text("button.edit")))
         {
             OpenEditorForTask(selectedTask, selectedTaskIsWorld);
-        }
-
-        ui.SameLine();
-
-        if (selectedTask.Status == EmberTaskStatus.Completed)
-        {
-            if (ui.Button(Text("button.reopen")))
-            {
-                QueueReopen(selectedTask.Id, selectedTaskIsWorld);
-            }
-        }
-        else if (ui.Button(Text("button.complete")))
-        {
-            QueueComplete(selectedTask.Id, selectedTaskIsWorld);
         }
 
         ui.SameLine();
@@ -467,6 +458,17 @@ internal sealed class LocalTasksWindow : IDisposable
         var query = CreateQuery();
 
         QueueTaskAction(isWorld, manager => manager.Reopen(id, DateTimeOffset.UtcNow), query);
+    }
+
+    private void QueueCompletionChange(EmberTaskId id, bool isWorld, bool isCompleted)
+    {
+        if (isCompleted)
+        {
+            QueueComplete(id, isWorld);
+            return;
+        }
+
+        QueueReopen(id, isWorld);
     }
 
     private void QueueDelete(EmberTaskId id, bool isWorld)
@@ -660,11 +662,20 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private string StatusText(EmberTaskStatus status) => Text($"status.{status.ToString().ToLowerInvariant()}");
 
-    private static Color PriorityColor(TaskPriority priority) => priority switch
+    private void DrawTaskMetadata(UiDraw ui, EmberTask task, bool isWorld)
     {
-        TaskPriority.Low => new Color(61, 91, 118, 120),
-        TaskPriority.High => new Color(140, 76, 42, 140),
-        _ => new Color(91, 91, 86, 96)
+        ui.TextDisabled(CategoryText(task.Category, isWorld));
+        ui.SameLine();
+        ui.TextDisabled("·");
+        ui.SameLine();
+        ui.Text(PriorityTextColor(task.Priority), PriorityText(task.Priority));
+    }
+
+    private static Color PriorityTextColor(TaskPriority priority) => priority switch
+    {
+        TaskPriority.Low => new Color(94, 181, 97),
+        TaskPriority.High => new Color(218, 83, 78),
+        _ => new Color(225, 188, 67)
     };
 
     private IReadOnlyList<EmberTask> TasksFor(bool isWorld) =>

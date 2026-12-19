@@ -17,7 +17,7 @@ public sealed class ModTests
         kiln.Step(); // The first step loads the mod and starts the server.
         Assert.True(mod.IsLoaded, mod.Error ?? kiln.DumpLogs());
         Assert.True(
-            kiln.HasLog("Ember Tasks 0.3.5 runtime changed.", mod.Id),
+            kiln.HasLog("Ember Tasks 0.3.6 runtime changed.", mod.Id),
             kiln.DumpLogs());
     }
 }

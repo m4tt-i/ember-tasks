@@ -169,7 +169,7 @@ Custom categories are never transferred between scopes. Private categories stay 
 | Verify persistence across server restarts | Pending; automated PlayerData persistence is covered, but a real dedicated-server restart remains required |
 | Investigate migration from the legacy 0.3.0 release | Complete; the legacy task book uses incompatible numeric identifiers and unversioned fields, so this release does not import it automatically |
 
-Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.7, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
+Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.8, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
 
 ## Version 0.3.1 - Chat Commands
 
@@ -234,7 +234,18 @@ The refinement affects presentation only. Filters, task storage, and the existin
 
 The task-section tree control preserves the expected disclosure arrow but does not occupy the creation button's click area. No task data or routing changes.
 
-## Version 0.3.6 - Server Windows
+## Version 0.3.6 - Task List Interaction
+
+| Item | Status |
+| --- | --- |
+| Add direct completion and reopening controls to task rows | Complete in implementation; each checkbox queues the existing complete or reopen operation in its matching scope |
+| Remove redundant open-status text from task rows | Complete in implementation; status remains available in the selected-task detail panel |
+| Add color-coded, written priority labels | Complete in implementation; low, normal, and high labels are green, yellow, and red while retaining their text |
+| Verify interactive behavior and color readability in a real client | Pending; Kiln TestKit does not render or click the client overlay |
+
+The checkboxes do not bypass validation or persistence; they route through the same existing local or hosted-world operations as the previous detail-panel controls.
+
+## Version 0.3.7 - Server Windows
 
 | Item | Status |
 | --- | --- |
@@ -246,7 +257,7 @@ The task-section tree control preserves the expected disclosure arrow but does n
 | Implement permission-dependent interface elements | Planned |
 | Verify compatibility with players using Kiln without Ember Tasks | Planned |
 
-## Version 0.3.7 - Permission Management
+## Version 0.3.8 - Permission Management
 
 | Item | Status |
 | --- | --- |

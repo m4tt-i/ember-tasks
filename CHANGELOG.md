@@ -2,6 +2,15 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.3.6 - Unreleased
+
+### Changed
+
+- Added direct task-completion checkboxes to personal and hosted-world task rows.
+- Removed the redundant open-status text from task-row metadata.
+- Displayed low, normal, and high priority text in green, yellow, and red respectively while retaining written priority labels.
+- Removed the duplicate complete/reopen action from the selected-task detail panel.
+
 ## 0.3.5 - Unreleased
 
 ### Fixed
