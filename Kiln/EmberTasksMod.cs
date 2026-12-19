@@ -12,8 +12,8 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.3.1 adds permission-checked server chat commands for personal and shared tasks. It deliberately does not
-/// expose server windows or remote client synchronization yet.
+/// Version 0.3.2 adds title-based server chat task selection without exposing task identifiers. It deliberately does
+/// not expose server windows or remote client synchronization yet.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
@@ -62,7 +62,7 @@ public sealed class EmberTasksMod : Mod
 
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.3.1 unloaded.");
+            Log.Info("Ember Tasks 0.3.2 unloaded.");
         }
     }
 
@@ -86,7 +86,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.3.1 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.3.2 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -100,12 +100,12 @@ public sealed class EmberTasksMod : Mod
     {
         if (!Ui.Available)
         {
-            Log.Info("Ember Tasks 0.3.1 client UI is unavailable in this runtime.");
+            Log.Info("Ember Tasks 0.3.2 client UI is unavailable in this runtime.");
             return;
         }
 
         localTasksWindow = new LocalTasksWindow(Context.DataDirectory, key => Text(key), worldTasks, Context.Scheduler.Post);
-        Log.Info("Ember Tasks 0.3.1 task window registered. Press Alt+Q to open it.");
+        Log.Info("Ember Tasks 0.3.2 task window registered. Press Alt+Q to open it.");
     }
 
     [Subscribe]

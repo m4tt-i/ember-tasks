@@ -7,7 +7,7 @@
 
     <KilnModId>ember-tasks</KilnModId>
     <KilnModName>Ember Tasks</KilnModName>
-    <Version>0.3.1</Version>
+    <Version>0.3.2</Version>
     <Description>A universal task management foundation for Enshrouded.</Description>
     <Authors>M4TT-i</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

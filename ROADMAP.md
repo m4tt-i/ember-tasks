@@ -169,7 +169,7 @@ Custom categories are never transferred between scopes. Private categories stay 
 | Verify persistence across server restarts | Pending; automated PlayerData persistence is covered, but a real dedicated-server restart remains required |
 | Investigate migration from the legacy 0.3.0 release | Complete; the legacy task book uses incompatible numeric identifiers and unversioned fields, so this release does not import it automatically |
 
-Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.3, where every player-triggered operation will validate the authenticated caller and the applicable Kiln permission node.
+Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.4, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
 
 ## Version 0.3.1 - Chat Commands
 
@@ -188,6 +188,19 @@ Version 0.3.0 intentionally exposes no chat commands, server windows, network pr
 | Verify vanilla client compatibility | Pending; requires a real dedicated-server test with a non-Kiln client |
 
 Personal commands require an authenticated player and operate only on that player's SteamID64 collection. Shared-task viewing is allowed for everyone; shared-task changes require the `ember-tasks.todo.shared.manage` node, which defaults to server administrators. Server operators can inspect or change the default nodes in Kiln's `permissions.json`.
+
+## Version 0.3.2 - Title-Based Chat Selection
+
+| Item | Status |
+| --- | --- |
+| Hide technical task identifiers from chat output | Complete; task lists show only status, title, priority, and category |
+| Select tasks by title search | Complete; commands use case-insensitive title matching |
+| Prevent ambiguous task mutations | Complete; multiple matches are listed and no task changes |
+| Support title selection for edit, category, and priority | Complete; the search and new value are separated by ` | ` |
+| Investigate live task completion | Deferred; Kiln's official live suggestion callback supplies one word rather than a full multi-word task title |
+| Verify title selection on a dedicated server | Pending; requires a real-server test with similar task titles |
+
+Task GUIDs remain the internal stable identifiers and are never accepted or displayed by the chat command. A title search must identify exactly one task before a server mutation can proceed.
 
 ## Version 0.0.3 - Architectural Foundation
 

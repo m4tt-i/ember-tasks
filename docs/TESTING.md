@@ -1,5 +1,38 @@
 # Testing
 
+## Version 0.3.2 scope
+
+The verification target is safe title-based chat selection. Task listings must not expose GUIDs. A case-insensitive title search must change a task only when it returns exactly one matching task; a multiple-match response must leave every task unchanged. The edit, category, and priority commands must parse their task search and new value through the documented ` | ` separator.
+
+### Automated test result
+
+On 2026-12-19, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+- The command test verifies GUID-free task lists, title-based completion, title-based editing, category and priority changes, safe multiple-match refusal, personal-task isolation, and shared-task permissions.
+- The test run reported forty passed tests, zero failures, and one expected skipped KilnTestSuite placeholder.
+
+### Local build and package result
+
+On 2026-12-19, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore
+```
+
+- The generated manifest declares version `0.3.2`, `side: both`, `clients: none`, `apiVersion: 0.2.64`, and `license: MIT`.
+- The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+- The generated package was inspected successfully after the build.
+
+### Remaining in-game verification
+
+- On a dedicated test server, create similarly named tasks and verify that an ambiguous title search changes nothing and displays helpful matches.
+- Verify title-based personal and shared task operations with a vanilla client.
+- Kiln's official live suggestion callback supplies one word at a time; it is not used for full multi-word task titles in this version.
+
 ## Version 0.3.1 scope
 
 The verification target is command authentication and permission boundaries. `/todo` must derive a personal collection only from the authenticated command source, use the source's SteamID64, and reject shared-task mutation without the shared-management permission. Chat commands remain the only player-facing server interface in this version.

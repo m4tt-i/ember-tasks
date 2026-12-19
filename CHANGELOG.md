@@ -2,6 +2,22 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.3.2 - Unreleased
+
+### Changed
+
+- Server chat commands now select tasks through case-insensitive title searches instead of exposing GUID task identifiers.
+- Task listings show status, title, priority, and category without technical identifiers.
+- Edit, category, and priority commands use ` | ` to separate a task-title search from the new value.
+
+### Safety
+
+- A title search changes a task only when it has exactly one match. Multiple matches return a short list and make no change.
+
+### Not included
+
+- Kiln's live completion API accepts one-word suggestions; full multi-word task-title completion therefore remains deferred until a suitable typed command grammar is designed.
+
 ## 0.3.1 - Unreleased
 
 ### Added
