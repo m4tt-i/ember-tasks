@@ -1,0 +1,13 @@
+{
+  "config": {
+    "client": {
+      "enableRuntimeDiagnostics": "Enable client runtime diagnostics"
+    },
+    "server": {
+      "enableRuntimeDiagnostics": "Enable server runtime diagnostics"
+    }
+  },
+  "runtime": {
+    "diagnosticsDisabled": "Runtime diagnostics are disabled by configuration."
+  }
+}

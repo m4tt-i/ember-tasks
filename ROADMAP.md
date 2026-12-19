@@ -86,6 +86,19 @@ Task data is in-memory only. Persistence, task scopes, ownership, permissions, a
 
 No current in-game feature creates tasks or chooses a storage scope. Local-file behavior is covered by automated tests. The Kiln world adapter compiles with capability checks but still requires real-world verification.
 
+## Version 0.1.3 - Configuration and Localization
+
+| Item | Status |
+| --- | --- |
+| Implement client configuration | Complete; Kiln registers an isolated client configuration for runtime diagnostics |
+| Implement server configuration | Complete; Kiln registers an isolated server configuration for runtime diagnostics |
+| Validate configuration values | Complete; Kiln generates type-aware schemas for the boolean configuration values |
+| Establish localization resources | Complete; the package ships a standard Kiln `locales` folder |
+| Implement English as the default language | Complete; `locales/en.json` defines the initial English resource keys |
+| Prepare support for additional languages | Complete; future language files use the same keys and Kiln falls back to English for missing translations |
+
+Only runtime diagnostics are configurable in this version. Task behavior, UI preferences, permissions, and synchronization settings remain deferred until those features exist.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

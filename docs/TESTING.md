@@ -1,5 +1,39 @@
 # Testing
 
+## Version 0.1.3 scope
+
+The verification target is separated Kiln configuration registration, the runtime-diagnostic switch defaults, and English locale packaging. Configuration-file editing and locale lookup require a real Kiln runtime and are not represented by the offline harness.
+
+### Automated test result
+
+On 2026-12-19, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+- Two configuration test cases verified the default runtime-diagnostic setting for the client and server models.
+- The existing mod-load test verified that both Kiln configuration registrations succeed in Kiln TestKit's offline harness.
+- Twenty-six existing tests also passed; one generated KilnTestSuite placeholder was skipped because the mod does not yet define an in-server `[KilnTest]` method.
+- The test run reported twenty-eight passed tests, zero failures, and one expected skip.
+
+### Local build and package result
+
+On 2026-12-19, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
+```
+
+- The generated manifest declares version `0.1.3`, `side: both`, `clients: none`, `apiVersion: 0.2.64`, and `license: MIT`.
+- The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+- Package integrity verification passed for the `.kiln` archive.
+
+### Pending verification
+
+- In-game client and dedicated-server tests that edit `EnableRuntimeDiagnostics` and confirm the matching logs change.
+- In-game locale lookup and English fallback behavior after visible Ember Tasks text exists.
+
 ## Version 0.1.2 scope
 
 The verification target is the durable storage foundation. Local task documents use schema version 1, preserve task validation during restore, replace files safely, and retain one previous document as a fixed backup. Kiln world storage is limited to a capability- and readiness-guarded adapter because no in-game task entry point exists yet.

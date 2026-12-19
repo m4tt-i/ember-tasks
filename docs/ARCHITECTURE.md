@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.1.2 contains a minimal Kiln mod entry point, runtime diagnostics, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not yet create task data in-game, select a task-storage scope, open network channels, or provide a user interface.
+Version 0.1.3 contains a minimal Kiln mod entry point, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not yet create task data in-game, select a task-storage scope, open network channels, or provide a user interface.
 
 The generated manifest declares `side: both`, `clients: none`, Kiln API version `0.2.64`, and the SPDX license expression `MIT`. This preserves the universal deployment direction while allowing players without Ember Tasks to join a server that runs the mod.
 
@@ -13,9 +13,11 @@ The generated manifest declares `side: both`, `clients: none`, Kiln API version 
 | `Core/Runtime` | Classifies runtime facts and formats diagnostic text. | None |
 | `Core/Tasks` | Defines validated task data, identifiers, categories, priorities, statuses, timestamps, operations, queries, and change events. | None |
 | `Core/Storage` | Defines the versioned storage document, validation, local JSON storage, fixed backup behavior, and scope-neutral coordination. | None |
+| `Configuration` | Defines independently registered client and server configuration models. | Kiln config registration at the composition boundary |
 | `Kiln/Runtime` | Reads Kiln services after availability checks and translates their facts for Core. | Kiln APIs |
 | `Kiln/Storage` | Adapts world-owned task storage to Kiln `WorldData` after `kiln.saves` capability and readiness checks. | Kiln Saves API |
 | `Kiln/EmberTasksMod.cs` | Owns the Kiln lifecycle and client tick subscription. | Kiln APIs |
+| `locales` | Ships English text resources for Kiln locale lookup and future translation files. | Kiln locale loader |
 | `tests/EmberTasks.Tests` | Loads the mod in Kiln TestKit's offline harness. | Kiln TestKit |
 
 Future application logic belongs in `Core` unless it must directly access a Kiln API. Client, server, storage, networking, and public API modules will be introduced only when their roadmap milestones require them.
@@ -36,7 +38,11 @@ The first durable document has schema version `1`. Every stored task is restored
 
 ## Configuration convention
 
-Version 0.1.0 introduces no persisted configuration because no configurable behavior exists yet. When configuration is introduced, client preferences and server policy must use separate models and storage. Configuration loading, validation, migrations, and persistence are deferred to the roadmap milestone that implements them.
+`EmberTasksClientConfiguration` and `EmberTasksServerConfiguration` are registered separately with Kiln as client and server configurations. Kiln owns their files below its configuration directory and generates schemas from their public properties. Version 0.1.3 exposes only `EnableRuntimeDiagnostics`; it controls the existing runtime and unload diagnostic messages in the matching scope. Future settings must be added only when their behavior exists, must remain in the appropriate scope, and must use a migration when a persisted meaning changes.
+
+## Localization convention
+
+`locales/en.json` is the required English source of truth. New visible text must use stable, descriptive keys there before optional translation files are added. Kiln resolves a player's language and falls back to English when a locale or key is missing. Version 0.1.3 packages the resource but does not yet expose a localized user interface.
 
 ## Logging convention
 

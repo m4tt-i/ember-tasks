@@ -2,6 +2,21 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.1.3 - Unreleased
+
+### Added
+
+- Separate Kiln client and server configuration registrations.
+- An independently configurable runtime-diagnostic switch for the client and server scopes.
+- An English `locales/en.json` resource as the default locale and fallback basis for future translations.
+- Kiln package configuration that ships locale resources without including source files or test output.
+- Automated tests for client and server configuration defaults.
+
+### Not included
+
+- Configurable task behavior, user-interface preferences, server permissions, or synchronization policy.
+- Additional translations or in-game verification of configuration-file editing and locale lookup.
+
 ## 0.1.2 - Unreleased
 
 ### Added
