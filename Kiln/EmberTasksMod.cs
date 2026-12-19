@@ -1,6 +1,7 @@
 using EmberTasks.Configuration;
 using EmberTasks.Core.Runtime;
 using EmberTasks.Kiln.Runtime;
+using EmberTasks.Kiln.Storage;
 using EmberTasks.Kiln.Ui;
 using Kiln;
 
@@ -10,13 +11,15 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.2.0 provides a client-only local task window. It deliberately does not synchronize task data with servers.
+/// Version 0.2.1 provides local tasks everywhere and host-world tasks where Kiln's world data is available. It deliberately
+/// does not synchronize task data with remote servers.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
     private EmberTasksRuntime? lastRuntime;
     private ModConfig<EmberTasksClientConfiguration>? clientConfiguration;
     private ModConfig<EmberTasksServerConfiguration>? serverConfiguration;
+    private readonly WorldTaskService worldTasks = new();
     private LocalTasksWindow? localTasksWindow;
 
     /// <summary>
@@ -47,10 +50,11 @@ public sealed class EmberTasksMod : Mod
 
         localTasksWindow?.Dispose();
         localTasksWindow = null;
+        worldTasks.Dispose();
 
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.2.0 unloaded.");
+            Log.Info("Ember Tasks 0.2.1 unloaded.");
         }
     }
 
@@ -74,7 +78,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.2.0 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.2.1 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -88,11 +92,23 @@ public sealed class EmberTasksMod : Mod
     {
         if (!Ui.Available)
         {
-            Log.Info("Ember Tasks 0.2.0 client UI is unavailable in this runtime.");
+            Log.Info("Ember Tasks 0.2.1 client UI is unavailable in this runtime.");
             return;
         }
 
-        localTasksWindow = new LocalTasksWindow(Context.DataDirectory, key => Text(key));
-        Log.Info("Ember Tasks 0.2.0 local task window registered. Press Alt+Q to open it.");
+        localTasksWindow = new LocalTasksWindow(Context.DataDirectory, key => Text(key), worldTasks, Context.Scheduler.Post);
+        Log.Info("Ember Tasks 0.2.1 task window registered. Press Alt+Q to open it.");
+    }
+
+    [Subscribe]
+    private void OnWorldLoaded(WorldLoadedEvent worldLoaded)
+    {
+        worldTasks.Activate();
+    }
+
+    [Subscribe]
+    private void OnServerStopping(ServerStoppingEvent serverStopping)
+    {
+        worldTasks.Deactivate();
     }
 }

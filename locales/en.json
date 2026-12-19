@@ -20,6 +20,12 @@
   "storage": {
     "unavailable": "Local task data could not be loaded safely. It has been left unchanged."
   },
+  "scope": {
+    "label": "Task scope",
+    "local": "Local tasks",
+    "world": "World tasks",
+    "worldUnavailable": "World tasks are available only while you host a world with Ember Tasks."
+  },
   "list": {
     "tasks": "Tasks",
     "empty": "No local tasks match the current filters."

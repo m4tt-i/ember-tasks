@@ -1,5 +1,41 @@
 # Testing
 
+## Version 0.2.1 scope
+
+The verification target is the separation between private local tasks and host-world tasks. `WorldTaskService` activates only from Kiln's `WorldLoadedEvent`, accesses `WorldData` only on the server tick, and exposes immutable task snapshots to the client window. Remote clients must never receive a world-task view or local task data.
+
+### Automated test result
+
+On 2026-12-19, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+- Existing task, persistence, configuration, and mod-load tests passed with the 0.2.1 lifecycle registration.
+- One generated KilnTestSuite placeholder was skipped because the mod does not yet define an in-server `[KilnTest]` method.
+- The test run reported twenty-nine passed tests, zero failures, and one expected skip.
+
+### Local build and package result
+
+On 2026-12-19, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
+```
+
+- The generated manifest declares version `0.2.1`, `side: both`, `clients: none`, `apiVersion: 0.2.64`, and `license: MIT`.
+- The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+- Package integrity verification passed for the `.kiln` archive.
+
+### Pending verification
+
+- In a locally hosted world, select `World tasks`, create a task, restart the world, and verify that the task remains only in that world.
+- Open a second hosted world and verify it has a separate empty world-task collection while local tasks remain unchanged.
+- Leave a hosted world for the menu or a remote server and verify that the UI automatically falls back to `Local tasks`.
+- Join an unmodified server and a Kiln-enabled server with only the client mod, then verify that local tasks remain usable and no Ember Tasks task data appears in server logs.
+- Confirm that a remote client cannot select or modify host-world tasks.
+
 ## Version 0.2.0 scope
 
 The verification target is the client-only local task window integration. The window reads local task snapshots, posts mutations to the client main thread, and uses the existing local persistence path. Rendering, input, Kiln key-binding conflict behavior, and local file placement require a real client test.
@@ -31,9 +67,8 @@ dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
 
 ### Pending verification
 
-- Open the window with `Alt+Q` on a real client and verify that the key can be remapped or removed in Kiln's key-binding UI.
-- Create, edit, complete, reopen, delete, search, filter, and sort local tasks in a real client.
-- Restart the client and verify local task persistence, one-backup behavior, and remembered window placement.
+- The owner verified the window, task actions, and `Alt+Q` remapping in a real client.
+- Restart the client and verify local task persistence, one-backup behavior, and remembered window placement when testing future changes.
 - Confirm that a connected dedicated server receives no local task data.
 
 ## Version 0.1.3 scope

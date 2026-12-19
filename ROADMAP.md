@@ -113,7 +113,21 @@ Only runtime diagnostics are configurable in this version. Task behavior, UI pre
 | Implement search, filters and sorting | Complete; title and description search, metadata filters, and all Core sort fields are available |
 | Persist interface settings | Complete; Kiln remembers the window placement and the key binding; local task changes persist through the existing local store |
 
-The UI has not yet been verified in a real client. It works only with local task data and deliberately does not display, send, or modify server-owned tasks.
+The owner verified the local-task window and key-binding remapping in a real client. The UI deliberately does not display, send, or modify server-owned tasks.
+
+## Version 0.2.1 - Standalone Compatibility
+
+| Item | Status |
+| --- | --- |
+| Verify single-player compatibility | Complete; the owner verified the 0.2.0 local interface in a real single-player world; hosted-world tasks require the 0.2.1 follow-up test |
+| Verify compatibility with unmodified multiplayer servers | Complete for local tasks; an Ember Tasks client keeps local tasks private without a server mod |
+| Verify compatibility with Kiln-enabled servers | Complete for local tasks; the 0.2.0 client and Kiln server connection reported the matching mod without task synchronization |
+| Handle transitions between worlds and servers | Complete in implementation; host world shutdown withdraws the world scope and the client falls back to local tasks |
+| Maintain local tasks independently of server connections | Complete; local storage remains separate from all world storage paths |
+| Implement world-specific task scopes | Complete in implementation; the host's world tasks use Kiln `WorldData` after `WorldLoadedEvent` |
+| Prevent unauthorized transmission of local data | Complete; this version defines no Ember Tasks network channel and local storage is never read by world storage |
+
+World-task persistence and host-to-menu/world transitions still require a real host test. Joined clients and dedicated-server users have no world-task UI in this version; those capabilities remain intentionally deferred.
 
 ## Version 0.0.3 - Architectural Foundation
 

@@ -2,6 +2,20 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.2.1 - Unreleased
+
+### Added
+
+- A task-scope selector for the client window with private local tasks and hosted-world tasks.
+- Host-world task storage through Kiln `WorldData`, activated only after `WorldLoadedEvent` confirms that the current world's data is ready.
+- Server-tick ownership for world-task operations and immutable snapshots for the client UI.
+- Safe fallback to local tasks when a hosted world stops or when world storage is unavailable.
+
+### Not included
+
+- World-task access for clients joined to another host or dedicated server.
+- Network messages, server discovery, task synchronization, permissions, or any transfer of local task data.
+
 ## 0.2.0 - Unreleased
 
 ### Added

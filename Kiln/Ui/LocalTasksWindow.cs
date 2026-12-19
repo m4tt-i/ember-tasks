@@ -1,16 +1,17 @@
 using EmberTasks.Core.Storage;
 using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Storage;
 using Kiln;
 using KilnUi = Kiln.Ui;
 
 namespace EmberTasks.Kiln.Ui;
 
 /// <summary>
-/// Provides the client-only window for managing locally stored Ember Tasks.
+/// Provides the client window for managing local and hosted-world Ember Tasks.
 /// </summary>
 /// <remarks>
-/// Rendering reads immutable task snapshots. Changes are posted to the client main thread, where the task manager and
-/// local storage coordinator are owned, so rendering never performs file I/O or mutates task data.
+/// Rendering reads immutable task snapshots. Local changes are posted to the client main thread; hosted-world changes
+/// are posted to the server tick thread. Rendering never performs file I/O or accesses Kiln world data directly.
 /// </remarks>
 internal sealed class LocalTasksWindow : IDisposable
 {
@@ -23,6 +24,8 @@ internal sealed class LocalTasksWindow : IDisposable
     private readonly Func<string, string> text;
     private readonly TaskManager taskManager = new();
     private readonly TaskPersistenceCoordinator persistence;
+    private readonly WorldTaskService worldTasks;
+    private readonly Action<Action> postToServer;
     private readonly UiWindow window;
     private readonly KeyBinding openBinding;
 
@@ -39,15 +42,22 @@ internal sealed class LocalTasksWindow : IDisposable
     private int statusFilterIndex;
     private int sortFieldIndex;
     private int sortDirectionIndex = 1;
+    private int scopeIndex;
     private volatile string? actionError;
 
     /// <summary>
-    /// Initializes the local task window and loads the private task collection for this client installation.
+    /// Initializes the task window and loads the private task collection for this client installation.
     /// </summary>
-    public LocalTasksWindow(string dataDirectory, Func<string, string> text)
+    public LocalTasksWindow(
+        string dataDirectory,
+        Func<string, string> text,
+        WorldTaskService worldTasks,
+        Action<Action> postToServer)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
         this.text = text ?? throw new ArgumentNullException(nameof(text));
+        this.worldTasks = worldTasks ?? throw new ArgumentNullException(nameof(worldTasks));
+        this.postToServer = postToServer ?? throw new ArgumentNullException(nameof(postToServer));
 
         persistence = new TaskPersistenceCoordinator(taskManager, new LocalTaskStorage(dataDirectory));
         loadResult = persistence.Load();
@@ -106,6 +116,8 @@ internal sealed class LocalTasksWindow : IDisposable
             return;
         }
 
+        EnsureAvailableScope();
+        DrawScopeSelector(ui);
         DrawFilters(ui);
         ui.Separator();
 
@@ -123,6 +135,26 @@ internal sealed class LocalTasksWindow : IDisposable
         }
 
         ui.EndChild();
+    }
+
+    private void DrawScopeSelector(UiDraw ui)
+    {
+        ui.Text(Text("scope.label"));
+
+        if (!ui.Combo("##task-scope", ref scopeIndex, ScopeLabels()))
+        {
+            return;
+        }
+
+        if (scopeIndex == 1 && !worldTasks.View.IsAvailable)
+        {
+            scopeIndex = 0;
+            actionError = Text("scope.worldUnavailable");
+            return;
+        }
+
+        ClearEditor();
+        QueueRefresh(CreateQuery());
     }
 
     private void DrawFilters(UiDraw ui)
@@ -176,16 +208,18 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawTaskList(UiDraw ui)
     {
-        ui.Text($"{Text("list.tasks")}: {displayedTasks.Count}");
+        var activeTasks = ActiveTasks;
+
+        ui.Text($"{Text("list.tasks")}: {activeTasks.Count}");
         ui.Separator();
 
-        if (displayedTasks.Count == 0)
+        if (activeTasks.Count == 0)
         {
             ui.TextDisabled(Text("list.empty"));
             return;
         }
 
-        foreach (var task in displayedTasks)
+        foreach (var task in activeTasks)
         {
             var isSelected = selectedTaskId == task.Id;
             var label = $"{task.Title}##{task.Id}";
@@ -201,8 +235,9 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawTaskEditor(UiDraw ui)
     {
+        var activeTasks = ActiveTasks;
         var selectedTask = selectedTaskId.HasValue
-            ? displayedTasks.FirstOrDefault(task => task.Id == selectedTaskId.Value)
+            ? activeTasks.FirstOrDefault(task => task.Id == selectedTaskId.Value)
             : null;
 
         ui.Text(selectedTask is null ? Text("editor.newTask") : Text("editor.editTask"));
@@ -266,6 +301,11 @@ internal sealed class LocalTasksWindow : IDisposable
             ui.Spacing();
             ui.TextWrapped(actionError);
         }
+        else if (IsWorldScope && worldTasks.View.LastActionFailed)
+        {
+            ui.Spacing();
+            ui.TextWrapped(Text("error.operationFailed"));
+        }
     }
 
     private void QueueCreate()
@@ -273,8 +313,7 @@ internal sealed class LocalTasksWindow : IDisposable
         var draft = CreateDraft();
         var query = CreateQuery();
 
-        Client.Post(() =>
-            RunTaskAction(() => taskManager.Create(draft, DateTimeOffset.UtcNow), query));
+        QueueTaskAction(manager => manager.Create(draft, DateTimeOffset.UtcNow), query);
     }
 
     private void QueueEdit(EmberTaskId id)
@@ -282,40 +321,53 @@ internal sealed class LocalTasksWindow : IDisposable
         var draft = CreateDraft();
         var query = CreateQuery();
 
-        Client.Post(() =>
-            RunTaskAction(() => taskManager.Edit(id, draft, DateTimeOffset.UtcNow), query));
+        QueueTaskAction(manager => manager.Edit(id, draft, DateTimeOffset.UtcNow), query);
     }
 
     private void QueueComplete(EmberTaskId id)
     {
         var query = CreateQuery();
 
-        Client.Post(() =>
-            RunTaskAction(() => taskManager.Complete(id, DateTimeOffset.UtcNow), query));
+        QueueTaskAction(manager => manager.Complete(id, DateTimeOffset.UtcNow), query);
     }
 
     private void QueueReopen(EmberTaskId id)
     {
         var query = CreateQuery();
 
-        Client.Post(() =>
-            RunTaskAction(() => taskManager.Reopen(id, DateTimeOffset.UtcNow), query));
+        QueueTaskAction(manager => manager.Reopen(id, DateTimeOffset.UtcNow), query);
     }
 
     private void QueueDelete(EmberTaskId id)
     {
         var query = CreateQuery();
 
-        Client.Post(() =>
-            RunTaskAction(() => taskManager.Delete(id), query));
+        QueueTaskAction(manager => manager.Delete(id), query);
     }
 
     private void QueueRefresh(TaskQuery query)
     {
+        if (IsWorldScope)
+        {
+            postToServer(() => worldTasks.Refresh(query));
+            return;
+        }
+
         Client.Post(() => RefreshDisplayedTasks(query));
     }
 
-    private void RunTaskAction(Action action, TaskQuery query)
+    private void QueueTaskAction(Action<TaskManager> operation, TaskQuery query)
+    {
+        if (IsWorldScope)
+        {
+            postToServer(() => worldTasks.TryApply(operation, query));
+            return;
+        }
+
+        Client.Post(() => RunLocalTaskAction(() => operation(taskManager), query));
+    }
+
+    private void RunLocalTaskAction(Action action, TaskQuery query)
     {
         var previousTasks = taskManager.Snapshot();
 
@@ -335,6 +387,19 @@ internal sealed class LocalTasksWindow : IDisposable
     private void RefreshDisplayedTasks(TaskQuery query)
     {
         displayedTasks = taskManager.Query(query);
+    }
+
+    private void EnsureAvailableScope()
+    {
+        if (scopeIndex != 1 || worldTasks.View.IsAvailable)
+        {
+            return;
+        }
+
+        scopeIndex = 0;
+        ClearEditor();
+        actionError = Text("scope.worldUnavailable");
+        QueueRefresh(CreateQuery());
     }
 
     private void SelectTask(EmberTask task)
@@ -372,6 +437,12 @@ internal sealed class LocalTasksWindow : IDisposable
             SortField: SortFields[sortFieldIndex],
             SortDirection: SortDirections[sortDirectionIndex]);
     }
+
+    private IReadOnlyList<EmberTask> ActiveTasks => IsWorldScope ? worldTasks.View.Tasks : displayedTasks;
+
+    private bool IsWorldScope => scopeIndex == 1 && worldTasks.View.IsAvailable;
+
+    private string[] ScopeLabels() => [Text("scope.local"), Text("scope.world")];
 
     private string[] CategoryLabels() => Categories.Select(CategoryText).ToArray();
 
