@@ -74,6 +74,19 @@ internal sealed class WorldTaskService : IDisposable
     }
 
     /// <summary>
+    /// Returns tasks matching the supplied criteria while running on the server tick thread.
+    /// </summary>
+    /// <remarks>
+    /// Command adapters use this method instead of the UI-facing view so a command query never changes the client UI's
+    /// selected filter.
+    /// </remarks>
+    public IReadOnlyList<EmberTask> Query(TaskQuery query)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        return taskManager?.Query(query) ?? [];
+    }
+
+    /// <summary>
     /// Applies one task operation and then publishes the matching task view.
     /// </summary>
     /// <returns><see langword="true"/> when the operation and persistence succeeded.</returns>

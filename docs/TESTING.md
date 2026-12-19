@@ -1,5 +1,39 @@
 # Testing
 
+## Version 0.3.1 scope
+
+The verification target is command authentication and permission boundaries. `/todo` must derive a personal collection only from the authenticated command source, use the source's SteamID64, and reject shared-task mutation without the shared-management permission. Chat commands remain the only player-facing server interface in this version.
+
+### Automated test result
+
+On 2026-12-19, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+- Task, storage, category, configuration, server identity, PlayerData isolation, command permission, and mod-load tests passed.
+- The command test verifies personal task creation and listing for an authenticated player, that a second player cannot view the first player's task, that a non-administrator cannot create a shared task, and that an administrator can create one which another player can view.
+- The test run reported forty passed tests, zero failures, and one expected skipped KilnTestSuite placeholder.
+
+### Local build and package result
+
+On 2026-12-19, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore
+```
+
+- The generated manifest declares version `0.3.1`, `side: both`, `clients: none`, `apiVersion: 0.2.64`, and `license: MIT`.
+- The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+- The generated package was inspected successfully after the build.
+
+### Remaining in-game verification
+
+- On a dedicated test server, run `/todo help`, create and edit personal tasks, then restart the server and verify persistence.
+- Join with a non-administrator and verify `/todo shared list` works while `/todo shared add <title>` is refused.
+- Test the same commands with a vanilla client and confirm ordinary chat output and command replies remain usable.
+
 ## Version 0.3.0 scope
 
 The verification target is the durable server-side storage boundary. Personal server tasks are stored in Kiln `PlayerData` under the verified SteamID64 of their owner and current world. Shared tasks remain in the existing `WorldData` collection. Neither collection reads client-local files, and no command, ServerUi, client network protocol, or player-facing permission operation exists in this version.
@@ -19,10 +53,10 @@ dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Relea
 ### Pending dedicated-server verification
 
 - Install the 0.3.0 package on a dedicated test server and verify a clean load with no Ember Tasks errors.
-- After version 0.3.1 exposes a safe user-facing operation, create a personal server task, restart the server, and verify that it remains available only to the same Steam account.
+- Create a personal server task through `/todo`, restart the server, and verify that it remains available only to the same Steam account.
 - Verify that shared world tasks remain after a dedicated-server restart and do not expose personal PlayerData.
 
-The final two checks require the planned commands or ServerUi from later 0.3.x milestones; version 0.3.0 intentionally has no user-facing server operation.
+Version 0.3.0 itself had no user-facing server operation; version 0.3.1 now provides `/todo` so these real-server checks can be performed.
 
 ## Version 0.2.3 scope
 

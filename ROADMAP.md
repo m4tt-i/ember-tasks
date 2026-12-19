@@ -171,6 +171,24 @@ Custom categories are never transferred between scopes. Private categories stay 
 
 Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.3, where every player-triggered operation will validate the authenticated caller and the applicable Kiln permission node.
 
+## Version 0.3.1 - Chat Commands
+
+| Item | Status |
+| --- | --- |
+| Implement the `/todo` command namespace | Complete; the server registers one permission-aware `/todo` command |
+| Display personal tasks | Complete; `/todo list` shows open tasks and `/todo all` includes completed tasks |
+| Display shared tasks | Complete; `/todo shared list` and `/todo shared all` read the shared world collection |
+| Create tasks | Complete; `add` creates personal tasks, while shared creation requires shared-task administrator permission |
+| Edit tasks | Complete; `edit`, `category`, and `priority` mutate only the selected scope |
+| Complete and reopen tasks | Complete; `done` and `undo` enforce the task lifecycle rules |
+| Delete tasks | Complete; `delete` removes only from the selected scope |
+| Implement search and filtering | Deferred; chat search and filtering need a concise command syntax beyond the initial safe operation set |
+| Implement categories and priorities | Complete; built-in categories and low, normal, and high priority are supported by commands |
+| Implement command help | Complete; `/todo help` describes the available syntax |
+| Verify vanilla client compatibility | Pending; requires a real dedicated-server test with a non-Kiln client |
+
+Personal commands require an authenticated player and operate only on that player's SteamID64 collection. Shared-task viewing is allowed for everyone; shared-task changes require the `ember-tasks.todo.shared.manage` node, which defaults to server administrators. Server operators can inspect or change the default nodes in Kiln's `permissions.json`.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

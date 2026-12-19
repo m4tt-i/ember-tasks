@@ -2,6 +2,24 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.3.1 - Unreleased
+
+### Added
+
+- The `/todo` server chat command for personal task listing, creation, editing, completion, reopening, deletion, built-in category changes, and priority changes.
+- The `/todo shared` command group for the shared world collection.
+- Kiln permission nodes for personal task access, shared task viewing, and shared task management.
+- Automated command coverage that verifies personal task isolation and refusal of shared-task mutation by a non-administrator.
+
+### Security
+
+- Personal commands require an authenticated player and use only that command source's SteamID64 collection.
+- Shared task viewing defaults to everyone; shared mutation defaults to server administrators through `ember-tasks.todo.shared.manage`.
+
+### Not included
+
+- Chat search and filters, custom category administration through chat, ServerUi windows, remote client synchronization, assignments, or permission-management UI.
+
 ## 0.3.0 - Unreleased
 
 ### Added

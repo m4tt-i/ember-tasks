@@ -4,7 +4,23 @@ Ember Tasks is an open-source task management mod for Enshrouded, built with Kil
 
 ## Status
 
-Version 0.3.0 keeps private local tasks available everywhere and shows `World tasks` only while the player hosts a world. It also establishes server-owned personal task storage per verified SteamID64 and a shared task collection per world, but exposes neither through commands nor ServerUi yet. Press `Alt+Q` to open the current client window. Tasks can use built-in or custom categories; custom categories are stored only in their matching local or hosted-world scope. The mod never transfers local task data or categories to a server. Server commands, player-facing permissions, networking, and synchronization are not included.
+Version 0.3.1 keeps private local tasks available everywhere and shows `World tasks` only while the player hosts a world. It also provides server chat commands for personal and shared server tasks. Press `Alt+Q` to open the current client window, or use `/todo help` on a server running Ember Tasks. Tasks can use built-in or custom categories; custom categories are stored only in their matching local or hosted-world scope. The mod never transfers local task data or categories to a server. Server windows and remote client synchronization are not included.
+
+## Server commands
+
+Players can manage only their own personal server tasks:
+
+```text
+/todo list
+/todo all
+/todo add <title>
+/todo done|undo|delete <task-id>
+/todo edit <task-id> <title>
+/todo category <task-id> <built-in-category>
+/todo priority <task-id> <low|normal|high>
+```
+
+Prefix the same read commands with `/todo shared` to view shared tasks. Shared task changes require the Kiln permission node `ember-tasks.todo.shared.manage`, which defaults to server administrators. `/todo help` lists the in-game syntax.
 
 ## Requirements
 
@@ -32,7 +48,7 @@ dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Relea
 
 ## Testing
 
-The test project verifies task models, category migration and validation, in-memory operations, local file persistence, PlayerData isolation, backup behavior, corrupt-data protection, failed-write recovery, configuration defaults, and the runtime diagnostic foundation. Real-game verification is required for dedicated-server persistence, custom-category controls, hosted-world storage, and client rendering. Build, packaging, and in-game verification are documented in [docs/TESTING.md](docs/TESTING.md).
+The test project verifies task models, category migration and validation, in-memory operations, local file persistence, PlayerData isolation, permission-checked command behavior, backup behavior, corrupt-data protection, failed-write recovery, configuration defaults, and the runtime diagnostic foundation. Real-game verification is required for dedicated-server commands and persistence, custom-category controls, hosted-world storage, and client rendering. Build, packaging, and in-game verification are documented in [docs/TESTING.md](docs/TESTING.md).
 
 ## AI-Assisted Development
 

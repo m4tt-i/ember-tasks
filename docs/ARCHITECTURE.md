@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.3.0 contains a client task window with private local tasks and a hosted-world scope that is shown only while available, scope-owned custom categories, server-owned personal task storage, shared world task storage, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not open network channels or synchronize local task data with a remote server.
+Version 0.3.1 contains a client task window with private local tasks and a hosted-world scope that is shown only while available, scope-owned custom categories, server-owned personal task storage, shared world task storage, and permission-checked server chat commands. It does not open network channels or synchronize local task data with a remote server.
 
 The generated manifest declares `side: both`, `clients: none`, Kiln API version `0.2.64`, and the SPDX license expression `MIT`. This preserves the universal deployment direction while allowing players without Ember Tasks to join a server that runs the mod.
 
@@ -16,6 +16,7 @@ The generated manifest declares `side: both`, `clients: none`, Kiln API version 
 | `Configuration` | Defines independently registered client and server configuration models. | Kiln config registration at the composition boundary |
 | `Kiln/Runtime` | Reads Kiln services after availability checks and translates their facts for Core. | Kiln APIs |
 | `Kiln/Storage` | Adapts world-owned task storage to Kiln `WorldData` and publishes immutable world-task snapshots after safe loading. | Kiln Saves API |
+| `Kiln/Commands` | Adapts authenticated chat commands to personal and shared server task operations with explicit permission checks. | Kiln Chat and Permissions APIs |
 | `Kiln/Ui` | Connects the client window, remappable key binding, and local/hosted-world scope selector to Core behavior. | Kiln UI and Client APIs |
 | `Kiln/EmberTasksMod.cs` | Owns the Kiln lifecycle, client tick subscription, and hosted-world activation. | Kiln APIs |
 | `locales` | Ships English text resources for Kiln locale lookup and future translation files. | Kiln locale loader |
@@ -31,7 +32,9 @@ Future application logic belongs in `Core` unless it must directly access a Kiln
 
 `WorldTaskStorage` keeps shared world tasks and world-owned custom categories under a single private `WorldData` key. It has no local fallback: if `kiln.saves` is unavailable or Kiln has not finished loading world data, it reports that state instead of mixing world and local task data. Kiln owns the durable world sidecar and its consistent world backups. `WorldTaskService` activates this storage only from `WorldLoadedEvent` on the server tick, then publishes immutable snapshots for the client UI.
 
-`PersonalServerTaskStorage` stores one personal collection under a private `PlayerData` key. Kiln keys that data by SteamID64 and current world, so the same player receives a separate server-owned collection in another world and no client-local data is involved. `ServerTaskOwner` rejects an empty identity; later command and ServerUi adapters must construct it only from their authenticated Kiln caller context. `PersonalServerTaskService` owns loaded collections after `WorldLoadedEvent` and disposes them before server shutdown. No player-triggered adapter exists yet, so no unvalidated client or chat data can reach this service in version 0.3.0.
+`PersonalServerTaskStorage` stores one personal collection under a private `PlayerData` key. Kiln keys that data by SteamID64 and current world, so the same player receives a separate server-owned collection in another world and no client-local data is involved. `ServerTaskOwner` rejects an empty identity. `PersonalServerTaskService` owns loaded collections after `WorldLoadedEvent` and disposes them before server shutdown.
+
+`TodoCommands` is the first player-facing server adapter. It derives a personal-task owner only from `CommandContext.Source.SteamId`, refuses a source that is not an authenticated player, and never accepts an owner identifier as a command argument. Kiln permission nodes protect every scope: `ember-tasks.todo.personal` and `ember-tasks.todo.shared.view` default to everyone; `ember-tasks.todo.shared.manage` defaults to administrators. The command handler does not open any network channel and works for vanilla players through ordinary chat.
 
 `LocalTasksWindow` is initialized only when the current process has a Kiln client UI. It owns one `TaskManager` and one `TaskCategoryCatalog` connected to `LocalTaskStorage(Context.DataDirectory)`. Rendering reads immutable snapshots; local button actions are posted to the client main thread, while host-world actions are posted to the server tick through `Context.Scheduler`. The category editor can create and rename custom categories, but cannot alter built-in categories or delete a category still referenced by a task. The hosted-world selector is rendered only when `WorldTaskService` has a safely loaded world view. The default `Alt+Q` binding is registered through Kiln and can be remapped, reset, or removed through Kiln's key-binding UI. The window remembers its placement through Kiln.
 

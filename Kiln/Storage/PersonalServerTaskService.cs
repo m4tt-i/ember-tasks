@@ -14,7 +14,6 @@ namespace EmberTasks.Kiln.Storage;
 internal sealed class PersonalServerTaskService : IDisposable
 {
     private readonly Dictionary<ServerTaskOwner, PersonalTaskCollection> collections = [];
-    private bool worldActive;
 
     /// <summary>
     /// Marks the current world ready for personal task collections after WorldLoadedEvent.
@@ -22,7 +21,6 @@ internal sealed class PersonalServerTaskService : IDisposable
     public void Activate()
     {
         Deactivate();
-        worldActive = true;
     }
 
     /// <summary>
@@ -30,12 +28,6 @@ internal sealed class PersonalServerTaskService : IDisposable
     /// </summary>
     public TaskStorageLoadResult Open(ServerTaskOwner owner)
     {
-        if (!worldActive)
-        {
-            return TaskStorageLoadResult.Unavailable(
-                "Personal server tasks are unavailable until the current world has finished loading.");
-        }
-
         if (collections.TryGetValue(owner, out var existingCollection))
         {
             return existingCollection.LoadResult;
@@ -80,6 +72,16 @@ internal sealed class PersonalServerTaskService : IDisposable
     }
 
     /// <summary>
+    /// Returns the current personal-task view for its verified owner.
+    /// </summary>
+    public IReadOnlyList<EmberTask> Query(ServerTaskOwner owner, TaskQuery? query = null)
+    {
+        return collections.TryGetValue(owner, out var collection)
+            ? collection.TaskManager.Query(query)
+            : [];
+    }
+
+    /// <summary>
     /// Stops all personal collection coordinators when the hosted or dedicated world stops.
     /// </summary>
     public void Deactivate()
@@ -90,7 +92,6 @@ internal sealed class PersonalServerTaskService : IDisposable
         }
 
         collections.Clear();
-        worldActive = false;
     }
 
     /// <inheritdoc />

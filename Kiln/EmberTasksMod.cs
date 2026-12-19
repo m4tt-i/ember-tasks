@@ -1,5 +1,6 @@
 using EmberTasks.Configuration;
 using EmberTasks.Core.Runtime;
+using EmberTasks.Kiln.Commands;
 using EmberTasks.Kiln.Runtime;
 using EmberTasks.Kiln.Storage;
 using EmberTasks.Kiln.Ui;
@@ -11,8 +12,8 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.3.0 adds server-owned personal task storage keyed by verified Steam identity. It deliberately does not
-/// expose commands, server windows, or remote synchronization yet.
+/// Version 0.3.1 adds permission-checked server chat commands for personal and shared tasks. It deliberately does not
+/// expose server windows or remote client synchronization yet.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
@@ -21,6 +22,7 @@ public sealed class EmberTasksMod : Mod
     private ModConfig<EmberTasksServerConfiguration>? serverConfiguration;
     private readonly WorldTaskService worldTasks = new();
     private readonly PersonalServerTaskService personalServerTasks = new();
+    private TodoCommands? todoCommands;
     private LocalTasksWindow? localTasksWindow;
 
     /// <summary>
@@ -31,6 +33,8 @@ public sealed class EmberTasksMod : Mod
         clientConfiguration = Config.Register<EmberTasksClientConfiguration>(ConfigKind.Client, "ember-tasks-client");
         serverConfiguration = Config.Register<EmberTasksServerConfiguration>(ConfigKind.Server, "ember-tasks-server");
         LogRuntimeIfChanged();
+        todoCommands = new TodoCommands(worldTasks, personalServerTasks);
+        todoCommands.Register();
 
         if (Client.Available && Client.IsClient)
         {
@@ -51,12 +55,14 @@ public sealed class EmberTasksMod : Mod
 
         localTasksWindow?.Dispose();
         localTasksWindow = null;
+        todoCommands?.Dispose();
+        todoCommands = null;
         worldTasks.Dispose();
         personalServerTasks.Dispose();
 
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.3.0 unloaded.");
+            Log.Info("Ember Tasks 0.3.1 unloaded.");
         }
     }
 
@@ -80,7 +86,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.3.0 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.3.1 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -94,12 +100,12 @@ public sealed class EmberTasksMod : Mod
     {
         if (!Ui.Available)
         {
-            Log.Info("Ember Tasks 0.3.0 client UI is unavailable in this runtime.");
+            Log.Info("Ember Tasks 0.3.1 client UI is unavailable in this runtime.");
             return;
         }
 
         localTasksWindow = new LocalTasksWindow(Context.DataDirectory, key => Text(key), worldTasks, Context.Scheduler.Post);
-        Log.Info("Ember Tasks 0.3.0 task window registered. Press Alt+Q to open it.");
+        Log.Info("Ember Tasks 0.3.1 task window registered. Press Alt+Q to open it.");
     }
 
     [Subscribe]
