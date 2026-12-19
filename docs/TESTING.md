@@ -52,7 +52,6 @@ dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Relea
 
 ### Pending verification
 
-- GitHub Actions verification for the CI restore correction.
 - In-game verification after the version update. The in-memory task operations have no user-facing entry point yet.
 
 ### Continuous integration follow-up
@@ -67,7 +66,9 @@ dotnet build EmberTasks.csproj --configuration Release --no-restore --target:Kil
 dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
 ```
 
-The local reproduction restored both projects, built and packaged successfully with zero warnings and zero errors, and reported twenty passed tests with one expected skip. The corrected workflow still requires a GitHub Actions run.
+The local reproduction restored both projects, built and packaged successfully with zero warnings and zero errors, and reported twenty passed tests with one expected skip.
+
+GitHub Actions run `50481694767` completed successfully on 2026-12-19. Package restore, Release build and packaging, automated tests, and package upload all succeeded. The `ember-tasks-package` artifact is 24,205 bytes and is available until 2027-03-19.
 
 ### Local build and package result
 
@@ -84,7 +85,6 @@ dotnet build EmberTasks.csproj --configuration Release --no-restore --target:Kil
 
 ### Pending verification
 
-- GitHub Actions verification for the new automated test step.
 - In-game verification after the diagnostic-only refactoring.
 
 ## Version 0.1.0 scope
