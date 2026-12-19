@@ -23,8 +23,7 @@
   "scope": {
     "label": "Task scope",
     "local": "Local tasks",
-    "world": "World tasks",
-    "worldUnavailable": "World tasks are available only while you host a world with Ember Tasks."
+    "world": "World tasks"
   },
   "list": {
     "tasks": "Tasks",

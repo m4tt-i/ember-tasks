@@ -2,6 +2,18 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.2.2 - Unreleased
+
+### Changed
+
+- The hosted-world task selector is now shown only while a hosted world has safely loaded its task storage.
+- Connected clients, dedicated-server sessions, and the main menu show only private local tasks instead of an unavailable world-task option.
+- Leaving a hosted world silently returns the window to the local task collection.
+
+### Deferred
+
+- Custom categories, import and export, additional display preferences, and broader accessibility work require separate user-data and interaction designs.
+
 ## 0.2.1 - Unreleased
 
 ### Added

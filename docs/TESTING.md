@@ -1,5 +1,39 @@
 # Testing
 
+## Version 0.2.2 scope
+
+The verification target is the client-window behavior when hosted-world storage is unavailable. The UI must hide the hosted-world selector in the main menu and on a joined client, while preserving the selector and world-task behavior for a locally hosted world. This version does not add network communication or modify stored task documents.
+
+### Automated test result
+
+On 2026-12-19, the following command passed:
+
+```sh
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+```
+
+- Existing task, persistence, configuration, and mod-load tests passed with the 0.2.2 UI lifecycle.
+- One generated KilnTestSuite placeholder was skipped because the mod does not yet define an in-server `[KilnTest]` method.
+- The test run reported twenty-nine passed tests, zero failures, and one expected skip.
+
+### Local build and package result
+
+On 2026-12-19, the following command passed with zero compiler warnings and zero errors:
+
+```sh
+dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
+```
+
+- The generated manifest declares version `0.2.2`, `side: both`, `clients: none`, `apiVersion: 0.2.64`, and `license: MIT`.
+- The `.kiln` package contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+- Package integrity verification passed for the `.kiln` archive.
+
+### Pending in-game verification
+
+- In the main menu and on a connected dedicated-server client, open the window and verify that no task-scope selector is visible.
+- In a locally hosted world, open the window and verify that `Local tasks` and `World tasks` remain selectable.
+- Leave that hosted world and verify that the selector disappears without changing private local tasks.
+
 ## Version 0.2.1 scope
 
 The verification target is the separation between private local tasks and host-world tasks. `WorldTaskService` activates only from Kiln's `WorldLoadedEvent`, accesses `WorldData` only on the server tick, and exposes immutable task snapshots to the client window. Remote clients must never receive a world-task view or local task data.

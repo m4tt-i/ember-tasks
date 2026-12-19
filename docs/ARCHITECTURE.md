@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.2.1 contains a client task window with separate local and hosted-world scopes, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not open network channels or synchronize local task data with a remote server.
+Version 0.2.2 contains a client task window with private local tasks and a hosted-world scope that is shown only while available, runtime diagnostics, separated client and server configuration, English locale resources, framework-independent task data models, in-memory task operations, and a persistence foundation. It does not open network channels or synchronize local task data with a remote server.
 
 The generated manifest declares `side: both`, `clients: none`, Kiln API version `0.2.64`, and the SPDX license expression `MIT`. This preserves the universal deployment direction while allowing players without Ember Tasks to join a server that runs the mod.
 
@@ -31,9 +31,9 @@ Future application logic belongs in `Core` unless it must directly access a Kiln
 
 `WorldTaskStorage` keeps world-owned data under a single private `WorldData` key. It has no local fallback: if `kiln.saves` is unavailable or Kiln has not finished loading world data, it reports that state instead of mixing world and local task data. Kiln owns the durable world sidecar and its consistent world backups. `WorldTaskService` activates this storage only from `WorldLoadedEvent` on the server tick, then publishes immutable snapshots for the client UI. The integration has not yet been verified in a real hosted world.
 
-`LocalTasksWindow` is initialized only when the current process has a Kiln client UI. It owns one `TaskManager` connected to `LocalTaskStorage(Context.DataDirectory)`. Rendering reads immutable task snapshots; local button actions are posted to the client main thread, while host-world actions are posted to the server tick through `Context.Scheduler`. The default `Alt+Q` binding is registered through Kiln and can be remapped, reset, or removed through Kiln's key-binding UI. The window remembers its placement through Kiln.
+`LocalTasksWindow` is initialized only when the current process has a Kiln client UI. It owns one `TaskManager` connected to `LocalTaskStorage(Context.DataDirectory)`. Rendering reads immutable task snapshots; local button actions are posted to the client main thread, while host-world actions are posted to the server tick through `Context.Scheduler`. The hosted-world selector is rendered only when `WorldTaskService` has a safely loaded world view. The default `Alt+Q` binding is registered through Kiln and can be remapped, reset, or removed through Kiln's key-binding UI. The window remembers its placement through Kiln.
 
-A dedicated server does not initialize the task window. A local host can select the hosted-world scope after the world has loaded. A joined client, including one connected to a dedicated server, can use only private local tasks. No local task is sent to a host or dedicated server. Personal server tasks, player ownership, permissions, and synchronization remain later work.
+A dedicated server does not initialize the task window. A local host can select the hosted-world scope after the world has loaded. A joined client, including one connected to a dedicated server, sees only private local tasks because the unavailable hosted-world scope is hidden. No local task is sent to a host or dedicated server. Personal server tasks, player ownership, permissions, and synchronization remain later work.
 
 ## Deferred remote-server display policy
 
@@ -53,7 +53,7 @@ The first durable document has schema version `1`. Every stored task is restored
 
 ## Localization convention
 
-`locales/en.json` is the required English source of truth. New visible text must use stable, descriptive keys there before optional translation files are added. Kiln resolves a player's language and falls back to English when a locale or key is missing. Version 0.2.1 uses these keys for every visible task-window label, scope choice, and action.
+`locales/en.json` is the required English source of truth. New visible text must use stable, descriptive keys there before optional translation files are added. Kiln resolves a player's language and falls back to English when a locale or key is missing. Version 0.2.2 uses these keys for every visible task-window label, available scope choice, and action.
 
 ## Logging convention
 

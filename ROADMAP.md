@@ -127,7 +127,20 @@ The owner verified the local-task window and key-binding remapping in a real cli
 | Implement world-specific task scopes | Complete in implementation; the host's world tasks use Kiln `WorldData` after `WorldLoadedEvent` |
 | Prevent unauthorized transmission of local data | Complete; this version defines no Ember Tasks network channel and local storage is never read by world storage |
 
-The owner verified world-task persistence, separate world collections, and the fallback to private local tasks after leaving a hosted world. Joined clients and dedicated-server users can see but cannot select the world scope; server-side access and synchronization remain intentionally deferred. The agreed future remote-server display policy is documented in `docs/ARCHITECTURE.md`.
+The owner verified world-task persistence, separate world collections, and the fallback to private local tasks after leaving a hosted world. The 0.2.2 UI update hides the world scope completely when it is unavailable. Server-side access and synchronization remain intentionally deferred. The agreed future remote-server display policy is documented in `docs/ARCHITECTURE.md`.
+
+## Version 0.2.2 - Client Improvements
+
+| Item | Status |
+| --- | --- |
+| Improve interface usability | Complete; unavailable world-task controls are hidden instead of presented as a disabled choice |
+| Add configurable display preferences | Deferred; no preference is added without a defined player-facing behavior |
+| Add custom categories | Deferred; custom category persistence and migration require a dedicated data-model design |
+| Implement task import and export | Deferred; import and export require an explicit format, conflict policy, and privacy review |
+| Improve accessibility | Deferred; broader accessibility work needs a dedicated interaction review and real-client evaluation |
+| Evaluate client performance | Complete for this change; the window performs no file I/O or world-data access during rendering |
+
+When no hosted world is active, the window presents only private local tasks. The world-task selector appears after hosted-world storage becomes available and disappears again when that world stops.
 
 ## Version 0.0.3 - Architectural Foundation
 

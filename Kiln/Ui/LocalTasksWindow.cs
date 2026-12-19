@@ -139,17 +139,15 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawScopeSelector(UiDraw ui)
     {
-        ui.Text(Text("scope.label"));
-
-        if (!ui.Combo("##task-scope", ref scopeIndex, ScopeLabels()))
+        if (!worldTasks.View.IsAvailable)
         {
             return;
         }
 
-        if (scopeIndex == 1 && !worldTasks.View.IsAvailable)
+        ui.Text(Text("scope.label"));
+
+        if (!ui.Combo("##task-scope", ref scopeIndex, ScopeLabels()))
         {
-            scopeIndex = 0;
-            actionError = Text("scope.worldUnavailable");
             return;
         }
 
@@ -398,7 +396,6 @@ internal sealed class LocalTasksWindow : IDisposable
 
         scopeIndex = 0;
         ClearEditor();
-        actionError = Text("scope.worldUnavailable");
         QueueRefresh(CreateQuery());
     }
 
