@@ -1,5 +1,22 @@
 # Testing
 
+## Version 0.4.7 scope
+
+The verification target is the compact round checkbox presentation. Local and remote task rows must retain their existing completion behavior while the checkbox uses a smaller rounded native Kiln frame.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 43 passing tests, zero failures, and one expected skipped TestKit harness check.
+
+### In-game verification
+
+- Open F8 in a local world and on a compatible remote server. Confirm checkboxes are visibly smaller and round, remain easy to click, and do not overlap task titles.
+- Complete and reopen one personal task and, when permitted, one shared task. Confirm the normal refresh and persistence behavior remains unchanged.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.7.kiln` package declares version `0.4.7` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
 ## Version 0.4.6 scope
 
 The verification target is the compact task-list presentation and the separate shared-completion permission. Every local and remote task row must show only its checkbox, when permitted, and its color-coded title. Status, category, and written priority remain in the detail panel after selection. On a compatible server, a player with shared-view and shared-completion permission but without shared-management permission may complete or reopen shared tasks, but cannot create, edit, or delete them.

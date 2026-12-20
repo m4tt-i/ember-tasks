@@ -2,6 +2,12 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.7 - Unreleased
+
+### Changed
+
+- Made direct-completion checkboxes compact and round in local and remote task lists while retaining Kiln's native checkbox interaction.
+
 ## 0.4.6 - Unreleased
 
 ### Changed

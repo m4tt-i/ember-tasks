@@ -408,7 +408,7 @@ internal sealed class LocalTasksWindow : IDisposable
             {
                 var isCompleted = task.Status == EmberTaskStatus.Completed;
 
-                if (ui.Checkbox($"##server-completed-{task.Id}", ref isCompleted))
+                if (CompactCheckbox(ui, $"##server-completed-{task.Id}", ref isCompleted))
                 {
                     QueueServerStatusChange(task, isShared, isCompleted);
                 }
@@ -470,7 +470,7 @@ internal sealed class LocalTasksWindow : IDisposable
                     var label = $"{task.Title}##{task.Id}";
                     var isCompleted = task.Status == EmberTaskStatus.Completed;
 
-                    if (ui.Checkbox($"##completed-{task.Id}", ref isCompleted))
+                    if (CompactCheckbox(ui, $"##completed-{task.Id}", ref isCompleted))
                     {
                         QueueCompletionChange(task.Id, isWorld, isCompleted);
                     }
@@ -1150,6 +1150,15 @@ internal sealed class LocalTasksWindow : IDisposable
         TaskPriority.High => new Color(218, 83, 78),
         _ => new Color(225, 188, 67)
     };
+
+    private static bool CompactCheckbox(UiDraw ui, string label, ref bool value)
+    {
+        using (ui.PushVar(UiStyleVar.FramePadding, 1, 1))
+        using (ui.PushVar(UiStyleVar.FrameRounding, 8))
+        {
+            return ui.Checkbox(label, ref value);
+        }
+    }
 
     private IReadOnlyList<EmberTask> TasksFor(bool isWorld) =>
         isWorld && worldTasks.View.IsAvailable ? worldTasks.View.Tasks : displayedTasks;

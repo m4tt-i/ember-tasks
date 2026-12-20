@@ -362,6 +362,15 @@ This corrective package repairs runtime scope selection and delayed permission d
 
 Local-host personal chat commands remain deferred. They need a dedicated local-storage command route and must not fabricate a server player identity.
 
+## Version 0.4.7 - Compact Completion Controls
+
+| Item | Status |
+| --- | --- |
+| Reduce completion-checkbox visual size | Complete in implementation; the native checkbox uses a local compact frame padding |
+| Round completion-checkbox frames | Complete in implementation; the native checkbox uses a local frame-rounding style value |
+| Preserve checkbox interaction and authorization | Complete in implementation; the native Kiln checkbox and existing completion routes remain unchanged |
+| Verify visual size, shape, and clickability in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |
