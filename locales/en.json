@@ -81,7 +81,8 @@
     "loading": "Loading server tasks...",
     "unavailable": "This compatible server does not provide task snapshots.",
     "noTasksAvailable": "No server task scopes are available for this player.",
-    "readOnly": "Server tasks are read-only in this version."
+    "readOnly": "Server tasks are read-only for this player.",
+    "actionsUnavailable": "This server does not provide task actions for this client."
   },
   "category": {
     "building": "Building",

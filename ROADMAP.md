@@ -289,7 +289,7 @@ Remote-server task sections are intentionally absent. They depend on the later c
 | Validate incoming messages and retain server authority | Complete; the server checks the protocol version and authenticated sender, then derives permissions itself |
 | Handle disconnects and incompatible versions gracefully | Complete in implementation; replies are cleared on disconnect and incompatible channels cannot communicate |
 
-No task data, task identifiers, categories, local tasks, or client-supplied ownership data are sent in this version. Server task retrieval begins in version 0.4.1; the normal `Alt+Q` integration remains version 0.4.2.
+No task data, task identifiers, categories, local tasks, or client-supplied ownership data are sent in this version. Server task retrieval begins in version 0.4.1; the normal `F8` integration is implemented in version 0.4.2.
 
 ## Version 0.4.1 - Server Task Retrieval
 
@@ -301,7 +301,7 @@ No task data, task identifiers, categories, local tasks, or client-supplied owne
 | Handle connection loss and reconnection | Complete in implementation; disconnect clears the snapshot and a new matching channel sends a new request |
 | Prevent duplicate requests and stale views | Complete in implementation; each ready connection sends one opaque request identifier and accepts only its matching reply |
 
-Snapshots are read-only and bounded by exact encoded-message size. The initial client request retrieves the first page from each permitted scope; later client UI work can request further pages when necessary. The normal `Alt+Q` window remains unchanged until version 0.4.2.
+Snapshots are read-only and bounded by exact encoded-message size. The initial client request retrieves the first page from each permitted scope; later client UI work can request further pages when necessary. The normal `F8` window is integrated in version 0.4.2.
 
 ## Version 0.4.2 - Unified Client Task Window
 
@@ -314,7 +314,20 @@ Snapshots are read-only and bounded by exact encoded-message size. The initial c
 | Handle unavailable server functionality gracefully | Complete; local tasks remain available without a compatible server, while a compatible server without the snapshot protocol shows an explicit unavailable state |
 | Restore `F8` as the default task-window binding | Complete; existing player remaps remain preserved by Kiln |
 
-Server task rows are intentionally read-only. The snapshot protocol's first page is sufficient for the current client view; later client actions and incremental updates remain version 0.4.3 work.
+The snapshot protocol's first page is sufficient for the current client view. Server task actions and refresh notifications are implemented in version 0.4.3.
+
+## Version 0.4.3 - Server Actions and Updates
+
+| Item | Status |
+| --- | --- |
+| Create server-side tasks through the advanced client interface | Complete in implementation; permitted personal and shared sections expose compact creation controls and the existing task editor |
+| Synchronize task modifications | Complete in implementation; edits are sent as server-validated actions and trigger a fresh authorized snapshot |
+| Synchronize task completion | Complete in implementation; permitted checkboxes request server-side completion or reopening and refresh the view |
+| Synchronize task deletion | Complete in implementation; permitted detail actions request server-side deletion and refresh the view |
+| Implement change notifications | Complete in implementation; successful client, chat, and ServerUi mutations send data-free notices to eligible Ember Tasks clients |
+| Ensure feature parity across appropriate interfaces | Complete for create, complete, reopen, and delete; client title, description, category, and priority edits are available while chat retains its title-search syntax |
+
+The optional `ember-tasks:task-actions` protocol carries one requested operation and editable values to the server. The server derives personal ownership and permissions only from Kiln's authenticated player record. It sends no task data in its update notice; the client refreshes through its separate permission-filtered snapshot protocol. The in-game interaction and multi-client propagation require real-server verification.
 
 ## Version 0.0.3 - Architectural Foundation
 

@@ -16,6 +16,11 @@ internal sealed class PersonalServerTaskService : IDisposable
     private readonly Dictionary<ServerTaskOwner, PersonalTaskCollection> collections = [];
 
     /// <summary>
+    /// Raised after a personal collection was changed and safely persisted for its verified owner.
+    /// </summary>
+    public event Action<ServerTaskOwner>? TasksChanged;
+
+    /// <summary>
     /// Marks the current world ready for personal task collections after WorldLoadedEvent.
     /// </summary>
     public void Activate()
@@ -63,6 +68,7 @@ internal sealed class PersonalServerTaskService : IDisposable
         try
         {
             operation(collection.TaskManager, collection.CategoryCatalog);
+            TasksChanged?.Invoke(owner);
             return true;
         }
         catch (Exception)

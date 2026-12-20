@@ -10,6 +10,33 @@ namespace EmberTasks.Tests;
 public sealed class PersonalServerTaskStorageTests
 {
     [Fact]
+    public void Personal_service_reports_a_change_only_for_the_verified_owner_after_a_persisted_action()
+    {
+        using var kiln = new KilnHarness();
+        var mod = kiln.Load<EmberTasks.EmberTasksMod>();
+        kiln.Step();
+        Assert.True(mod.IsLoaded, mod.Error ?? kiln.DumpLogs());
+
+        var owner = ServerTaskOwner.FromSteamId(76561198000000001);
+        var service = new PersonalServerTaskService();
+        ServerTaskOwner? changedOwner = null;
+        service.TasksChanged += reportedOwner => changedOwner = reportedOwner;
+
+        var loadResult = kiln.As(mod, () => service.Open(owner));
+        var applied = kiln.As(mod, () => service.TryApply(
+            owner,
+            (manager, _) => manager.Create(
+                new TaskDraft("Notify the owner", null, TaskCategories.Other, TaskPriority.Normal),
+                DateTimeOffset.UtcNow)));
+
+        Assert.True(loadResult.CanRestore);
+        Assert.True(applied);
+        Assert.Equal(owner, changedOwner);
+        Assert.Equal("Notify the owner", Assert.Single(service.Query(owner)).Title);
+        service.Dispose();
+    }
+
+    [Fact]
     public void Personal_server_tasks_are_isolated_by_steam_identity_and_persisted_by_player_data()
     {
         using var kiln = new KilnHarness();

@@ -28,6 +28,7 @@ internal sealed class LocalTasksWindow : IDisposable
     private readonly WorldTaskService worldTasks;
     private readonly ServerCapabilityNetwork serverCapabilities;
     private readonly ServerTaskSnapshotNetwork serverTaskSnapshots;
+    private readonly ServerTaskActionNetwork serverTaskActions;
     private readonly Action<Action> postToServer;
     private readonly UiWindow window;
     private readonly UiWindow taskEditorWindow;
@@ -41,6 +42,8 @@ internal sealed class LocalTasksWindow : IDisposable
     private bool selectedServerTaskIsShared;
     private EmberTaskId? editorTaskId;
     private bool editorTaskIsWorld;
+    private Guid? editorServerTaskId;
+    private ServerTaskScope? editorServerScope;
     private string title = string.Empty;
     private string description = string.Empty;
     private string categoryName = string.Empty;
@@ -68,6 +71,7 @@ internal sealed class LocalTasksWindow : IDisposable
         WorldTaskService worldTasks,
         ServerCapabilityNetwork serverCapabilities,
         ServerTaskSnapshotNetwork serverTaskSnapshots,
+        ServerTaskActionNetwork serverTaskActions,
         Action<Action> postToServer,
         string version)
     {
@@ -76,6 +80,7 @@ internal sealed class LocalTasksWindow : IDisposable
         this.worldTasks = worldTasks ?? throw new ArgumentNullException(nameof(worldTasks));
         this.serverCapabilities = serverCapabilities ?? throw new ArgumentNullException(nameof(serverCapabilities));
         this.serverTaskSnapshots = serverTaskSnapshots ?? throw new ArgumentNullException(nameof(serverTaskSnapshots));
+        this.serverTaskActions = serverTaskActions ?? throw new ArgumentNullException(nameof(serverTaskActions));
         this.postToServer = postToServer ?? throw new ArgumentNullException(nameof(postToServer));
 
         persistence = new TaskPersistenceCoordinator(taskManager, categoryCatalog, new LocalTaskStorage(dataDirectory));
@@ -284,7 +289,12 @@ internal sealed class LocalTasksWindow : IDisposable
         if (serverTaskSnapshots.State == ServerTaskSnapshotState.Available)
         {
             ui.Text(Text("server.connected"));
-            ui.TextDisabled(Text("server.readOnly"));
+
+            if (!serverTaskActions.IsAvailable)
+            {
+                ui.TextDisabled(Text("server.actionsUnavailable"));
+            }
+
             return;
         }
 
@@ -353,7 +363,20 @@ internal sealed class LocalTasksWindow : IDisposable
             }
         }
 
-        if (!ui.TreeNode($"{heading}##server-{(isShared ? "shared" : "personal")}-tasks"))
+        var isOpen = ui.TreeNode($"{heading}##server-{(isShared ? "shared" : "personal")}-tasks");
+        ui.SameLine();
+
+        if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
+        {
+            if (ui.SmallButton($"+##new-server-{(isShared ? "shared" : "personal")}-task"))
+            {
+                OpenNewServerTask(isShared);
+            }
+
+            ui.Tooltip(Text("button.new"));
+        }
+
+        if (!isOpen)
         {
             return;
         }
@@ -370,6 +393,18 @@ internal sealed class LocalTasksWindow : IDisposable
         foreach (var task in tasks)
         {
             var isSelected = selectedServerTaskId == task.Id && selectedServerTaskIsShared == isShared;
+
+            if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
+            {
+                var isCompleted = task.Status == EmberTaskStatus.Completed;
+
+                if (ui.Checkbox($"##server-completed-{task.Id}", ref isCompleted))
+                {
+                    QueueServerStatusChange(task, isShared, isCompleted);
+                }
+
+                ui.SameLine();
+            }
 
             if (ui.Selectable($"{task.Title}##server-{task.Id}", isSelected))
             {
@@ -511,14 +546,50 @@ internal sealed class LocalTasksWindow : IDisposable
             ? Text("detail.noDescription")
             : selectedTask.Description);
         ui.Spacing();
-        ui.TextDisabled(Text("server.readOnly"));
+
+        if (CanManageServerScope(selectedServerTaskIsShared) && serverTaskActions.IsAvailable)
+        {
+            if (ui.Button(Text("button.edit")))
+            {
+                OpenServerEditor(selectedTask, selectedServerTaskIsShared);
+            }
+
+            ui.SameLine();
+
+            if (ui.Button(Text("button.delete")))
+            {
+                QueueServerAction(
+                    ServerTaskAction.Delete,
+                    selectedServerTaskIsShared,
+                    selectedTask.Id,
+                    null,
+                    null,
+                    null,
+                    TaskPriority.Normal);
+            }
+        }
+        else
+        {
+            ui.TextDisabled(serverTaskActions.IsAvailable ? Text("server.readOnly") : Text("server.actionsUnavailable"));
+        }
+
+        if (!string.IsNullOrEmpty(actionError))
+        {
+            ui.Spacing();
+            ui.TextWrapped(actionError);
+        }
+        else if (!string.IsNullOrEmpty(serverTaskActions.LastError))
+        {
+            ui.Spacing();
+            ui.TextWrapped(serverTaskActions.LastError);
+        }
     }
 
     private void DrawTaskEditorWindow(UiDraw ui)
     {
         if (UsesServerTasks)
         {
-            taskEditorWindow.Hide();
+            DrawServerTaskEditor(ui);
             return;
         }
 
@@ -565,6 +636,64 @@ internal sealed class LocalTasksWindow : IDisposable
         {
             ui.Spacing();
             ui.TextWrapped(actionError);
+        }
+    }
+
+    private void DrawServerTaskEditor(UiDraw ui)
+    {
+        if (editorServerScope is not ServerTaskScope scope || !CanManageServerScope(scope == ServerTaskScope.Shared) || !serverTaskActions.IsAvailable)
+        {
+            taskEditorWindow.Hide();
+            return;
+        }
+
+        if (ui.KeyPressed(UiKey.Escape, claim: true))
+        {
+            taskEditorWindow.Hide();
+            return;
+        }
+
+        var editedTask = EditorServerTask;
+        ui.Text(editedTask is null ? Text("editor.newTask") : Text("editor.editTask"));
+        ui.Separator();
+        ui.Text(Text("editor.title"));
+        ui.InputText("##server-title", ref title, TaskModelValidation.MaximumTitleLength * 4);
+        ui.Text(Text("editor.description"));
+        ui.InputMultiline("##server-description", ref description, TaskModelValidation.MaximumDescriptionLength * 4, height: 110 * ui.Scale);
+        ui.Text(Text("editor.category"));
+        ui.Combo("##server-category", ref categoryIndex, ServerCategoryLabels());
+        ui.Text(Text("editor.priority"));
+        ui.Combo("##server-priority", ref priorityIndex, PriorityLabels());
+        ui.Spacing();
+
+        if (ui.Button(editedTask is null ? Text("button.create") : Text("button.save")))
+        {
+            QueueServerAction(
+                editedTask is null ? ServerTaskAction.Create : ServerTaskAction.Edit,
+                scope == ServerTaskScope.Shared,
+                editedTask?.Id ?? Guid.Empty,
+                title,
+                description,
+                ServerEditorCategories[categoryIndex].Id.Value,
+                Priorities[priorityIndex]);
+        }
+
+        ui.SameLine();
+
+        if (ui.Button(Text("button.close")))
+        {
+            taskEditorWindow.Hide();
+        }
+
+        if (!string.IsNullOrEmpty(actionError))
+        {
+            ui.Spacing();
+            ui.TextWrapped(actionError);
+        }
+        else if (!string.IsNullOrEmpty(serverTaskActions.LastError))
+        {
+            ui.Spacing();
+            ui.TextWrapped(serverTaskActions.LastError);
         }
     }
 
@@ -643,6 +772,46 @@ internal sealed class LocalTasksWindow : IDisposable
         }
 
         QueueReopen(id, isWorld);
+    }
+
+    private void QueueServerStatusChange(ServerTaskSnapshotTask task, bool isShared, bool isCompleted)
+    {
+        var action = isCompleted ? ServerTaskAction.Complete : ServerTaskAction.Reopen;
+        QueueServerAction(action, isShared, task.Id, null, null, null, TaskPriority.Normal);
+    }
+
+    private void QueueServerAction(
+        ServerTaskAction action,
+        bool isShared,
+        Guid taskId,
+        string? taskTitle,
+        string? taskDescription,
+        string? taskCategoryId,
+        TaskPriority taskPriority)
+    {
+        var request = new ServerTaskActionRequest(
+            "1",
+            Guid.NewGuid(),
+            isShared ? ServerTaskScope.Shared : ServerTaskScope.Personal,
+            action,
+            taskId,
+            taskTitle,
+            taskDescription,
+            taskCategoryId,
+            taskPriority);
+
+        if (!serverTaskActions.TrySend(request))
+        {
+            actionError = Text("server.actionsUnavailable");
+            return;
+        }
+
+        actionError = null;
+
+        if (action is ServerTaskAction.Create or ServerTaskAction.Edit)
+        {
+            taskEditorWindow.Hide();
+        }
     }
 
     private void QueueDelete(EmberTaskId id, bool isWorld)
@@ -763,6 +932,8 @@ internal sealed class LocalTasksWindow : IDisposable
     {
         editorTaskId = null;
         editorTaskIsWorld = isWorld;
+        editorServerTaskId = null;
+        editorServerScope = null;
         scopeIndex = isWorld ? 1 : 0;
         title = string.Empty;
         description = string.Empty;
@@ -778,10 +949,43 @@ internal sealed class LocalTasksWindow : IDisposable
     {
         editorTaskId = task.Id;
         editorTaskIsWorld = isWorld;
+        editorServerTaskId = null;
+        editorServerScope = null;
         scopeIndex = isWorld ? 1 : 0;
         title = task.Title;
         description = task.Description ?? string.Empty;
         categoryIndex = EditorCategories.ToList().FindIndex(category => category.Id == task.Category);
+        priorityIndex = Array.IndexOf(Priorities, task.Priority);
+        actionError = null;
+        taskEditorWindow.Title = Text("editor.editTask");
+        taskEditorWindow.Show();
+    }
+
+    private void OpenNewServerTask(bool isShared)
+    {
+        editorTaskId = null;
+        editorServerTaskId = null;
+        editorServerScope = isShared ? ServerTaskScope.Shared : ServerTaskScope.Personal;
+        title = string.Empty;
+        description = string.Empty;
+        categoryIndex = 0;
+        priorityIndex = 0;
+        actionError = null;
+        taskEditorWindow.Title = Text("editor.newTask");
+        taskEditorWindow.Show();
+    }
+
+    private void OpenServerEditor(ServerTaskSnapshotTask task, bool isShared)
+    {
+        editorTaskId = null;
+        editorServerTaskId = task.Id;
+        editorServerScope = isShared ? ServerTaskScope.Shared : ServerTaskScope.Personal;
+        title = task.Title;
+        description = task.Description ?? string.Empty;
+        categoryIndex = Array.FindIndex(
+            ServerEditorCategories.ToArray(),
+            category => string.Equals(category.Id.Value, task.CategoryId, StringComparison.Ordinal));
+        categoryIndex = Math.Max(0, categoryIndex);
         priorityIndex = Array.IndexOf(Priorities, task.Priority);
         actionError = null;
         taskEditorWindow.Title = Text("editor.editTask");
@@ -829,6 +1033,40 @@ internal sealed class LocalTasksWindow : IDisposable
         }
     }
 
+    private ServerTaskSnapshotTask? EditorServerTask
+    {
+        get
+        {
+            if (!editorServerTaskId.HasValue || editorServerScope is not ServerTaskScope scope)
+            {
+                return null;
+            }
+
+            var snapshot = serverTaskSnapshots.View;
+            var tasks = scope == ServerTaskScope.Shared ? snapshot.Shared.Tasks : snapshot.Personal.Tasks;
+            return tasks.FirstOrDefault(task => task.Id == editorServerTaskId.Value);
+        }
+    }
+
+    private IReadOnlyList<TaskCategoryDefinition> ServerEditorCategories
+    {
+        get
+        {
+            var editedTask = EditorServerTask;
+
+            if (editedTask is null)
+            {
+                return TaskCategories.BuiltInDefinitions;
+            }
+
+            var category = TaskCategoryId.From(editedTask.CategoryId);
+
+            return TaskCategories.IsBuiltIn(category)
+                ? TaskCategories.BuiltInDefinitions
+                : [.. TaskCategories.BuiltInDefinitions, new TaskCategoryDefinition(category, Text("category.custom"), false)];
+        }
+    }
+
     private EmberTask? EditorTask => editorTaskId.HasValue
         ? TasksFor(editorTaskIsWorld).FirstOrDefault(task => task.Id == editorTaskId.Value)
         : null;
@@ -838,9 +1076,17 @@ internal sealed class LocalTasksWindow : IDisposable
     private bool UsesServerTasks => serverCapabilities.State != ServerCapabilityState.NoCompatibleServer
         || serverTaskSnapshots.State != ServerTaskSnapshotState.NoCompatibleServer;
 
+    private bool CanManageServerScope(bool isShared)
+    {
+        var capabilities = serverCapabilities.ServerCapabilities;
+        return isShared ? capabilities?.ManageSharedTasks == true : capabilities?.PersonalTasks == true;
+    }
+
     private string[] EditorCategoryLabels() => EditorCategories.Select(CategoryText).ToArray();
 
     private string[] PriorityLabels() => Priorities.Select(PriorityText).ToArray();
+
+    private string[] ServerCategoryLabels() => ServerEditorCategories.Select(CategoryText).ToArray();
 
     private string[] CategoryFilterLabels() => [Text("filter.allCategories"), .. ActiveCategories.Select(CategoryText)];
 

@@ -2,6 +2,23 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.3 - Unreleased
+
+### Added
+
+- Added an optional `ember-tasks:task-actions` protocol for client requests to create, edit, complete, reopen, and delete permitted server tasks through the `F8` window.
+- Added compact server-section creation controls, permitted completion checkboxes, and selected-task edit and deletion controls to the standard client window.
+- Added server-side change notices. Successful actions through the client window, `/todo`, or Kiln ServerUi prompt eligible Ember Tasks clients to retrieve a fresh permission-filtered snapshot.
+
+### Security
+
+- Every client action is validated on the server against the authenticated player, current personal-task ownership, scope permission, current world availability, task identifier, and task model rules.
+- Change notices contain no task titles, descriptions, ownership, categories, or snapshots. Each receiving client requests its own authorized view afterwards.
+
+### Not included
+
+- Server custom-category management, assignments, task comments, pagination controls, and client support for servers that do not expose the matching action channel remain later work.
+
 ## 0.4.2 - Unreleased
 
 ### Added

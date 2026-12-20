@@ -12,7 +12,7 @@ namespace EmberTasks.Kiln.Networking;
 /// </summary>
 /// <remarks>
 /// The server handles requests on its tick thread and derives the personal collection owner only from Kiln's
-/// authenticated player record. A snapshot is read-only client state; server task changes remain future work.
+/// authenticated player record. The client may request a fresh snapshot after an independently validated server action.
 /// </remarks>
 internal sealed class ServerTaskSnapshotNetwork : IDisposable
 {
@@ -24,6 +24,7 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
     private readonly Action<string> logInfo;
     private NetChannel? channel;
     private Guid? pendingRequestId;
+    private bool refreshQueued;
     private volatile ServerTaskSnapshotView view = ServerTaskSnapshotView.Unavailable;
 
     /// <summary>
@@ -86,11 +87,21 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
         ClearView();
     }
 
-    private void OnChannelReady(NetPeer peer)
+    /// <summary>
+    /// Requests the latest server-owned task pages when the optional channel currently reaches the connected server.
+    /// </summary>
+    /// <returns><see langword="true"/> when a request was sent; otherwise <see langword="false"/>.</returns>
+    public bool RequestRefresh()
     {
-        if (!peer.IsServer || channel?.ReachesServer != true || pendingRequestId is not null)
+        if (channel?.ReachesServer != true)
         {
-            return;
+            return false;
+        }
+
+        if (pendingRequestId is not null)
+        {
+            refreshQueued = true;
+            return false;
         }
 
         ClearView();
@@ -100,10 +111,21 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
         if (!channel.SendToServer(new ServerTaskSnapshotRequest(ProtocolVersion, requestId, 0, 0)))
         {
             ClearView();
-            return;
+            return false;
         }
 
         State = ServerTaskSnapshotState.AwaitingReply;
+        return true;
+    }
+
+    private void OnChannelReady(NetPeer peer)
+    {
+        if (!peer.IsServer)
+        {
+            return;
+        }
+
+        RequestRefresh();
     }
 
     private void OnDisconnected(NetPeer peer)
@@ -141,6 +163,12 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
         view = new ServerTaskSnapshotView(true, reply.Personal, reply.Shared, DateTimeOffset.UtcNow);
         State = ServerTaskSnapshotState.Available;
         logInfo($"Ember Tasks received a server task snapshot: personal={reply.Personal.Tasks.Length}, shared={reply.Shared.Tasks.Length}.");
+
+        if (refreshQueued)
+        {
+            refreshQueued = false;
+            RequestRefresh();
+        }
     }
 
     private ServerTaskSnapshotPage GetPersonalPage(EntityId playerEntity, int offset)
@@ -178,6 +206,7 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
     private void ClearView()
     {
         pendingRequestId = null;
+        refreshQueued = false;
         view = ServerTaskSnapshotView.Unavailable;
         State = ServerTaskSnapshotState.NoCompatibleServer;
     }

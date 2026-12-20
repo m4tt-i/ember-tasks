@@ -18,6 +18,11 @@ internal sealed class WorldTaskService : IDisposable
     private TaskPersistenceCoordinator? persistence;
 
     /// <summary>
+    /// Raised after the shared task collection was changed and safely persisted.
+    /// </summary>
+    public event Action? TasksChanged;
+
+    /// <summary>
     /// Gets the latest immutable view that can safely be read outside the server tick thread.
     /// </summary>
     public WorldTaskView View => view;
@@ -115,6 +120,7 @@ internal sealed class WorldTaskService : IDisposable
         {
             operation(taskManager, categoryCatalog!);
             view = new WorldTaskView(true, taskManager.Query(query), categoryCatalog!.Snapshot(), false);
+            TasksChanged?.Invoke();
             return true;
         }
         catch (Exception)

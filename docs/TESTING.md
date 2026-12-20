@@ -1,5 +1,28 @@
 # Testing
 
+## Version 0.4.3 scope
+
+The verification target is server-authoritative task actions and refresh propagation. The `F8` window must expose only the actions allowed by the server capability reply and current permission checks. A request must never identify a personal owner. After a successful mutation through the F8 window, `/todo`, or ServerUi, eligible Ember Tasks clients must receive a data-free notice and retrieve a fresh permission-filtered snapshot. Local tasks remain hidden during the compatible connection and must remain unchanged on disk.
+
+### Automated verification
+
+The offline Kiln TestKit harness verifies the versioned mod lifecycle, task-domain validation, storage behavior, command permissions, snapshot paging, and that a persisted personal-server mutation raises the owner-scoped change event. It does not simulate an interactive network pair, Kiln UI rendering, or multi-client propagation.
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 43 passing tests, zero failures, and one expected skipped TestKit harness check.
+
+### Remaining in-game verification
+
+- Install the same 0.4.3 package on a dedicated test server and on a Kiln client with Ember Tasks. Create at least one personal and one shared server task before connecting.
+- Open `F8`. Confirm personal tasks have `+`, completion checkboxes, and detail-panel edit/delete controls. Confirm shared tasks show the same controls only to an account with `ember-tasks.todo.shared.manage`.
+- Create, edit, complete, reopen, and delete one personal task through F8. Confirm each change appears immediately after the refreshed snapshot, persists after reconnecting, and matches `/todo all` and Kiln ServerUi.
+- As a shared-task administrator, repeat the actions for a shared task. As a non-administrator, confirm that shared controls are absent and a crafted client request is refused by the server.
+- While F8 is open, create or change a task with `/todo` and then with ServerUi. Confirm the F8 window refreshes without reconnecting. With a second Ember Tasks client, confirm shared changes refresh for both clients while personal changes refresh only for the owner.
+- Confirm that leaving the server restores unchanged local tasks and that the log contains no Ember Tasks errors or faults.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.3.kiln` package declares version `0.4.3` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
 ## Version 0.4.2 scope
 
 The verification target is the unified client task window on a compatible Ember Tasks server. The standard `F8` window must replace local and hosted-world sections with separate read-only personal-server and shared-server snapshot sections. It must clearly show loading, connected, and unavailable states without modifying, moving, or transmitting local tasks. The existing server snapshot protocol remains the sole data source; client-side server mutations are deferred to version 0.4.3.
