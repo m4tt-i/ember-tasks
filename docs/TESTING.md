@@ -22,6 +22,10 @@ On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:
 - Confirm a player without the personal or shared-view permission cannot see or submit to the window.
 - Confirm server logs show no Ember Tasks errors or faults during the interactions.
 
+### Recorded server-window test
+
+The project owner reported a successful real server-window test on 2026-12-20. The `Ember Tasks` entry opened through the Kiln server menu on the dedicated-server connection. The remaining checklist above records the explicit permission and client-installation cases that should be repeated when additional test accounts are available.
+
 ## Version 0.3.3 scope
 
 The verification target is the client task-window redesign. Personal and locally hosted world tasks must remain in separate sections; selecting either must show the correct detail panel and route its actions to the correct storage scope. The separate task editor must create and edit only in the scope that opened it. Escape must close both the overview and editor windows without changing task data.
