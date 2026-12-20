@@ -8,13 +8,17 @@ The verification target is the compact task-list presentation and the separate s
 
 On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 43 passing tests, zero failures, and one expected skipped TestKit harness check. The command test verifies that a non-administrator can complete and reopen a shared task but cannot create or delete one.
 
-### Remaining in-game verification
+### In-game verification
 
 - In a local world, confirm every personal and world task row contains no status, category, or priority metadata line. Confirm low, normal, and high titles render green, yellow, and red respectively and that selecting one still shows its status, category, and written priority in the detail panel.
 - On a dedicated server, repeat the compact-row check for personal-server and shared-server tasks.
 - Join as a non-administrator. Confirm the capability log reports `complete-shared=True; manage-shared=False`, shared checkboxes appear, and the `+`, edit, and delete controls remain absent. Complete and reopen one shared task through F8 and confirm the refreshed state persists.
 - Confirm `/todo shared done <title>` and `/todo shared undo <title>` work for that non-administrator, while `/todo shared add <title>` and `/todo shared delete <title>` are refused.
 - Open the Kiln Server window as the same player. Confirm it offers completion and reopening for shared tasks but no shared create or delete action.
+
+### In-game result
+
+The project owner verified the compact task rows, priority-title colors, and shared-task completion behavior in a real game session. Shared task completion works for a non-administrator while shared task creation, editing, and deletion remain restricted. The local-host `/todo add` behavior remains intentionally deferred because that server command has no authenticated SteamID64 in that runtime; local personal tasks continue to work through F8.
 
 ### Local build and package result
 
