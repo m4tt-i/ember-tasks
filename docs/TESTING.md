@@ -1,5 +1,26 @@
 # Testing
 
+## Version 0.4.1 scope
+
+The verification target is read-only retrieval of server task snapshots. The server must derive the personal collection owner only from the requester's authenticated player entity and current SteamID64, and must return shared tasks only when shared-view permission is granted. The client must clear any snapshot after disconnecting and ignore a reply that does not match its current request identifier. The normal `Alt+Q` window must remain unchanged in this version.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 42 passing tests, zero failures, and one expected skipped TestKit harness check.
+
+The offline Kiln TestKit harness does not simulate a client/server network pair. The added unit tests cover snapshot field mapping and bounded paging, while a real connection must verify the network exchange itself.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.1.kiln` package declares version `0.4.1` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+### Remaining in-game verification
+
+- Install the same 0.4.1 package on a dedicated test server and a Kiln client, then join after creating a personal and a shared task through `/todo` or ServerUi.
+- Confirm the client log contains `Ember Tasks received a server task snapshot: personal=<count>, shared=<count>.` with the expected counts and no Ember Tasks errors or faults.
+- Join with an account that lacks shared-view permission and confirm the log reports `shared=0`; its snapshot must not expose shared task titles or descriptions.
+- Leave the server and reconnect. Confirm that one fresh snapshot is reported for the new connection and no old task view persists.
+
 ## Version 0.4.0 scope
 
 The verification target is optional compatible-server discovery only. When a client and server both run Ember Tasks with protocol version `1`, the client may receive capability flags derived from its authenticated server-side permissions. A server without Ember Tasks, a server with another protocol version, or a disconnected session must leave no discovery reply. This version must not retrieve tasks, alter the `Alt+Q` task view, or transmit local task data.
@@ -19,6 +40,10 @@ On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:
 - Install the same 0.4.0 package on a dedicated test server and a Kiln client, then join and confirm the client log contains `Ember Tasks discovered a compatible server.` without Ember Tasks errors or faults.
 - Repeat with a server without Ember Tasks and with a client that lacks Ember Tasks. Both situations must remain usable and must not require either side to install the mod.
 - Join with an account that lacks shared management permission and confirm discovery does not grant any server operation. Capability responses are not yet shown in `Alt+Q`; server authority remains exercised through `/todo` and ServerUi.
+
+### Recorded client-server discovery test
+
+On 2026-12-20, the project owner reported a successful 0.4.0 client connection to a compatible dedicated server. The client log showed both `Ember Tasks discovered a compatible server.` and the transition to `remote-client` with `connected-kiln-server=True`. Ember Tasks reported no faults during the observed session. This confirms the initial compatible-server handshake, not task retrieval or mixed-version behavior.
 
 ## Version 0.3.7 scope
 

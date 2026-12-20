@@ -9,7 +9,7 @@ namespace EmberTasks.Kiln.Networking;
 /// </summary>
 /// <remarks>
 /// This protocol deliberately transfers no task data. The server derives every capability from the authenticated Kiln
-/// network player, and the client treats the reply only as an availability signal for later synchronization versions.
+/// network player. The separate task-snapshot protocol decides whether task data may be requested.
 /// </remarks>
 internal sealed class ServerCapabilityNetwork : IDisposable
 {
@@ -117,7 +117,7 @@ internal sealed class ServerCapabilityNetwork : IDisposable
 
         ServerCapabilities = reply;
         State = ServerCapabilityState.Available;
-        logInfo("Ember Tasks discovered a compatible server. Server task retrieval is not active yet.");
+        logInfo("Ember Tasks discovered a compatible server.");
     }
 
     private void ClearCapabilities()
@@ -159,4 +159,7 @@ internal sealed record ServerCapabilityReply(
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(ClientCapabilityRequest))]
 [JsonSerializable(typeof(ServerCapabilityReply))]
+[JsonSerializable(typeof(ServerTaskSnapshotRequest))]
+[JsonSerializable(typeof(ServerTaskSnapshotReply))]
+[JsonSerializable(typeof(ServerTaskSnapshotTask))]
 internal sealed partial class EmberTasksNetworkJsonContext : JsonSerializerContext;

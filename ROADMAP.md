@@ -291,6 +291,18 @@ Remote-server task sections are intentionally absent. They depend on the later c
 
 No task data, task identifiers, categories, local tasks, or client-supplied ownership data are sent in this version. Server task retrieval begins in version 0.4.1; the normal `Alt+Q` integration remains version 0.4.2.
 
+## Version 0.4.1 - Server Task Retrieval
+
+| Item | Status |
+| --- | --- |
+| Retrieve personal server-owned tasks | Complete in implementation; the server derives the owner from the authenticated player record and current SteamID64 |
+| Retrieve shared server-owned tasks | Complete in implementation; the server checks shared-view permission and current world availability for every request |
+| Keep local and server-owned tasks separate | Complete; the snapshot protocol has no local-task or local-category fields |
+| Handle connection loss and reconnection | Complete in implementation; disconnect clears the snapshot and a new matching channel sends a new request |
+| Prevent duplicate requests and stale views | Complete in implementation; each ready connection sends one opaque request identifier and accepts only its matching reply |
+
+Snapshots are read-only and bounded by exact encoded-message size. The initial client request retrieves the first page from each permitted scope; later client UI work can request further pages when necessary. The normal `Alt+Q` window remains unchanged until version 0.4.2.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

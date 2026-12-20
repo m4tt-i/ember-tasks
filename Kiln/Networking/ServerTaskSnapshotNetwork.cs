@@ -1,0 +1,297 @@
+using EmberTasks.Core.Server;
+using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Server;
+using EmberTasks.Kiln.Storage;
+using Kiln;
+using System.Text.Json;
+
+namespace EmberTasks.Kiln.Networking;
+
+/// <summary>
+/// Retrieves bounded, permission-checked snapshots of server-owned tasks for a connected Ember Tasks client.
+/// </summary>
+/// <remarks>
+/// The server handles requests on its tick thread and derives the personal collection owner only from Kiln's
+/// authenticated player record. A snapshot is read-only client state; server task changes remain future work.
+/// </remarks>
+internal sealed class ServerTaskSnapshotNetwork : IDisposable
+{
+    private const string ChannelName = "ember-tasks:task-snapshot";
+    private const string ProtocolVersion = "1";
+
+    private readonly WorldTaskService sharedTasks;
+    private readonly PersonalServerTaskService personalTasks;
+    private readonly Action<string> logInfo;
+    private NetChannel? channel;
+    private Guid? pendingRequestId;
+
+    /// <summary>
+    /// Initializes the server-task retrieval adapter for the active server task collections.
+    /// </summary>
+    public ServerTaskSnapshotNetwork(
+        WorldTaskService sharedTasks,
+        PersonalServerTaskService personalTasks,
+        Action<string> logInfo)
+    {
+        this.sharedTasks = sharedTasks ?? throw new ArgumentNullException(nameof(sharedTasks));
+        this.personalTasks = personalTasks ?? throw new ArgumentNullException(nameof(personalTasks));
+        this.logInfo = logInfo ?? throw new ArgumentNullException(nameof(logInfo));
+    }
+
+    /// <summary>
+    /// Gets the latest task snapshot from the connected compatible server.
+    /// </summary>
+    public ServerTaskSnapshotView View { get; private set; } = ServerTaskSnapshotView.Unavailable;
+
+    /// <summary>
+    /// Registers the optional task-snapshot channel on supported Kiln runtimes.
+    /// </summary>
+    public void Register()
+    {
+        if (channel is not null || !Capabilities.Is("kiln.net") || !Network.Available)
+        {
+            return;
+        }
+
+        channel = Network.Channel(ChannelName, ProtocolVersion, required: false, maxMessageBytes: 65_536)
+            .RegisterJson(
+                EmberTasksNetworkJsonContext.Default.ServerTaskSnapshotRequest,
+                HandleRequest,
+                NetDirection.ToServer)
+            .RegisterJson(
+                EmberTasksNetworkJsonContext.Default.ServerTaskSnapshotReply,
+                HandleReply,
+                NetDirection.ToClient);
+        channel.Ready += OnChannelReady;
+        Network.Disconnected += OnDisconnected;
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (channel is not null)
+        {
+            channel.Ready -= OnChannelReady;
+            channel.Dispose();
+            channel = null;
+        }
+
+        Network.Disconnected -= OnDisconnected;
+        ClearView();
+    }
+
+    private void OnChannelReady(NetPeer peer)
+    {
+        if (!peer.IsServer || channel?.ReachesServer != true || pendingRequestId is not null)
+        {
+            return;
+        }
+
+        ClearView();
+        var requestId = Guid.NewGuid();
+        pendingRequestId = requestId;
+
+        if (!channel.SendToServer(new ServerTaskSnapshotRequest(ProtocolVersion, requestId, 0, 0)))
+        {
+            ClearView();
+        }
+    }
+
+    private void OnDisconnected(NetPeer peer)
+    {
+        ClearView();
+    }
+
+    private void HandleRequest(ServerTaskSnapshotRequest request, NetContext context)
+    {
+        if (request.ProtocolVersion != ProtocolVersion
+            || request.RequestId == Guid.Empty
+            || request.PersonalOffset is < 0 or > ServerTaskSnapshotPage.MaximumOffset
+            || request.SharedOffset is < 0 or > ServerTaskSnapshotPage.MaximumOffset
+            || context.Player == EntityId.None)
+        {
+            return;
+        }
+
+        var personalPage = GetPersonalPage(context.Player, request.PersonalOffset);
+        var sharedPage = GetSharedPage(context.Player, request.SharedOffset);
+        context.Reply(new ServerTaskSnapshotReply(ProtocolVersion, request.RequestId, personalPage, sharedPage));
+    }
+
+    private void HandleReply(ServerTaskSnapshotReply reply, NetContext context)
+    {
+        if (!context.Sender.IsServer
+            || reply.ProtocolVersion != ProtocolVersion
+            || pendingRequestId is not Guid requestId
+            || reply.RequestId != requestId)
+        {
+            return;
+        }
+
+        pendingRequestId = null;
+        View = new ServerTaskSnapshotView(true, reply.Personal, reply.Shared, DateTimeOffset.UtcNow);
+        logInfo($"Ember Tasks received a server task snapshot: personal={reply.Personal.Tasks.Length}, shared={reply.Shared.Tasks.Length}.");
+    }
+
+    private ServerTaskSnapshotPage GetPersonalPage(EntityId playerEntity, int offset)
+    {
+        if (!Permissions.Has(playerEntity, ServerTaskPermissions.Personal) || !Players.Available)
+        {
+            return ServerTaskSnapshotPage.Unavailable;
+        }
+
+        var player = Players.Find(playerEntity);
+
+        if (player?.SteamId is not ulong steamId || steamId == 0)
+        {
+            return ServerTaskSnapshotPage.Unavailable;
+        }
+
+        var owner = ServerTaskOwner.FromSteamId(steamId);
+        var loadResult = personalTasks.Open(owner);
+
+        return loadResult.CanRestore
+            ? ServerTaskSnapshotPage.Create(personalTasks.Query(owner, new TaskQuery()), offset)
+            : ServerTaskSnapshotPage.Unavailable;
+    }
+
+    private ServerTaskSnapshotPage GetSharedPage(EntityId playerEntity, int offset)
+    {
+        if (!Permissions.Has(playerEntity, ServerTaskPermissions.SharedView) || !sharedTasks.View.IsAvailable)
+        {
+            return ServerTaskSnapshotPage.Unavailable;
+        }
+
+        return ServerTaskSnapshotPage.Create(sharedTasks.Query(new TaskQuery()), offset);
+    }
+
+    private void ClearView()
+    {
+        pendingRequestId = null;
+        View = ServerTaskSnapshotView.Unavailable;
+    }
+}
+
+/// <summary>
+/// Requests one page from each server-owned task scope.
+/// </summary>
+internal sealed record ServerTaskSnapshotRequest(
+    string ProtocolVersion,
+    Guid RequestId,
+    int PersonalOffset,
+    int SharedOffset);
+
+/// <summary>
+/// Returns server task pages selected only from the authenticated sender's permissions and identity.
+/// </summary>
+internal sealed record ServerTaskSnapshotReply(
+    string ProtocolVersion,
+    Guid RequestId,
+    ServerTaskSnapshotPage Personal,
+    ServerTaskSnapshotPage Shared);
+
+/// <summary>
+/// Represents one bounded page of task data in the server task protocol.
+/// </summary>
+internal sealed record ServerTaskSnapshotPage(bool IsAvailable, bool HasMore, ServerTaskSnapshotTask[] Tasks)
+{
+    /// <summary>
+    /// Gets the largest client-provided offset accepted by the protocol.
+    /// </summary>
+    public const int MaximumOffset = 10_000;
+
+    private const int MaximumTasks = 100;
+    private const int MaximumJsonBytes = 24 * 1024;
+
+    /// <summary>
+    /// Gets the state used when a scope is unavailable to the requesting player.
+    /// </summary>
+    public static ServerTaskSnapshotPage Unavailable { get; } = new(false, false, []);
+
+    /// <summary>
+    /// Builds one bounded page without sending unbounded task descriptions in a single network reply.
+    /// </summary>
+    public static ServerTaskSnapshotPage Create(IReadOnlyList<EmberTask> tasks, int offset)
+    {
+        ArgumentNullException.ThrowIfNull(tasks);
+
+        if (offset < 0 || offset > MaximumOffset || offset >= tasks.Count)
+        {
+            return new ServerTaskSnapshotPage(true, false, []);
+        }
+
+        var page = new List<ServerTaskSnapshotTask>();
+        var usedBytes = 0;
+        var index = offset;
+
+        while (index < tasks.Count && page.Count < MaximumTasks)
+        {
+            var snapshotTask = ServerTaskSnapshotTask.From(tasks[index]);
+            var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(
+                snapshotTask,
+                EmberTasksNetworkJsonContext.Default.ServerTaskSnapshotTask).Length;
+
+            if (page.Count > 0 && usedBytes + jsonBytes > MaximumJsonBytes)
+            {
+                break;
+            }
+
+            page.Add(snapshotTask);
+            usedBytes += jsonBytes;
+            index++;
+        }
+
+        return new ServerTaskSnapshotPage(true, index < tasks.Count, [.. page]);
+    }
+}
+
+/// <summary>
+/// Contains a task's server-owned fields in a form that is safe to serialize to a permitted client.
+/// </summary>
+internal sealed record ServerTaskSnapshotTask(
+    Guid Id,
+    string Title,
+    string? Description,
+    string CategoryId,
+    TaskPriority Priority,
+    EmberTaskStatus Status,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset ModifiedAt)
+{
+    /// <summary>
+    /// Copies the immutable task fields required by future remote task views.
+    /// </summary>
+    public static ServerTaskSnapshotTask From(EmberTask task)
+    {
+        ArgumentNullException.ThrowIfNull(task);
+
+        return new ServerTaskSnapshotTask(
+            task.Id.Value,
+            task.Title,
+            task.Description,
+            task.Category.Value,
+            task.Priority,
+            task.Status,
+            task.CreatedAt,
+            task.ModifiedAt);
+    }
+}
+
+/// <summary>
+/// Contains the client-side read-only result of the latest server task snapshot.
+/// </summary>
+internal sealed record ServerTaskSnapshotView(
+    bool IsAvailable,
+    ServerTaskSnapshotPage Personal,
+    ServerTaskSnapshotPage Shared,
+    DateTimeOffset ReceivedAt)
+{
+    /// <summary>
+    /// Gets the state used before a compatible task-snapshot channel replies or after disconnecting.
+    /// </summary>
+    public static ServerTaskSnapshotView Unavailable { get; } = new(
+        false,
+        ServerTaskSnapshotPage.Unavailable,
+        ServerTaskSnapshotPage.Unavailable,
+        DateTimeOffset.MinValue);
+}

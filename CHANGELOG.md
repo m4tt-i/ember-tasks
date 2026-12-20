@@ -2,6 +2,27 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.1 - Unreleased
+
+### Added
+
+- Added a separate optional network channel for bounded, read-only server task snapshots.
+- Added retrieval of personal server tasks only through the authenticated sender's current SteamID64 and personal-task permission.
+- Added retrieval of shared server tasks only for players with the shared-view permission.
+- Added request identifiers, disconnect cleanup, and one request per ready connection to reject stale replies and avoid duplicate initial requests.
+- Added bounded task pages with exact JSON-size accounting, so a large description cannot make a snapshot reply exceed the channel budget.
+- Added automated coverage for task snapshot mapping and paging behavior.
+
+### Security
+
+- The client sends no task data, ownership, permission, or category information.
+- The server rechecks identity, permissions, world availability, request version, request identifier, and page offsets for every snapshot request.
+- Stable task identifiers travel only as opaque protocol values for a later client view; they are not displayed to players.
+
+### Not included
+
+- The `Alt+Q` window does not display server task snapshots yet. Server task mutation, synchronization notifications, and local-task hiding remain later milestones.
+
 ## 0.4.0 - Unreleased
 
 ### Added

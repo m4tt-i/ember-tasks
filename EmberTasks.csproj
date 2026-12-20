@@ -7,13 +7,13 @@
 
     <KilnModId>ember-tasks</KilnModId>
     <KilnModName>Ember Tasks</KilnModName>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <Description>A universal task management foundation for Enshrouded.</Description>
     <Authors>M4TT-i</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <KilnSide>both</KilnSide>
     <KilnClients>none</KilnClients>
-    <KilnServices>Blocks;Chat;Client;Network;Permissions;Saves;Ui</KilnServices>
+    <KilnServices>Blocks;Chat;Client;Network;Permissions;Players;Saves;Ui</KilnServices>
     <KilnModFolders>content;assets;skills;quests;blocks;icons;impact;audio;vfx;models;locales</KilnModFolders>
     <KilnPackExclude>**/*.pdb</KilnPackExclude>
   </PropertyGroup>

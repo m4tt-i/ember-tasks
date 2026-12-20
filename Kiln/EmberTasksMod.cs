@@ -13,7 +13,7 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.4.0 adds optional compatible-server discovery without transferring server or local task data.
+/// Version 0.4.1 adds optional retrieval of server-owned task snapshots without changing the client task window.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
@@ -24,6 +24,7 @@ public sealed class EmberTasksMod : Mod
     private readonly PersonalServerTaskService personalServerTasks = new();
     private TodoCommands? todoCommands;
     private ServerCapabilityNetwork? serverCapabilityNetwork;
+    private ServerTaskSnapshotNetwork? serverTaskSnapshotNetwork;
     private ServerTasksWindow? serverTasksWindow;
     private LocalTasksWindow? localTasksWindow;
 
@@ -39,6 +40,8 @@ public sealed class EmberTasksMod : Mod
         todoCommands.Register();
         serverCapabilityNetwork = new ServerCapabilityNetwork(Log.Info);
         serverCapabilityNetwork.Register();
+        serverTaskSnapshotNetwork = new ServerTaskSnapshotNetwork(worldTasks, personalServerTasks, Log.Info);
+        serverTaskSnapshotNetwork.Register();
         serverTasksWindow = new ServerTasksWindow(worldTasks, personalServerTasks);
         serverTasksWindow.Register();
 
@@ -63,6 +66,8 @@ public sealed class EmberTasksMod : Mod
         localTasksWindow = null;
         todoCommands?.Dispose();
         todoCommands = null;
+        serverTaskSnapshotNetwork?.Dispose();
+        serverTaskSnapshotNetwork = null;
         serverCapabilityNetwork?.Dispose();
         serverCapabilityNetwork = null;
         serverTasksWindow?.Dispose();
@@ -72,7 +77,7 @@ public sealed class EmberTasksMod : Mod
 
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.4.0 unloaded.");
+            Log.Info("Ember Tasks 0.4.1 unloaded.");
         }
     }
 
@@ -96,7 +101,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.4.0 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.4.1 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -110,7 +115,7 @@ public sealed class EmberTasksMod : Mod
     {
         if (!Ui.Available)
         {
-            Log.Info("Ember Tasks 0.4.0 client UI is unavailable in this runtime.");
+            Log.Info("Ember Tasks 0.4.1 client UI is unavailable in this runtime.");
             return;
         }
 
@@ -120,7 +125,7 @@ public sealed class EmberTasksMod : Mod
             worldTasks,
             Context.Scheduler.Post,
             Context.Info.Version);
-        Log.Info("Ember Tasks 0.4.0 task window registered. Press Alt+Q to open it.");
+        Log.Info("Ember Tasks 0.4.1 task window registered. Press Alt+Q to open it.");
     }
 
     [Subscribe]
