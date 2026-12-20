@@ -2,6 +2,22 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.23 - Unreleased
+
+### Changed
+
+- Shortened the inline new-task hover hint to `Type a task and press Enter.`.
+- Replaced the priority control glyph with `✦` so its compact action is more distinct from an unresolved-glyph placeholder.
+
+## 0.4.22 - Unreleased
+
+### Changed
+
+- Removed the separate task-detail and task-editor windows from the F8 task view. Double-click a task title to edit that title directly in its list row; Enter or losing focus saves it, while Escape cancels the edit.
+- Removed categories from the normal F8 workflow. Existing local and server category values remain stored and are preserved by title or priority changes for future use.
+- Added a compact priority marker at the end of each editable task row. Clicking it cycles Low, Normal, and High while the title continues to use the corresponding green, yellow, or red color.
+- Shared-server priority changes remain restricted to players with shared-task management permission; players who only have shared completion permission see no priority control.
+
 ## 0.4.21 - Unreleased
 
 ### Changed

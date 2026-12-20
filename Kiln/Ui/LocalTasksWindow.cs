@@ -17,7 +17,8 @@ namespace EmberTasks.Kiln.Ui;
 internal sealed class LocalTasksWindow : IDisposable
 {
     private const int TaskTitleLineCharacterLimit = 35;
-    private static readonly TaskPriority[] Priorities = Enum.GetValues<TaskPriority>();
+    private const long TaskTitleDoubleClickWindowMilliseconds = 500;
+    private const float PriorityControlWidth = 24;
 
     private readonly Func<string, string> text;
     private readonly TaskManager taskManager = new();
@@ -29,8 +30,6 @@ internal sealed class LocalTasksWindow : IDisposable
     private readonly ServerTaskActionNetwork serverTaskActions;
     private readonly Action<Action> postToServer;
     private readonly UiWindow window;
-    private readonly UiWindow taskDetailsWindow;
-    private readonly UiWindow taskEditorWindow;
     private readonly KeyBinding openBinding;
 
     private volatile IReadOnlyList<EmberTask> displayedTasks = [];
@@ -39,21 +38,19 @@ internal sealed class LocalTasksWindow : IDisposable
     private bool selectedTaskIsWorld;
     private Guid? selectedServerTaskId;
     private bool selectedServerTaskIsShared;
-    private EmberTaskId? editorTaskId;
-    private bool editorTaskIsWorld;
-    private Guid? editorServerTaskId;
-    private ServerTaskScope? editorServerScope;
-    private string title = string.Empty;
-    private string description = string.Empty;
     private bool inlineTaskCreationActive;
     private bool inlineTaskIsWorld;
     private ServerTaskScope? inlineServerTaskScope;
     private bool focusInlineTaskTitle;
     private string inlineTaskTitle = string.Empty;
-    private string categoryName = string.Empty;
-    private int categoryIndex;
-    private int priorityIndex;
-    private int scopeIndex;
+    private EmberTaskId? editingTaskId;
+    private bool editingTaskIsWorld;
+    private Guid? editingServerTaskId;
+    private bool editingServerTaskIsShared;
+    private bool focusEditingTaskTitle;
+    private string editingTaskTitle = string.Empty;
+    private string? lastClickedTaskKey;
+    private long lastTaskTitleClickTickCount;
     private bool personalTasksInitialStateApplied;
     private bool worldTasksInitialStateApplied;
     private bool serverPersonalTasksInitialStateApplied;
@@ -105,38 +102,6 @@ internal sealed class LocalTasksWindow : IDisposable
             });
         window.TitleNote = $"v{version}";
 
-        taskDetailsWindow = KilnUi.Window(
-            Text("detail.heading"),
-            DrawTaskDetailsWindow,
-            new UiWindowOptions
-            {
-                StartOpen = false,
-                Width = 470,
-                Height = 270,
-                Position = (0.5f, 0.5f),
-                FirstUsePivot = (0.5f, 0.5f),
-                Interactive = true,
-                PlacementId = "task-details",
-                RememberPlacement = true,
-                Style = UiStyle.Player
-            });
-
-        taskEditorWindow = KilnUi.Window(
-            Text("editor.newTask"),
-            DrawTaskEditorWindow,
-            new UiWindowOptions
-            {
-                StartOpen = false,
-                Width = 470,
-                Height = 350,
-                Position = (0.5f, 0.5f),
-                FirstUsePivot = (0.5f, 0.5f),
-                Interactive = true,
-                PlacementId = "task-editor",
-                RememberPlacement = true,
-                AcceptDock = true,
-                Style = UiStyle.Player
-            });
 #pragma warning restore KILN150
 
         openBinding = KeyBindings.Register(
@@ -156,8 +121,6 @@ internal sealed class LocalTasksWindow : IDisposable
     public void Dispose()
     {
         openBinding.Dispose();
-        taskEditorWindow.Dispose();
-        taskDetailsWindow.Dispose();
         window.Dispose();
         persistence.Dispose();
     }
@@ -166,6 +129,12 @@ internal sealed class LocalTasksWindow : IDisposable
     {
         if (ui.KeyPressed(UiKey.Escape, claim: true))
         {
+            if (IsEditingTaskTitle)
+            {
+                CancelTaskTitleEdit();
+                return;
+            }
+
             if (inlineTaskCreationActive)
             {
                 CancelInlineTaskCreation();
@@ -205,16 +174,8 @@ internal sealed class LocalTasksWindow : IDisposable
             CancelInlineTaskCreation();
         }
 
-        if (editorServerScope is not null)
-        {
-            editorServerScope = null;
-            editorServerTaskId = null;
-            CloseTaskEditor();
-        }
-
-        EnsureAvailableScope();
-        EnsureCategorySelection();
         DrawBorderlessTaskList(ui, "task-list", DrawTaskLists);
+        DrawActionError(ui);
     }
 
     private void DrawTaskLists(UiDraw ui)
@@ -232,16 +193,12 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawServerTasks(UiDraw ui)
     {
-        if (editorServerScope is null && taskEditorWindow.Open)
-        {
-            CloseTaskEditor();
-        }
-
         selectedTaskId = null;
         DrawServerTaskStatus(ui);
         ui.Separator();
 
         DrawBorderlessTaskList(ui, "server-task-list", DrawServerTaskLists);
+        DrawActionError(ui);
     }
 
     /// <summary>
@@ -396,7 +353,38 @@ internal sealed class LocalTasksWindow : IDisposable
                 ui.SameLine();
             }
 
-            if (DrawTaskSelectable(ui, task.Title, $"##server-{task.Id}", rowStartX, isSelected, isCompleted, task.Priority))
+            var titleStart = ui.Cursor;
+
+            if (IsEditingServerTask(task.Id, isShared))
+            {
+                DrawInlineServerTaskTitleEdit(ui, task, isShared);
+                continue;
+            }
+
+            var interaction = DrawTaskSelectable(
+                ui,
+                task.Title,
+                $"##server-{task.Id}",
+                rowStartX,
+                isSelected,
+                isCompleted,
+                task.Priority,
+                PriorityControlWidth * ui.Scale);
+
+            var rowEndY = ui.Cursor.Y;
+
+            if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
+            {
+                ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (PriorityControlWidth * ui.Scale)), titleStart.Y);
+                DrawPriorityCycleControl(ui, $"server-{task.Id}", task.Priority, () => QueueServerPriorityChange(task, isShared));
+                ui.SetCursor(rowStartX, rowEndY);
+            }
+
+            if (interaction.MouseClicked && IsTaskTitleDoubleClick($"server:{isShared}:{task.Id}"))
+            {
+                BeginServerTaskTitleEdit(task, isShared);
+            }
+            else if (interaction.Activated)
             {
                 SelectServerTask(task, isShared);
             }
@@ -461,7 +449,34 @@ internal sealed class LocalTasksWindow : IDisposable
 
                     ui.SameLine();
 
-                    if (DrawTaskSelectable(ui, task.Title, $"##{task.Id}", rowStartX, isSelected, isCompleted, task.Priority))
+                    var titleStart = ui.Cursor;
+
+                    if (IsEditingLocalTask(task.Id, isWorld))
+                    {
+                        DrawInlineLocalTaskTitleEdit(ui, task, isWorld);
+                        continue;
+                    }
+
+                    var interaction = DrawTaskSelectable(
+                        ui,
+                        task.Title,
+                        $"##{task.Id}",
+                        rowStartX,
+                        isSelected,
+                        isCompleted,
+                        task.Priority,
+                        PriorityControlWidth * ui.Scale);
+
+                    var rowEndY = ui.Cursor.Y;
+                    ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (PriorityControlWidth * ui.Scale)), titleStart.Y);
+                    DrawPriorityCycleControl(ui, $"local-{task.Id}", task.Priority, () => QueueLocalPriorityChange(task, isWorld));
+                    ui.SetCursor(rowStartX, rowEndY);
+
+                    if (interaction.MouseClicked && IsTaskTitleDoubleClick($"local:{isWorld}:{task.Id}"))
+                    {
+                        BeginLocalTaskTitleEdit(task, isWorld);
+                    }
+                    else if (interaction.Activated)
                     {
                         SelectTask(task, isWorld);
                     }
@@ -479,13 +494,21 @@ internal sealed class LocalTasksWindow : IDisposable
             return;
         }
 
-        DrawInlineTaskTitleField(ui, $"##inline-{(isWorld ? "world" : "personal")}-task", () =>
+        DrawInlineTaskTitleField(
+            ui,
+            $"##inline-{(isWorld ? "world" : "personal")}-task",
+            ref inlineTaskTitle,
+            ref focusInlineTaskTitle,
+            () =>
         {
             var draft = new TaskDraft(inlineTaskTitle, null, TaskCategories.Other, TaskPriority.Low);
             var query = CreateQuery();
             QueueTaskAction(isWorld, manager => manager.Create(draft, DateTimeOffset.UtcNow), query);
             CancelInlineTaskCreation();
-        });
+        },
+            CancelInlineTaskCreation,
+            commitOnFocusLoss: false,
+            Text("editor.inlineTitleHint"));
     }
 
     private void DrawInlineServerTaskCreation(UiDraw ui, bool isShared)
@@ -495,7 +518,12 @@ internal sealed class LocalTasksWindow : IDisposable
             return;
         }
 
-        DrawInlineTaskTitleField(ui, $"##inline-server-{(isShared ? "shared" : "personal")}-task", () =>
+        DrawInlineTaskTitleField(
+            ui,
+            $"##inline-server-{(isShared ? "shared" : "personal")}-task",
+            ref inlineTaskTitle,
+            ref focusInlineTaskTitle,
+            () =>
         {
             QueueServerAction(
                 ServerTaskAction.Create,
@@ -506,20 +534,31 @@ internal sealed class LocalTasksWindow : IDisposable
                 TaskCategories.Other.Value,
                 TaskPriority.Low);
             CancelInlineTaskCreation();
-        });
+        },
+            CancelInlineTaskCreation,
+            commitOnFocusLoss: false,
+            Text("editor.inlineTitleHint"));
     }
 
-    private void DrawInlineTaskTitleField(UiDraw ui, string id, Action createTask)
+    private static void DrawInlineTaskTitleField(
+        UiDraw ui,
+        string id,
+        ref string value,
+        ref bool requestFocus,
+        Action submit,
+        Action cancel,
+        bool commitOnFocusLoss,
+        string tooltip)
     {
-        if (focusInlineTaskTitle)
+        if (requestFocus)
         {
             ui.FocusKeyboardHere(0);
-            focusInlineTaskTitle = false;
+            requestFocus = false;
         }
 
         var submitted = ui.TextField(
                 id,
-                ref inlineTaskTitle,
+                ref value,
                 TaskModelValidation.MaximumTitleLength * 4,
                 UiTextFieldFlags.EnterReturns,
                 0,
@@ -528,367 +567,70 @@ internal sealed class LocalTasksWindow : IDisposable
 
         if (submitted)
         {
-            if (string.IsNullOrWhiteSpace(inlineTaskTitle))
+            if (string.IsNullOrWhiteSpace(value))
             {
-                CancelInlineTaskCreation();
+                cancel();
             }
             else
             {
-                createTask();
+                submit();
             }
         }
-        else if (field.Deactivated && string.IsNullOrWhiteSpace(inlineTaskTitle))
+        else if (field.Deactivated)
         {
-            CancelInlineTaskCreation();
-        }
-
-        ui.Tooltip(Text("editor.inlineTitleHint"));
-    }
-
-#pragma warning disable KILNX033 // Game-look action buttons are experimental; plain compact buttons remain the fallback.
-    private void DrawTaskDetails(UiDraw ui)
-    {
-        var selectedTask = SelectedTask;
-
-        if (selectedTask is null)
-        {
-            ui.TextDisabled(Text("detail.noSelection"));
-            return;
-        }
-
-        ui.Text(selectedTask.Title);
-        ui.TextDisabled($"{StatusText(selectedTask.Status)} · {PriorityText(selectedTask.Priority)} · {CategoryText(selectedTask.Category, selectedTaskIsWorld)}");
-        ui.Spacing();
-
-        if (DrawDetailActionButton(ui, Text("button.edit"), UiButtonKind.Primary))
-        {
-            OpenEditorForTask(selectedTask, selectedTaskIsWorld);
-        }
-
-        ui.SameLine();
-
-        if (DrawDetailActionButton(ui, Text("button.delete"), UiButtonKind.Destructive))
-        {
-            QueueDelete(selectedTask.Id, selectedTaskIsWorld);
-        }
-
-        if (!string.IsNullOrEmpty(actionError))
-        {
-            ui.Spacing();
-            ui.TextWrapped(actionError);
-        }
-        else if (selectedTaskIsWorld && worldTasks.View.LastActionFailed)
-        {
-            ui.Spacing();
-            ui.TextWrapped(Text("error.operationFailed"));
-        }
-    }
-
-    private void DrawTaskDetailsWindow(UiDraw ui)
-    {
-        if (!window.Open)
-        {
-            CloseWindowLayout();
-            return;
-        }
-
-        if (ui.KeyPressed(UiKey.Escape, claim: true))
-        {
-            CloseWindowLayout();
-            return;
-        }
-
-        if (UsesServerTasks)
-        {
-            DrawServerTaskDetails(ui);
-            return;
-        }
-
-        DrawTaskDetails(ui);
-    }
-
-    private void DrawServerTaskDetails(UiDraw ui)
-    {
-        var selectedTask = SelectedServerTask;
-
-        if (selectedTask is null)
-        {
-            ui.TextDisabled(Text("detail.noSelection"));
-            return;
-        }
-
-        ui.Text(selectedTask.Title);
-        ui.TextDisabled($"{StatusText(selectedTask.Status)} · {PriorityText(selectedTask.Priority)} · {ServerCategoryText(selectedTask.CategoryId)}");
-        ui.Spacing();
-
-        if (CanManageServerScope(selectedServerTaskIsShared) && serverTaskActions.IsAvailable)
-        {
-            if (DrawDetailActionButton(ui, Text("button.edit"), UiButtonKind.Primary))
+            if (string.IsNullOrWhiteSpace(value))
             {
-                OpenServerEditor(selectedTask, selectedServerTaskIsShared);
+                cancel();
             }
+            else if (commitOnFocusLoss)
+            {
+                submit();
+            }
+        }
 
-            ui.SameLine();
+        ui.Tooltip(tooltip);
+    }
 
-            if (DrawDetailActionButton(ui, Text("button.delete"), UiButtonKind.Destructive))
+    private void DrawInlineLocalTaskTitleEdit(UiDraw ui, EmberTask task, bool isWorld)
+    {
+        DrawInlineTaskTitleField(
+            ui,
+            $"##edit-{(isWorld ? "world" : "personal")}-{task.Id}",
+            ref editingTaskTitle,
+            ref focusEditingTaskTitle,
+            () =>
+            {
+                var draft = new TaskDraft(editingTaskTitle, task.Description, task.Category, task.Priority);
+                QueueTaskAction(isWorld, manager => manager.Edit(task.Id, draft, DateTimeOffset.UtcNow), CreateQuery());
+                CancelTaskTitleEdit();
+            },
+            CancelTaskTitleEdit,
+            commitOnFocusLoss: true,
+            Text("editor.inlineEditHint"));
+    }
+
+    private void DrawInlineServerTaskTitleEdit(UiDraw ui, ServerTaskSnapshotTask task, bool isShared)
+    {
+        DrawInlineTaskTitleField(
+            ui,
+            $"##edit-server-{(isShared ? "shared" : "personal")}-{task.Id}",
+            ref editingTaskTitle,
+            ref focusEditingTaskTitle,
+            () =>
             {
                 QueueServerAction(
-                    ServerTaskAction.Delete,
-                    selectedServerTaskIsShared,
-                    selectedTask.Id,
-                    null,
-                    null,
-                    null,
-                    TaskPriority.Normal);
-            }
-        }
-        else
-        {
-            ui.TextDisabled(serverTaskActions.IsAvailable ? Text("server.readOnly") : Text("server.actionsUnavailable"));
-        }
-
-        if (!string.IsNullOrEmpty(actionError))
-        {
-            ui.Spacing();
-            ui.TextWrapped(actionError);
-        }
-        else if (!string.IsNullOrEmpty(serverTaskActions.LastError))
-        {
-            ui.Spacing();
-            ui.TextWrapped(serverTaskActions.LastError);
-        }
-    }
-
-    private void DrawTaskEditorWindow(UiDraw ui)
-    {
-        if (UsesServerTasks)
-        {
-            DrawServerTaskEditor(ui);
-            return;
-        }
-
-        if (ui.KeyPressed(UiKey.Escape, claim: true))
-        {
-            CloseTaskEditor();
-            return;
-        }
-
-        var editedTask = EditorTask;
-
-        if (editedTask is null)
-        {
-            CloseTaskEditor();
-            return;
-        }
-
-        DrawEditorScopeNote(ui, editorTaskIsWorld ? Text("editor.worldTaskHint") : Text("editor.personalTaskHint"));
-        DrawEditorFields(ui, "##title", "##category", "##priority", EditorCategoryLabels());
-        DrawCategoryManagement(ui);
-
-        if (DrawEditorSubmitButtons(ui, Text("button.save")))
-        {
-            QueueEdit(editedTask.Id, editorTaskIsWorld);
-        }
-
-        DrawEditorError(ui, actionError);
-    }
-
-    private void DrawServerTaskEditor(UiDraw ui)
-    {
-        if (editorServerScope is not ServerTaskScope scope || !CanManageServerScope(scope == ServerTaskScope.Shared) || !serverTaskActions.IsAvailable)
-        {
-            CloseTaskEditor();
-            return;
-        }
-
-        if (ui.KeyPressed(UiKey.Escape, claim: true))
-        {
-            CloseTaskEditor();
-            return;
-        }
-
-        var editedTask = EditorServerTask;
-
-        if (editedTask is null)
-        {
-            CloseTaskEditor();
-            return;
-        }
-
-        DrawEditorScopeNote(ui, scope == ServerTaskScope.Shared
-            ? Text("editor.sharedServerTaskHint")
-            : Text("editor.personalServerTaskHint"));
-        DrawEditorFields(ui, "##server-title", "##server-category", "##server-priority", ServerCategoryLabels());
-
-        if (DrawEditorSubmitButtons(ui, Text("button.save")))
-        {
-            QueueServerAction(
-                ServerTaskAction.Edit,
-                scope == ServerTaskScope.Shared,
-                editedTask.Id,
-                title,
-                description,
-                ServerEditorCategories[categoryIndex].Id.Value,
-                Priorities[priorityIndex]);
-        }
-
-        DrawEditorError(ui, actionError ?? serverTaskActions.LastError);
-    }
-
-#pragma warning disable KILNX033 // Game-look widgets are experimental; every field retains a plain widget fallback.
-    private void DrawEditorScopeNote(UiDraw ui, string scopeNote)
-    {
-        ui.TextDisabled(scopeNote);
-        ui.Separator();
-        ui.Spacing();
-    }
-
-    private void DrawEditorFields(
-        UiDraw ui,
-        string titleId,
-        string categoryId,
-        string priorityId,
-        IReadOnlyList<string> categoryLabels)
-    {
-        if (UiWidgets.Available)
-        {
-            ui.TextBox(
-                titleId,
-                ref title,
-                Text("editor.titlePlaceholder"),
-                TaskModelValidation.MaximumTitleLength * 4,
-                new UiWidgetOptions { Width = -1 });
-        }
-        else
-        {
-            ui.Text(Text("editor.title"));
-            ui.InputText(titleId, ref title, TaskModelValidation.MaximumTitleLength * 4);
-        }
-
-        if (ui.BeginTableWith(
-                "editor-options",
-                new UiTableOptions { HeaderRow = false },
-                [
-                    new UiTableColumn("editor-category", 1, UiColumnSizing.Stretch, TextAlign.Left, true),
-                    new UiTableColumn("editor-priority", 1, UiColumnSizing.Stretch, TextAlign.Left, true)
-                ]))
-        {
-            ui.NextRow();
-
-            if (ui.NextColumn())
-            {
-                ui.TextDisabled(Text("editor.category"));
-                DrawEditorDropdown(ui, categoryId, ref categoryIndex, categoryLabels);
-            }
-
-            if (ui.NextColumn())
-            {
-                ui.TextDisabled(Text("editor.priority"));
-                DrawEditorDropdown(ui, priorityId, ref priorityIndex, PriorityLabels());
-            }
-
-            ui.EndTable();
-        }
-
-        ui.Spacing();
-    }
-
-    private static void DrawEditorDropdown(UiDraw ui, string id, ref int selectedIndex, IReadOnlyList<string> labels)
-    {
-        if (UiWidgets.Available)
-        {
-            ui.Dropdown(id, ref selectedIndex, labels, new UiWidgetOptions { Width = -1 });
-            return;
-        }
-
-        ui.Combo(id, ref selectedIndex, labels);
-    }
-
-    private bool DrawEditorSubmitButtons(UiDraw ui, string submitLabel)
-    {
-        if (UiWidgets.Available)
-        {
-            var submitted = ui.ActionButton(submitLabel, UiButtonKind.Primary, new UiWidgetOptions { Compact = true });
-            ui.SameLine();
-
-            if (ui.ActionButton(Text("button.cancel"), UiButtonKind.Secondary, new UiWidgetOptions { Compact = true }))
-            {
-                CloseTaskEditor();
-            }
-
-            return submitted;
-        }
-
-        var submittedFallback = ui.Button(submitLabel);
-        ui.SameLine();
-
-        if (ui.Button(Text("button.cancel")))
-        {
-            CloseTaskEditor();
-        }
-
-        return submittedFallback;
-    }
-
-    private static bool DrawDetailActionButton(UiDraw ui, string label, UiButtonKind kind)
-    {
-        if (UiWidgets.Available)
-        {
-            return ui.ActionButton(label, kind, new UiWidgetOptions { Compact = true });
-        }
-
-        return ui.SmallButton(label);
-    }
-
-    private static void DrawEditorError(UiDraw ui, string? error)
-    {
-        if (string.IsNullOrEmpty(error))
-        {
-            return;
-        }
-
-        ui.Spacing();
-        ui.TextWrapped(error);
-    }
-#pragma warning restore KILNX033
-
-    private void DrawCategoryManagement(UiDraw ui)
-    {
-        var categories = EditorCategories;
-        var selectedCategory = categories[categoryIndex];
-
-        ui.Text(Text("categoryManagement.label"));
-        ui.InputText("##category-name", ref categoryName, 48);
-
-        if (ui.Button(Text("button.addCategory")))
-        {
-            QueueCategoryAction(editorTaskIsWorld, (_, catalog) => catalog.Create(categoryName));
-        }
-
-        if (selectedCategory.IsBuiltIn)
-        {
-            return;
-        }
-
-        ui.SameLine();
-        if (ui.Button(Text("button.renameCategory")))
-        {
-            QueueCategoryAction(editorTaskIsWorld, (_, catalog) => catalog.Rename(selectedCategory.Id, categoryName));
-        }
-
-        ui.SameLine();
-        if (ui.Button(Text("button.deleteCategory")))
-        {
-            QueueCategoryAction(editorTaskIsWorld, (manager, catalog) => catalog.Delete(selectedCategory.Id, manager.Snapshot()));
-        }
-    }
-
-    private void QueueEdit(EmberTaskId id, bool isWorld)
-    {
-        var draft = CreateDraft();
-        var query = CreateQuery();
-
-        QueueTaskAction(isWorld, manager => manager.Edit(id, draft, DateTimeOffset.UtcNow), query);
+                    ServerTaskAction.Edit,
+                    isShared,
+                    task.Id,
+                    editingTaskTitle,
+                    task.Description,
+                    task.CategoryId,
+                    task.Priority);
+                CancelTaskTitleEdit();
+            },
+            CancelTaskTitleEdit,
+            commitOnFocusLoss: true,
+            Text("editor.inlineEditHint"));
     }
 
     private void QueueComplete(EmberTaskId id, bool isWorld)
@@ -922,6 +664,24 @@ internal sealed class LocalTasksWindow : IDisposable
         QueueServerAction(action, isShared, task.Id, null, null, null, TaskPriority.Normal);
     }
 
+    private void QueueLocalPriorityChange(EmberTask task, bool isWorld)
+    {
+        var draft = new TaskDraft(task.Title, task.Description, task.Category, NextPriority(task.Priority));
+        QueueTaskAction(isWorld, manager => manager.Edit(task.Id, draft, DateTimeOffset.UtcNow), CreateQuery());
+    }
+
+    private void QueueServerPriorityChange(ServerTaskSnapshotTask task, bool isShared)
+    {
+        QueueServerAction(
+            ServerTaskAction.Edit,
+            isShared,
+            task.Id,
+            task.Title,
+            task.Description,
+            task.CategoryId,
+            NextPriority(task.Priority));
+    }
+
     private void QueueServerAction(
         ServerTaskAction action,
         bool isShared,
@@ -949,28 +709,6 @@ internal sealed class LocalTasksWindow : IDisposable
         }
 
         actionError = null;
-
-        if (action is ServerTaskAction.Create or ServerTaskAction.Edit)
-        {
-            CloseTaskEditor();
-        }
-    }
-
-    private void QueueDelete(EmberTaskId id, bool isWorld)
-    {
-        var query = CreateQuery();
-
-        QueueTaskAction(isWorld, manager => manager.Delete(id), query);
-    }
-
-    private void QueueRefresh(TaskQuery query)
-    {
-        Client.Post(() => RefreshDisplayedTasks(query));
-
-        if (worldTasks.View.IsAvailable)
-        {
-            postToServer(() => worldTasks.Refresh(query));
-        }
     }
 
     private void QueueTaskAction(bool isWorld, Action<TaskManager> operation, TaskQuery query)
@@ -982,19 +720,6 @@ internal sealed class LocalTasksWindow : IDisposable
         }
 
         Client.Post(() => RunLocalTaskAction(() => operation(taskManager), query));
-    }
-
-    private void QueueCategoryAction(bool isWorld, Action<TaskManager, TaskCategoryCatalog> operation)
-    {
-        var query = CreateQuery();
-
-        if (isWorld)
-        {
-            postToServer(() => worldTasks.TryApply(operation, query));
-            return;
-        }
-
-        Client.Post(() => RunLocalCategoryAction(operation, query));
     }
 
     private void RunLocalTaskAction(Action action, TaskQuery query)
@@ -1014,43 +739,9 @@ internal sealed class LocalTasksWindow : IDisposable
         }
     }
 
-    private void RunLocalCategoryAction(Action<TaskManager, TaskCategoryCatalog> action, TaskQuery query)
-    {
-        var previousTasks = taskManager.Snapshot();
-        var previousCategories = categoryCatalog.CustomSnapshot();
-
-        try
-        {
-            action(taskManager, categoryCatalog);
-            actionError = null;
-            categoryName = string.Empty;
-            EnsureCategorySelection();
-            RefreshDisplayedTasks(query);
-        }
-        catch (Exception)
-        {
-            taskManager.ReplaceAll(previousTasks);
-            categoryCatalog.ReplaceCustom(previousCategories);
-            actionError = Text("error.operationFailed");
-        }
-    }
-
     private void RefreshDisplayedTasks(TaskQuery query)
     {
         displayedTasks = taskManager.Query(query);
-    }
-
-    private void EnsureAvailableScope()
-    {
-        if (scopeIndex != 1 || worldTasks.View.IsAvailable)
-        {
-            return;
-        }
-
-        scopeIndex = 0;
-        selectedTaskId = null;
-        CloseTaskEditor();
-        QueueRefresh(CreateQuery());
     }
 
     private void SelectTask(EmberTask task, bool isWorld)
@@ -1058,9 +749,7 @@ internal sealed class LocalTasksWindow : IDisposable
         selectedTaskId = task.Id;
         selectedTaskIsWorld = isWorld;
         selectedServerTaskId = null;
-        scopeIndex = isWorld ? 1 : 0;
         actionError = null;
-        ShowTaskDetails();
     }
 
     private void SelectServerTask(ServerTaskSnapshotTask task, bool isShared)
@@ -1069,23 +758,62 @@ internal sealed class LocalTasksWindow : IDisposable
         selectedServerTaskIsShared = isShared;
         selectedTaskId = null;
         actionError = null;
-        ShowTaskDetails();
     }
 
-    private void OpenEditorForTask(EmberTask task, bool isWorld)
+    private void BeginLocalTaskTitleEdit(EmberTask task, bool isWorld)
     {
-        editorTaskId = task.Id;
-        editorTaskIsWorld = isWorld;
-        editorServerTaskId = null;
-        editorServerScope = null;
-        scopeIndex = isWorld ? 1 : 0;
-        title = task.Title;
-        description = task.Description ?? string.Empty;
-        categoryIndex = EditorCategories.ToList().FindIndex(category => category.Id == task.Category);
-        priorityIndex = Array.IndexOf(Priorities, task.Priority);
+        CancelInlineTaskCreation();
+        editingTaskId = task.Id;
+        editingTaskIsWorld = isWorld;
+        editingServerTaskId = null;
+        editingTaskTitle = task.Title;
+        focusEditingTaskTitle = true;
         actionError = null;
-        taskEditorWindow.Title = Text(isWorld ? "editor.editWorldTask" : "editor.editPersonalTask");
-        ReopenTaskEditor();
+    }
+
+    private void BeginServerTaskTitleEdit(ServerTaskSnapshotTask task, bool isShared)
+    {
+        if (!CanManageServerScope(isShared) || !serverTaskActions.IsAvailable)
+        {
+            return;
+        }
+
+        CancelInlineTaskCreation();
+        editingTaskId = null;
+        editingServerTaskId = task.Id;
+        editingServerTaskIsShared = isShared;
+        editingTaskTitle = task.Title;
+        focusEditingTaskTitle = true;
+        actionError = null;
+    }
+
+    private void CancelTaskTitleEdit()
+    {
+        editingTaskId = null;
+        editingTaskIsWorld = false;
+        editingServerTaskId = null;
+        editingServerTaskIsShared = false;
+        editingTaskTitle = string.Empty;
+        focusEditingTaskTitle = false;
+    }
+
+    private bool IsEditingTaskTitle => editingTaskId.HasValue || editingServerTaskId.HasValue;
+
+    private bool IsEditingLocalTask(EmberTaskId taskId, bool isWorld) =>
+        editingTaskId == taskId && editingTaskIsWorld == isWorld;
+
+    private bool IsEditingServerTask(Guid taskId, bool isShared) =>
+        editingServerTaskId == taskId && editingServerTaskIsShared == isShared;
+
+    private bool IsTaskTitleDoubleClick(string taskKey)
+    {
+        var tickCount = Environment.TickCount64;
+        var isDoubleClick = string.Equals(lastClickedTaskKey, taskKey, StringComparison.Ordinal)
+            && tickCount - lastTaskTitleClickTickCount <= TaskTitleDoubleClickWindowMilliseconds;
+
+        lastClickedTaskKey = isDoubleClick ? null : taskKey;
+        lastTaskTitleClickTickCount = isDoubleClick ? 0 : tickCount;
+        return isDoubleClick;
     }
 
     private void BeginInlineLocalTaskCreation(bool isWorld)
@@ -1124,45 +852,6 @@ internal sealed class LocalTasksWindow : IDisposable
         inlineTaskCreationActive
         && inlineServerTaskScope == (isShared ? ServerTaskScope.Shared : ServerTaskScope.Personal);
 
-    private void OpenServerEditor(ServerTaskSnapshotTask task, bool isShared)
-    {
-        editorTaskId = null;
-        editorServerTaskId = task.Id;
-        editorServerScope = isShared ? ServerTaskScope.Shared : ServerTaskScope.Personal;
-        title = task.Title;
-        description = task.Description ?? string.Empty;
-        categoryIndex = Array.FindIndex(
-            ServerEditorCategories.ToArray(),
-            category => string.Equals(category.Id.Value, task.CategoryId, StringComparison.Ordinal));
-        categoryIndex = Math.Max(0, categoryIndex);
-        priorityIndex = Array.IndexOf(Priorities, task.Priority);
-        actionError = null;
-        taskEditorWindow.Title = Text(isShared ? "editor.editSharedServerTask" : "editor.editPersonalServerTask");
-        ReopenTaskEditor();
-    }
-
-    private void ReopenTaskEditor()
-    {
-        if (taskEditorWindow.Open)
-        {
-            taskEditorWindow.Hide();
-        }
-
-        taskEditorWindow.Resize(470, 350);
-        taskEditorWindow.Show();
-
-        var overviewWindow = KilnUi.FindWindow("ember-tasks", "local-tasks");
-        if (overviewWindow is not null)
-        {
-            taskEditorWindow.DockTo(overviewWindow, DockSide.Right, 0);
-        }
-
-        if (taskDetailsWindow.Open)
-        {
-            DockTaskDetailsToEditor();
-        }
-    }
-
     private void ToggleWindowLayout()
     {
         if (window.Open)
@@ -1171,123 +860,21 @@ internal sealed class LocalTasksWindow : IDisposable
             return;
         }
 
-        taskDetailsWindow.Resize(470, 270);
         window.Resize(560, 620);
         window.Show();
-        ShowTaskDetails();
-        DockTaskDetailsToOverview();
     }
 
     private void CloseWindowLayout()
     {
         CancelInlineTaskCreation();
-        taskEditorWindow.Hide();
-        taskDetailsWindow.Hide();
+        CancelTaskTitleEdit();
         window.Hide();
-    }
-
-    private void CloseTaskEditor()
-    {
-        taskEditorWindow.Hide();
-    }
-
-    private void ShowTaskDetails()
-    {
-        taskDetailsWindow.Show();
-    }
-
-    private void DockTaskDetailsToOverview()
-    {
-        var overviewWindow = KilnUi.FindWindow("ember-tasks", "local-tasks");
-        if (overviewWindow is not null && taskDetailsWindow.DockedTo != overviewWindow)
-        {
-            taskDetailsWindow.DockTo(overviewWindow, DockSide.Right, 0);
-        }
-    }
-
-    private void DockTaskDetailsToEditor()
-    {
-        var editorWindow = KilnUi.FindWindow("ember-tasks", "task-editor");
-        if (editorWindow is not null && taskDetailsWindow.DockedTo != editorWindow)
-        {
-            taskDetailsWindow.DockTo(editorWindow, DockSide.Bottom, 0);
-        }
-    }
-
-    private TaskDraft CreateDraft()
-    {
-        return new TaskDraft(title, description, EditorCategories[categoryIndex].Id, Priorities[priorityIndex]);
     }
 
     private TaskQuery CreateQuery()
     {
         return new TaskQuery();
     }
-
-    private IReadOnlyList<TaskCategoryDefinition> ActiveCategories =>
-        IsWorldScope ? worldTasks.View.Categories : categoryCatalog.Snapshot();
-
-    private IReadOnlyList<TaskCategoryDefinition> EditorCategories =>
-        editorTaskIsWorld && worldTasks.View.IsAvailable ? worldTasks.View.Categories : categoryCatalog.Snapshot();
-
-    private EmberTask? SelectedTask => selectedTaskId.HasValue
-        ? TasksFor(selectedTaskIsWorld).FirstOrDefault(task => task.Id == selectedTaskId.Value)
-        : null;
-
-    private ServerTaskSnapshotTask? SelectedServerTask
-    {
-        get
-        {
-            if (!selectedServerTaskId.HasValue)
-            {
-                return null;
-            }
-
-            var snapshot = serverTaskSnapshots.View;
-            var tasks = selectedServerTaskIsShared ? snapshot.Shared.Tasks : snapshot.Personal.Tasks;
-            return tasks.FirstOrDefault(task => task.Id == selectedServerTaskId.Value);
-        }
-    }
-
-    private ServerTaskSnapshotTask? EditorServerTask
-    {
-        get
-        {
-            if (!editorServerTaskId.HasValue || editorServerScope is not ServerTaskScope scope)
-            {
-                return null;
-            }
-
-            var snapshot = serverTaskSnapshots.View;
-            var tasks = scope == ServerTaskScope.Shared ? snapshot.Shared.Tasks : snapshot.Personal.Tasks;
-            return tasks.FirstOrDefault(task => task.Id == editorServerTaskId.Value);
-        }
-    }
-
-    private IReadOnlyList<TaskCategoryDefinition> ServerEditorCategories
-    {
-        get
-        {
-            var editedTask = EditorServerTask;
-
-            if (editedTask is null)
-            {
-                return TaskCategories.BuiltInDefinitions;
-            }
-
-            var category = TaskCategoryId.From(editedTask.CategoryId);
-
-            return TaskCategories.IsBuiltIn(category)
-                ? TaskCategories.BuiltInDefinitions
-                : [.. TaskCategories.BuiltInDefinitions, new TaskCategoryDefinition(category, Text("category.custom"), false)];
-        }
-    }
-
-    private EmberTask? EditorTask => editorTaskId.HasValue
-        ? TasksFor(editorTaskIsWorld).FirstOrDefault(task => task.Id == editorTaskId.Value)
-        : null;
-
-    private bool IsWorldScope => scopeIndex == 1 && worldTasks.View.IsAvailable;
 
     private bool UsesServerTasks => Client.IsRemote
         && (serverCapabilities.State != ServerCapabilityState.NoCompatibleServer
@@ -1307,36 +894,7 @@ internal sealed class LocalTasksWindow : IDisposable
             : capabilities?.PersonalTasks == true;
     }
 
-    private string[] EditorCategoryLabels() => EditorCategories.Select(CategoryText).ToArray();
-
-    private string[] PriorityLabels() => Priorities.Select(PriorityText).ToArray();
-
-    private string[] ServerCategoryLabels() => ServerEditorCategories.Select(CategoryText).ToArray();
-
-    private string CategoryText(TaskCategoryDefinition category) => category.IsBuiltIn
-        ? Text($"category.{category.Id.Value}")
-        : category.Name;
-
-    private string CategoryText(TaskCategoryId categoryId, bool isWorld) => CategoryText(CategoriesFor(isWorld).FirstOrDefault(category => category.Id == categoryId)
-        ?? new TaskCategoryDefinition(categoryId, categoryId.Value, false));
-
-    private string ServerCategoryText(string categoryId) => categoryId switch
-    {
-        "building" => Text("category.building"),
-        "crafting" => Text("category.crafting"),
-        "gathering" => Text("category.gathering"),
-        "farming" => Text("category.farming"),
-        "exploration" => Text("category.exploration"),
-        "combat" => Text("category.combat"),
-        "trading" => Text("category.trading"),
-        "logistics" => Text("category.logistics"),
-        "other" => Text("category.other"),
-        _ => Text("category.custom")
-    };
-
     private string PriorityText(TaskPriority priority) => Text($"priority.{priority.ToString().ToLowerInvariant()}");
-
-    private string StatusText(EmberTaskStatus status) => Text($"status.{status.ToString().ToLowerInvariant()}");
 
     private static Color PriorityTextColor(TaskPriority priority) => priority switch
     {
@@ -1345,21 +903,23 @@ internal sealed class LocalTasksWindow : IDisposable
         _ => new Color(225, 188, 67)
     };
 
-    private static bool DrawTaskSelectable(
+    private TaskRowInteraction DrawTaskSelectable(
         UiDraw ui,
         string title,
         string id,
         float rowStartX,
         bool isSelected,
         bool isCompleted,
-        TaskPriority priority)
+        TaskPriority priority,
+        float reservedEndWidth)
     {
         var cursor = ui.Cursor;
         var horizontalPadding = 4 * ui.Scale;
         var verticalPadding = 2 * ui.Scale;
         var displayedTitleLines = WrapTaskTitle(title);
         var displayedTitle = string.Join("\n", displayedTitleLines);
-        var wrappedWidth = MathF.Max(1, cursor.AvailWidth - horizontalPadding);
+        var rowWidth = MathF.Max(1, cursor.AvailWidth - reservedEndWidth);
+        var wrappedWidth = MathF.Max(1, rowWidth - horizontalPadding);
         var wrappedTitleSize = ui.MeasureText(displayedTitle, 0, wrappedWidth);
         var rowHeight = MathF.Max(cursor.LineHeight, wrappedTitleSize.Height + (verticalPadding * 2));
         var priorityColor = PriorityTextColor(priority);
@@ -1367,7 +927,12 @@ internal sealed class LocalTasksWindow : IDisposable
 
         using (ui.PushColor(UiColorSlot.Text, priorityColor))
         {
-            wasSelected = ui.Selectable(id, isSelected, 0, rowHeight, UiSelectableFlags.AllowOverlap);
+            wasSelected = ui.Selectable(
+                id,
+                isSelected,
+                rowWidth,
+                rowHeight,
+                UiSelectableFlags.AllowOverlap | UiSelectableFlags.AllowDoubleClick);
         }
 
         var selectableItem = ui.LastItem;
@@ -1383,7 +948,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
         if (!isCompleted || !titleItem.Visible)
         {
-            return wasSelected;
+            return new TaskRowInteraction(wasSelected, selectableItem.Clicked);
         }
 
         var lineThickness = MathF.Max(1, ui.Scale);
@@ -1403,8 +968,41 @@ internal sealed class LocalTasksWindow : IDisposable
                 filled: true);
         }
 
-        return wasSelected;
+        return new TaskRowInteraction(wasSelected, selectableItem.Clicked);
     }
+
+    private void DrawPriorityCycleControl(UiDraw ui, string taskKey, TaskPriority priority, Action cyclePriority)
+    {
+        using (ui.PushColor(UiColorSlot.Text, PriorityTextColor(priority)))
+        {
+            if (ui.SmallButton($"✦##priority-{taskKey}"))
+            {
+                cyclePriority();
+            }
+        }
+
+        ui.Tooltip($"{Text("editor.priorityCycleHint")} {PriorityText(priority)}.");
+    }
+
+    private void DrawActionError(UiDraw ui)
+    {
+        if (string.IsNullOrWhiteSpace(actionError))
+        {
+            return;
+        }
+
+        ui.Spacing();
+        ui.TextDisabled(actionError);
+    }
+
+    private static TaskPriority NextPriority(TaskPriority priority) => priority switch
+    {
+        TaskPriority.Low => TaskPriority.Normal,
+        TaskPriority.Normal => TaskPriority.High,
+        _ => TaskPriority.Low
+    };
+
+    private readonly record struct TaskRowInteraction(bool Activated, bool MouseClicked);
 
     private static IReadOnlyList<string> WrapTaskTitle(string title)
     {
@@ -1460,17 +1058,5 @@ internal sealed class LocalTasksWindow : IDisposable
         }
     }
 
-    private IReadOnlyList<EmberTask> TasksFor(bool isWorld) =>
-        isWorld && worldTasks.View.IsAvailable ? worldTasks.View.Tasks : displayedTasks;
-
-    private IReadOnlyList<TaskCategoryDefinition> CategoriesFor(bool isWorld) =>
-        isWorld && worldTasks.View.IsAvailable ? worldTasks.View.Categories : categoryCatalog.Snapshot();
-
     private string Text(string key) => text(key);
-
-    private void EnsureCategorySelection()
-    {
-        var categories = ActiveCategories;
-        categoryIndex = Math.Clamp(categoryIndex, 0, categories.Count - 1);
-    }
 }

@@ -307,8 +307,8 @@ Snapshots are read-only and bounded by exact encoded-message size. The initial c
 
 | Item | Status |
 | --- | --- |
-| Display server-owned tasks in the standard task window | Complete in implementation; read-only snapshot sections replace local scopes on a compatible connection |
-| Identify personal-server and shared-server ownership | Complete; the window has separate section headers and retains scope-aware selected details |
+| Display server-owned tasks in the standard task window | Complete in implementation; snapshot sections replace local scopes on a compatible connection |
+| Identify personal-server and shared-server ownership | Complete; the window has separate section headers; the former selected-detail display was intentionally removed in version 0.4.22 |
 | Hide local tasks on a compatible server | Complete; local and hosted-world sections are not rendered while discovery or task retrieval is active |
 | Display connection and synchronization status | Complete in implementation; the window distinguishes loading, connected read-only, and unavailable task snapshots |
 | Handle unavailable server functionality gracefully | Complete; local tasks remain available without a compatible server, while a compatible server without the snapshot protocol shows an explicit unavailable state |
@@ -320,12 +320,12 @@ The snapshot protocol's first page is sufficient for the current client view. Se
 
 | Item | Status |
 | --- | --- |
-| Create server-side tasks through the advanced client interface | Complete in implementation; permitted personal and shared sections expose compact creation controls and the existing task editor |
+| Create server-side tasks through the advanced client interface | Complete in implementation; permitted personal and shared sections expose inline creation controls |
 | Synchronize task modifications | Complete in implementation; edits are sent as server-validated actions and trigger a fresh authorized snapshot |
 | Synchronize task completion | Complete in implementation; permitted checkboxes request server-side completion or reopening and refresh the view |
-| Synchronize task deletion | Complete in implementation; permitted detail actions request server-side deletion and refresh the view |
+| Synchronize task deletion | Complete across the protocol, chat commands, and ServerUi; the former F8 detail action was intentionally removed in version 0.4.22 |
 | Implement change notifications | Complete in implementation; successful client, chat, and ServerUi mutations send data-free notices to eligible Ember Tasks clients |
-| Ensure feature parity across appropriate interfaces | Complete for create, complete, reopen, and delete; client title, description, category, and priority edits are available while chat retains its title-search syntax |
+| Ensure feature parity across appropriate interfaces | Complete across protocol, chat, and ServerUi; version 0.4.22 deliberately narrows F8 to inline creation, completion, title editing, and permitted priority cycling while chat and ServerUi retain administrative operations |
 
 The optional `ember-tasks:task-actions` protocol carries one requested operation and editable values to the server. The server derives personal ownership and permissions only from Kiln's authenticated player record. It sends no task data in its update notice; the client refreshes through its separate permission-filtered snapshot protocol. The in-game interaction and multi-client propagation require real-server verification.
 
@@ -354,8 +354,8 @@ This corrective package repairs runtime scope selection and delayed permission d
 | Item | Status |
 | --- | --- |
 | Simplify local and remote task rows | Complete in implementation; each row now shows only its completion control, when permitted, and the task title |
-| Show priority through the task-title color | Complete in implementation; low, normal, and high titles use green, yellow, and red while written priority remains in task details |
-| Remove list-row status and category metadata | Complete in implementation; status and category remain in the selected-task detail panel |
+| Show priority through the task-title color | Complete in implementation; low, normal, and high titles use green, yellow, and red, with a compact priority-cycle marker added in version 0.4.22 |
+| Remove list-row status and category metadata | Complete; version 0.4.22 also intentionally removes category display from the former selected-detail workflow |
 | Separate shared completion from shared administration | Complete in implementation; the new completion permission defaults to everyone while shared management remains administrator-only |
 | Recheck shared completion server-side | Complete in implementation; chat, ServerUi, and network actions authorize completion and reopening independently from create, edit, and delete |
 | Verify interactive behavior in a real client and server | Pending; requires the dedicated-server checks recorded in `docs/TESTING.md` |
@@ -434,6 +434,25 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Use compact game-look detail actions | Complete in implementation; edit, delete, create, save, and cancel use the matching compact action styles where widgets are available |
 | Keep details below a closed editor | Complete in implementation; closing the editor leaves details at its lower dock position for the next editor opening |
 | Verify actions and persistent detail placement in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+
+## Version 0.4.23 - UI Hint and Priority Glyph Refinement
+
+| Item | Status |
+| --- | --- |
+| Shorten the inline new-task hover hint | Complete in implementation; it now reads `Type a task and press Enter.` |
+| Use a distinct priority glyph | Complete in implementation; the priority-cycle control now uses `✦` and retains its priority colour and tooltip |
+| Verify the glyph in the installed game font | Pending; requires the real-client check recorded in `docs/TESTING.md` |
+
+## Version 0.4.22 - Inline Editing and Priority Control
+
+| Item | Status |
+| --- | --- |
+| Remove F8 task-detail and task-editor windows | Complete; the task list is the only client window in the normal task workflow |
+| Edit task titles directly in the task list | Complete in implementation; a double-click opens an inline title field, Enter or focus loss saves, and Escape cancels |
+| Retain existing category data while removing category controls | Complete; categories remain persisted and are forwarded unchanged by title and priority updates |
+| Add compact task-row priority control | Complete in implementation; its coloured marker cycles Low, Normal, and High for permitted local and server tasks |
+| Preserve server authorization for priority changes | Complete; shared controls appear only with the existing shared-task management capability, while the server continues to authorize every request |
+| Verify inline editing and priority cycling in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
 
 ## Version 0.4.21 - Stable Task List and Wrapped Titles
 

@@ -1,5 +1,44 @@
 # Testing
 
+## Version 0.4.23 scope
+
+The verification target is two small presentation changes: the new-task field hover text must read `Type a task and press Enter.`, and the priority control must render as `✦` rather than an unresolved-glyph placeholder. It must remain clickable and priority-coloured.
+
+### Automated verification
+
+The build validates that the localized hint and glyph compile into the package. Kiln TestKit does not render the game's UI font, so real-client verification remains necessary.
+
+### In-game verification
+
+- Hover an empty new-task field and confirm the exact shorter hint is displayed.
+- Confirm the priority button renders as `✦`, not `?` or an empty box.
+- Click it through all three priorities and confirm its action and colours are unchanged.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.23.kiln` package declares version `0.4.23` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.22 scope
+
+The verification target is the single-window F8 workflow. The task-detail and task-editor windows must not open. Double-clicking a task title must show an inline title field in that row. Enter and focus loss must save a non-empty edit, while Escape must cancel it. Each editable row must show a compact coloured priority marker at its right edge; each click must cycle Low, Normal, High, then Low again. The title colour must change with the stored priority. Categories remain in stored task data but are intentionally absent from this workflow.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 46 passed, 0 failed, and 1 expected skipped test. The suite verifies the shared task model, validation, persistence, and server authorization foundations. Kiln TestKit does not render native UI placement or simulate pointer double-clicks, focus loss, or custom task-row drawing.
+
+### In-game verification
+
+- In a local world, double-click a personal task title, replace it, then press Enter. Repeat once and click elsewhere. Confirm both changes persist after closing and reopening F8.
+- Double-click a title, change it, and press Escape. Confirm the original title remains.
+- Click the coloured marker on a local task three times. Confirm the title and marker cycle green Low, yellow Normal, red High, then return to green Low.
+- Confirm no task-detail or task-editor window opens from a normal title click, title double-click, or the section `+` control.
+- On a compatible dedicated server, repeat the personal-server task checks. As a shared-task administrator, cycle a shared task's priority and confirm the refreshed snapshot shows the new title colour. As a player with only shared-completion permission, confirm no priority marker is available for a shared task.
+- Confirm existing tasks still retain their category when subsequently inspected through a supported administrative interface such as `/todo category` or the ServerUi.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.22.kiln` package declares version `0.4.22` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
 ## Version 0.4.21 scope
 
 The verification target is the stable filter-free task list. Local and compatible-server views must both omit filter controls. F8 must restore the primary overview width without shrinking after list, connection, or previously opened filter state changes. New and renamed titles allow 60 characters, display at most 35 characters per line, and completed multi-line titles receive one strike-through per line. An empty inline field must close on Enter or when it loses focus after a click elsewhere.
