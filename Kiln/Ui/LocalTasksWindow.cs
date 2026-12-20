@@ -172,6 +172,13 @@ internal sealed class LocalTasksWindow : IDisposable
             return;
         }
 
+        if (editorServerScope is not null)
+        {
+            editorServerScope = null;
+            editorServerTaskId = null;
+            taskEditorWindow.Hide();
+        }
+
         EnsureAvailableScope();
         EnsureCategorySelection();
         DrawFilters(ui);
@@ -262,9 +269,12 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawServerTasks(UiDraw ui)
     {
-        taskEditorWindow.Hide();
+        if (editorServerScope is null)
+        {
+            taskEditorWindow.Hide();
+        }
+
         selectedTaskId = null;
-        actionError = null;
         DrawServerTaskStatus(ui);
         ui.Separator();
 
