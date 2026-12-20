@@ -130,9 +130,14 @@ internal sealed class ServerCapabilityNetwork : IDisposable
             return;
         }
 
+        var discoveredNow = ServerCapabilities is null;
         ServerCapabilities = reply;
         State = ServerCapabilityState.Available;
-        logInfo("Ember Tasks discovered a compatible server.");
+
+        if (discoveredNow)
+        {
+            logInfo("Ember Tasks discovered a compatible server.");
+        }
     }
 
     private void ClearCapabilities()
