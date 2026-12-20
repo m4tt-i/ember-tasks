@@ -1,5 +1,266 @@
 # Testing
 
+## Version 0.4.21 scope
+
+The verification target is the stable filter-free task list. Local and compatible-server views must both omit filter controls. F8 must restore the primary overview width without shrinking after list, connection, or previously opened filter state changes. New and renamed titles allow 60 characters, display at most 35 characters per line, and completed multi-line titles receive one strike-through per line. An empty inline field must close on Enter or when it loses focus after a click elsewhere.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 46 passed, 0 failed, and 1 expected skipped test. The suite verifies the shared title-validation boundary and the compatibility behavior for restored legacy titles. Kiln TestKit does not render native UI placement, focus loss, or custom drawing.
+
+### In-game verification
+
+On 2026-12-20, the project owner confirmed the local-world behavior in a real client:
+
+- The task overview no longer shows filter controls and returns at a stable practical width.
+- New titles are bounded to 60 characters, wrap at a maximum of 35 visible characters per line, and completed wrapped titles receive one strike-through per displayed line.
+- An empty inline entry closes on Enter or loss of focus without creating a task.
+- Inline creation, editing, completion controls, and the docked details window work as expected.
+
+### Remaining compatible-server verification
+
+- Repeat the above checks on a compatible dedicated server with the same package installed on the server and client.
+- Confirm the server task sections remain filter-free after connecting and reopening F8, and that personal and permitted shared task actions remain available.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.21.kiln` package declares version `0.4.21` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.20 scope
+
+The verification target is the compact editor's visible action area. Editing a local, personal-server, or permitted shared-server task must show the title field, category, priority, Save changes, and Cancel inside the editor window. The detail window must remain docked below the editor rather than covering its controls.
+
+### Automated verification
+
+The prior automated result remains applicable: 45 passed, 0 failed, and 1 expected skipped test on 2026-12-20. Kiln TestKit does not render native UI placement, so the editor height requires a real-client check.
+
+### In-game verification
+
+- Select a task and use Edit task in a local world and on a compatible Ember Tasks server.
+- Confirm the title, category, priority, Save changes, and Cancel are all completely visible.
+- Save one category or priority change, then cancel a second edit. Confirm both actions work and the detail window remains below the editor.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.20.kiln` package declares version `0.4.20` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.19 scope
+
+The verification target is task-row alignment after title wrapping. Every checkbox must start at the same section row edge, and each title must use the remaining width beside its own checkbox. Long task titles must wrap naturally without forcing later rows progressively to the right or into single-character columns.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 45 passed, 0 failed, and 1 expected skipped test. Kiln TestKit does not render native UI layout, so row alignment requires a real-client check.
+
+### In-game verification
+
+- Open F8 with several personal and shared server tasks, including titles that need two lines.
+- Confirm every checkbox is vertically aligned and every title starts at the same horizontal position beside its checkbox.
+- Confirm a longer title wraps only by words and uses the normal available title width rather than one character per line.
+- Repeat in a local world and on a compatible Ember Tasks server.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.19.kiln` package declares version `0.4.19` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.18 scope
+
+The verification target is inline task creation. Pressing `+` must place a focused title field directly in the corresponding visible task section rather than open a separate new-task window. Enter must create an open task with the `Other` category and `Low` priority; Escape must remove the unfinished field without creating data. Task details and the compact editor must contain no description display or editable description field.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 45 passed, 0 failed, and 1 expected skipped test. Kiln TestKit does not render native UI windows or simulate focus and Enter handling, so inline behavior requires a real-client check.
+
+### In-game verification
+
+- In a local world, expand Personal Tasks and press `+`. Confirm a focused entry appears below the heading. Type a title, press Enter, and confirm the new task has `Other` and `Low` in its details.
+- Repeat for World Tasks in a locally hosted world, then for personal-server and permitted shared-server sections on a compatible dedicated server.
+- Press `+`, type some text, and press Escape. Confirm the input disappears and no task is created.
+- Confirm no new-task window opens. Select a task, choose Edit task, and confirm the compact editor offers only title, category, priority, category management where available, Save changes, and Cancel.
+- Confirm the detail window does not show a Description section.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.18.kiln` package declares version `0.4.18` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.17 scope
+
+The verification target is readable, bounded task titles. The initial 50-character limit was superseded by the shared 60-character limit in version 0.4.21. Titles that exceed the available list width must wrap onto an additional row while remaining selectable and preserving their priority colour, completion control, and completed-title strike-through.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 46 passed, 0 failed, and 1 expected skipped test. The suite verifies the 60-character create limit, the historical restore limit, and editing other fields of an unchanged restored legacy title. Kiln TestKit does not render native UI layout, so visual wrapping requires a real-client check.
+
+### In-game verification
+
+- Create a 60-character title in the local F8 editor, then try a 61-character title. Confirm the input and any chat or Server UI path reject or stop the longer title consistently.
+- Create a title close to 60 characters that is wider than the list. Confirm it wraps instead of being clipped, remains clickable, and opens the correct details.
+- Complete a wrapped task. Confirm its visible title remains priority-coloured and receives the completed strike-through styling.
+- Repeat the wrap and completion checks for personal-server and shared-server tasks on a compatible Ember Tasks server.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.17.kiln` package declares version `0.4.17` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.16 scope
+
+The verification target is the borderless scrollable task-list region. The local-task and compatible-server views must no longer draw the nested child-panel frame or leave child-panel padding before the first task control. The list must remain scrollable and the overview must still size safely beside its docked windows.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 43 passed, 0 failed, and 1 expected skipped test. Kiln TestKit does not render native UI layout, so visual placement requires a real-client check.
+
+### In-game verification
+
+- Open F8 in a local world and on a compatible Ember Tasks server. Confirm there is no rectangular frame around the scrollable task list and the arrows, checkboxes, and task titles begin closer to the primary window's left content edge.
+- Confirm long personal, shared, and local task collections still scroll normally.
+- With the list empty, collapsed, and expanded, confirm automatic overview sizing stays stable and the docked editor and details windows still open normally.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.16.kiln` package declares version `0.4.16` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.15 scope
+
+The verification target is the compact task-list width and editor-detail visibility. The primary window must use Kiln automatic sizing while its task-list region retains a practical fixed height. Opening a new task with `+` while details are closed must open only the editor. If details are already open, the editor must still dock above them without changing their visibility state.
+
+### Automated verification
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --no-restore` completed with zero warnings and zero errors. Kiln TestKit does not measure client window layout, so automatic-size and visibility behavior requires a real-client check.
+
+### In-game verification
+
+- Open F8 with filters collapsed and expanded. Confirm the primary window's width fits its visible content and its task list remains tall enough to scroll.
+- Confirm the primary window remains practically aligned with the combined editor-and-detail stack. Record any unwanted vertical resize so the fixed child height can be adjusted.
+- Close the details window, press a section's `+`, and confirm only the editor opens. Cancel it and confirm details remain closed.
+- Open details by selecting a task, then press `+`. Confirm the editor docks above the already visible details window.
+- Close and reopen the whole layout with F8. Confirm the planned window sizes are restored on opening.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.15.kiln` package declares version `0.4.15` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.14 scope
+
+The verification target is the refined detail window. Its title must appear only in the title row, not again in its content. Local and permitted server task details must offer compact game-look primary edit and destructive delete actions. The editor must use compact primary create or save and secondary cancel actions. When the editor closes, its detail window must remain below at the same dock position rather than moving up beside the overview.
+
+### Automated verification
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --no-restore` completed with zero warnings and zero errors. Kiln TestKit does not render native game-look widgets or client window placement, so visual behavior requires a real-client check.
+
+### In-game verification
+
+- Select a local task and a server task. Confirm the detail-window body starts directly with the selected title or empty-state text, without a second `Task Details` heading.
+- Confirm `Edit task` uses the compact gold primary action style and `Delete` uses the compact destructive action style. Confirm the actions still edit or delete only the selected allowed task.
+- Open a new or existing task. Confirm `Create task` or `Save changes` is compact primary and `Cancel` is compact secondary.
+- Close the editor with Cancel, its X, Escape, or successful submit. Confirm the details window remains in the lower right-side position. Open another editor and confirm it reappears directly above those details.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.14.kiln` package declares version `0.4.14` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.13 scope
+
+The verification target is the three-window task layout. F8 must open a compact task-list window and its task-detail window docked on the right. Opening a new or existing task editor must place the editor at the right-side top and dock task details below it. The editor and details together should have approximately the overview window's height. Closing or submitting the editor must return task details to the overview's right side.
+
+### Automated verification
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --no-restore` completed with zero warnings and zero errors. Kiln TestKit does not render, size, or arrange docked client windows, so this layout requires a real-client check.
+
+### In-game verification
+
+- Press F8 in a local world. Confirm the primary window contains filters and task lists only, with task details in a separate window on its right.
+- Open the `+` control for a personal task. Confirm the editor is above the details window, both share the right-side width, and their heights together approximately match the list window.
+- Cancel, submit, or close the editor with its X. Confirm details move back beside the task list without leaving an empty gap.
+- Repeat with a hosted-world task and, on a compatible server, personal-server and permitted shared-server task creation or editing.
+- Move the list window and confirm both docked windows follow. Confirm Escape closes the complete layout and F8 restores the list and details together.
+- Verify that a smaller viewport still keeps the windows accessible, including Kiln's automatic alternative-side placement where necessary.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.13.kiln` package declares version `0.4.13` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.12 scope
+
+The verification target is the visual distinction for completed tasks. Every completed local, hosted-world, personal-server, and shared-server task must display a thin line across its title. The line must use the task's existing priority color and must not cover the checkbox, prevent selection, or make completed titles unreadable. Reopening a task must remove the line after the authoritative state refresh.
+
+### Automated verification
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --no-restore` completed with zero warnings and zero errors. Kiln TestKit does not render the client overlay or inspect a selectable row's screen rectangle, so strike-through placement requires a real-client check.
+
+### In-game verification
+
+- In a local world, complete and reopen one task for every priority. Confirm only completed titles are struck through and each line matches the title color.
+- On a compatible server, repeat this for a personal server task and, when permitted, a shared server task. Confirm the line remains after the server snapshot refresh and disappears after reopening.
+- Click a completed title and confirm its detail panel still opens. Toggle its checkbox and confirm the action still succeeds normally.
+- Confirm long titles, selected rows, and the task-list scrollbar remain readable and usable.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.12.kiln` package declares version `0.4.12` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.11 scope
+
+The verification target is Ember Tasks' custom mod icon. Kiln must use the transparent parchment-checklist image instead of the generic Kiln mark in the mod list and the task-window title row. The icon must remain recognizable at the small title-row size.
+
+### Automated verification
+
+On 2026-12-20, `sips` confirmed that `mod-icon.png` is a 256 by 256 PNG with an alpha channel. A package inspection confirmed that the file is included at the package root. Kiln TestKit does not render Kiln's mod list or title-row icon, so visual behavior requires a real-client check.
+
+### In-game verification
+
+- Install `ember-tasks-0.4.11.kiln`, restart the game or reload the mod through Kiln, and confirm the Ember Tasks entry shows the parchment-checklist icon.
+- Open F8 and the new-task editor. Confirm both title rows use the same icon rather than the Kiln mark.
+- Confirm the icon remains clear at title-row size and has no opaque rectangular background.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.11.kiln` package declares version `0.4.11` and contains only `mod-icon.png`, `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.10 scope
+
+The verification target is task-editor placement and its option captions. Category and Priority must appear as muted descriptive labels, while only their drop-down controls are interactive. Opening a new task editor must dock it to the right of the F8 overview. Kiln keeps the pair together when either docked window is moved or resized, subject to the available viewport. Opening the matching `+` control again while an empty editor is already open must restore that editor beside the overview without discarding entered draft values.
+
+### Automated verification
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --no-restore` completed with zero warnings and zero errors. Kiln TestKit does not render, position, dock, or click the client overlay, so all visual and docking behavior requires a real-client check.
+
+### In-game verification
+
+- Open F8 in a local world and create a new personal task. Confirm the editor opens directly on the right of the overview rather than at an independent remembered position.
+- Type a title without submitting it, click the same personal `+` again, and confirm the editor returns to the right side while retaining the title and all other entered values.
+- Move the overview window and confirm the docked editor follows it. Resize either window and confirm the pair remains usable and within the viewport.
+- Repeat the placement and retained-draft check for hosted-world, personal-server, and permitted shared-server `+` controls.
+- Confirm Category and Priority captions are muted text only; their selected values and arrow controls remain usable drop-downs.
+- Close, reopen, and move the editor with the normal Kiln controls to confirm no task data changes until `Create task` or `Save changes` is pressed.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.10.kiln` package declares version `0.4.10` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+## Version 0.4.9 scope
+
+The verification target is the scope-aware task editor. The title bar and scope note must make the storage destination clear before a task is created or edited. The title field must show the native `Task title` placeholder while empty when Kiln's game-look widgets are available. Category and priority must share one visual row, and `Create task` or `Save changes` must remain the primary action beside `Cancel`.
+
+### Automated verification
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --no-restore` completed with zero warnings and zero errors. `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore --no-build` completed with 43 passing tests, zero failures, and one expected skipped TestKit harness check.
+
+Kiln TestKit does not render the client overlay or simulate the game-look widget capability. The editor presentation requires a real-client check.
+
+### In-game verification
+
+- Open F8 in a local world. Create one personal task and, when available, one hosted-world task. Confirm the editor title and scope note correctly distinguish the two destinations.
+- Connect to a compatible dedicated server as a player permitted to create personal tasks and, when permitted, shared tasks. Open both `+` controls and confirm the titles and notes distinguish personal-server from shared-server storage.
+- Confirm an empty title field displays `Task title` and that the text disappears as soon as typing begins. Confirm the fallback field remains usable if the current Kiln runtime does not provide game-look widgets.
+- Confirm `Description (optional)` is displayed immediately above the multiline description field. The current Kiln UI exposes no supported multiline placeholder, so the description remains a real multiline field rather than a simulated overlay.
+- Confirm category and priority appear side by side, retain their current values while editing, and save to the expected local or server collection.
+- Confirm `Create task` or `Save changes`, `Cancel`, the title-bar X, and Escape retain their expected actions. Confirm no task is created or changed after cancellation.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.9.kiln` package declares version `0.4.9` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
 ## Version 0.4.8 scope
 
 The verification target is smooth server-task refresh. After completing or reopening a personal or shared server task through F8, the previous confirmed list must remain visible until the new server-authoritative snapshot replaces it. The connection must still clear the view on disconnect.

@@ -380,6 +380,125 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Clear the view on disconnect | Complete; disconnect behavior remains unchanged |
 | Verify smooth task completion in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
 
+## Version 0.4.9 - Task Editor Refinement and Universal Compatibility Testing
+
+| Item | Status |
+| --- | --- |
+| Identify every editor scope in the window title and a short explanatory note | Complete in implementation; local, hosted-world, personal-server, and shared-server destinations use distinct English text |
+| Use Kiln's game-look title placeholder where available | Complete in implementation; `TextBox` is used only when `UiWidgets.Available`, with the previous labeled text field retained as a fallback |
+| Place category and priority controls side by side | Complete in implementation; the controls share one two-column editor row |
+| Use primary create or save and secondary cancel actions | Complete in implementation; the game-look widget path uses Kiln's primary and secondary button styles, with the existing plain-button fallback |
+| Verify the refined editor in every supported scope | Pending; requires the real-client checks recorded in `docs/TESTING.md` |
+| Test standalone, single-player, hosted, dedicated, and mixed-client compatibility | Pending; this remains the broader universal compatibility target |
+
+## Version 0.4.10 - Task Editor Docking Refinement
+
+| Item | Status |
+| --- | --- |
+| Render category and priority captions as muted labels | Complete in implementation; the editor no longer uses interactive-looking table headers for those labels |
+| Dock the editor to the overview window's right side | Complete in implementation; the overview opts in to Kiln window docking and the editor requests `DockSide.Right` whenever it opens |
+| Preserve a matching new-task draft when its `+` control is used again | Complete in implementation; reopening preserves entered fields and requests the right-side dock again |
+| Verify right-side placement, movement, and draft preservation in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+
+## Version 0.4.11 - Mod Icon
+
+| Item | Status |
+| --- | --- |
+| Add a distinct Ember Tasks icon | Complete in implementation; the package includes a transparent 256 by 256 parchment-checklist icon rather than the generic Kiln mark |
+| Package the icon with the mod | Complete in implementation; `mod-icon.png` is present at the package root |
+| Verify the icon in Kiln and the in-game window title row | Pending; requires a real-client check |
+
+## Version 0.4.12 - Completed Task Presentation
+
+| Item | Status |
+| --- | --- |
+| Strike through completed task titles | Complete in implementation; local and server task titles receive a thin priority-colored line after their selectable row is drawn |
+| Preserve completion controls and task selection | Complete in implementation; the line is visual only and does not change existing checkbox, selection, or server-action routing |
+| Verify the strike-through in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+
+## Version 0.4.13 - Docked Task Layout
+
+| Item | Status |
+| --- | --- |
+| Reduce the overview to the task-list area | Complete in implementation; filters and task sections remain in the compact primary window while details move out |
+| Dock task details beside the overview | Complete in implementation; details normally dock at the overview's right edge |
+| Stack the editor above task details | Complete in implementation; an open editor docks right of the overview and details dock directly below it |
+| Restore the compact detail position after closing the editor | Complete in implementation; editor closure re-docks details beside the overview |
+| Verify the docked layout in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+
+## Version 0.4.14 - Detail Action and Placement Refinement
+
+| Item | Status |
+| --- | --- |
+| Remove the duplicate detail heading | Complete in implementation; the window title row remains the only `Task Details` heading |
+| Use compact game-look detail actions | Complete in implementation; edit, delete, create, save, and cancel use the matching compact action styles where widgets are available |
+| Keep details below a closed editor | Complete in implementation; closing the editor leaves details at its lower dock position for the next editor opening |
+| Verify actions and persistent detail placement in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+
+## Version 0.4.21 - Stable Task List and Wrapped Titles
+
+| Item | Status |
+| --- | --- |
+| Remove local filter controls | Complete in implementation; the local list now matches the intentionally filter-free compatible-server view |
+| Stabilize primary task-list width | Complete in implementation; the window uses a fixed 560-unit width restored whenever F8 opens it |
+| Increase the title limit and bound visible title lines | Complete in implementation; new and renamed titles allow 60 characters while visible lines contain no more than 35 characters |
+| Cancel empty inline entries on Enter or focus loss | Complete in implementation |
+| Draw completed-title strike-through per visible line | Complete in implementation |
+| Verify width, inline cancellation, wrapping, and per-line strike-through in a real client | Local-world verification complete on 2026-12-20; a final compatible dedicated-server regression check remains recorded in `docs/TESTING.md` |
+
+## Version 0.4.20 - Editor Height Fix
+
+| Item | Status |
+| --- | --- |
+| Restore safe editor height after removing description controls | Complete in implementation; title, category, priority, save, and cancel controls fit inside the editor window |
+| Preserve the detail window's lower dock position | Complete in implementation; it still docks beneath the editor |
+| Verify editor actions in a real client | Local-world verification complete on 2026-12-20; a final compatible dedicated-server regression check remains recorded in `docs/TESTING.md` |
+
+## Version 0.4.19 - Wrapped Row Alignment Fix
+
+| Item | Status |
+| --- | --- |
+| Restore the list-row origin after wrapped title rendering | Complete in implementation; each following checkbox starts at the section's left row edge rather than at the previous title position |
+| Preserve the available width for long titles | Complete in implementation; wrapping now uses the full title area for every task row |
+| Verify local and server title alignment in a real client | Local-world verification complete on 2026-12-20; a final compatible dedicated-server regression check remains recorded in `docs/TESTING.md` |
+
+## Version 0.4.18 - Inline Task Creation
+
+| Item | Status |
+| --- | --- |
+| Create a task directly beneath its selected list section | Complete in implementation; the local, hosted-world, personal-server, and shared-server `+` controls show an inline entry instead of a new-task window |
+| Apply sensible defaults to inline tasks | Complete in implementation; Enter creates `Other` / `Low` tasks and Escape cancels the unfinished entry |
+| Remove description entry and display from the UI | Complete in implementation; existing stored descriptions remain preserved without being presented or changed |
+| Retain a compact editor for later task adjustments | Complete in implementation; title, category, and priority remain editable from the detail action |
+| Verify inline creation and cancellation in a real client | Local-world verification complete on 2026-12-20; a final compatible dedicated-server regression check remains recorded in `docs/TESTING.md` |
+
+## Version 0.4.17 - Readable Task Titles
+
+| Item | Status |
+| --- | --- |
+| Limit newly created and renamed task titles to 60 characters | Superseded by version 0.4.21; the shared Core validation applies to local UI, server UI, and chat commands |
+| Wrap list titles that exceed the available task-list width | Complete in implementation; selectable task rows use Kiln's wrapped-text API while preserving checkbox and row interactions |
+| Preserve existing stored titles | Complete in implementation; restore accepts the earlier 120-character limit and unchanged legacy titles can still have other fields edited |
+| Verify wrapped titles and the new limit in a real client | Superseded by the 0.4.21 local-world verification; the remaining compatible dedicated-server regression check is recorded in `docs/TESTING.md` |
+
+## Version 0.4.16 - Borderless Task List
+
+| Item | Status |
+| --- | --- |
+| Remove the nested task-list frame and inset padding | Complete in implementation; local and server task lists retain their scroll regions without a visible child-panel frame |
+| Align task rows with the primary window content edge | Complete in implementation; the child region uses no internal window padding |
+| Preserve scrolling for long task lists | Complete in implementation; the existing fixed-height child regions remain in place |
+| Verify borderless list width and scrolling in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+
+## Version 0.4.15 - Compact Automatic Width
+
+| Item | Status |
+| --- | --- |
+| Use Kiln automatic sizing for the overview width | Superseded by version 0.4.21; automatic sizing could shrink the task list too far, so the overview now has a stable fixed width |
+| Preserve a practical task-list height | Complete in implementation; local and server list children have a fixed 540-unit height |
+| Keep details closed when `+` opens an editor | Complete in implementation; the editor docks existing details below itself but does not show hidden details |
+| Verify width, height, and detail visibility in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

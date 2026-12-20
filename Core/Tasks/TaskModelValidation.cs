@@ -8,7 +8,16 @@ internal static class TaskModelValidation
     /// <summary>
     /// Gets the maximum number of characters allowed in a task title.
     /// </summary>
-    public const int MaximumTitleLength = 120;
+    public const int MaximumTitleLength = 60;
+
+    /// <summary>
+    /// Gets the maximum title length accepted when restoring task data written by earlier Ember Tasks versions.
+    /// </summary>
+    /// <remarks>
+    /// New and renamed tasks use <see cref="MaximumTitleLength"/>. The wider restore-only limit prevents existing task
+    /// documents from becoming unreadable after the user-facing title limit was reduced.
+    /// </remarks>
+    public const int MaximumStoredTitleLength = 120;
 
     /// <summary>
     /// Gets the maximum number of characters allowed in a task description.
@@ -47,6 +56,34 @@ internal static class TaskModelValidation
             throw new ArgumentOutOfRangeException(
                 nameof(title),
                 $"A task title cannot exceed {MaximumTitleLength} characters.");
+        }
+
+        return normalizedTitle;
+    }
+
+    /// <summary>
+    /// Validates and normalizes a title restored from a task document written by a previous version.
+    /// </summary>
+    /// <remarks>
+    /// This method is deliberately restore-only. It preserves already-saved titles up to the historical limit but does
+    /// not permit creating or renaming a task beyond <see cref="MaximumTitleLength"/>.
+    /// </remarks>
+    public static string NormalizeStoredTitle(string? title)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+
+        var normalizedTitle = title.Trim();
+
+        if (normalizedTitle.Length == 0)
+        {
+            throw new ArgumentException("A task title cannot be empty.", nameof(title));
+        }
+
+        if (normalizedTitle.Length > MaximumStoredTitleLength)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(title),
+                $"A stored task title cannot exceed {MaximumStoredTitleLength} characters.");
         }
 
         return normalizedTitle;

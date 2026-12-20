@@ -2,6 +2,103 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.21 - Unreleased
+
+### Changed
+
+- Removed the local task-list filter controls so the local and compatible-server views present the same focused task-list interface.
+- Replaced unstable automatic overview sizing with a stable 560-unit task-list width that is restored whenever F8 opens the layout.
+- Raised the new and renamed title limit to 60 characters and display-wrap titles at 35 characters per visible line.
+
+### Fixed
+
+- Cancel an empty inline task entry when Enter is pressed or it loses focus after a click elsewhere.
+- Draw a separate strike-through line for every wrapped title line instead of one line between two rows of text.
+
+## 0.4.20 - Unreleased
+
+### Fixed
+
+- Restored a safe editor height after description fields were removed, so category, priority, Save changes, and Cancel remain visible. The detail window continues to dock beneath the editor.
+
+## 0.4.19 - Unreleased
+
+### Fixed
+
+- Restored the left origin of each task row after wrapped title rendering. Checkboxes and titles no longer progressively shift right, and long titles retain the full row width available to their section.
+
+## 0.4.18 - Unreleased
+
+### Changed
+
+- Replaced the separate new-task window with inline title entry under the selected personal, world, personal-server, or shared-server section.
+- New inline tasks are created with the `Other` category and `Low` priority after Enter; Escape cancels the unfinished entry.
+- Removed description fields and description display from the task UI. Existing stored descriptions remain preserved but are no longer shown or changed by the UI.
+- Reduced the edit window height because it now contains only title, category, priority, category management, and save or cancel actions.
+
+## 0.4.17 - Unreleased
+
+### Changed
+
+- Limited newly created and renamed task titles to 50 characters across the local UI, server UI, and server commands.
+- Wrapped long task titles in local and compatible-server lists while preserving full-row selection, priority colouring, completion controls, and completed-title strike-through styling.
+- Kept task documents written by earlier versions readable: existing titles up to the previous 120-character limit can load and remain unchanged while their other fields are edited.
+
+## 0.4.16 - Unreleased
+
+### Changed
+
+- Removed the visual frame and inner padding from the scrollable local and server task-list regions. The lists remain scrollable while task rows align directly with the primary window's content edge and gain more visible width.
+
+## 0.4.15 - Unreleased
+
+### Changed
+
+- Enabled Kiln's automatic sizing for the compact task-list window and retained a fixed-height task-list region so its visible height remains close to the docked editor-and-detail layout.
+- Stopped task details from opening solely because a `+` control opens the task editor; details are docked below the editor only when they are already visible.
+
+## 0.4.14 - Unreleased
+
+### Changed
+
+- Removed the duplicate `Task Details` heading from the detail window body.
+- Replaced detail actions with compact game-look buttons: primary `Edit task`, destructive `Delete`, and compact primary or secondary editor actions.
+- Kept the detail window in its lower dock position after the task editor closes, so a later editor opens above it in the same place.
+
+## 0.4.13 - Unreleased
+
+### Changed
+
+- Split the task view into a compact task-list window, a docked task editor above it, and a docked detail window below the editor.
+- Reduced the task-list width and editor size so the editor and detail windows together match the overview window's height.
+
+## 0.4.12 - Unreleased
+
+### Changed
+
+- Draw a priority-colored strike through the title of every completed local or server task while retaining its selectable row and completion control.
+
+## 0.4.11 - Unreleased
+
+### Added
+
+- Added Ember Tasks' own transparent parchment-checklist icon for Kiln and the in-game window title row.
+
+## 0.4.10 - Unreleased
+
+### Changed
+
+- Rendered the Category and Priority captions as muted labels rather than interactive-looking table headers.
+- Docked the task editor to the right side of the main task window whenever it opens. Reopening an already-open matching new-task editor through its `+` control keeps its entered values and restores the editor beside the overview.
+
+## 0.4.9 - Unreleased
+
+### Changed
+
+- Refined the task editor into a more compact, scope-aware form. Its title now identifies the task scope, and a short note explains whether the task is local, hosted-world, personal-server, or shared-server data.
+- Replaced the redundant title label with Kiln's native disappearing `Task title` placeholder where game-look widgets are available. Older compatible UI runtimes retain the previous labeled text field.
+- Placed category and priority controls side by side, reduced the description field height, and replaced the editor's secondary close button with a clear `Cancel` action alongside the primary create or save action.
+
 ## 0.4.8 - Unreleased
 
 ### Fixed

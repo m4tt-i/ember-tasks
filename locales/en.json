@@ -26,36 +26,36 @@
     "world": "World tasks"
   },
   "list": {
-    "empty": "No tasks match the current filters.",
+    "empty": "No tasks in this section.",
     "personalTasks": "Personal Tasks",
     "worldTasks": "World Tasks",
     "serverPersonalTasks": "Personal Server Tasks",
     "sharedServerTasks": "Shared Server Tasks"
   },
-  "filter": {
-    "heading": "Filters",
-    "search": "Search",
-    "category": "Category",
-    "priority": "Priority",
-    "status": "Status",
-    "sort": "Sort",
-    "allCategories": "All categories",
-    "allPriorities": "All priorities",
-    "allStatuses": "All statuses"
-  },
   "editor": {
     "newTask": "New task",
     "editTask": "Edit task",
+    "newPersonalTask": "New Personal Task",
+    "editPersonalTask": "Edit Personal Task",
+    "newWorldTask": "New World Task",
+    "editWorldTask": "Edit World Task",
+    "newPersonalServerTask": "New Personal Server Task",
+    "editPersonalServerTask": "Edit Personal Server Task",
+    "newSharedServerTask": "New Shared Server Task",
+    "editSharedServerTask": "Edit Shared Server Task",
     "title": "Title",
-    "description": "Description",
+    "titlePlaceholder": "Task title",
+    "inlineTitleHint": "Type a task title and press Enter. New tasks start with Other and Low.",
     "category": "Category",
-    "priority": "Priority"
+    "priority": "Priority",
+    "personalTaskHint": "Stored only on this computer.",
+    "worldTaskHint": "Shared with players in this hosted world.",
+    "personalServerTaskHint": "Only visible to you on this server.",
+    "sharedServerTaskHint": "Visible to everyone on this server."
   },
   "detail": {
     "heading": "Task Details",
-    "noSelection": "Select a task to view its details.",
-    "description": "Description",
-    "noDescription": "No description was added."
+    "noSelection": "Select a task to view its details."
   },
   "categoryManagement": {
     "label": "Category name"
@@ -71,6 +71,7 @@
     "addCategory": "Add category",
     "renameCategory": "Rename category",
     "deleteCategory": "Delete category",
+    "cancel": "Cancel",
     "close": "Close"
   },
   "error": {

@@ -78,6 +78,62 @@ public sealed class TaskModelTests
     }
 
     [Fact]
+    public void Create_accepts_a_title_at_the_supported_limit()
+    {
+        var title = new string('a', TaskModelValidation.MaximumTitleLength);
+
+        var task = EmberTask.Create(
+            title: title,
+            description: null,
+            category: TaskCategories.Other,
+            priority: TaskPriority.Normal,
+            createdAt: DateTimeOffset.UtcNow);
+
+        Assert.Equal(title, task.Title);
+    }
+
+    [Fact]
+    public void Restore_accepts_a_title_at_the_previous_storage_limit()
+    {
+        var title = new string('a', TaskModelValidation.MaximumStoredTitleLength);
+
+        var task = EmberTask.Restore(
+            Guid.NewGuid(),
+            title,
+            description: null,
+            category: TaskCategories.Other,
+            priority: TaskPriority.Normal,
+            status: EmberTaskStatus.Open,
+            createdAt: DateTimeOffset.UtcNow,
+            modifiedAt: DateTimeOffset.UtcNow);
+
+        Assert.Equal(title, task.Title);
+    }
+
+    [Fact]
+    public void Update_preserves_an_unchanged_legacy_title()
+    {
+        var title = new string('a', TaskModelValidation.MaximumStoredTitleLength);
+        var createdAt = DateTimeOffset.UtcNow.AddMinutes(-1);
+        var task = EmberTask.Restore(
+            Guid.NewGuid(),
+            title,
+            description: null,
+            category: TaskCategories.Other,
+            priority: TaskPriority.Normal,
+            status: EmberTaskStatus.Open,
+            createdAt: createdAt,
+            modifiedAt: createdAt);
+
+        var updated = task.Update(
+            new TaskDraft(title, "A retained legacy title remains editable.", TaskCategories.Other, TaskPriority.Normal),
+            DateTimeOffset.UtcNow);
+
+        Assert.Equal(title, updated.Title);
+        Assert.Equal("A retained legacy title remains editable.", updated.Description);
+    }
+
+    [Fact]
     public void Create_rejects_a_description_longer_than_the_supported_limit()
     {
         var description = new string('a', TaskModelValidation.MaximumDescriptionLength + 1);

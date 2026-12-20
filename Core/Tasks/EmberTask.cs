@@ -120,7 +120,7 @@ internal sealed class EmberTask
 
         return new EmberTask(
             EmberTaskId.From(id),
-            TaskModelValidation.NormalizeTitle(title),
+            TaskModelValidation.NormalizeStoredTitle(title),
             TaskModelValidation.NormalizeDescription(description),
             TaskModelValidation.ValidateCategoryId(category, nameof(category)),
             TaskModelValidation.ValidateEnum(priority, nameof(priority)),
@@ -136,7 +136,11 @@ internal sealed class EmberTask
     {
         ArgumentNullException.ThrowIfNull(draft);
 
-        var title = TaskModelValidation.NormalizeTitle(draft.Title);
+        // A legacy title may be longer than the current creation limit. It remains editable until the player changes
+        // its title, so editing its other fields never makes an existing persisted task unusable.
+        var title = string.Equals(draft.Title.Trim(), Title, StringComparison.Ordinal)
+            ? Title
+            : TaskModelValidation.NormalizeTitle(draft.Title);
         var description = TaskModelValidation.NormalizeDescription(draft.Description);
         var category = TaskModelValidation.ValidateCategoryId(draft.Category, nameof(draft.Category));
         var priority = TaskModelValidation.ValidateEnum(draft.Priority, nameof(draft.Priority));
