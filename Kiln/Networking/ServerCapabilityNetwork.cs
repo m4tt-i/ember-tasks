@@ -75,6 +75,23 @@ internal sealed class ServerCapabilityNetwork : IDisposable
         ClearCapabilities();
     }
 
+    /// <summary>
+    /// Requests the current capability reply while the matching optional channel reaches the connected server.
+    /// </summary>
+    /// <returns><see langword="true"/> when the request was sent; otherwise <see langword="false"/>.</returns>
+    public bool RequestRefresh()
+    {
+        if (channel?.ReachesServer != true)
+        {
+            return false;
+        }
+
+        State = channel.SendToServer(new ClientCapabilityRequest(ProtocolVersion))
+            ? ServerCapabilityState.AwaitingReply
+            : ServerCapabilityState.NoCompatibleServer;
+        return State == ServerCapabilityState.AwaitingReply;
+    }
+
     private void OnChannelReady(NetPeer peer)
     {
         if (!peer.IsServer || channel?.ReachesServer != true)
@@ -83,9 +100,7 @@ internal sealed class ServerCapabilityNetwork : IDisposable
         }
 
         ClearCapabilities();
-        State = channel.SendToServer(new ClientCapabilityRequest(ProtocolVersion))
-            ? ServerCapabilityState.AwaitingReply
-            : ServerCapabilityState.NoCompatibleServer;
+        RequestRefresh();
     }
 
     private void OnDisconnected(NetPeer peer)

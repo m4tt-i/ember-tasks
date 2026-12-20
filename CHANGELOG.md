@@ -15,6 +15,10 @@ All notable changes to Ember Tasks are documented in this file.
 - Every client action is validated on the server against the authenticated player, current personal-task ownership, scope permission, current world availability, task identifier, and task model rules.
 - Change notices contain no task titles, descriptions, ownership, categories, or snapshots. Each receiving client requests its own authorized view afterwards.
 
+### Fixed
+
+- Refreshed the client capability reply after each accepted snapshot so the F8 controls reflect permissions that become available during connection setup.
+
 ### Not included
 
 - Server custom-category management, assignments, task comments, pagination controls, and client support for servers that do not expose the matching action channel remain later work.

@@ -51,6 +51,11 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
     public ServerTaskSnapshotState State { get; private set; } = ServerTaskSnapshotState.NoCompatibleServer;
 
     /// <summary>
+    /// Raised after a client accepts a fresh server snapshot.
+    /// </summary>
+    public event Action? SnapshotReceived;
+
+    /// <summary>
     /// Registers the optional task-snapshot channel on supported Kiln runtimes.
     /// </summary>
     public void Register()
@@ -163,6 +168,7 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
         view = new ServerTaskSnapshotView(true, reply.Personal, reply.Shared, DateTimeOffset.UtcNow);
         State = ServerTaskSnapshotState.Available;
         logInfo($"Ember Tasks received a server task snapshot: personal={reply.Personal.Tasks.Length}, shared={reply.Shared.Tasks.Length}.");
+        SnapshotReceived?.Invoke();
 
         if (refreshQueued)
         {

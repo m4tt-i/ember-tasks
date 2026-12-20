@@ -42,6 +42,7 @@ public sealed class EmberTasksMod : Mod
         serverCapabilityNetwork = new ServerCapabilityNetwork(Log.Info);
         serverCapabilityNetwork.Register();
         serverTaskSnapshotNetwork = new ServerTaskSnapshotNetwork(worldTasks, personalServerTasks, Log.Info);
+        serverTaskSnapshotNetwork.SnapshotReceived += RefreshServerCapabilities;
         serverTaskSnapshotNetwork.Register();
         serverTaskActionNetwork = new ServerTaskActionNetwork(worldTasks, personalServerTasks, serverTaskSnapshotNetwork, Log.Info);
         serverTaskActionNetwork.Register();
@@ -71,6 +72,11 @@ public sealed class EmberTasksMod : Mod
         todoCommands = null;
         serverTaskActionNetwork?.Dispose();
         serverTaskActionNetwork = null;
+        if (serverTaskSnapshotNetwork is not null)
+        {
+            serverTaskSnapshotNetwork.SnapshotReceived -= RefreshServerCapabilities;
+        }
+
         serverTaskSnapshotNetwork?.Dispose();
         serverTaskSnapshotNetwork = null;
         serverCapabilityNetwork?.Dispose();
@@ -89,6 +95,11 @@ public sealed class EmberTasksMod : Mod
     private void OnClientTick(in TickInfo _)
     {
         LogRuntimeIfChanged();
+    }
+
+    private void RefreshServerCapabilities()
+    {
+        serverCapabilityNetwork?.RequestRefresh();
     }
 
     private void LogRuntimeIfChanged()
