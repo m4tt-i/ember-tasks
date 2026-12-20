@@ -13,7 +13,7 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.4.4 refreshes server permissions after task snapshots for the standard client task window.
+/// Version 0.4.5 keeps local-host task scopes separate and refreshes remote server permissions after connection.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
@@ -28,6 +28,7 @@ public sealed class EmberTasksMod : Mod
     private ServerTaskActionNetwork? serverTaskActionNetwork;
     private ServerTasksWindow? serverTasksWindow;
     private LocalTasksWindow? localTasksWindow;
+    private DateTimeOffset nextCapabilityRefreshAt;
 
     /// <summary>
     /// Records the available runtime environment when Kiln loads Ember Tasks.
@@ -88,18 +89,37 @@ public sealed class EmberTasksMod : Mod
 
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.4.4 unloaded.");
+            Log.Info("Ember Tasks 0.4.5 unloaded.");
         }
     }
 
     private void OnClientTick(in TickInfo _)
     {
         LogRuntimeIfChanged();
+
+        if (!Client.IsRemote
+            || !Client.InGame
+            || serverTaskSnapshotNetwork?.State != ServerTaskSnapshotState.Available
+            || serverCapabilityNetwork?.State == ServerCapabilityState.AwaitingReply
+            || DateTimeOffset.UtcNow < nextCapabilityRefreshAt)
+        {
+            return;
+        }
+
+        RefreshServerCapabilities();
     }
 
     private void RefreshServerCapabilities()
     {
-        serverCapabilityNetwork?.RequestRefresh();
+        if (!Client.IsRemote)
+        {
+            return;
+        }
+
+        if (serverCapabilityNetwork?.RequestRefresh() == true)
+        {
+            nextCapabilityRefreshAt = DateTimeOffset.UtcNow.AddSeconds(2);
+        }
     }
 
     private void LogRuntimeIfChanged()
@@ -117,7 +137,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.4.4 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.4.5 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -131,7 +151,7 @@ public sealed class EmberTasksMod : Mod
     {
         if (!Ui.Available)
         {
-            Log.Info("Ember Tasks 0.4.4 client UI is unavailable in this runtime.");
+            Log.Info("Ember Tasks 0.4.5 client UI is unavailable in this runtime.");
             return;
         }
 
@@ -144,7 +164,7 @@ public sealed class EmberTasksMod : Mod
             serverTaskActionNetwork!,
             Context.Scheduler.Post,
             Context.Info.Version);
-        Log.Info("Ember Tasks 0.4.4 task window registered. Press F8 to open it.");
+        Log.Info("Ember Tasks 0.4.5 task window registered. Press F8 to open it.");
     }
 
     [Subscribe]

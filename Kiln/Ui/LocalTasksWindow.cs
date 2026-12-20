@@ -1083,8 +1083,9 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private bool IsWorldScope => scopeIndex == 1 && worldTasks.View.IsAvailable;
 
-    private bool UsesServerTasks => serverCapabilities.State != ServerCapabilityState.NoCompatibleServer
-        || serverTaskSnapshots.State != ServerTaskSnapshotState.NoCompatibleServer;
+    private bool UsesServerTasks => Client.IsRemote
+        && (serverCapabilities.State != ServerCapabilityState.NoCompatibleServer
+            || serverTaskSnapshots.State != ServerTaskSnapshotState.NoCompatibleServer);
 
     private bool CanManageServerScope(bool isShared)
     {

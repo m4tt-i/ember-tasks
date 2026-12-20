@@ -130,13 +130,18 @@ internal sealed class ServerCapabilityNetwork : IDisposable
             return;
         }
 
-        var discoveredNow = ServerCapabilities is null;
+        var previousCapabilities = ServerCapabilities;
+        var discoveredNow = previousCapabilities is null;
         ServerCapabilities = reply;
         State = ServerCapabilityState.Available;
 
         if (discoveredNow)
         {
-            logInfo("Ember Tasks discovered a compatible server.");
+            logInfo($"Ember Tasks discovered a compatible server: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; manage-shared={reply.ManageSharedTasks}.");
+        }
+        else if (previousCapabilities != reply)
+        {
+            logInfo($"Ember Tasks refreshed server capabilities: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; manage-shared={reply.ManageSharedTasks}.");
         }
     }
 

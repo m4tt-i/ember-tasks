@@ -1,5 +1,24 @@
 # Testing
 
+## Version 0.4.5 scope
+
+The verification target is scope selection by runtime and delayed permission availability. In single-player and locally hosted worlds, F8 must show local personal tasks and hosted-world tasks, never server snapshot sections. On a remote compatible server, the server scopes must remain active and a shared-task administrator must eventually receive shared mutation controls after the capability refresh. A non-administrator must not receive shared mutation controls.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 43 passing tests, zero failures, and one expected skipped TestKit harness check.
+
+### Remaining in-game verification
+
+- Start a single-player or locally hosted world. Confirm F8 shows personal local tasks and world tasks, and that creating either through the appropriate local UI works.
+- Connect to the dedicated server as a shared-task administrator. Confirm the Ember Tasks log eventually reports `manage-shared=True`, then verify shared `+`, checkbox, edit, and delete controls appear.
+- Connect as a non-administrator. Confirm the capability log reports `manage-shared=False` and shared tasks remain visible without shared mutation controls.
+- Confirm `/todo` remains a server-only interface: in a local world its personal-server command can refuse when no authenticated SteamID64 is available, while local personal tasks remain available through F8.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.5.kiln` package declares version `0.4.5` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
 ## Version 0.4.4 scope
 
 The verification target is the connection-time permission refresh and the server task editor. On an administrator account, the F8 window must show shared task controls after the initial snapshot and capability refresh. On a non-administrator account, those controls must remain absent even though shared tasks stay visible. The personal and shared `+` controls must keep the editor open until the player closes it or submits an action.

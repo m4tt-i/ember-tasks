@@ -2,6 +2,14 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.5 - Unreleased
+
+### Fixed
+
+- Kept single-player and locally hosted worlds in their local personal-task and world-task view. Only a remotely hosted Ember Tasks server now switches the F8 window to server task scopes.
+- Re-requested remote server capabilities while a compatible connection is active, so shared task controls can appear after the server has finished establishing a player's administrative permissions.
+- Logged capability changes without task or player data to make permission-state diagnosis possible from the Ember Tasks log.
+
 ## 0.4.4 - Unreleased
 
 ### Fixed

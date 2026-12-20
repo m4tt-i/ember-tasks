@@ -339,6 +339,16 @@ The optional `ember-tasks:task-actions` protocol carries one requested operation
 
 This corrective package provides a newer SemVer package for Kiln deployment without claiming that the broader compatibility test plan is complete.
 
+## Version 0.4.5 - Runtime Scope and Permission Hotfix
+
+| Item | Status |
+| --- | --- |
+| Keep local-host task scopes out of the remote server-task view | Complete in implementation; only `Client.IsRemote` enables remote server sections |
+| Refresh delayed remote server permissions | Complete in implementation; the client requests capability updates while the compatible remote connection is active |
+| Keep the compatibility-test milestone separate | Complete; broader verification remains a later roadmap milestone |
+
+This corrective package repairs runtime scope selection and delayed permission discovery without claiming that the broader compatibility test plan is complete.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

@@ -2,7 +2,7 @@
 
 ## Current scope
 
-Version 0.4.4 contains a client task window with collapsible filters and personal and locally hosted-world task sections, direct completion checkboxes, colored priority text, a selected-task detail panel, a separate task editor, scope-owned custom categories, server-owned personal task storage, shared world task storage, permission-checked server chat commands, and a Kiln ServerUi window for server-owned tasks. On a compatible server connection, the same window displays personal-server and shared-server snapshots instead of local tasks and exposes only the actions allowed by the server's existing permissions.
+Version 0.4.5 contains a client task window with collapsible filters and personal and locally hosted-world task sections, direct completion checkboxes, colored priority text, a selected-task detail panel, a separate task editor, scope-owned custom categories, server-owned personal task storage, shared world task storage, permission-checked server chat commands, and a Kiln ServerUi window for server-owned tasks. On a compatible remote-server connection, the same window displays personal-server and shared-server snapshots instead of local tasks and exposes only the actions allowed by the server's existing permissions.
 
 The generated manifest declares `side: both`, `clients: none`, Kiln API version `0.2.64`, and the SPDX license expression `MIT`. This preserves the universal deployment direction while allowing players without Ember Tasks to join a server that runs the mod.
 
