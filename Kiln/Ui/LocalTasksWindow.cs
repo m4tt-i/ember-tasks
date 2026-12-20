@@ -1,5 +1,6 @@
 using EmberTasks.Core.Storage;
 using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Networking;
 using EmberTasks.Kiln.Storage;
 using Kiln;
 using KilnUi = Kiln.Ui;
@@ -25,6 +26,8 @@ internal sealed class LocalTasksWindow : IDisposable
     private readonly TaskCategoryCatalog categoryCatalog = new();
     private readonly TaskPersistenceCoordinator persistence;
     private readonly WorldTaskService worldTasks;
+    private readonly ServerCapabilityNetwork serverCapabilities;
+    private readonly ServerTaskSnapshotNetwork serverTaskSnapshots;
     private readonly Action<Action> postToServer;
     private readonly UiWindow window;
     private readonly UiWindow taskEditorWindow;
@@ -34,6 +37,8 @@ internal sealed class LocalTasksWindow : IDisposable
     private TaskStorageLoadResult loadResult;
     private EmberTaskId? selectedTaskId;
     private bool selectedTaskIsWorld;
+    private Guid? selectedServerTaskId;
+    private bool selectedServerTaskIsShared;
     private EmberTaskId? editorTaskId;
     private bool editorTaskIsWorld;
     private string title = string.Empty;
@@ -50,6 +55,8 @@ internal sealed class LocalTasksWindow : IDisposable
     private int scopeIndex;
     private bool personalTasksInitialStateApplied;
     private bool worldTasksInitialStateApplied;
+    private bool serverPersonalTasksInitialStateApplied;
+    private bool serverSharedTasksInitialStateApplied;
     private volatile string? actionError;
 
     /// <summary>
@@ -59,12 +66,16 @@ internal sealed class LocalTasksWindow : IDisposable
         string dataDirectory,
         Func<string, string> text,
         WorldTaskService worldTasks,
+        ServerCapabilityNetwork serverCapabilities,
+        ServerTaskSnapshotNetwork serverTaskSnapshots,
         Action<Action> postToServer,
         string version)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
         this.text = text ?? throw new ArgumentNullException(nameof(text));
         this.worldTasks = worldTasks ?? throw new ArgumentNullException(nameof(worldTasks));
+        this.serverCapabilities = serverCapabilities ?? throw new ArgumentNullException(nameof(serverCapabilities));
+        this.serverTaskSnapshots = serverTaskSnapshots ?? throw new ArgumentNullException(nameof(serverTaskSnapshots));
         this.postToServer = postToServer ?? throw new ArgumentNullException(nameof(postToServer));
 
         persistence = new TaskPersistenceCoordinator(taskManager, categoryCatalog, new LocalTaskStorage(dataDirectory));
@@ -108,9 +119,9 @@ internal sealed class LocalTasksWindow : IDisposable
 
         openBinding = KeyBindings.Register(
             "ember-tasks.open-local-tasks",
-            "Alt+Q",
+            "F8",
             window.Toggle,
-            Text("key.openLocalTasks"),
+            Text("key.openTasks"),
             Text("key.category"));
 
         if (loadResult.CanRestore)
@@ -147,6 +158,12 @@ internal sealed class LocalTasksWindow : IDisposable
                 window.Hide();
             }
 
+            return;
+        }
+
+        if (UsesServerTasks)
+        {
+            DrawServerTasks(ui);
             return;
         }
 
@@ -236,6 +253,133 @@ internal sealed class LocalTasksWindow : IDisposable
 
         ui.Spacing();
         DrawTaskListSection(ui, Text("list.worldTasks"), worldTasks.View.Tasks, isWorld: true);
+    }
+
+    private void DrawServerTasks(UiDraw ui)
+    {
+        taskEditorWindow.Hide();
+        selectedTaskId = null;
+        actionError = null;
+        DrawServerTaskStatus(ui);
+        ui.Separator();
+
+        if (ui.BeginChild("server-task-list", 350 * ui.Scale, 0))
+        {
+            DrawServerTaskLists(ui);
+        }
+
+        ui.EndChild();
+        ui.SameLine();
+
+        if (ui.BeginChild("server-task-details", 0, 0))
+        {
+            DrawServerTaskDetails(ui);
+        }
+
+        ui.EndChild();
+    }
+
+    private void DrawServerTaskStatus(UiDraw ui)
+    {
+        if (serverTaskSnapshots.State == ServerTaskSnapshotState.Available)
+        {
+            ui.Text(Text("server.connected"));
+            ui.TextDisabled(Text("server.readOnly"));
+            return;
+        }
+
+        if (serverTaskSnapshots.State == ServerTaskSnapshotState.AwaitingReply
+            || serverCapabilities.State == ServerCapabilityState.AwaitingReply)
+        {
+            ui.TextDisabled(Text("server.loading"));
+            return;
+        }
+
+        ui.TextDisabled(Text("server.unavailable"));
+    }
+
+    private void DrawServerTaskLists(UiDraw ui)
+    {
+        var snapshot = serverTaskSnapshots.View;
+
+        if (!snapshot.IsAvailable)
+        {
+            ui.TextDisabled(Text("server.noTasksAvailable"));
+            return;
+        }
+
+        var showedSection = false;
+
+        if (snapshot.Personal.IsAvailable)
+        {
+            DrawServerTaskListSection(ui, Text("list.serverPersonalTasks"), snapshot.Personal.Tasks, isShared: false);
+            showedSection = true;
+        }
+
+        if (snapshot.Shared.IsAvailable)
+        {
+            if (showedSection)
+            {
+                ui.Spacing();
+            }
+
+            DrawServerTaskListSection(ui, Text("list.sharedServerTasks"), snapshot.Shared.Tasks, isShared: true);
+            showedSection = true;
+        }
+
+        if (!showedSection)
+        {
+            ui.TextDisabled(Text("server.noTasksAvailable"));
+        }
+    }
+
+    private void DrawServerTaskListSection(
+        UiDraw ui,
+        string heading,
+        IReadOnlyList<ServerTaskSnapshotTask> tasks,
+        bool isShared)
+    {
+        if (isShared ? !serverSharedTasksInitialStateApplied : !serverPersonalTasksInitialStateApplied)
+        {
+            ui.SetNextItemOpen(true);
+
+            if (isShared)
+            {
+                serverSharedTasksInitialStateApplied = true;
+            }
+            else
+            {
+                serverPersonalTasksInitialStateApplied = true;
+            }
+        }
+
+        if (!ui.TreeNode($"{heading}##server-{(isShared ? "shared" : "personal")}-tasks"))
+        {
+            return;
+        }
+
+        ui.Separator();
+
+        if (tasks.Count == 0)
+        {
+            ui.TextDisabled(Text("list.empty"));
+            ui.TreePop();
+            return;
+        }
+
+        foreach (var task in tasks)
+        {
+            var isSelected = selectedServerTaskId == task.Id && selectedServerTaskIsShared == isShared;
+
+            if (ui.Selectable($"{task.Title}##server-{task.Id}", isSelected))
+            {
+                SelectServerTask(task, isShared);
+            }
+
+            DrawServerTaskMetadata(ui, task);
+        }
+
+        ui.TreePop();
     }
 
     private void DrawTaskListSection(UiDraw ui, string heading, IReadOnlyList<EmberTask> tasks, bool isWorld)
@@ -346,8 +490,38 @@ internal sealed class LocalTasksWindow : IDisposable
         }
     }
 
+    private void DrawServerTaskDetails(UiDraw ui)
+    {
+        var selectedTask = SelectedServerTask;
+
+        ui.Text(Text("detail.heading"));
+        ui.Separator();
+
+        if (selectedTask is null)
+        {
+            ui.TextDisabled(Text("detail.noSelection"));
+            return;
+        }
+
+        ui.Text(selectedTask.Title);
+        ui.TextDisabled($"{StatusText(selectedTask.Status)} · {PriorityText(selectedTask.Priority)} · {ServerCategoryText(selectedTask.CategoryId)}");
+        ui.Spacing();
+        ui.Text(Text("detail.description"));
+        ui.TextWrapped(string.IsNullOrWhiteSpace(selectedTask.Description)
+            ? Text("detail.noDescription")
+            : selectedTask.Description);
+        ui.Spacing();
+        ui.TextDisabled(Text("server.readOnly"));
+    }
+
     private void DrawTaskEditorWindow(UiDraw ui)
     {
+        if (UsesServerTasks)
+        {
+            taskEditorWindow.Hide();
+            return;
+        }
+
         if (ui.KeyPressed(UiKey.Escape, claim: true))
         {
             taskEditorWindow.Hide();
@@ -572,7 +746,16 @@ internal sealed class LocalTasksWindow : IDisposable
     {
         selectedTaskId = task.Id;
         selectedTaskIsWorld = isWorld;
+        selectedServerTaskId = null;
         scopeIndex = isWorld ? 1 : 0;
+        actionError = null;
+    }
+
+    private void SelectServerTask(ServerTaskSnapshotTask task, bool isShared)
+    {
+        selectedServerTaskId = task.Id;
+        selectedServerTaskIsShared = isShared;
+        selectedTaskId = null;
         actionError = null;
     }
 
@@ -631,11 +814,29 @@ internal sealed class LocalTasksWindow : IDisposable
         ? TasksFor(selectedTaskIsWorld).FirstOrDefault(task => task.Id == selectedTaskId.Value)
         : null;
 
+    private ServerTaskSnapshotTask? SelectedServerTask
+    {
+        get
+        {
+            if (!selectedServerTaskId.HasValue)
+            {
+                return null;
+            }
+
+            var snapshot = serverTaskSnapshots.View;
+            var tasks = selectedServerTaskIsShared ? snapshot.Shared.Tasks : snapshot.Personal.Tasks;
+            return tasks.FirstOrDefault(task => task.Id == selectedServerTaskId.Value);
+        }
+    }
+
     private EmberTask? EditorTask => editorTaskId.HasValue
         ? TasksFor(editorTaskIsWorld).FirstOrDefault(task => task.Id == editorTaskId.Value)
         : null;
 
     private bool IsWorldScope => scopeIndex == 1 && worldTasks.View.IsAvailable;
+
+    private bool UsesServerTasks => serverCapabilities.State != ServerCapabilityState.NoCompatibleServer
+        || serverTaskSnapshots.State != ServerTaskSnapshotState.NoCompatibleServer;
 
     private string[] EditorCategoryLabels() => EditorCategories.Select(CategoryText).ToArray();
 
@@ -658,6 +859,20 @@ internal sealed class LocalTasksWindow : IDisposable
     private string CategoryText(TaskCategoryId categoryId, bool isWorld) => CategoryText(CategoriesFor(isWorld).FirstOrDefault(category => category.Id == categoryId)
         ?? new TaskCategoryDefinition(categoryId, categoryId.Value, false));
 
+    private string ServerCategoryText(string categoryId) => categoryId switch
+    {
+        "building" => Text("category.building"),
+        "crafting" => Text("category.crafting"),
+        "gathering" => Text("category.gathering"),
+        "farming" => Text("category.farming"),
+        "exploration" => Text("category.exploration"),
+        "combat" => Text("category.combat"),
+        "trading" => Text("category.trading"),
+        "logistics" => Text("category.logistics"),
+        "other" => Text("category.other"),
+        _ => Text("category.custom")
+    };
+
     private string PriorityText(TaskPriority priority) => Text($"priority.{priority.ToString().ToLowerInvariant()}");
 
     private string StatusText(EmberTaskStatus status) => Text($"status.{status.ToString().ToLowerInvariant()}");
@@ -665,6 +880,19 @@ internal sealed class LocalTasksWindow : IDisposable
     private void DrawTaskMetadata(UiDraw ui, EmberTask task, bool isWorld)
     {
         ui.TextDisabled(CategoryText(task.Category, isWorld));
+        ui.SameLine();
+        ui.TextDisabled("·");
+        ui.SameLine();
+        ui.Text(PriorityTextColor(task.Priority), PriorityText(task.Priority));
+    }
+
+    private void DrawServerTaskMetadata(UiDraw ui, ServerTaskSnapshotTask task)
+    {
+        ui.TextDisabled(StatusText(task.Status));
+        ui.SameLine();
+        ui.TextDisabled("·");
+        ui.SameLine();
+        ui.TextDisabled(ServerCategoryText(task.CategoryId));
         ui.SameLine();
         ui.TextDisabled("·");
         ui.SameLine();

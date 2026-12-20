@@ -14,7 +14,7 @@
     "title": "Ember Tasks"
   },
   "key": {
-    "openLocalTasks": "Open local tasks",
+    "openTasks": "Open Ember Tasks",
     "category": "Ember Tasks"
   },
   "storage": {
@@ -28,7 +28,9 @@
   "list": {
     "empty": "No tasks match the current filters.",
     "personalTasks": "Personal Tasks",
-    "worldTasks": "World Tasks"
+    "worldTasks": "World Tasks",
+    "serverPersonalTasks": "Personal Server Tasks",
+    "sharedServerTasks": "Shared Server Tasks"
   },
   "filter": {
     "heading": "Filters",
@@ -74,6 +76,13 @@
   "error": {
     "operationFailed": "The task could not be changed. Review its values and try again."
   },
+  "server": {
+    "connected": "Connected to an Ember Tasks server",
+    "loading": "Loading server tasks...",
+    "unavailable": "This compatible server does not provide task snapshots.",
+    "noTasksAvailable": "No server task scopes are available for this player.",
+    "readOnly": "Server tasks are read-only in this version."
+  },
   "category": {
     "building": "Building",
     "crafting": "Crafting",
@@ -83,7 +92,8 @@
     "combat": "Combat",
     "trading": "Trading",
     "logistics": "Logistics",
-    "other": "Other"
+    "other": "Other",
+    "custom": "Custom"
   },
   "priority": {
     "low": "Low",

@@ -2,6 +2,28 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.2 - Unreleased
+
+### Added
+
+- Added compatible-server task sections to the standard client task window.
+- Added separate personal-server and shared-server section headers, selected-task details, and explicit connection or loading status.
+- Added a read-only server-task state; no server task action is exposed through the client window in this version.
+- Changed the default task-window binding from `Alt+Q` to `F8`.
+
+### Changed
+
+- The task window now hides local and locally hosted world tasks while a compatible Ember Tasks server is connecting or connected.
+- Local tasks become visible again when no compatible server connection remains. They are never moved, merged, or transmitted.
+
+### Compatibility
+
+- Existing player-selected key bindings remain unchanged by Kiln. Reset the Ember Tasks binding in Kiln's key-binding menu to adopt the new `F8` default.
+
+### Not included
+
+- Server task creation, editing, completion, deletion, page loading, and change notifications through the client window remain planned for version 0.4.3.
+
 ## 0.4.1 - Unreleased
 
 ### Added

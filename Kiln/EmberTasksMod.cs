@@ -13,7 +13,7 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.4.1 adds optional retrieval of server-owned task snapshots without changing the client task window.
+/// Version 0.4.2 displays compatible-server task snapshots in the standard client task window.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
@@ -77,7 +77,7 @@ public sealed class EmberTasksMod : Mod
 
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.4.1 unloaded.");
+            Log.Info("Ember Tasks 0.4.2 unloaded.");
         }
     }
 
@@ -101,7 +101,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.4.1 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.4.2 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -115,7 +115,7 @@ public sealed class EmberTasksMod : Mod
     {
         if (!Ui.Available)
         {
-            Log.Info("Ember Tasks 0.4.1 client UI is unavailable in this runtime.");
+            Log.Info("Ember Tasks 0.4.2 client UI is unavailable in this runtime.");
             return;
         }
 
@@ -123,9 +123,11 @@ public sealed class EmberTasksMod : Mod
             Context.DataDirectory,
             key => Text(key),
             worldTasks,
+            serverCapabilityNetwork!,
+            serverTaskSnapshotNetwork!,
             Context.Scheduler.Post,
             Context.Info.Version);
-        Log.Info("Ember Tasks 0.4.1 task window registered. Press Alt+Q to open it.");
+        Log.Info("Ember Tasks 0.4.2 task window registered. Press F8 to open it.");
     }
 
     [Subscribe]

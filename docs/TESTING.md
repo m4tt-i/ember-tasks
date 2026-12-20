@@ -1,5 +1,27 @@
 # Testing
 
+## Version 0.4.2 scope
+
+The verification target is the unified client task window on a compatible Ember Tasks server. The standard `F8` window must replace local and hosted-world sections with separate read-only personal-server and shared-server snapshot sections. It must clearly show loading, connected, and unavailable states without modifying, moving, or transmitting local tasks. The existing server snapshot protocol remains the sole data source; client-side server mutations are deferred to version 0.4.3.
+
+### Automated verification
+
+The offline Kiln TestKit harness verifies the versioned mod lifecycle and the existing task, storage, permission, and snapshot-paging coverage. It does not render Kiln UI or simulate a connected client/server pair, so the unified client view requires a real-game check.
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 42 passing tests, zero failures, and one expected skipped TestKit harness check.
+
+### Remaining in-game verification
+
+- Install the same 0.4.2 package on a dedicated test server and on a Kiln client with Ember Tasks, then join after creating at least one personal and one shared server task.
+- Open the standard window with `F8`. A player who previously remapped the binding must reset the Ember Tasks binding in Kiln's key-binding menu before `F8` becomes active.
+- Confirm that the window shows `Personal Server Tasks` and permitted `Shared Server Tasks`, can select their details, and contains no local task sections, task creation controls, completion checkboxes, edit controls, or delete controls.
+- Confirm that the connection status first reports loading and then read-only server tasks. Check that a server with capability discovery but without the snapshot protocol shows the unavailable state without a client error.
+- Leave the compatible server and open the window again. Confirm that the original local tasks return unchanged. Confirm the Ember Tasks log reports no errors or faults during the transition.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.2.kiln` package declares version `0.4.2` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
 ## Version 0.4.1 scope
 
 The verification target is read-only retrieval of server task snapshots. The server must derive the personal collection owner only from the requester's authenticated player entity and current SteamID64, and must return shared tasks only when shared-view permission is granted. The client must clear any snapshot after disconnecting and ignore a reply that does not match its current request identifier. The normal `Alt+Q` window must remain unchanged in this version.

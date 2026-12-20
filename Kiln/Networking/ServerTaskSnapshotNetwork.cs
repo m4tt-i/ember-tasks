@@ -24,6 +24,7 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
     private readonly Action<string> logInfo;
     private NetChannel? channel;
     private Guid? pendingRequestId;
+    private volatile ServerTaskSnapshotView view = ServerTaskSnapshotView.Unavailable;
 
     /// <summary>
     /// Initializes the server-task retrieval adapter for the active server task collections.
@@ -41,7 +42,12 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
     /// <summary>
     /// Gets the latest task snapshot from the connected compatible server.
     /// </summary>
-    public ServerTaskSnapshotView View { get; private set; } = ServerTaskSnapshotView.Unavailable;
+    public ServerTaskSnapshotView View => view;
+
+    /// <summary>
+    /// Gets the connection state of the optional task-snapshot protocol.
+    /// </summary>
+    public ServerTaskSnapshotState State { get; private set; } = ServerTaskSnapshotState.NoCompatibleServer;
 
     /// <summary>
     /// Registers the optional task-snapshot channel on supported Kiln runtimes.
@@ -94,7 +100,10 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
         if (!channel.SendToServer(new ServerTaskSnapshotRequest(ProtocolVersion, requestId, 0, 0)))
         {
             ClearView();
+            return;
         }
+
+        State = ServerTaskSnapshotState.AwaitingReply;
     }
 
     private void OnDisconnected(NetPeer peer)
@@ -129,7 +138,8 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
         }
 
         pendingRequestId = null;
-        View = new ServerTaskSnapshotView(true, reply.Personal, reply.Shared, DateTimeOffset.UtcNow);
+        view = new ServerTaskSnapshotView(true, reply.Personal, reply.Shared, DateTimeOffset.UtcNow);
+        State = ServerTaskSnapshotState.Available;
         logInfo($"Ember Tasks received a server task snapshot: personal={reply.Personal.Tasks.Length}, shared={reply.Shared.Tasks.Length}.");
     }
 
@@ -168,8 +178,24 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
     private void ClearView()
     {
         pendingRequestId = null;
-        View = ServerTaskSnapshotView.Unavailable;
+        view = ServerTaskSnapshotView.Unavailable;
+        State = ServerTaskSnapshotState.NoCompatibleServer;
     }
+}
+
+/// <summary>
+/// Describes whether the currently connected server answered the task-snapshot request.
+/// </summary>
+internal enum ServerTaskSnapshotState
+{
+    /// <summary>The connected server does not expose the current task-snapshot protocol.</summary>
+    NoCompatibleServer,
+
+    /// <summary>A matching task-snapshot channel is ready and the client is waiting for its initial reply.</summary>
+    AwaitingReply,
+
+    /// <summary>The server supplied the latest accepted task snapshot.</summary>
+    Available
 }
 
 /// <summary>

@@ -303,6 +303,19 @@ No task data, task identifiers, categories, local tasks, or client-supplied owne
 
 Snapshots are read-only and bounded by exact encoded-message size. The initial client request retrieves the first page from each permitted scope; later client UI work can request further pages when necessary. The normal `Alt+Q` window remains unchanged until version 0.4.2.
 
+## Version 0.4.2 - Unified Client Task Window
+
+| Item | Status |
+| --- | --- |
+| Display server-owned tasks in the standard task window | Complete in implementation; read-only snapshot sections replace local scopes on a compatible connection |
+| Identify personal-server and shared-server ownership | Complete; the window has separate section headers and retains scope-aware selected details |
+| Hide local tasks on a compatible server | Complete; local and hosted-world sections are not rendered while discovery or task retrieval is active |
+| Display connection and synchronization status | Complete in implementation; the window distinguishes loading, connected read-only, and unavailable task snapshots |
+| Handle unavailable server functionality gracefully | Complete; local tasks remain available without a compatible server, while a compatible server without the snapshot protocol shows an explicit unavailable state |
+| Restore `F8` as the default task-window binding | Complete; existing player remaps remain preserved by Kiln |
+
+Server task rows are intentionally read-only. The snapshot protocol's first page is sufficient for the current client view; later client actions and incremental updates remain version 0.4.3 work.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |
