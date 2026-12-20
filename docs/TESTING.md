@@ -1,5 +1,25 @@
 # Testing
 
+## Version 0.4.0 scope
+
+The verification target is optional compatible-server discovery only. When a client and server both run Ember Tasks with protocol version `1`, the client may receive capability flags derived from its authenticated server-side permissions. A server without Ember Tasks, a server with another protocol version, or a disconnected session must leave no discovery reply. This version must not retrieve tasks, alter the `Alt+Q` task view, or transmit local task data.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 40 passing tests, zero failures, and one expected skipped TestKit harness check.
+
+Kiln TestKit's offline harness does not simulate a client/server network pair. The test run verifies the versioned mod lifecycle only; a real connected-client test remains required for the protocol handshake.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.0.kiln` package declares version `0.4.0` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
+### Remaining in-game verification
+
+- Install the same 0.4.0 package on a dedicated test server and a Kiln client, then join and confirm the client log contains `Ember Tasks discovered a compatible server.` without Ember Tasks errors or faults.
+- Repeat with a server without Ember Tasks and with a client that lacks Ember Tasks. Both situations must remain usable and must not require either side to install the mod.
+- Join with an account that lacks shared management permission and confirm discovery does not grant any server operation. Capability responses are not yet shown in `Alt+Q`; server authority remains exercised through `/todo` and ServerUi.
+
 ## Version 0.3.7 scope
 
 The verification target is the Kiln ServerUi window for server-owned tasks. A player with Kiln but without the Ember Tasks client mod must be able to find the `Ember Tasks` entry under `Kiln menu > Server` after joining a compatible server. The window must isolate personal server tasks by verified player identity, expose shared tasks according to permissions, and revalidate every submitted action on the server.

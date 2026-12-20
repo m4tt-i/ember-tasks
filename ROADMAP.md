@@ -273,6 +273,24 @@ The selected task's stable identifier travels only as an opaque choice value and
 
 Remote-server task sections are intentionally absent. They depend on the later compatible-server discovery and synchronization protocol.
 
+---
+
+# Phase 5 - Universal Mod and Multiplayer Synchronization
+
+## Version 0.4.0 - Compatible Server Discovery
+
+| Item | Status |
+| --- | --- |
+| Establish a versioned Ember Tasks networking protocol | Complete; the optional `ember-tasks:capabilities` channel uses protocol version `1` |
+| Detect a compatible server | Complete; the client sends a discovery request only after Kiln reports that the matching channel reaches the server |
+| Negotiate protocol compatibility | Complete for the initial exact protocol version; another channel version cannot exchange messages |
+| Discover player-specific capabilities | Complete; the server replies with permission-derived personal, shared-view, and shared-management capability flags |
+| Keep communication optional | Complete; the channel is non-required and unavailable or mismatched servers leave no state |
+| Validate incoming messages and retain server authority | Complete; the server checks the protocol version and authenticated sender, then derives permissions itself |
+| Handle disconnects and incompatible versions gracefully | Complete in implementation; replies are cleared on disconnect and incompatible channels cannot communicate |
+
+No task data, task identifiers, categories, local tasks, or client-supplied ownership data are sent in this version. Server task retrieval begins in version 0.4.1; the normal `Alt+Q` integration remains version 0.4.2.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

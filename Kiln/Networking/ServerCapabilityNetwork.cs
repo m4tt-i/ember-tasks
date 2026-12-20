@@ -1,0 +1,162 @@
+using EmberTasks.Kiln.Server;
+using Kiln;
+using System.Text.Json.Serialization;
+
+namespace EmberTasks.Kiln.Networking;
+
+/// <summary>
+/// Discovers the Ember Tasks capabilities offered by a compatible server.
+/// </summary>
+/// <remarks>
+/// This protocol deliberately transfers no task data. The server derives every capability from the authenticated Kiln
+/// network player, and the client treats the reply only as an availability signal for later synchronization versions.
+/// </remarks>
+internal sealed class ServerCapabilityNetwork : IDisposable
+{
+    private const string ChannelName = "ember-tasks:capabilities";
+    private const string ProtocolVersion = "1";
+
+    private readonly Action<string> logInfo;
+    private NetChannel? channel;
+
+    /// <summary>
+    /// Initializes the discovery protocol with the mod's lifecycle-safe informational logger.
+    /// </summary>
+    public ServerCapabilityNetwork(Action<string> logInfo)
+    {
+        this.logInfo = logInfo ?? throw new ArgumentNullException(nameof(logInfo));
+    }
+
+    /// <summary>
+    /// Gets the current discovery state for the connected server.
+    /// </summary>
+    public ServerCapabilityState State { get; private set; } = ServerCapabilityState.NoCompatibleServer;
+
+    /// <summary>
+    /// Gets the latest compatible-server capability reply, or <see langword="null"/> when the server is unavailable or
+    /// does not use this protocol version.
+    /// </summary>
+    public ServerCapabilityReply? ServerCapabilities { get; private set; }
+
+    /// <summary>
+    /// Registers the optional discovery channel on supported Kiln runtimes.
+    /// </summary>
+    public void Register()
+    {
+        if (channel is not null || !Capabilities.Is("kiln.net") || !Network.Available)
+        {
+            return;
+        }
+
+        channel = Network.Channel(ChannelName, ProtocolVersion, required: false, maxMessageBytes: 1024)
+            .RegisterJson(
+                EmberTasksNetworkJsonContext.Default.ClientCapabilityRequest,
+                HandleRequest,
+                NetDirection.ToServer)
+            .RegisterJson(
+                EmberTasksNetworkJsonContext.Default.ServerCapabilityReply,
+                HandleReply,
+                NetDirection.ToClient);
+        channel.Ready += OnChannelReady;
+        Network.Disconnected += OnDisconnected;
+    }
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (channel is not null)
+        {
+            channel.Ready -= OnChannelReady;
+            channel.Dispose();
+            channel = null;
+        }
+
+        Network.Disconnected -= OnDisconnected;
+        ClearCapabilities();
+    }
+
+    private void OnChannelReady(NetPeer peer)
+    {
+        if (!peer.IsServer || channel?.ReachesServer != true)
+        {
+            return;
+        }
+
+        ClearCapabilities();
+        State = channel.SendToServer(new ClientCapabilityRequest(ProtocolVersion))
+            ? ServerCapabilityState.AwaitingReply
+            : ServerCapabilityState.NoCompatibleServer;
+    }
+
+    private void OnDisconnected(NetPeer peer)
+    {
+        ClearCapabilities();
+    }
+
+    private static void HandleRequest(ClientCapabilityRequest request, NetContext context)
+    {
+        if (request.ProtocolVersion != ProtocolVersion || context.Player == EntityId.None)
+        {
+            return;
+        }
+
+        context.Reply(new ServerCapabilityReply(
+            ProtocolVersion,
+            PersonalTasks: Permissions.Has(context.Player, ServerTaskPermissions.Personal),
+            SharedTasks: Permissions.Has(context.Player, ServerTaskPermissions.SharedView),
+            ManageSharedTasks: Permissions.Has(context.Player, ServerTaskPermissions.SharedManage)));
+    }
+
+    private void HandleReply(ServerCapabilityReply reply, NetContext context)
+    {
+        if (!context.Sender.IsServer || reply.ProtocolVersion != ProtocolVersion)
+        {
+            ClearCapabilities();
+            return;
+        }
+
+        ServerCapabilities = reply;
+        State = ServerCapabilityState.Available;
+        logInfo("Ember Tasks discovered a compatible server. Server task retrieval is not active yet.");
+    }
+
+    private void ClearCapabilities()
+    {
+        ServerCapabilities = null;
+        State = ServerCapabilityState.NoCompatibleServer;
+    }
+}
+
+/// <summary>
+/// Describes whether the currently connected server answered the capability discovery request.
+/// </summary>
+internal enum ServerCapabilityState
+{
+    /// <summary>No compatible Ember Tasks protocol is currently reachable.</summary>
+    NoCompatibleServer,
+
+    /// <summary>A compatible channel is reachable and the client is waiting for the server reply.</summary>
+    AwaitingReply,
+
+    /// <summary>The server replied with permission-derived Ember Tasks capabilities.</summary>
+    Available
+}
+
+/// <summary>
+/// Requests the server's supported Ember Tasks protocol version.
+/// </summary>
+internal sealed record ClientCapabilityRequest(string ProtocolVersion);
+
+/// <summary>
+/// Describes the server-owned Ember Tasks capabilities available to one authenticated player.
+/// </summary>
+internal sealed record ServerCapabilityReply(
+    string ProtocolVersion,
+    bool PersonalTasks,
+    bool SharedTasks,
+    bool ManageSharedTasks);
+
+[JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
+[JsonSerializable(typeof(ClientCapabilityRequest))]
+[JsonSerializable(typeof(ServerCapabilityReply))]
+internal sealed partial class EmberTasksNetworkJsonContext : JsonSerializerContext;

@@ -2,6 +2,26 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.0 - Unreleased
+
+### Added
+
+- Added an optional, versioned Kiln network channel for compatible Ember Tasks server discovery.
+- Added a server capability reply derived from the authenticated sender's existing personal, shared-view, and shared-management permissions.
+- Added connection and response state handling so a disconnected, missing, or incompatible server leaves no stale capability state.
+- Added a client diagnostic confirming that a compatible server responded, without logging task or player data.
+- Added source-generated JSON metadata for the discovery messages to avoid reflection-cache delays during Kiln hot reloads.
+
+### Security
+
+- The server ignores discovery requests without the current protocol version or an authenticated player entity.
+- Capability replies derive permissions only from Kiln's server-side authenticated player identity. The client supplies no owner, permission, or task data.
+- The discovery channel is optional and limited to small control messages.
+
+### Not included
+
+- Server task retrieval, task synchronization, server actions through `Alt+Q`, and any transmission of local tasks or categories are not included.
+
 ## 0.3.7 - Unreleased
 
 ### Added
