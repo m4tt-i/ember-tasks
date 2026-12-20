@@ -371,6 +371,15 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Preserve checkbox interaction and authorization | Complete in implementation; the native Kiln checkbox and existing completion routes remain unchanged |
 | Verify visual size, shape, and clickability in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
 
+## Version 0.4.8 - Smooth Server Snapshot Refresh
+
+| Item | Status |
+| --- | --- |
+| Retain the last confirmed server-task snapshot during a refresh | Complete in implementation; only an initial request starts without a visible snapshot |
+| Replace retained data only after a matching server reply | Complete in implementation; request identifiers continue to reject stale replies |
+| Clear the view on disconnect | Complete; disconnect behavior remains unchanged |
+| Verify smooth task completion in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

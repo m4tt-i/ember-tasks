@@ -2,6 +2,12 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.8 - Unreleased
+
+### Fixed
+
+- Kept the last confirmed server-task snapshot visible while a refreshed snapshot is requested after a task action. The F8 server-task list no longer clears and visibly reloads between completion changes.
+
 ## 0.4.7 - Unreleased
 
 ### Changed

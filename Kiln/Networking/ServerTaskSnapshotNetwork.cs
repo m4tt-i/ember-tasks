@@ -109,13 +109,15 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
             return false;
         }
 
-        ClearView();
         var requestId = Guid.NewGuid();
         pendingRequestId = requestId;
 
         if (!channel.SendToServer(new ServerTaskSnapshotRequest(ProtocolVersion, requestId, 0, 0)))
         {
-            ClearView();
+            pendingRequestId = null;
+            State = view.IsAvailable
+                ? ServerTaskSnapshotState.Available
+                : ServerTaskSnapshotState.NoCompatibleServer;
             return false;
         }
 
@@ -226,7 +228,7 @@ internal enum ServerTaskSnapshotState
     /// <summary>The connected server does not expose the current task-snapshot protocol.</summary>
     NoCompatibleServer,
 
-    /// <summary>A matching task-snapshot channel is ready and the client is waiting for its initial reply.</summary>
+    /// <summary>A matching task-snapshot channel is ready and the client is waiting for a snapshot reply.</summary>
     AwaitingReply,
 
     /// <summary>The server supplied the latest accepted task snapshot.</summary>

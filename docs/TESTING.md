@@ -1,5 +1,23 @@
 # Testing
 
+## Version 0.4.8 scope
+
+The verification target is smooth server-task refresh. After completing or reopening a personal or shared server task through F8, the previous confirmed list must remain visible until the new server-authoritative snapshot replaces it. The connection must still clear the view on disconnect.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 43 passing tests, zero failures, and one expected skipped TestKit harness check.
+
+### In-game verification
+
+- On a compatible server, repeatedly complete and reopen a personal task and a permitted shared task through F8. Confirm the task list does not disappear, show an empty state, or visibly reload between actions.
+- Confirm the server-confirmed status still appears shortly after each click and persists after closing and reopening F8.
+- Leave the server and confirm that the remote snapshot still disappears and local tasks return.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.8.kiln` package declares version `0.4.8` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
 ## Version 0.4.7 scope
 
 The verification target is the compact round checkbox presentation. Local and remote task rows must retain their existing completion behavior while the checkbox uses a smaller rounded native Kiln frame.

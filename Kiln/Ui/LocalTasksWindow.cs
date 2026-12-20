@@ -296,7 +296,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawServerTaskStatus(UiDraw ui)
     {
-        if (serverTaskSnapshots.State == ServerTaskSnapshotState.Available)
+        if (serverTaskSnapshots.View.IsAvailable)
         {
             ui.Text(Text("server.connected"));
 
