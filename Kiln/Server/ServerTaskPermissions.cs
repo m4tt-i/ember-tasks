@@ -18,6 +18,11 @@ internal static class ServerTaskPermissions
     public const string SharedView = "ember-tasks.todo.shared.view";
 
     /// <summary>
+    /// Allows a player to complete or reopen shared server tasks.
+    /// </summary>
+    public const string SharedComplete = "ember-tasks.todo.shared.complete";
+
+    /// <summary>
     /// Allows a player to change shared server tasks.
     /// </summary>
     public const string SharedManage = "ember-tasks.todo.shared.manage";
@@ -29,6 +34,7 @@ internal static class ServerTaskPermissions
     {
         Permissions.Register(Personal, PermissionLevel.Everyone, "Manage your personal Ember Tasks.");
         Permissions.Register(SharedView, PermissionLevel.Everyone, "View shared Ember Tasks.");
+        Permissions.Register(SharedComplete, PermissionLevel.Everyone, "Complete and reopen shared Ember Tasks.");
         Permissions.Register(SharedManage, PermissionLevel.Admin, "Manage shared Ember Tasks.");
     }
 }

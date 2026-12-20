@@ -349,6 +349,19 @@ This corrective package provides a newer SemVer package for Kiln deployment with
 
 This corrective package repairs runtime scope selection and delayed permission discovery without claiming that the broader compatibility test plan is complete.
 
+## Version 0.4.6 - Shared Completion and Task List Refinement
+
+| Item | Status |
+| --- | --- |
+| Simplify local and remote task rows | Complete in implementation; each row now shows only its completion control, when permitted, and the task title |
+| Show priority through the task-title color | Complete in implementation; low, normal, and high titles use green, yellow, and red while written priority remains in task details |
+| Remove list-row status and category metadata | Complete in implementation; status and category remain in the selected-task detail panel |
+| Separate shared completion from shared administration | Complete in implementation; the new completion permission defaults to everyone while shared management remains administrator-only |
+| Recheck shared completion server-side | Complete in implementation; chat, ServerUi, and network actions authorize completion and reopening independently from create, edit, and delete |
+| Verify interactive behavior in a real client and server | Pending; requires the dedicated-server checks recorded in `docs/TESTING.md` |
+
+Local-host personal chat commands remain deferred. They need a dedicated local-storage command route and must not fabricate a server player identity.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

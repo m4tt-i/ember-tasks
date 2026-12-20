@@ -1,5 +1,25 @@
 # Testing
 
+## Version 0.4.6 scope
+
+The verification target is the compact task-list presentation and the separate shared-completion permission. Every local and remote task row must show only its checkbox, when permitted, and its color-coded title. Status, category, and written priority remain in the detail panel after selection. On a compatible server, a player with shared-view and shared-completion permission but without shared-management permission may complete or reopen shared tasks, but cannot create, edit, or delete them.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 43 passing tests, zero failures, and one expected skipped TestKit harness check. The command test verifies that a non-administrator can complete and reopen a shared task but cannot create or delete one.
+
+### Remaining in-game verification
+
+- In a local world, confirm every personal and world task row contains no status, category, or priority metadata line. Confirm low, normal, and high titles render green, yellow, and red respectively and that selecting one still shows its status, category, and written priority in the detail panel.
+- On a dedicated server, repeat the compact-row check for personal-server and shared-server tasks.
+- Join as a non-administrator. Confirm the capability log reports `complete-shared=True; manage-shared=False`, shared checkboxes appear, and the `+`, edit, and delete controls remain absent. Complete and reopen one shared task through F8 and confirm the refreshed state persists.
+- Confirm `/todo shared done <title>` and `/todo shared undo <title>` work for that non-administrator, while `/todo shared add <title>` and `/todo shared delete <title>` are refused.
+- Open the Kiln Server window as the same player. Confirm it offers completion and reopening for shared tasks but no shared create or delete action.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.6.kiln` package declares version `0.4.6` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
 ## Version 0.4.5 scope
 
 The verification target is scope selection by runtime and delayed permission availability. In single-player and locally hosted worlds, F8 must show local personal tasks and hosted-world tasks, never server snapshot sections. On a remote compatible server, the server scopes must remain active and a shared-task administrator must eventually receive shared mutation controls after the capability refresh. A non-administrator must not receive shared mutation controls.

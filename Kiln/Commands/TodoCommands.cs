@@ -123,12 +123,27 @@ internal sealed class TodoCommands : IDisposable
             return;
         }
 
+        var operation = context.ArgOrDefault(1, "list")!.ToLowerInvariant();
+
+        if (operation is "done" or "undo")
+        {
+            if (!Permissions.Has(context.Source, ServerTaskPermissions.SharedComplete))
+            {
+                context.Fail("You may not complete shared tasks on this server.");
+                return;
+            }
+        }
+        else if (operation is not "list" and not "all" && !Permissions.Has(context.Source, ServerTaskPermissions.SharedManage))
+        {
+            context.Fail("You may not manage shared tasks on this server.");
+            return;
+        }
+
         HandleCollection(
             context,
             argumentOffset: 1,
             list: sharedTasks.Query,
-            apply: operation => Permissions.Has(context.Source, ServerTaskPermissions.SharedManage)
-                && sharedTasks.TryApply(operation, new TaskQuery()),
+            apply: operation => sharedTasks.TryApply(operation, new TaskQuery()),
             title: "Shared tasks");
     }
 
@@ -144,7 +159,7 @@ internal sealed class TodoCommands : IDisposable
         context.Reply("/todo category <title search> | <built-in-category>");
         context.Reply("/todo priority <title search> | <low|normal|high>");
         context.Reply("A title search must match exactly one task. Use a more specific part of its title when needed.");
-        context.Reply("Use /todo shared before the same command to view shared tasks; only server administrators can change them.");
+        context.Reply("Use /todo shared before the same command to view shared tasks. Everyone may complete shared tasks; server administrators manage them.");
     }
 
     private static void HandleCollection(
@@ -258,7 +273,7 @@ internal sealed class TodoCommands : IDisposable
     {
         if (!apply((manager, _) => operation(manager)))
         {
-            context.Fail("The task could not be changed. You may need shared-task administrator permission.");
+            context.Fail("The task could not be changed. Check your task permission and try again.");
             return;
         }
 

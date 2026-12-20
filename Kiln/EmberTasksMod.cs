@@ -13,7 +13,7 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.4.5 keeps local-host task scopes separate and refreshes remote server permissions after connection.
+/// Version 0.4.6 refines task-list presentation and separates shared completion from shared task administration.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
@@ -89,7 +89,7 @@ public sealed class EmberTasksMod : Mod
 
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.4.5 unloaded.");
+            Log.Info("Ember Tasks 0.4.6 unloaded.");
         }
     }
 
@@ -137,7 +137,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.4.5 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.4.6 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -151,7 +151,7 @@ public sealed class EmberTasksMod : Mod
     {
         if (!Ui.Available)
         {
-            Log.Info("Ember Tasks 0.4.5 client UI is unavailable in this runtime.");
+            Log.Info("Ember Tasks 0.4.6 client UI is unavailable in this runtime.");
             return;
         }
 
@@ -164,7 +164,7 @@ public sealed class EmberTasksMod : Mod
             serverTaskActionNetwork!,
             Context.Scheduler.Post,
             Context.Info.Version);
-        Log.Info("Ember Tasks 0.4.5 task window registered. Press F8 to open it.");
+        Log.Info("Ember Tasks 0.4.6 task window registered. Press F8 to open it.");
     }
 
     [Subscribe]

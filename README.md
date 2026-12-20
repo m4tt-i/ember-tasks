@@ -4,7 +4,7 @@ Ember Tasks is an open-source task management mod for Enshrouded, built with Kil
 
 ## Status
 
-Version 0.4.5 keeps private local tasks available everywhere and shows `World tasks` only while the player hosts a world. Its client window has collapsible filters and independently collapsible personal and world task sections, direct completion checkboxes, readable priority colors, a selected-task detail panel, a separate task editor, and Escape-to-close behavior. A Kiln player connected to a remotely hosted server running Ember Tasks can also open the `Ember Tasks` entry in `Kiln menu > Server` to manage personal server tasks and, when permitted, shared server tasks. The server window does not require the Ember Tasks client mod. Press `F8` to open the task window, or use `/todo help` for chat commands. A compatible remote-server connection hides local tasks in that window and shows personal-server and shared-server sections. Players may create, edit, complete, reopen, and delete only the server tasks their existing permissions allow; every accepted server change refreshes connected Ember Tasks clients. Local tasks and categories are never transmitted and return after leaving the server.
+Version 0.4.6 keeps private local tasks available everywhere and shows `World tasks` only while the player hosts a world. Its client window has collapsible filters and independently collapsible personal and world task sections, direct completion checkboxes, color-coded task titles, a selected-task detail panel, a separate task editor, and Escape-to-close behavior. A Kiln player connected to a remotely hosted server running Ember Tasks can also open the `Ember Tasks` entry in `Kiln menu > Server` to manage personal server tasks and, when permitted, shared server tasks. The server window does not require the Ember Tasks client mod. Press `F8` to open the task window, or use `/todo help` for chat commands. A compatible remote-server connection hides local tasks in that window and shows personal-server and shared-server sections. Players may complete or reopen shared tasks when granted the completion permission; creating, editing, and deleting shared tasks remain administrator actions. Every accepted server change refreshes connected Ember Tasks clients. Local tasks and categories are never transmitted and return after leaving the server.
 
 The default binding is `F8`. Kiln preserves a player's existing key choice, so a player who previously remapped Ember Tasks must use Kiln's key-binding menu to reset the binding to the new default.
 
@@ -22,15 +22,15 @@ Players can manage only their own personal server tasks:
 /todo priority <title search> | <low|normal|high>
 ```
 
-The title search is case-insensitive and must find exactly one task. If several titles match, the command lists them and changes nothing; use a more specific word or phrase. Prefix the same commands with `/todo shared` for shared tasks. Shared task changes require the Kiln permission node `ember-tasks.todo.shared.manage`, which defaults to server administrators. `/todo help` lists the in-game syntax.
+The title search is case-insensitive and must find exactly one task. If several titles match, the command lists them and changes nothing; use a more specific word or phrase. Prefix the same commands with `/todo shared` for shared tasks. `ember-tasks.todo.shared.complete` defaults to everyone and permits only `done` and `undo`; `ember-tasks.todo.shared.manage` defaults to server administrators and is required for shared creation, editing, category or priority changes, and deletion. `/todo help` lists the in-game syntax.
 
 ## Requirements
 
 - .NET SDK 10.0.405 or a compatible later feature-band SDK.
-- Kiln runtime 0.2.0-dev.33.8.
+- Kiln runtime 0.2.0-dev.33.8 or a compatible later runtime.
 - Kiln SDK 0.2.0-dev.33.8.
 
-The Kiln runtime and SDK must use matching versions.
+Use the same Kiln runtime build on the client and dedicated server for multiplayer testing. The SDK is the build-time dependency and may remain on the compatible 0.2.0-dev.33.8 API baseline until Ember Tasks adopts a newer API.
 
 ## Build
 

@@ -14,7 +14,7 @@ namespace EmberTasks.Kiln.Networking;
 internal sealed class ServerCapabilityNetwork : IDisposable
 {
     private const string ChannelName = "ember-tasks:capabilities";
-    private const string ProtocolVersion = "1";
+    private const string ProtocolVersion = "2";
 
     private readonly Action<string> logInfo;
     private NetChannel? channel;
@@ -119,6 +119,7 @@ internal sealed class ServerCapabilityNetwork : IDisposable
             ProtocolVersion,
             PersonalTasks: Permissions.Has(context.Player, ServerTaskPermissions.Personal),
             SharedTasks: Permissions.Has(context.Player, ServerTaskPermissions.SharedView),
+            CompleteSharedTasks: Permissions.Has(context.Player, ServerTaskPermissions.SharedComplete),
             ManageSharedTasks: Permissions.Has(context.Player, ServerTaskPermissions.SharedManage)));
     }
 
@@ -137,11 +138,11 @@ internal sealed class ServerCapabilityNetwork : IDisposable
 
         if (discoveredNow)
         {
-            logInfo($"Ember Tasks discovered a compatible server: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; manage-shared={reply.ManageSharedTasks}.");
+            logInfo($"Ember Tasks discovered a compatible server: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; complete-shared={reply.CompleteSharedTasks}; manage-shared={reply.ManageSharedTasks}.");
         }
         else if (previousCapabilities != reply)
         {
-            logInfo($"Ember Tasks refreshed server capabilities: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; manage-shared={reply.ManageSharedTasks}.");
+            logInfo($"Ember Tasks refreshed server capabilities: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; complete-shared={reply.CompleteSharedTasks}; manage-shared={reply.ManageSharedTasks}.");
         }
     }
 
@@ -179,6 +180,7 @@ internal sealed record ServerCapabilityReply(
     string ProtocolVersion,
     bool PersonalTasks,
     bool SharedTasks,
+    bool CompleteSharedTasks,
     bool ManageSharedTasks);
 
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]

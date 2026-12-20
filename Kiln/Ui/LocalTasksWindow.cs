@@ -404,7 +404,7 @@ internal sealed class LocalTasksWindow : IDisposable
         {
             var isSelected = selectedServerTaskId == task.Id && selectedServerTaskIsShared == isShared;
 
-            if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
+            if (CanCompleteServerScope(isShared) && serverTaskActions.IsAvailable)
             {
                 var isCompleted = task.Status == EmberTaskStatus.Completed;
 
@@ -416,12 +416,13 @@ internal sealed class LocalTasksWindow : IDisposable
                 ui.SameLine();
             }
 
-            if (ui.Selectable($"{task.Title}##server-{task.Id}", isSelected))
+            using (ui.PushColor(UiColorSlot.Text, PriorityTextColor(task.Priority)))
             {
-                SelectServerTask(task, isShared);
+                if (ui.Selectable($"{task.Title}##server-{task.Id}", isSelected))
+                {
+                    SelectServerTask(task, isShared);
+                }
             }
-
-            DrawServerTaskMetadata(ui, task);
         }
 
         ui.TreePop();
@@ -476,12 +477,13 @@ internal sealed class LocalTasksWindow : IDisposable
 
                     ui.SameLine();
 
-                    if (ui.Selectable(label, isSelected))
+                    using (ui.PushColor(UiColorSlot.Text, PriorityTextColor(task.Priority)))
                     {
-                        SelectTask(task, isWorld);
+                        if (ui.Selectable(label, isSelected))
+                        {
+                            SelectTask(task, isWorld);
+                        }
                     }
-
-                    DrawTaskMetadata(ui, task, isWorld);
                 }
             }
 
@@ -1093,6 +1095,14 @@ internal sealed class LocalTasksWindow : IDisposable
         return isShared ? capabilities?.ManageSharedTasks == true : capabilities?.PersonalTasks == true;
     }
 
+    private bool CanCompleteServerScope(bool isShared)
+    {
+        var capabilities = serverCapabilities.ServerCapabilities;
+        return isShared
+            ? capabilities?.CompleteSharedTasks == true
+            : capabilities?.PersonalTasks == true;
+    }
+
     private string[] EditorCategoryLabels() => EditorCategories.Select(CategoryText).ToArray();
 
     private string[] PriorityLabels() => Priorities.Select(PriorityText).ToArray();
@@ -1133,28 +1143,6 @@ internal sealed class LocalTasksWindow : IDisposable
     private string PriorityText(TaskPriority priority) => Text($"priority.{priority.ToString().ToLowerInvariant()}");
 
     private string StatusText(EmberTaskStatus status) => Text($"status.{status.ToString().ToLowerInvariant()}");
-
-    private void DrawTaskMetadata(UiDraw ui, EmberTask task, bool isWorld)
-    {
-        ui.TextDisabled(CategoryText(task.Category, isWorld));
-        ui.SameLine();
-        ui.TextDisabled("·");
-        ui.SameLine();
-        ui.Text(PriorityTextColor(task.Priority), PriorityText(task.Priority));
-    }
-
-    private void DrawServerTaskMetadata(UiDraw ui, ServerTaskSnapshotTask task)
-    {
-        ui.TextDisabled(StatusText(task.Status));
-        ui.SameLine();
-        ui.TextDisabled("·");
-        ui.SameLine();
-        ui.TextDisabled(ServerCategoryText(task.CategoryId));
-        ui.SameLine();
-        ui.TextDisabled("·");
-        ui.SameLine();
-        ui.Text(PriorityTextColor(task.Priority), PriorityText(task.Priority));
-    }
 
     private static Color PriorityTextColor(TaskPriority priority) => priority switch
     {

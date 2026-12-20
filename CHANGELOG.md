@@ -2,6 +2,18 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.6 - Unreleased
+
+### Changed
+
+- Simplified every task-list row to its completion checkbox and one color-coded task title. Status, category, and written priority remain in the selected-task detail panel.
+- Added the `ember-tasks.todo.shared.complete` permission. It defaults to everyone and permits only completing or reopening shared tasks; creation, editing, and deletion remain restricted to `ember-tasks.todo.shared.manage`, which defaults to server administrators.
+- Extended the compatible-server capability reply so the client can distinguish shared completion permission from shared administration permission.
+
+### Security
+
+- The server validates shared completion permission separately for every chat, ServerUi, and client-network completion or reopening request. The client permission display is never trusted as authorization.
+
 ## 0.4.5 - Unreleased
 
 ### Fixed

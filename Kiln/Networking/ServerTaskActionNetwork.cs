@@ -174,9 +174,21 @@ internal sealed class ServerTaskActionNetwork : IDisposable
                 out refusal);
         }
 
-        if (!Permissions.Has(player, ServerTaskPermissions.SharedView)
-            || !Permissions.Has(player, ServerTaskPermissions.SharedManage)
-            || !sharedTasks.View.IsAvailable)
+        if (!Permissions.Has(player, ServerTaskPermissions.SharedView) || !sharedTasks.View.IsAvailable)
+        {
+            refusal = "You may not access shared server tasks.";
+            return false;
+        }
+
+        var canChangeStatus = request.Action is ServerTaskAction.Complete or ServerTaskAction.Reopen;
+
+        if (canChangeStatus && !Permissions.Has(player, ServerTaskPermissions.SharedComplete))
+        {
+            refusal = "You may not complete shared server tasks.";
+            return false;
+        }
+
+        if (!canChangeStatus && !Permissions.Has(player, ServerTaskPermissions.SharedManage))
         {
             refusal = "You may not manage shared server tasks.";
             return false;

@@ -37,6 +37,9 @@ public sealed class TodoCommandTests
         var allPersonalTasks = kiln.RunCommand(player, "todo all");
         var deniedSharedChange = kiln.RunCommand(player, "todo shared add Build a bridge");
         var addedSharedTask = kiln.RunCommand(administrator, "todo shared add Build a bridge");
+        var completedSharedTask = kiln.RunCommand(player, "todo shared done Build a bridge");
+        var reopenedSharedTask = kiln.RunCommand(player, "todo shared undo Build a bridge");
+        var deniedSharedDeletion = kiln.RunCommand(player, "todo shared delete Build a bridge");
         var sharedList = kiln.RunCommand(player, "todo shared list");
 
         Assert.True(added.Ok, added.Text);
@@ -58,6 +61,9 @@ public sealed class TodoCommandTests
         Assert.Contains("[Open] Gather resin cache", allPersonalTasks.Text, StringComparison.Ordinal);
         Assert.False(deniedSharedChange.Ok);
         Assert.True(addedSharedTask.Ok, addedSharedTask.Text);
+        Assert.True(completedSharedTask.Ok, completedSharedTask.Text);
+        Assert.True(reopenedSharedTask.Ok, reopenedSharedTask.Text);
+        Assert.False(deniedSharedDeletion.Ok);
         Assert.True(sharedList.Ok, sharedList.Text);
         Assert.Contains("Build a bridge", sharedList.Text, StringComparison.Ordinal);
     }
