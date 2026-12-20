@@ -329,6 +329,16 @@ The snapshot protocol's first page is sufficient for the current client view. Se
 
 The optional `ember-tasks:task-actions` protocol carries one requested operation and editable values to the server. The server derives personal ownership and permissions only from Kiln's authenticated player record. It sends no task data in its update notice; the client refreshes through its separate permission-filtered snapshot protocol. The in-game interaction and multi-client propagation require real-server verification.
 
+## Version 0.4.4 - Connection and Permission Hotfix
+
+| Item | Status |
+| --- | --- |
+| Refresh server capabilities after the first task snapshot | Complete in implementation; the client requests current permissions again after accepting a snapshot |
+| Keep the server task editor open after a permitted action control opens it | Complete in implementation; server editor state is retained while the compatible-server view is active |
+| Preserve the universal compatibility test milestone | Complete; the broader verification milestone is continued as version 0.4.5 |
+
+This corrective package provides a newer SemVer package for Kiln deployment without claiming that the broader compatibility test plan is complete.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

@@ -2,6 +2,13 @@
 
 All notable changes to Ember Tasks are documented in this file.
 
+## 0.4.4 - Unreleased
+
+### Fixed
+
+- Added a follow-up capability request after every accepted server task snapshot. The F8 window now receives the current shared-management permission after connection setup before deciding whether to show shared task controls.
+- Fixed the server task editor closing immediately after opening it from the personal or shared `+` control.
+
 ## 0.4.3 - Unreleased
 
 ### Added

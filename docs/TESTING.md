@@ -1,5 +1,24 @@
 # Testing
 
+## Version 0.4.4 scope
+
+The verification target is the connection-time permission refresh and the server task editor. On an administrator account, the F8 window must show shared task controls after the initial snapshot and capability refresh. On a non-administrator account, those controls must remain absent even though shared tasks stay visible. The personal and shared `+` controls must keep the editor open until the player closes it or submits an action.
+
+### Automated verification
+
+On 2026-12-20, `dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore` completed with 43 passing tests, zero failures, and one expected skipped TestKit harness check.
+
+### Remaining in-game verification
+
+- Install the same 0.4.4 package on the dedicated test server and Ember Tasks client, then reconnect after the server has loaded the package.
+- As a shared-task administrator, confirm `+`, checkboxes, and detail-panel edit/delete controls appear in both the personal and shared sections after opening F8.
+- As a non-administrator with shared-view permission, confirm shared tasks remain visible but all shared mutation controls are absent.
+- Use `+` in each permitted section and confirm the editor remains visible, creates the task after submission, and closes only after the request is sent or the player closes it.
+
+### Local build and package result
+
+On 2026-12-20, `dotnet build EmberTasks.csproj --configuration Release --target:KilnPack --no-restore` completed with zero warnings and zero errors. The inspected `ember-tasks-0.4.4.kiln` package declares version `0.4.4` and contains only `kiln.mod.json`, `EmberTasks.dll`, and `locales/en.json`.
+
 ## Version 0.4.3 scope
 
 The verification target is server-authoritative task actions and refresh propagation. The `F8` window must expose only the actions allowed by the server capability reply and current permission checks. A request must never identify a personal owner. After a successful mutation through the F8 window, `/todo`, or ServerUi, eligible Ember Tasks clients must receive a data-free notice and retrieve a fresh permission-filtered snapshot. Local tasks remain hidden during the compatible connection and must remain unchanged on disk.

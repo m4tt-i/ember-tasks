@@ -13,7 +13,7 @@ namespace EmberTasks;
 /// Initializes the minimal Ember Tasks mod foundation on supported Kiln runtimes.
 /// </summary>
 /// <remarks>
-/// Version 0.4.3 synchronizes server task actions and refresh notifications with the standard client task window.
+/// Version 0.4.4 refreshes server permissions after task snapshots for the standard client task window.
 /// </remarks>
 public sealed class EmberTasksMod : Mod
 {
@@ -88,7 +88,7 @@ public sealed class EmberTasksMod : Mod
 
         if (RuntimeDiagnosticsEnabled())
         {
-            Log.Info("Ember Tasks 0.4.3 unloaded.");
+            Log.Info("Ember Tasks 0.4.4 unloaded.");
         }
     }
 
@@ -117,7 +117,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         lastRuntime = runtime;
-        Log.Info($"Ember Tasks 0.4.3 runtime changed. {runtime.Describe()}");
+        Log.Info($"Ember Tasks 0.4.4 runtime changed. {runtime.Describe()}");
     }
 
     private bool RuntimeDiagnosticsEnabled()
@@ -131,7 +131,7 @@ public sealed class EmberTasksMod : Mod
     {
         if (!Ui.Available)
         {
-            Log.Info("Ember Tasks 0.4.3 client UI is unavailable in this runtime.");
+            Log.Info("Ember Tasks 0.4.4 client UI is unavailable in this runtime.");
             return;
         }
 
@@ -144,7 +144,7 @@ public sealed class EmberTasksMod : Mod
             serverTaskActionNetwork!,
             Context.Scheduler.Post,
             Context.Info.Version);
-        Log.Info("Ember Tasks 0.4.3 task window registered. Press F8 to open it.");
+        Log.Info("Ember Tasks 0.4.4 task window registered. Press F8 to open it.");
     }
 
     [Subscribe]
