@@ -8,7 +8,6 @@
 | Configure Visual Studio Code prerequisites | Complete |
 | Verify required .NET SDK | Complete |
 | Configure local Git identity and GitHub remote | Complete |
-| Preserve the legacy project as read-only reference material | Complete |
 | Create a separate development branch | Complete; later promoted to `main` after verification |
 | Initialize the new project | Complete |
 | Configure the MIT License | Complete |

@@ -1,12 +1,12 @@
-# Übergabe
+# Handover
 
-Stand: 24.12.2026. Einstieg: [AGENTS.md](../AGENTS.md); weitere Details nur aufgabenbezogen laden.
+As of 2026-12-24. Start with [AGENTS.md](../AGENTS.md); load further details only as a task requires.
 
-- **Repository:** `development/` ist die Git-Wurzel; `main`, Remote `m4tt-i/ember-tasks`. Vor der 0.5.0-Arbeit war `9df61b0` (0.4.23) der letzte beobachtete gepushte Commit. Git-Status und Remote-Stand vor Arbeit erneut prüfen. Kein pauschales Push- oder Release-Mandat.
-- **Arbeitsstand:** 0.5.0 war am 24.12.2026 bei Erstellung dieser Übergabe lokal uncommitted; der tatsächliche Stand nach zwischenzeitlichen Commits und Pushes ist per Git zu prüfen. `docs/FUTURE_IDEAS.md` war zuvor unversioniert und ist bewusst erhalten.
-- **0.5.0:** Kiln SDK/TestKit/Runtime mindestens `0.2.0-dev.33.27`; authority-only Community-Library-Handshake und separate interne Probe; keine Taskdaten oder Schreibzugriffe. [API](API.md), [Kiln](KILN.md).
-- **Verifikation:** Am 22.12.2026 lokaler Build/Paket erfolgreich; TestKit 47 bestanden, 0 fehlgeschlagen, 1 übersprungen; Probe rief den Provider in getrennten TestKit-Modordnern erfolgreich auf. Echtes Spiel/Server mit 0.5.0 und Mehrspieler-Synchronisation sind für diese Version nicht bestätigt. [Testprotokoll](TESTING.md).
-- **Nächste Schritte:** 0.5.0 auf separater Testwelt bzw. Testserver mit passendem Kiln prüfen, bestehende Daten/UI/Chat und optional Probe-Log `flags=1` verifizieren; Ergebnisse dokumentieren. Weitere API erst nach Privacy-/Berechtigungsentwurf; keine Veröffentlichung ohne Freigabe.
-- **Veröffentlichung:** Nutzer berichtete über Nexus-Präsenz; konkrete veröffentlichte Paketversion und GitHub-Release-Status sind hier nicht unabhängig verifiziert. Nexus: `https://www.nexusmods.com/enshrouded/mods/550`. Keine Release-Annahme aus lokalen Artefakten ableiten.
-- **Arbeitsumgebung:** Alter Legacy-Ordner und das separate Projekt Ember Flow wurden laut Nutzer gelöscht. Die übergeordnete historische Roadmap liegt außerhalb des Repositories; [docs/ROADMAP.md](ROADMAP.md) enthält die tragenden Ziele innerhalb des Repos. Frühere Referenzen auf Legacy sind historisch.
-- **Übernahmegrenze:** Eine entfernte neue Sitzung kann ausschließlich Informationen des gepushten Stands übernehmen; bei Aktualisierung dieses Dokuments tatsächlichen Git- und Prüfstand erneut abgleichen.
+- **Repository:** `development/` is the Git root; branch `main`, remote `m4tt-i/ember-tasks`. Recheck the Git status and remote state before working. There is no blanket approval to push or release.
+- **Working state:** 0.5.0 was committed and pushed as `36b91d8`; a later documentation-only commit converted all documentation to English and added the in-game test checklist.
+- **0.5.0:** Kiln SDK/TestKit/runtime `0.2.0-dev.33.27` or later; authority-only Community Library handshake and a separate internal probe; no task data or write access. [API](API.md), [Kiln](KILN.md).
+- **Verification:** On 2026-12-22, the local build and packaging succeeded; TestKit reported 47 passed, 0 failed, 1 skipped; the probe called the provider successfully from separate TestKit mod folders. The GitHub Actions `Build` workflow [succeeded for `36b91d8`](https://github.com/m4tt-i/ember-tasks/actions/runs/51577292388) on 2026-12-24. The real game, a real server, and multiplayer synchronization are not confirmed for 0.5.0. [Test log](TESTING.md).
+- **Next steps:** Work through the [0.5.0 in-game test checklist](TESTING.md#in-game-test-checklist) on a separate test world or test server and record the results. Extend the API only after a privacy and permission design; do not publish without approval.
+- **Publication:** The user reported a Nexus presence; the published package version and GitHub release status have not been independently verified here. Nexus: `https://www.nexusmods.com/enshrouded/mods/550`. Do not infer a release from local artifacts.
+- **Working environment:** According to the user, the separate Ember Flow project was deleted. The historical roadmap in the parent folder is outside the repository; [docs/ROADMAP.md](ROADMAP.md) contains the main goals within the repository.
+- **Handover limits:** A new remote session can only pick up information from the pushed state. When updating this document, compare it with the actual Git and verification state again.

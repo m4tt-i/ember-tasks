@@ -1,23 +1,23 @@
-# Arbeitsanweisungen für KI-Agenten
+# Instructions for AI Agents
 
-## Einstieg
+## Getting started
 
-Das Repository ist dieses Verzeichnis, nicht dessen Elternordner. Vor jeder Aufgabe `docs/HANDOVER.md` und die für die Aufgabe relevanten Dateien lesen: Architektur `docs/ARCHITECTURE.md`, Planung `docs/ROADMAP.md`, Entscheidungen `docs/DECISIONS.md`, Probleme `docs/KNOWN_ISSUES.md`, Kiln `docs/KILN.md`, Einrichtung `docs/DEVELOPMENT.md`, Tests `docs/TESTING.md`, Schnittstelle `docs/API.md`. Vor Änderungen Git-Status prüfen; vorhandene Änderungen respektieren. Bei Widersprüchen aktuelle Anforderungen des Nutzers und überprüfbaren Code vor historischen Dokumenten berücksichtigen; Widersprüche kenntlich machen.
+The repository is this directory, not its parent folder. Before every task, read `docs/HANDOVER.md` and the files relevant to the task: architecture `docs/ARCHITECTURE.md`, planning `docs/ROADMAP.md`, decisions `docs/DECISIONS.md`, issues `docs/KNOWN_ISSUES.md`, Kiln `docs/KILN.md`, setup `docs/DEVELOPMENT.md`, tests `docs/TESTING.md`, public interface `docs/API.md`. Check the Git status before making changes and respect existing changes. When sources conflict, give the user's current requirements and verifiable code precedence over historical documents, and point out the conflict.
 
-## Zusammenarbeit und Geltungsbereich
+## Collaboration and scope
 
-- Mit Matthias auf Deutsch, verständlich und schrittweise kommunizieren. Dokumentation ist Deutsch; Quellcode, Bezeichner, Kommentare, Konfiguration, Logs, Commits und spielseitige Standardtexte bleiben Englisch. Diese Sprachregel für Dokumentation ersetzt die frühere Englisch-only-Regel.
-- Ausschließlich Ember Tasks bearbeiten. Andere Projekte und ein eventuell wieder vorhandenes Legacy-Projekt bleiben unangetastet, sofern nicht ausdrücklich anders beauftragt. Legacy ist nicht Bestandteil des Repositories und wurde lokal entfernt.
-- Kleine, nachvollziehbare Änderungen; bestehende Architektur und Daten respektieren. Vor größeren Architekturänderungen, Push und Veröffentlichung ausdrückliche Freigabe einholen. Freigaben gelten nur im erteilten Umfang.
-- Keine Zugangsdaten, privaten Logdaten oder unnötigen Buildartefakte dokumentieren oder committen. Keine Dateien oder Daten ohne klare Zustimmung löschen oder überschreiben.
+- Communicate with Matthias in German, clearly and step by step. Write all files in English, including documentation, source code, identifiers, comments, configuration, logs, commit messages, and default in-game text. This rule replaces the earlier German documentation rule.
+- Work only on Ember Tasks. Leave other projects untouched unless explicitly instructed otherwise.
+- Make small, traceable changes; respect the existing architecture and data. Obtain explicit approval before major architectural changes, pushes, and publication. Approvals apply only to the scope in which they were given.
+- Do not document or commit credentials, private log data, or unnecessary build artifacts. Do not delete or overwrite files or data without clear consent.
 
-## Entwicklung
+## Development
 
-- `Core` bleibt möglichst Kiln-unabhängig; Kiln-spezifische Adapter gehören nach `Kiln`. `.editorconfig` einhalten; sprechende Namen, explizite Validierung und einfache Lösungen bevorzugen. Bestehende Englisch-XML-Dokumentation öffentlicher APIs beibehalten.
-- Spieler ohne Client-Mod dürfen serverseitig nicht ausgeschlossen werden. Server validiert Identität, Besitz, Berechtigungen und alle Client-Eingaben. Lokale Tasks bleiben lokal; auf kompatiblen Servern werden sie zugunsten servergebundener Tasks ausgeblendet.
-- Speicherung, Migration und Backups rückwärtskompatibel und fehlersicher behandeln. Keine Daten oder Rechte durch neue Integrationen implizit freigeben. Änderungen angemessen bauen und testen; echte Spieltests niemals aus Build oder TestKit ableiten.
-- Für Kiln-Aufgaben den offiziellen Skill `kiln-modding` verwenden, falls verfügbar, und den Kiln-MCP konsultieren: `kiln_api` für Signaturen, `kiln_search`/`kiln_examples` für Vorgehen, `kiln_versions` für Kompatibilität, `kiln_schema`/`kiln_validate` für Manifeständerungen. Bei fehlender Funktion offizielle Kiln-Dokumentation nutzen und Einschränkung benennen; keine API erfinden oder mit fragilen Zugriffen umgehen. Siehe `docs/KILN.md`.
+- Keep `Core` as independent of Kiln as possible; Kiln-specific adapters belong in `Kiln`. Follow `.editorconfig`; prefer descriptive names, explicit validation, and simple solutions. Maintain the existing English XML documentation of public APIs.
+- The server must not exclude players who do not have the client mod. The server validates identity, ownership, permissions, and all client input. Local tasks stay local; on compatible servers they are hidden in favor of server-owned tasks.
+- Keep storage, migration, and backups backward compatible and fail-safe. Never implicitly expose data or grant permissions through new integrations. Build and test changes appropriately; never infer real in-game test results from a build or TestKit.
+- For Kiln tasks, use the official `kiln-modding` skill if available and consult the Kiln MCP server: `kiln_api` for signatures, `kiln_search`/`kiln_examples` for guidance, `kiln_versions` for compatibility, and `kiln_schema`/`kiln_validate` for manifest changes. If these tools are unavailable, use the official Kiln documentation. If Kiln lacks a feature, state the limitation; do not invent APIs or work around it with fragile access. See `docs/KILN.md`.
 
-## Dokumentationspflicht
+## Documentation duty
 
-Dokumentationspflege gehört zu jeder relevanten Änderung und benötigt keine gesonderte Aufforderung. Betroffene Dokumente eigenständig aktualisieren, insbesondere `docs/HANDOVER.md` kurz und aktuell halten. Bestätigte Fakten, Annahmen, Pläne und tatsächlich getestete Zustände unterscheiden. Fehlendes Wissen als offen kennzeichnen, nicht erfinden. Doppelte Informationen vermeiden und verlinken; `CHANGELOG.md` und `docs/TESTING.md` bei Bedarf aktualisieren.
+Maintaining documentation is part of every relevant change and needs no separate request. Update affected documents independently, and in particular keep `docs/HANDOVER.md` short and current. Distinguish between confirmed facts, assumptions, plans, and states that were actually tested. Mark missing knowledge as open instead of inventing it. Avoid duplicating information; link to it instead. Update `CHANGELOG.md` and `docs/TESTING.md` when needed.

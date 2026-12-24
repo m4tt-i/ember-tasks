@@ -1,16 +1,16 @@
-# Roadmap: Überblick
+# Roadmap Overview
 
-Diese Datei ist der kompakte, im Repository verfügbare Planungseinstieg. Historischer Fortschritt und frühere Versionen: [ROADMAP.md](../ROADMAP.md). Detailnachweise: [TESTING.md](TESTING.md). Eine lokale ältere Gesamt-Roadmap außerhalb des Repos ist kein Bestandteil eines frischen Klons.
+This file is the compact planning entry point available in the repository. Historical progress and earlier versions: [ROADMAP.md](../ROADMAP.md). Detailed evidence: [TESTING.md](TESTING.md). An older local master roadmap outside the repository is not part of a fresh clone.
 
-## Umgesetzt, aber nicht überall abschließend getestet
+## Implemented, but not conclusively tested everywhere
 
-Aufgabenmodell, lokale und welt-/spielergebundene Persistenz, `/todo`, UI mit Inline-Erstellung/Bearbeitung, Prioritäten und Checkboxen, getrennte Serverrechte sowie optionale Netzwerk-Synchronisation sind implementiert. Lokale Nutzung, Serverladen und einzelne Admin-/Nicht-Admin-Aktionen wurden früher praktisch geprüft; siehe Testprotokoll für exakte Version und Umfang. 0.5.0 ergänzt lokal einen reinen API-Handshake; siehe [Übergabe](HANDOVER.md).
+The task model, local and world-/player-bound persistence, `/todo`, a UI with inline creation and editing, priorities and checkboxes, separate server permissions, and optional network synchronization are implemented. Local use, server loading, and individual admin/non-admin actions were tested in practice earlier; see the test log for the exact version and scope. 0.5.0 adds only an API handshake; see the [handover](HANDOVER.md).
 
-## Prioritäten und offene Entscheidungen
+## Priorities and open decisions
 
-1. 0.5.0 real testen und Mehrspieler-Tests mit mindestens zwei Clients, Privatsphäre, Berechtigungen, Reconnect und Serverneustart nachholen. Tests dürfen parallel zur nicht riskanten Entwicklung organisiert werden.
-2. Community-Library schrittweise weiterentwickeln: lesende Shared-Task-API und Test-Consumer sind Vorschläge, keine beschlossenen oder implementierten Funktionen. Vorher Scope, Autorisierung, Versionierung, Lebensdauer und Fehlerverhalten festlegen; Schreibzugriffe separat prüfen.
-3. Optionales HUD für angeheftete Aufgaben planen; konkrete Bedienung und Zeitpunkt offen. Mehrsprachigkeit entsprechend Spielsprache ist erwünscht, Kiln-Unterstützung zuvor prüfen.
-4. Erweiterte Aufgaben und strukturierte Fortschrittsziele erforschen; freie Texte nicht automatisch als Inventarauftrag interpretieren. Vorschläge und offene Semantik: [FUTURE_IDEAS.md](FUTURE_IDEAS.md).
+1. Test 0.5.0 in the real game and catch up on multiplayer tests with at least two clients, covering privacy, permissions, reconnecting, and a server restart. Testing may be organized in parallel with low-risk development.
+2. Develop the Community Library step by step. A read-only shared-task API and a test consumer are proposals, not agreed or implemented features. First define scope, authorization, versioning, lifetime, and error behavior; review write access separately.
+3. Plan an optional HUD for pinned tasks; its exact interaction and timing are open. Multiple languages following the game language are desired; check Kiln support first.
+4. Explore advanced tasks and structured progress objectives; do not automatically interpret free text as an inventory objective. Proposals and open semantics: [FUTURE_IDEAS.md](FUTURE_IDEAS.md).
 
-Langfristige Vision, ohne Implementierungsversprechen: optionale Extensions und Community Libraries, Projekte, Gameplay- und Weltintegration, Inventar-/Basislogistik und Spieler-Verträge. Import/Export, Barrierefreiheit, Design und Anzeigeoptionen benötigen gesonderte Priorisierung. Die frühere Gesamtplanung ordnete 0.5.1 einem Extension-System zu; ob stattdessen zunächst eine Lese-API kommt, ist nicht entschieden.
+Long-term vision, without a promise of implementation: optional extensions and Community Libraries, projects, gameplay and world integration, inventory/base logistics, and player contracts. Import/export, accessibility, design, and display options need separate prioritization. The earlier master plan assigned an extension system to 0.5.1; whether a read API should come first is undecided.

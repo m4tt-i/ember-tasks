@@ -1,14 +1,14 @@
 # Architecture
 
-> Aktueller deutschsprachiger Einstieg: 0.5.0 ergänzt die unten beschriebene 0.4.x-Architektur um `Kiln/Integration/EmberTasksCommunityLibrary.cs`. Der authority-only Contract `ember-tasks:api.capabilities` v1 ist ein lesender Versions-/Capability-Handshake, kein Taskzugriff und kein Netzwerk-RPC. Der separate Consumer `tests/EmberTasks.LibraryProbe` importiert `contracts/ember-tasks.contract.json`. Aktueller Teststatus: [HANDOVER.md](HANDOVER.md); API-Grenzen: [API.md](API.md). Die nachfolgenden historischen Beschreibungen bleiben als Detailreferenz erhalten; zeitgebundene Aussagen können überholt sein.
+> Current entry point: 0.5.0 extends the 0.4.x architecture described below with `Kiln/Integration/EmberTasksCommunityLibrary.cs`. The authority-only contract `ember-tasks:api.capabilities` v1 is a read-only version/capability handshake, not task access and not a network RPC. The separate consumer `tests/EmberTasks.LibraryProbe` imports `contracts/ember-tasks.contract.json`. Current test status: [HANDOVER.md](HANDOVER.md); API limits: [API.md](API.md). The historical descriptions below are kept as a detailed reference; time-bound statements may be outdated.
 
-## Technischer Überblick
+## Technical overview
 
-- `Core/Tasks` enthält Taskmodell, stabile IDs, Kategorien, Priorität, Status, Zeitstempel und `TaskManager`; `Core/Storage` verwaltet versionierte Dokumente, Validierung und Speicherung. `Configuration` hält getrennte Client-/Servereinstellungen.
-- `Kiln/EmberTasksMod.cs` registriert Adapter und Lebenszyklus. `Kiln/Ui` stellt F8 und ServerUi bereit; `Kiln/Commands` verarbeitet `/todo`; `Kiln/Storage` verbindet Core mit `WorldData` und `PlayerData`. `locales/en.json` enthält UI-Texte.
-- Lokal: `local-tasks.json` und eine feste `.backup`-Datei im Kiln-Datenverzeichnis. Gemeinsam: `WorldData`-Schlüssel `ember-tasks.tasks`; persönlich auf dem Server: `PlayerData`-Schlüssel `ember-tasks.personal-tasks`, gebunden an authentifizierte Identität und Welt. Fehlerhafte oder unbekannte Speicherstände bleiben erhalten.
-- Drei optionale Kanäle trennen Capability-Erkennung (`ember-tasks:capabilities`, v2), berechtigte Snapshots (`ember-tasks:task-snapshot`, v1) und Aktionen/Änderungsbenachrichtigungen (`ember-tasks:task-actions`, v1). Der Server prüft jede Anfrage; Benachrichtigungen tragen keine Taskdaten. Lokale Daten gehen nicht an den Server.
-- Neue Titel maximal 60 Zeichen, ältere gespeicherte bis 120; der interne Stable Identifier bleibt im Chat verborgen. Der Client ruft momentan zunächst nur die erste begrenzte Snapshot-Seite je Scope ab. Die Test- und Projektgrenzen sowie der aktuelle 0.5.0-Vertrag stehen in [HANDOVER.md](HANDOVER.md) und [API.md](API.md).
+- `Core/Tasks` contains the task model, stable IDs, categories, priority, status, timestamps, and `TaskManager`; `Core/Storage` manages versioned documents, validation, and storage. `Configuration` holds separate client/server settings.
+- `Kiln/EmberTasksMod.cs` registers adapters and the lifecycle. `Kiln/Ui` provides F8 and ServerUi; `Kiln/Commands` processes `/todo`; `Kiln/Storage` connects Core to `WorldData` and `PlayerData`. `locales/en.json` contains UI text.
+- Local: `local-tasks.json` and one fixed `.backup` file in the Kiln data directory. Shared: `WorldData` key `ember-tasks.tasks`; personal on the server: `PlayerData` key `ember-tasks.personal-tasks`, bound to the authenticated identity and world. Corrupt or unknown stored data is preserved.
+- Three optional channels separate capability discovery (`ember-tasks:capabilities`, v2), authorized snapshots (`ember-tasks:task-snapshot`, v1), and actions/change notices (`ember-tasks:task-actions`, v1). The server checks every request; notices carry no task data. Local data is not sent to the server.
+- New titles have at most 60 characters, older stored titles up to 120; the internal stable identifier stays hidden in chat. The client currently retrieves only the first limited snapshot page per scope. Test and project limits and the current 0.5.0 contract are described in [HANDOVER.md](HANDOVER.md) and [API.md](API.md).
 
 ## Current scope
 

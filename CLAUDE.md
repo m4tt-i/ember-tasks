@@ -1,5 +1,5 @@
-# Projekthinweise
+# Project Notes
 
 @AGENTS.md
 
-Die gemeinsame Dokumentation beginnt bei `docs/HANDOVER.md`; weitere relevante Dokumente sind in `AGENTS.md` verlinkt. Projektinformationen nicht in dieser Datei duplizieren.
+Shared documentation starts at `docs/HANDOVER.md`; `AGENTS.md` links the other relevant documents. Do not duplicate project information in this file.

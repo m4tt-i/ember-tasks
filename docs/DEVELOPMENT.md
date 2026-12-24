@@ -1,10 +1,10 @@
 # Development
 
-> **Aktueller Stand 0.5.0:** Dieser deutschsprachige Abschnitt ersetzt abweichende Versions- und Legacy-Aussagen weiter unten; die historische Anleitung bleibt erhalten.
+> **Current state 0.5.0:** The sections up to the historical reference replace differing version statements further below; the historical guide is preserved.
 
-## Einrichtung und Prüfung
+## Setup and verification
 
-Im Repository-Stamm `development/` arbeiten. `global.json` verlangt .NET SDK 10.0.405 mit `latestFeature`; Git, Kiln SDK/TestKit 0.2.0-dev.33.27 und ein kompatibler Kiln-Client bzw. Testserver sind erforderlich. Die projektspezifischen NuGet-Konfigurationen beziehen `Kiln.*` aus dem offiziellen versionierten Feed und übrige Pakete von nuget.org. Kiln-VSIX und C# Dev Kit sind hilfreiche VS-Code-Erweiterungen, keine Laufzeitvoraussetzung. Unterschiedliche Kiln-SDK-Projekte nötigenfalls in getrennten Editorfenstern öffnen.
+Work in the repository root `development/`. `global.json` requires .NET SDK 10.0.405 with `latestFeature`; Git, Kiln SDK/TestKit 0.2.0-dev.33.27, and a compatible Kiln client or test server are required. The project-specific NuGet configurations obtain `Kiln.*` from the official versioned feed and other packages from nuget.org. The Kiln VSIX and C# Dev Kit are helpful VS Code extensions, not runtime requirements. If necessary, open projects with different Kiln SDKs in separate editor windows.
 
 ```sh
 dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config
@@ -12,15 +12,15 @@ dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
 dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release
 ```
 
-Die Pakete liegen unter `bin/Release/`: `.kiln` für Kiln und `.zip` als Distributionsarchiv. Client: ZIP oder `.kiln` im Kiln Launcher hinzufügen. Dedizierter Testserver: ZIP entpacken und enthaltenes `.kiln` nach `kiln/mods` legen; `.kiln` nicht entpacken. Separater Testserver statt produktiver Welt; eigene Daten sichern. Für die interne Probe siehe `tests/EmberTasks.LibraryProbe/README.md` und [TESTING.md](TESTING.md).
+The packages are in `bin/Release/`: `.kiln` for Kiln and `.zip` as the distribution archive. Client: add the ZIP or `.kiln` in the Kiln Launcher. Dedicated test server: extract the ZIP and place the contained `.kiln` in `kiln/mods`; do not extract the `.kiln`. Use a separate test server instead of a production world, and back up your own data. For the internal probe, see `tests/EmberTasks.LibraryProbe/README.md` and [TESTING.md](TESTING.md).
 
-Diagnose: Kiln-Log nach `ember-tasks` filtern; Client- und Serverlog sowie Version, Zeitpunkt und Schritte getrennt erfassen. Persönliche Daten vor Weitergabe entfernen. VS-Code-Probleme und NuGet-Ausgabe prüfen; bei SDK-Konflikten [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Build/TestKit beweisen keine visuelle oder Multiplayer-Funktion.
+Diagnosis: filter the Kiln log for `ember-tasks`; record client and server logs separately, along with the version, time, and steps. Remove personal data before sharing. Check VS Code problems and NuGet output; for SDK conflicts, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md). A build or TestKit run does not prove visual or multiplayer functionality.
 
-## Git, CI und Veröffentlichung
+## Git, CI, and publication
 
-`git status --short --branch` prüfen und fremde Änderungen erhalten. GitHub Actions `.github/workflows/build.yml` stellt Pakete wieder her, baut, testet und lädt Artefakte bei Push/PR hoch; neuester 0.5.0-CI-Lauf ist nicht bestätigt. Nur mit Nutzerfreigabe pushen oder veröffentlichen. Vor Release Version, Changelog, Mindest-Kiln, echte Testresultate, Paketinhalt und fehlende Geheimnisse prüfen; Tag/Release erst nach Freigabe anlegen. Nexus-ZIP und GitHub-Release sind getrennte Veröffentlichungen.
+Check `git status --short --branch` and preserve changes made by others. GitHub Actions `.github/workflows/build.yml` restores packages, builds, tests, and uploads artifacts on push/PR; the latest confirmed run is recorded in [HANDOVER.md](HANDOVER.md). Push or publish only with user approval. Before a release, check the version, changelog, minimum Kiln version, real test results, package contents, and absence of secrets; create a tag/release only after approval. The Nexus ZIP and the GitHub release are separate publications.
 
-## Historische Referenz: 0.4.21
+## Historical reference: 0.4.21
 
 - .NET SDK 10.
 - Git.
@@ -51,4 +51,4 @@ Deployment, hot reload, and in-game testing require a supported Kiln test server
 
 ## Git workflow
 
-Active development happens on `main`. The former legacy GitHub branch, tag, and release were intentionally removed; the local `legacy-v0.3.0/` reference remains read-only and is outside this development repository. Pushing changes, creating releases, and publishing packages require project-owner approval.
+Active development happens on `main`. Pushing changes, creating releases, and publishing packages require project-owner approval.

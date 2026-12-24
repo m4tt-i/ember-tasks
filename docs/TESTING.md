@@ -21,6 +21,58 @@ The verification target is the first Ember Tasks Community Library boundary. `em
 
 The probe is an internal verification package and must not be distributed to players or published on Nexus.
 
+### In-game test checklist
+
+**Status: not yet performed.** Tick an item only after observing it in the running game. For every failure, note the step, time, and relevant `ember-tasks` log lines, with personal data removed.
+
+#### Preparation
+
+- [ ] Use a separate test world or test server, and back up existing Ember Tasks data and the world.
+- [ ] Install Kiln 0.2.0-dev.33.27 or later, using the same build on client and server.
+- [ ] Before updating, note a few existing tasks, including one completed task and one with a long title.
+- [ ] Install `ember-tasks-0.5.0`. Confirm that it loads without `ember-tasks` errors in the Kiln log.
+
+#### A. Single-player or local host
+
+- [ ] Existing tasks are still present with the correct title, priority, and completion state.
+- [ ] `F8` opens the task window with personal and world tasks. The width stays stable when sections collapse and expand.
+- [ ] `+`, a title, and Enter create a task. Escape or Enter on an empty field cancels.
+- [ ] Double-clicking a title edits it. Enter saves and Escape cancels.
+- [ ] The priority marker cycles Low, Normal, and High. Record whether it appears as `✦` or `?`.
+- [ ] A task can be completed and reopened. A long completed title is struck through on every line.
+- [ ] Tasks and changes survive a full game restart.
+- [ ] Record the result of `/todo add Test`. The message `Personal tasks require an authenticated player.` is a known limitation, not a new failure.
+
+#### B. Dedicated server with one client
+
+- [ ] `F8` hides local tasks and shows the personal-server and shared-server sections.
+- [ ] `/todo add Server test`, `/todo list`, `/todo done Server test`, and `/todo delete Server test` work, and the open `F8` window follows the changes.
+- [ ] `Kiln menu > Server > Ember Tasks` opens and shows the same server tasks.
+- [ ] An administrator can create, edit, complete, and delete a shared task.
+- [ ] Server tasks survive a server restart.
+- [ ] After disconnecting, the local tasks reappear unchanged.
+
+#### C. Dedicated server with at least two clients
+
+- [ ] Neither player can see the other player's personal server tasks.
+- [ ] A shared task change by one player appears for the other without reopening the window.
+- [ ] With default permissions, a non-administrator can complete and reopen shared tasks but cannot create, edit, reprioritize, or delete them. Check both `F8` and `/todo shared`.
+- [ ] After reconnecting, a player sees the current server tasks and correct controls.
+- [ ] A player without the Ember Tasks client mod can join and use `/todo`.
+
+#### D. Community Library probe (optional)
+
+- [ ] Complete the steps under [Real-server verification](#real-server-verification), including the `flags=1` log line and the restart without the probe.
+
+#### Result record
+
+| Part | Date | Game version | Kiln version (client / server) | Result | Notes |
+| --- | --- | --- | --- | --- | --- |
+| A | | | | Not performed | |
+| B | | | | Not performed | |
+| C | | | | Not performed | |
+| D | | | | Not performed | |
+
 ## Version 0.4.23 scope
 
 The verification target is two small presentation changes: the new-task field hover text must read `Type a task and press Enter.`, and the priority control must render as `✦` rather than an unresolved-glyph placeholder. It must remain clickable and priority-coloured.

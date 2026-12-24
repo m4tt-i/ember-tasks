@@ -1,17 +1,17 @@
-# Kiln und Agentenwerkzeuge
+# Kiln and Agent Tools
 
-## Projektstand
+## Project state
 
-Lokaler 0.5.0-Stand: `Kiln.Sdk` und `Kiln.TestKit` `0.2.0-dev.33.27`, .NET 10; Manifest `apiVersion` 0.2.64 und explizite Runtime-Abhängigkeit `>=0.2.0-dev.33.27`. Der SDK-Build meldet API 0.2.73; API-Mindestversion und Runtime-Abhängigkeit sind unterschiedliche Angaben. Letzter Commit 0.4.23 verwendete SDK 33.8. Verlässliche Quellen sind `EmberTasks.csproj`, `kiln.mod.json`, `NuGet.Config` und Testprojekt.
+0.5.0 state: `Kiln.Sdk` and `Kiln.TestKit` `0.2.0-dev.33.27`, .NET 10; manifest `apiVersion` 0.2.64 and an explicit runtime dependency `>=0.2.0-dev.33.27`. The SDK build reports API 0.2.73; the minimum API version and the runtime dependency are different declarations. Version 0.4.23 used SDK 33.8. The authoritative sources are `EmberTasks.csproj`, `kiln.mod.json`, `NuGet.Config`, and the test project.
 
-Verwendete Dienste: Blocks, Chat, Client, Network, Permissions, Players, Saves und Ui; zusätzlicher `Context.Libraries`-Handshake. Einzelheiten und Grenzen: [ARCHITECTURE.md](ARCHITECTURE.md), [API.md](API.md). `side=both`, `clients=none`; der Provider arbeitet autoritativ auf dem Server-Tick, nicht als Netzwerk-RPC.
+Services used: Blocks, Chat, Client, Network, Permissions, Players, Saves, and Ui, plus the `Context.Libraries` handshake. Details and limits: [ARCHITECTURE.md](ARCHITECTURE.md), [API.md](API.md). `side=both`, `clients=none`; the provider works authoritatively on the server tick, not as a network RPC.
 
-## Offizielle Hilfe und MCP
+## Official help and MCP
 
-- [Kiln-Agentenressourcen](https://frostdev.io/kiln/agents), [Wiki](https://frostdev.io/kiln/wiki), [Quellcode](https://github.com/frostdev-ops/kiln).
-- Hosted-MCP: `https://frostdev.io/kiln/mcp` (Streamable HTTP, dokumentationsorientiert, kein lokaler Dateizugriff). Claude-Code-Beispiel: `claude mcp add --transport http kiln https://frostdev.io/kiln/mcp`. Lokale Alternative mit installiertem CLI: `kiln mcp`; Konfiguration ist agentenspezifisch. Der optionale offizielle Skill `kiln-modding` muss für den verwendeten Agenten installiert sein; nicht jeder Agent hat Zugriff auf Codex- oder Claude-Einstellungen.
-- Vor API-Code Signaturen und Mindestversion mit `kiln_api`, Anleitung mit `kiln_search`/`kiln_examples`, Versionsbereiche mit `kiln_versions`/Release Notes und Manifest mit `kiln_validate` prüfen. Bei nicht verfügbarem MCP offizielle Dokumentation konsultieren und Fallback festhalten. Sensible Logs redigieren.
+- [Kiln agent resources](https://frostdev.io/kiln/agents), [wiki](https://frostdev.io/kiln/wiki), [source code](https://github.com/frostdev-ops/kiln).
+- Hosted MCP: `https://frostdev.io/kiln/mcp` (Streamable HTTP, documentation-oriented, no local file access). Claude Code example: `claude mcp add --transport http kiln https://frostdev.io/kiln/mcp`. Local alternative with the CLI installed: `kiln mcp`; configuration is agent-specific. The optional official `kiln-modding` skill must be installed for the agent in use; not every agent can access Codex or Claude settings.
+- Before writing API code, check signatures and minimum versions with `kiln_api`, guidance with `kiln_search`/`kiln_examples`, version ranges with `kiln_versions`/release notes, and the manifest with `kiln_validate`. If MCP is unavailable, consult the official documentation and record the fallback. Redact sensitive logs.
 
 ## Updates
 
-Neue Kiln-Releases prüfen, aber nicht automatisch übernehmen. SDK, TestKit, Feed, Manifest-Mindestversion, Kompatibilität und Testumgebungen gemeinsam betrachten; Änderungen anhand offizieller Release Notes bewerten. SDK 33.8 verweigerte den Provider mit Services; 33.27 erlaubt ihn bei explizitem Runtime-Minimum. Vor Erhöhung Nutzerfreigabe einholen und danach Builds, Tests und reale Client-/Serverprüfung dokumentieren.
+Check new Kiln releases, but do not adopt them automatically. Consider the SDK, TestKit, feed, manifest minimum version, compatibility, and test environments together; assess changes using the official release notes. SDK 33.8 rejected the provider with services; 33.27 allows it with an explicit runtime minimum. Obtain user approval before raising the version, then document builds, tests, and real client/server verification.
