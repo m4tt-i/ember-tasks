@@ -15,3 +15,17 @@ TestResults/
 
 # Local Visual Studio Code settings
 .vscode/*.local.json
+
+# Personal Claude Code settings (never publish)
+.claude/settings.local.json
+
+# Credentials and private configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+enshrouded_server.json
+
+# Server logs may contain player names, IDs and IP addresses
+*.log
