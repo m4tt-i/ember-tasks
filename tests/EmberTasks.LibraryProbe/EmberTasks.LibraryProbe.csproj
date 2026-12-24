@@ -1,0 +1,22 @@
+<Project Sdk="Kiln.Sdk/0.2.0-dev.33.27">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <KilnModId>ember-tasks-library-probe</KilnModId>
+    <KilnModName>Ember Tasks Library Probe</KilnModName>
+    <Version>0.0.1</Version>
+    <Description>Internal Ember Tasks Community Library verification consumer.</Description>
+    <Authors>M4TT-i</Authors>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <KilnSide>server</KilnSide>
+    <KilnClients>none</KilnClients>
+    <KilnPackExclude>**/*.pdb</KilnPackExclude>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <KilnLibraryReference Include="../../contracts/ember-tasks.contract.json" />
+  </ItemGroup>
+</Project>

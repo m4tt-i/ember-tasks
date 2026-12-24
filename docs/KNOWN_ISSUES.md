@@ -1,0 +1,10 @@
+# Bekannte Einschränkungen
+
+- **0.5.0:** Echter Client-/Serverlauf, mehrere Clients, Neustart und Community-Library-Probe noch nicht als erfolgreich dokumentiert. TestKit ersetzt diese Tests nicht; [TESTING.md](TESTING.md).
+- **Lokaler Host:** `/todo add` verlangt eine authentifizierte Serveridentität und kann im Einzelspieler mit `Personal tasks require an authenticated player.` scheitern. Lokale persönliche Aufgaben über die Aufgabenliste erstellen; ein lokaler Chat-Adapter ist offen.
+- **Anzeige:** Der Prioritätsmarker `✦` kann je nach Spielfont als `?` erscheinen; explizite Bestätigung für 0.4.23 fehlt. Längere Titel sind auf 60 Zeichen begrenzt und werden umgebrochen. Frühere gemessene Linien über mehrere Zeilen wurden auf separate Linien je Zeile umgestellt; lokale Prüfung erfolgreich, dedizierte Regression siehe Testprotokoll.
+- **Frühere UI-Ansätze:** Automatische Fensterbreite schrumpfte beim Ein-/Ausklappen teils stark; seit 0.4.21 feste Breite. Ein `+` innerhalb einer gemeinsam klickbaren Überschrift klappte statt Erstellung die Liste um; getrennte Klickziele. Alte Detail- und Editorfenster wurden später bewusst durch Inline-Bedienung ersetzt.
+- **Kiln-SDK im Editor:** Unterschiedliche Kiln-SDK-Versionen in einer C#-Dev-Kit-Lösung führten zu `MSB4240` und Folgefehlern. Unterschiedliche Projekte in getrennten VS-Code-Fenstern öffnen; gelöschte Ordner aus dem Arbeitsbereich entfernen und Fenster neu laden. Nach Nutzerangabe behoben.
+- **Snapshot-Seiten:** Der Server begrenzt Antworten; die aktuelle Clientansicht ruft zunächst nur die erste Seite pro Aufgabenbereich ab. Umfangreiche Listen können daher unvollständig erscheinen; siehe `ServerTaskSnapshotNetwork` und historische Roadmap 0.4.1.
+- **0.5.0-Entwicklung:** SDK 33.8 meldete `KILN042` beim Community-Library-Provider mit `Kiln.Saves`; SDK 33.27 erlaubt dies mit expliziter Mindestlaufzeit im Manifest. Siehe [KILN.md](KILN.md).
+- **Grenzen:** Keine automatische Inventar-/Basiszählung, HUD, öffentliche Task-Lese-/Schreib-API oder F8-Kategorieverwaltung implementiert. Umfang und Prioritäten: [ROADMAP.md](ROADMAP.md).

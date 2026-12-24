@@ -518,6 +518,21 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Keep details closed when `+` opens an editor | Complete in implementation; the editor docks existing details below itself but does not show hidden details |
 | Verify width, height, and detail visibility in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
 
+## Version 0.5.0 - Community Library Foundation
+
+| Item | Status |
+| --- | --- |
+| Adopt a Kiln baseline that supports service-using Community Library providers | Complete; SDK, TestKit, and the manifest require Kiln 0.2.0-dev.33.27 or later |
+| Define a versioned public integration contract | Complete; `ember-tasks:api.capabilities` is version 1.0.0 |
+| Expose a read-only capability handshake | Complete; an authority-side `u32` query confirms contract major version 1 |
+| Preserve task privacy and server authority | Complete; the contract exposes no tasks, identities, or mutations |
+| Build an independent internal consumer | Complete; `tests/EmberTasks.LibraryProbe` imports only the generated contract |
+| Verify provider and consumer package construction and binding | Complete; both packages build without warnings, their contract shapes match, and Kiln TestKit verifies the successful separate-mod call |
+| Verify the provider and probe in a real Kiln server | Pending; requires a separate local or dedicated server on Kiln 0.2.0-dev.33.27 or later |
+| Design task data and mutation contracts | Deferred; these require privacy, permission, and multiplayer synchronization decisions |
+
+The initial Community Library surface is intentionally too small to let another mod observe or change any task. It establishes a stable, versioned integration boundary before wider APIs are considered.
+
 ## Version 0.0.3 - Architectural Foundation
 
 | Item | Status |

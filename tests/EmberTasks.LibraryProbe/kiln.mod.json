@@ -1,0 +1,36 @@
+{
+  "id": "ember-tasks-library-probe",
+  "name": "Ember Tasks Library Probe",
+  "version": "0.0.1",
+  "description": "Internal Ember Tasks Community Library verification consumer.",
+  "authors": ["M4TT-i"],
+  "license": "MIT",
+  "apiVersion": "0.2.64",
+  "side": "server",
+  "clients": "none",
+  "entryAssembly": "EmberTasks.LibraryProbe.dll",
+  "gate": 1,
+  "dependencies": {
+    "kiln": ">=0.2.0-dev.33.27",
+    "ember-tasks": "=0.5.0"
+  },
+  "libraries": {
+    "format": 1,
+    "binding": 1,
+    "uses": [
+      {
+        "id": "ember-tasks:api.capabilities",
+        "range": "=1.0.0",
+        "major": 1,
+        "kind": "call",
+        "role": "authority",
+        "thread": "serverTick",
+        "scope": "world",
+        "effect": "query",
+        "input": "u32",
+        "output": "u32",
+        "units": "capabilityFlags"
+      }
+    ]
+  }
+}

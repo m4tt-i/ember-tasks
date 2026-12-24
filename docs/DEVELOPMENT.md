@@ -1,6 +1,26 @@
 # Development
 
-## Required tools
+> **Aktueller Stand 0.5.0:** Dieser deutschsprachige Abschnitt ersetzt abweichende Versions- und Legacy-Aussagen weiter unten; die historische Anleitung bleibt erhalten.
+
+## Einrichtung und Prüfung
+
+Im Repository-Stamm `development/` arbeiten. `global.json` verlangt .NET SDK 10.0.405 mit `latestFeature`; Git, Kiln SDK/TestKit 0.2.0-dev.33.27 und ein kompatibler Kiln-Client bzw. Testserver sind erforderlich. Die projektspezifischen NuGet-Konfigurationen beziehen `Kiln.*` aus dem offiziellen versionierten Feed und übrige Pakete von nuget.org. Kiln-VSIX und C# Dev Kit sind hilfreiche VS-Code-Erweiterungen, keine Laufzeitvoraussetzung. Unterschiedliche Kiln-SDK-Projekte nötigenfalls in getrennten Editorfenstern öffnen.
+
+```sh
+dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config
+dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
+dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release
+```
+
+Die Pakete liegen unter `bin/Release/`: `.kiln` für Kiln und `.zip` als Distributionsarchiv. Client: ZIP oder `.kiln` im Kiln Launcher hinzufügen. Dedizierter Testserver: ZIP entpacken und enthaltenes `.kiln` nach `kiln/mods` legen; `.kiln` nicht entpacken. Separater Testserver statt produktiver Welt; eigene Daten sichern. Für die interne Probe siehe `tests/EmberTasks.LibraryProbe/README.md` und [TESTING.md](TESTING.md).
+
+Diagnose: Kiln-Log nach `ember-tasks` filtern; Client- und Serverlog sowie Version, Zeitpunkt und Schritte getrennt erfassen. Persönliche Daten vor Weitergabe entfernen. VS-Code-Probleme und NuGet-Ausgabe prüfen; bei SDK-Konflikten [KNOWN_ISSUES.md](KNOWN_ISSUES.md). Build/TestKit beweisen keine visuelle oder Multiplayer-Funktion.
+
+## Git, CI und Veröffentlichung
+
+`git status --short --branch` prüfen und fremde Änderungen erhalten. GitHub Actions `.github/workflows/build.yml` stellt Pakete wieder her, baut, testet und lädt Artefakte bei Push/PR hoch; neuester 0.5.0-CI-Lauf ist nicht bestätigt. Nur mit Nutzerfreigabe pushen oder veröffentlichen. Vor Release Version, Changelog, Mindest-Kiln, echte Testresultate, Paketinhalt und fehlende Geheimnisse prüfen; Tag/Release erst nach Freigabe anlegen. Nexus-ZIP und GitHub-Release sind getrennte Veröffentlichungen.
+
+## Historische Referenz: 0.4.21
 
 - .NET SDK 10.
 - Git.

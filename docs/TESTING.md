@@ -1,5 +1,26 @@
 # Testing
 
+## Version 0.5.0 scope
+
+The verification target is the first Ember Tasks Community Library boundary. `ember-tasks:api.capabilities` must accept requested major version `1` on the authoritative server tick and return bit `0` (`1`). It must reject another requested major version. The contract must never disclose tasks, categories, player identities, or mutable task operations.
+
+### Automated verification
+
+- The Ember Tasks 0.5.0 provider builds with Kiln SDK 0.2.0-dev.33.27 without warnings.
+- The independently built `Ember Tasks Library Probe` imports the checked-in contract and builds without warnings.
+- The generated provider contract exactly matches `contracts/ember-tasks.contract.json`.
+- Both package manifests declare `Kiln >= 0.2.0-dev.33.27`; the probe declares an exact `ember-tasks =0.5.0` dependency and the exact member shape.
+- Kiln TestKit loads the provider and probe from separate mod folders, then verifies that the probe receives `flags=1` through the real Community Library binding.
+
+### Real-server verification
+
+- On a separate server or local test host with Kiln 0.2.0-dev.33.27 or later, install Ember Tasks 0.5.0 and the internal probe package together.
+- Confirm both packages load without an error and the probe logs `Ember Tasks capability contract accepted: flags=1.` once after the authoritative world is active.
+- Confirm the probe does not add a player-facing window, command, task, storage file, network channel, or task mutation.
+- Remove the probe and restart. Confirm Ember Tasks loads normally and its existing task behavior is unchanged.
+
+The probe is an internal verification package and must not be distributed to players or published on Nexus.
+
 ## Version 0.4.23 scope
 
 The verification target is two small presentation changes: the new-task field hover text must read `Type a task and press Enter.`, and the priority control must render as `✦` rather than an unresolved-glyph placeholder. It must remain clickable and priority-coloured.

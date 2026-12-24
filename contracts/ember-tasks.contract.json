@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "binding": 1,
+  "owner": "ember-tasks",
+  "members": [
+    {
+      "version": "1.0.0",
+      "sha256": "67a0b2b2abf9fc029370d5028bf14a69a9af212e03ccded9a681b05067433c69",
+      "shape": {
+        "effect": "query",
+        "id": "ember-tasks:api.capabilities",
+        "input": "u32",
+        "kind": "call",
+        "major": 1,
+        "output": "u32",
+        "role": "authority",
+        "scope": "world",
+        "thread": "serverTick",
+        "units": "capabilityFlags"
+      }
+    }
+  ]
+}

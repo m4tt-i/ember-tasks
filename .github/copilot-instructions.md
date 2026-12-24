@@ -1,0 +1,3 @@
+# Ember Tasks
+
+Lies und befolge die gemeinsamen Projektanweisungen in `AGENTS.md` und beginne bei `docs/HANDOVER.md`. Ziehe für die jeweilige Aufgabe die dort referenzierten Projektdokumente hinzu. Kommuniziere mit dem Projekteigentümer auf Deutsch, pflege Dokumentation auf Deutsch und halte Quellcode, Kommentare und Konfiguration Englisch. Unterscheide implementierte, geplante und tatsächlich getestete Funktionen. Bewahre bestehende Änderungen und aktualisiere betroffene Dokumentation selbstständig. Ohne ausdrückliche Freigabe keine größeren Architekturänderungen, Pushes oder Veröffentlichungen.

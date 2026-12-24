@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0 - Unreleased
+
+### Added
+
+- The first Ember Tasks Community Library contract, `ember-tasks:api.capabilities` version 1.0.0.
+- An internal, separately built `Ember Tasks Library Probe` consumer that imports and calls the contract without accessing task state.
+- A Kiln TestKit integration test that starts the provider and probe as separate mod folders and verifies the successful contract call.
+
+### Changed
+
+- Raised the Kiln SDK, TestKit, and minimum runtime baseline to 0.2.0-dev.33.27, which permits Community Library providers to use Ember Tasks' existing Kiln services.
+
+### Security and compatibility
+
+- The public contract exposes no tasks, categories, player identities, or mutation operations.
+- Clients and dedicated servers running Ember Tasks 0.5.0 require Kiln 0.2.0-dev.33.27 or later.
+
 All notable changes to Ember Tasks are documented in this file.
 
 ## 0.4.23 - Unreleased

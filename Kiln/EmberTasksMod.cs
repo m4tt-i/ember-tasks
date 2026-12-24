@@ -1,6 +1,7 @@
 using EmberTasks.Configuration;
 using EmberTasks.Core.Runtime;
 using EmberTasks.Kiln.Commands;
+using EmberTasks.Kiln.Integration;
 using EmberTasks.Kiln.Networking;
 using EmberTasks.Kiln.Runtime;
 using EmberTasks.Kiln.Storage;
@@ -23,6 +24,7 @@ public sealed class EmberTasksMod : Mod
     private readonly WorldTaskService worldTasks = new();
     private readonly PersonalServerTaskService personalServerTasks = new();
     private TodoCommands? todoCommands;
+    private EmberTasksCommunityLibrary? communityLibrary;
     private ServerCapabilityNetwork? serverCapabilityNetwork;
     private ServerTaskSnapshotNetwork? serverTaskSnapshotNetwork;
     private ServerTaskActionNetwork? serverTaskActionNetwork;
@@ -38,6 +40,8 @@ public sealed class EmberTasksMod : Mod
         clientConfiguration = Config.Register<EmberTasksClientConfiguration>(ConfigKind.Client, "ember-tasks-client");
         serverConfiguration = Config.Register<EmberTasksServerConfiguration>(ConfigKind.Server, "ember-tasks-server");
         LogRuntimeIfChanged();
+        communityLibrary = new EmberTasksCommunityLibrary(Context.Libraries);
+        communityLibrary.Register();
         todoCommands = new TodoCommands(worldTasks, personalServerTasks);
         todoCommands.Register();
         serverCapabilityNetwork = new ServerCapabilityNetwork(Log.Info);
@@ -69,6 +73,7 @@ public sealed class EmberTasksMod : Mod
 
         localTasksWindow?.Dispose();
         localTasksWindow = null;
+        communityLibrary = null;
         todoCommands?.Dispose();
         todoCommands = null;
         serverTaskActionNetwork?.Dispose();
