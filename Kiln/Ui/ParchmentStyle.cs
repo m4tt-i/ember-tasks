@@ -62,6 +62,10 @@ internal sealed class ParchmentStyle : IDisposable
 
     public static Color Transparent => new(0, 0, 0, 0);
 
+    /// <summary>Gets whether the latest <see cref="Checkbox"/> or <see cref="PinButton"/> has the controller focus.</summary>
+    /// <remarks>Both draw a picture afterwards, so the caller cannot ask for the last item itself.</remarks>
+    public bool IsLastControlFocused { get; private set; }
+
     /// <summary>Gets the theme to use for the task window.</summary>
     public UiTheme Theme { get; }
 
@@ -130,6 +134,7 @@ internal sealed class ParchmentStyle : IDisposable
         ui.SetCursor(start.X, start.Y + ((rowHeight - size) / 2));
         var box = ui.Cursor;
         var clicked = InkButton(ui, label, size, size);
+        IsLastControlFocused = ui.LastItem.Focused;
 
         if (clicked)
         {
@@ -181,6 +186,7 @@ internal sealed class ParchmentStyle : IDisposable
 
         // The letters keep the control usable if a picture could not be loaded.
         var clicked = InkButton(ui, image is null ? $"{(isPinned ? "P" : "p")}{id}" : id, width, height);
+        IsLastControlFocused = ui.LastItem.Focused;
 
         if (image is not null)
         {

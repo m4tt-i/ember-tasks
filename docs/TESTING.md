@@ -1,5 +1,28 @@
 # Testing
 
+## Version 0.7.4 scope
+
+On 2026-12-26, the local Release build and packaging succeeded without warnings. TestKit reported 100 passed, 0 failed, 1 skipped. The owner then used it in the game and reported that everything works for now, but that the controller controls still need improvement. No individual points were reported, so these remain open:
+
+- clicking priorities at the bottom of F8 filters all lists, several can be combined, and the dark background of a chosen one is readable;
+- `Open only` hides completed tasks and is still set after a restart;
+- the hidden count stands beside each heading, also while the section is collapsed, and does not cover the add button;
+- a task just ticked off or added stays visible until F8 is opened again;
+- the three HUD priority settings take effect at once;
+- LS held, then RS opens F8 with a controller, on foot and in building mode; note what the character does because of LS. Also check a player who had already changed the F8 key.
+
+## Version 0.7.3 scope
+
+On 2026-12-26, the owner confirmed that the F8 window of the previous version can be navigated with a controller. For 0.7.3, the local Release build and packaging succeeded without warnings, and TestKit reported 95 passed, 0 failed, 1 skipped. The Y button has not been tried in the game. Check that:
+
+- a short press on Y ticks or reopens the selected task from each control of its row, and never deletes, pins, or reprioritizes it;
+- holding Y for about half a second closes the window without changing a task, and the game does not react to the button;
+- Y does nothing on a section heading.
+
+## Version 0.7.2 scope
+
+On 2026-12-26, the local Release build and packaging succeeded without warnings. TestKit reported 92 passed, 0 failed, 1 skipped. Not yet seen in the game. Check that the HUD headings are readable, each task is under the right one (`Personal Tasks`, `World Tasks`, `Shared Tasks`), and a click with the pointer key held still ticks the right task.
+
 ## Version 0.7.1 scope
 
 Ticking off pinned tasks on the HUD while a key is held.

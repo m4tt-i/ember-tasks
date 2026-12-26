@@ -9,15 +9,22 @@ internal sealed record PinnedTaskRow(PinnedTask Task, IReadOnlyList<string> Line
     public float Height => Lines.Count * PinnedTasksLayout.LineHeight;
 }
 
+/// <summary>Contains the heading above the tasks of one list, and its position below the panel's top edge.</summary>
+internal sealed record PinnedTaskHeading(PinnedTaskScope Scope, float Top);
+
 /// <summary>
 /// Decides which pinned tasks fit into the HUD panel. All sizes are panel units at scale 1.
 /// </summary>
-internal sealed record PinnedTasksLayout(IReadOnlyList<PinnedTaskRow> Rows, int HiddenTaskCount, float Height)
+internal sealed record PinnedTasksLayout(
+    IReadOnlyList<PinnedTaskHeading> Headings,
+    IReadOnlyList<PinnedTaskRow> Rows,
+    int HiddenTaskCount,
+    float Height)
 {
     public const float PanelWidth = 330;
-    public const float PanelHeight = 308;
+    public const float PanelHeight = 328;
     public const float Padding = 12;
-    public const float HeaderHeight = 28;
+    public const float ScopeHeadingHeight = 24;
     public const float LineHeight = 21;
     public const float RowGap = 5;
     public const int MaximumTasks = 5;
@@ -32,19 +39,28 @@ internal sealed record PinnedTasksLayout(IReadOnlyList<PinnedTaskRow> Rows, int 
         ArgumentNullException.ThrowIfNull(fits);
 
         var rows = new List<PinnedTaskRow>();
-        var top = Padding + HeaderHeight;
+        var top = Padding;
 
-        foreach (var task in tasks.Take(MaximumTasks))
+        var headings = new List<PinnedTaskHeading>();
+
+        // The most important tasks are chosen before grouping, so one long list cannot push out the other.
+        foreach (var group in tasks.Take(MaximumTasks).GroupBy(task => task.Scope).OrderBy(group => group.Key))
         {
-            var row = new PinnedTaskRow(task, Shorten(TaskTitleLayout.Wrap(task.Title, fits), fits), top);
-            rows.Add(row);
-            top += row.Height + RowGap;
+            headings.Add(new PinnedTaskHeading(group.Key, top));
+            top += ScopeHeadingHeight;
+
+            foreach (var task in group)
+            {
+                var row = new PinnedTaskRow(task, Shorten(TaskTitleLayout.Wrap(task.Title, fits), fits), top);
+                rows.Add(row);
+                top += row.Height + RowGap;
+            }
         }
 
         var hiddenTaskCount = tasks.Count - rows.Count;
         var height = top + (hiddenTaskCount > 0 ? LineHeight : 0) + Padding;
 
-        return new PinnedTasksLayout(rows, hiddenTaskCount, height);
+        return new PinnedTasksLayout(headings, rows, hiddenTaskCount, height);
     }
 
     private static IReadOnlyList<string> Shorten(IReadOnlyList<string> lines, Func<string, bool> fits)

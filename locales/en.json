@@ -2,7 +2,11 @@
   "config": {
     "client": {
       "enableRuntimeDiagnostics": "Enable client runtime diagnostics",
-      "showPinnedTasksHud": "Show pinned tasks on the HUD"
+      "showPinnedTasksHud": "Show pinned tasks on the HUD",
+      "showLowPriorityOnHud": "HUD: show Low priority",
+      "showNormalPriorityOnHud": "HUD: show Normal priority",
+      "showHighPriorityOnHud": "HUD: show High priority",
+      "showOpenTasksOnly": "Task window: hide completed tasks"
     },
     "server": {
       "enableRuntimeDiagnostics": "Enable server runtime diagnostics"
@@ -14,8 +18,16 @@
   "window": {
     "title": "Ember Tasks"
   },
+  "filter": {
+    "priorityHint": "Click to show only the chosen priorities. Click again to remove one.",
+    "openOnly": "Open only",
+    "openOnlyHint": "Hide completed tasks."
+  },
   "hud": {
     "title": "Pinned tasks",
+    "personal": "Personal Tasks",
+    "world": "World Tasks",
+    "shared": "Shared Tasks",
     "switch": "HUD",
     "switchHint": "Show or hide the pinned tasks on the HUD.",
     "pointerHint": "To tick tasks off while playing, hold:",
@@ -41,6 +53,8 @@
   },
   "list": {
     "empty": "No tasks in this section.",
+    "allHidden": "The filter hides all tasks in this section.",
+    "hidden": "hidden",
     "personalTasks": "Personal Tasks",
     "worldTasks": "World Tasks",
     "serverPersonalTasks": "Personal Server Tasks",

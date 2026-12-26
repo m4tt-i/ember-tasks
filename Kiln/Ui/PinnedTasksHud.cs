@@ -15,7 +15,7 @@ namespace EmberTasks.Kiln.Ui;
 /// </remarks>
 internal sealed class PinnedTasksHud : IDisposable
 {
-    private const float HeadingTextSize = 19;
+    private const float HeadingTextSize = 17;
     private const float TextSize = 17;
     private const float HintTextSize = 14;
     private const float MarkSize = 6;
@@ -285,9 +285,9 @@ internal sealed class PinnedTasksHud : IDisposable
     {
         PinnedTask[] examples =
         [
-            new(Guid.Empty, text("hud.exampleHigh"), TaskPriority.High, true),
+            new(Guid.Empty, text("hud.exampleHigh"), TaskPriority.High, true, Scope: PinnedTaskScope.World),
             new(Guid.Empty, text("hud.exampleNormal"), TaskPriority.Normal, true),
-            new(Guid.Empty, text("hud.exampleLow"), TaskPriority.Low, true)
+            new(Guid.Empty, text("hud.exampleLow"), TaskPriority.Low, true, Scope: PinnedTaskScope.World)
         ];
 
         DrawContents(
@@ -310,7 +310,6 @@ internal sealed class PinnedTasksHud : IDisposable
         Func<string, float, float>? measureWidth)
     {
         var left = rect.X + (PinnedTasksLayout.Padding * scale);
-        var right = rect.X + ((PinnedTasksLayout.PanelWidth - PinnedTasksLayout.Padding) * scale);
         var y = rect.Y + (PinnedTasksLayout.Padding * scale);
 
         fillRect(
@@ -320,17 +319,13 @@ internal sealed class PinnedTasksHud : IDisposable
             rect.Y + (contents.Height * scale),
             BackgroundColor,
             6 * scale);
-        drawText(left, y, text("window.title"), HeadingColor, HeadingTextSize * scale);
-
-        var openKey = tasksWindow.OpenKeyText;
-
-        if (measureWidth is not null && openKey.Length > 0)
-        {
-            var hintSize = HintTextSize * scale;
-            drawText(right - measureWidth(openKey, hintSize), y + (3 * scale), openKey, HintColor, hintSize);
-        }
-
         var titleLeft = left + (MarksWidth * scale);
+
+        foreach (var heading in contents.Headings)
+        {
+            var headingText = text($"hud.{heading.Scope.ToString().ToLowerInvariant()}");
+            drawText(left, rect.Y + (heading.Top * scale), headingText, HeadingColor, HeadingTextSize * scale);
+        }
 
         foreach (var row in contents.Rows)
         {
@@ -407,7 +402,7 @@ internal sealed class PinnedTasksHud : IDisposable
     }
 
     /// <summary>Gets the priority colours of the task window, brightened for a dark background.</summary>
-    private static Color PriorityColor(TaskPriority priority) => priority switch
+    internal static Color PriorityColor(TaskPriority priority) => priority switch
     {
         TaskPriority.High => new Color(240, 96, 76),
         TaskPriority.Normal => new Color(240, 172, 64),

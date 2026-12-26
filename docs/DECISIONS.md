@@ -16,5 +16,8 @@ Dates describe states evidenced by commits or conversations, not decision times 
 - **2026-12-26:** The owner asked for a direct way to show or hide the HUD: a checkbox in F8, backed by a client setting, and a key without a default.
 - **2026-12-26:** The owner confirmed that the parchment picture was generated with ChatGPT. The README states this.
 - **2026-12-26:** The owner chose holding `^` over key-only controls for ticking off tasks on the HUD. The binding is `Backquote`, the key left of `1` on every layout, which the consulted key lists for the game do not mention.
+- **2026-12-26:** With a controller, the HUD only displays pinned tasks. The pointer key therefore has no default controller button.
+- **2026-12-26 (supersedes the earlier F8 design without filters):** The owner asked for filters in F8. The priority names at the bottom double as filter buttons, so no further control row is needed. Filtered lists keep a changed task until F8 is reopened, so that a mistake can be corrected.
+- **2026-12-26:** LS+RS is the default controller combination for opening F8. The [1.0 controls list](https://allthings.how/enshrouded-1-0-controls-and-default-keybinds/) assigns every single button and does not list this pair. A held button still reaches the game, so LB (removes building pieces), RB (item wheel), and RT (attack, building) were ruled out.
 
 Detailed changes over time: [CHANGELOG.md](../CHANGELOG.md); test evidence: [TESTING.md](TESTING.md).

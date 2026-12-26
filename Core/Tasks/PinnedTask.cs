@@ -1,7 +1,26 @@
 namespace EmberTasks.Core.Tasks;
 
+/// <summary>Names the list a pinned task belongs to, in the order the HUD shows them.</summary>
+internal enum PinnedTaskScope
+{
+    /// <summary>A private local task or a personal server task.</summary>
+    Personal,
+
+    /// <summary>A task of the world this player hosts.</summary>
+    World,
+
+    /// <summary>A shared task of the connected server.</summary>
+    Shared
+}
+
 /// <summary>Contains what the HUD shows of one pinned task.</summary>
-internal sealed record PinnedTask(Guid Id, string Title, TaskPriority Priority, bool IsOpen, bool CanComplete = true)
+internal sealed record PinnedTask(
+    Guid Id,
+    string Title,
+    TaskPriority Priority,
+    bool IsOpen,
+    bool CanComplete = true,
+    PinnedTaskScope Scope = PinnedTaskScope.Personal)
 {
     /// <summary>
     /// Selects the open pinned tasks, highest priority first and otherwise in the order they were pinned.

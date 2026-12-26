@@ -30,7 +30,6 @@ public sealed class EmberTasksMod : Mod
     private PinnedTasksHud? pinnedTasksHud;
     private KeyBinding? toggleHudBinding;
     private KeyBinding? hudPointerBinding;
-    private volatile bool isHudEnabled = true;
     private DateTimeOffset nextCapabilityRefreshAt;
 
     /// <summary>
@@ -168,6 +167,7 @@ public sealed class EmberTasksMod : Mod
             return;
         }
 
+        var settings = new ClientSettings(clientConfiguration!, Context.Scheduler.Post);
         localTasksWindow = new LocalTasksWindow(
             Context.DataDirectory,
             key => Text(key),
@@ -176,12 +176,13 @@ public sealed class EmberTasksMod : Mod
             serverTaskSnapshotNetwork!,
             serverTaskActionNetwork!,
             Context.Scheduler.Post,
+            settings,
             Context.Info.Version);
         Log.Info($"Ember Tasks {Context.Info.Version} task window registered. Press F8 to open it.");
-        InitializePinnedTasksHud(localTasksWindow);
+        InitializePinnedTasksHud(localTasksWindow, settings);
     }
 
-    private void InitializePinnedTasksHud(LocalTasksWindow window)
+    private void InitializePinnedTasksHud(LocalTasksWindow window, ClientSettings settings)
     {
         if (!Hud.Available)
         {
@@ -189,16 +190,14 @@ public sealed class EmberTasksMod : Mod
             return;
         }
 
-        pinnedTasksHud = new PinnedTasksHud(key => Text(key), window, () => isHudEnabled);
-        window.ConnectHud(() => isHudEnabled, ToggleHud, GetHudHint);
-        isHudEnabled = clientConfiguration!.Value.ShowPinnedTasksHud;
-        clientConfiguration.Changed += _ => isHudEnabled = clientConfiguration.Value.ShowPinnedTasksHud;
+        pinnedTasksHud = new PinnedTasksHud(key => Text(key), window, () => settings.IsHudEnabled);
+        window.ConnectHud(GetHudHint);
 
         // Unassigned by default, so it cannot conflict with a key the player already uses.
         toggleHudBinding = KeyBindings.Register(
             "ember-tasks.toggle-hud",
             "None",
-            ToggleHud,
+            settings.ToggleHud,
             Text("key.toggleHud"),
             Text("key.category"));
 
@@ -228,29 +227,6 @@ public sealed class EmberTasksMod : Mod
         var key = binding.KeyboardKey == binding.Default ? Text("hud.defaultPointerKey") : binding.KeyboardKey.ToString();
         return $"{hint}\n{Text("hud.pointerHint")} {key}";
     }
-
-    /// <summary>Shows or hides the HUD at once and saves the choice as soon as Kiln allows it.</summary>
-    private void ToggleHud()
-    {
-        var isEnabled = !isHudEnabled;
-        isHudEnabled = isEnabled;
-
-        // Settings may only be saved on Kiln's tick thread, which is not always the client's main thread.
-        Client.Post(() =>
-        {
-            if (Game.IsTickThread)
-            {
-                SaveHudSetting(isEnabled);
-            }
-            else
-            {
-                Context.Scheduler.Post(() => SaveHudSetting(isEnabled));
-            }
-        });
-    }
-
-    private void SaveHudSetting(bool isEnabled) =>
-        clientConfiguration?.Set("showPinnedTasksHud", isEnabled);
 
     [Subscribe]
     private void OnWorldLoaded(WorldLoadedEvent worldLoaded)

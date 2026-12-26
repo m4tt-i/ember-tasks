@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.7.4 - 2026-12-26
+
+### Added
+
+- The priorities at the bottom of the F8 window are filters. Click one or several to show only their tasks; without a choice, all are shown. The choice lasts until the game is closed.
+- `Open only` hides completed tasks. The choice is saved.
+- Each list heading shows how many of its tasks are hidden.
+- The mod's Kiln settings choose which priorities the HUD shows.
+- Pressing both sticks on a controller (hold the left one, then press the right one) opens the F8 window. The combination can be changed in Kiln's key bindings.
+
+### Behaviour
+
+- A task that is ticked off, changed, or newly added stays visible until the filter changes or the window is opened again.
+
+## 0.7.3 - Unreleased
+
+### Added
+
+- In the F8 window, Y on a controller completes or reopens the selected task, whichever control of its row is selected. Holding Y closes the window.
+
+## 0.7.2 - Unreleased
+
+### Changed
+
+- The HUD groups pinned tasks under `Personal Tasks` and `World Tasks`, or `Shared Tasks` on a server. These headings replace the `Ember Tasks` title and the key hint. It still shows the five most important tasks of all lists.
+
 ## 0.7.1 - 2026-12-26
 
 ### Added

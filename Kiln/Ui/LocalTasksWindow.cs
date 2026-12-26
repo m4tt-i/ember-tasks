@@ -1,6 +1,7 @@
 using EmberTasks.Core.Storage;
 using EmberTasks.Core.Tasks;
 using EmberTasks.Kiln.Networking;
+using EmberTasks.Kiln.Runtime;
 using EmberTasks.Kiln.Storage;
 using Kiln;
 using KilnUi = Kiln.Ui;
@@ -44,6 +45,8 @@ internal sealed class LocalTasksWindow : IDisposable
     private readonly ServerTaskActionNetwork serverTaskActions;
     private readonly Action<Action> postToServer;
     private readonly ParchmentStyle parchment;
+    private readonly ClientSettings settings;
+    private readonly TaskListFilter filter = new();
     private readonly string versionNote;
     private readonly UiWindow window;
     private readonly KeyBinding openBinding;
@@ -76,10 +79,13 @@ internal sealed class LocalTasksWindow : IDisposable
     private int resizeAttempts;
     private long lastResizeTickCount;
     private volatile string? actionError;
-    private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
+    private readonly TapOrHold controllerButton = new();
+    private bool isRowFocused;
+    private UiItem headingItem;
+    private volatile bool restartFilter;
+    private Action? toggleFocusedTask;
+    private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, object HudPriorities, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
     private IReadOnlyList<PinnedTask> shownPins = [];
-    private Func<bool>? isHudEnabled;
-    private Action? toggleHud;
     private Func<string>? getHudHint;
 
     /// <summary>
@@ -93,6 +99,7 @@ internal sealed class LocalTasksWindow : IDisposable
         ServerTaskSnapshotNetwork serverTaskSnapshots,
         ServerTaskActionNetwork serverTaskActions,
         Action<Action> postToServer,
+        ClientSettings settings,
         string version)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
@@ -102,6 +109,7 @@ internal sealed class LocalTasksWindow : IDisposable
         this.serverTaskSnapshots = serverTaskSnapshots ?? throw new ArgumentNullException(nameof(serverTaskSnapshots));
         this.serverTaskActions = serverTaskActions ?? throw new ArgumentNullException(nameof(serverTaskActions));
         this.postToServer = postToServer ?? throw new ArgumentNullException(nameof(postToServer));
+        this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
 
         persistence = new TaskPersistenceCoordinator(taskManager, categoryCatalog, new LocalTaskStorage(dataDirectory));
         loadResult = persistence.Load();
@@ -134,9 +142,12 @@ internal sealed class LocalTasksWindow : IDisposable
                 Theme = parchment.Theme
             });
 
-        openBinding = KeyBindings.Register(
+        // Both sticks pressed: the game itself does not use this combination. The left one still reaches the game, where it
+        // sprints or sneaks. LB would block, or remove a building piece, and RB would open the quick item wheel.
+        openBinding = KeyBindings.RegisterSlots(
             "ember-tasks.open-local-tasks",
             "F8",
+            new Dictionary<string, string> { ["controller"] = "Pad:LS+RS" },
             ToggleWindowLayout,
             Text("key.openTasks"),
             Text("key.category"));
@@ -146,9 +157,6 @@ internal sealed class LocalTasksWindow : IDisposable
             RefreshDisplayedTasks(CreateQuery());
         }
     }
-
-    /// <summary>Gets the current keyboard key of the task window, or an empty text when it has none.</summary>
-    public string OpenKeyText => openBinding.KeyboardKey.IsNone ? string.Empty : openBinding.KeyboardKey.ToString();
 
     /// <summary>
     /// Returns the open pinned tasks from the lists this window currently offers. Call it from the render thread.
@@ -166,6 +174,7 @@ internal sealed class LocalTasksWindow : IDisposable
             server,
             pins.PinnedIds,
             keptIds,
+            settings.HudPriorities,
             UsesServerTasks,
             CanCompletePersonal: canUseServerActions && CanCompleteServerScope(isShared: false),
             CanCompleteShared: canUseServerActions && CanCompleteServerScope(isShared: true));
@@ -175,24 +184,28 @@ internal sealed class LocalTasksWindow : IDisposable
             || !ReferenceEquals(shownPinsSource.ServerTasks, server)
             || !ReferenceEquals(shownPinsSource.Pins, source.PinnedIds)
             || !ReferenceEquals(shownPinsSource.KeptIds, keptIds)
+            || !ReferenceEquals(shownPinsSource.HudPriorities, source.HudPriorities)
             || shownPinsSource.UsesServerTasks != source.UsesServerTasks
             || shownPinsSource.CanCompletePersonal != source.CanCompletePersonal
             || shownPinsSource.CanCompleteShared != source.CanCompleteShared)
         {
             var tasks = source.UsesServerTasks
-                ? server.Personal.Tasks.Select(task => CreatePinnedTask(task, source.CanCompletePersonal))
-                    .Concat(server.Shared.Tasks.Select(task => CreatePinnedTask(task, source.CanCompleteShared)))
-                : source.displayedTasks.Concat(world.Tasks)
-                    .Select(task => new PinnedTask(task.Id.Value, task.Title, task.Priority, IsOpen(task.Status)));
-            shownPins = PinnedTask.Select(tasks, source.PinnedIds, keptIds);
+                ? server.Personal.Tasks.Select(task => CreatePinnedTask(task, source.CanCompletePersonal, PinnedTaskScope.Personal))
+                    .Concat(server.Shared.Tasks.Select(task => CreatePinnedTask(task, source.CanCompleteShared, PinnedTaskScope.Shared)))
+                : source.displayedTasks.Select(task => CreatePinnedTask(task, PinnedTaskScope.Personal))
+                    .Concat(world.Tasks.Select(task => CreatePinnedTask(task, PinnedTaskScope.World)));
+            shownPins = PinnedTask.Select(tasks.Where(task => source.HudPriorities.Contains(task.Priority)), source.PinnedIds, keptIds);
             shownPinsSource = source;
         }
 
         return shownPins;
     }
 
-    private static PinnedTask CreatePinnedTask(ServerTaskSnapshotTask task, bool canComplete) =>
-        new(task.Id, task.Title, task.Priority, IsOpen(task.Status), canComplete);
+    private static PinnedTask CreatePinnedTask(EmberTask task, PinnedTaskScope scope) =>
+        new(task.Id.Value, task.Title, task.Priority, IsOpen(task.Status), CanComplete: true, scope);
+
+    private static PinnedTask CreatePinnedTask(ServerTaskSnapshotTask task, bool canComplete, PinnedTaskScope scope) =>
+        new(task.Id, task.Title, task.Priority, IsOpen(task.Status), canComplete, scope);
 
     /// <summary>Gets whether the window is shown.</summary>
     public bool IsOpenOnScreen => window.Open;
@@ -236,10 +249,8 @@ internal sealed class LocalTasksWindow : IDisposable
     }
 
     /// <summary>Adds the HUD switch to the window. Without this call no switch is shown.</summary>
-    public void ConnectHud(Func<bool> isEnabled, Action toggle, Func<string> getHint)
+    public void ConnectHud(Func<string> getHint)
     {
-        isHudEnabled = isEnabled ?? throw new ArgumentNullException(nameof(isEnabled));
-        toggleHud = toggle ?? throw new ArgumentNullException(nameof(toggle));
         getHudHint = getHint ?? throw new ArgumentNullException(nameof(getHint));
     }
 
@@ -275,6 +286,14 @@ internal sealed class LocalTasksWindow : IDisposable
         }
 
         ApplySizeFactor(ui);
+        toggleFocusedTask = null;
+        filter.OpenOnly = settings.ShowsOpenTasksOnly;
+
+        if (restartFilter)
+        {
+            restartFilter = false;
+            filter.Restart();
+        }
 
         // Font sizes only follow the display scale, so the window's own size factor is applied here.
         using (ui.FontSize(TextSize * window.ContentScale))
@@ -282,6 +301,38 @@ internal sealed class LocalTasksWindow : IDisposable
         {
             parchment.DrawSheet(ui, DrawContents);
         }
+
+        HandleControllerButton(ui);
+    }
+
+    /// <summary>Lets Y on a controller complete or reopen the selected task, and close the window when held.</summary>
+    private void HandleControllerButton(UiDraw ui)
+    {
+        // Claiming Y in every frame keeps Kiln from also activating the selected control, which could be the delete one.
+        var wasPressed = ui.KeyPressed(UiKey.GamepadY, claim: true);
+
+        switch (controllerButton.Update(wasPressed, IsControllerButtonDown(), Environment.TickCount64))
+        {
+            case TapOrHoldResult.Tap:
+                toggleFocusedTask?.Invoke();
+                break;
+            case TapOrHoldResult.Hold:
+                CloseWindowLayout();
+                break;
+        }
+    }
+
+    private static bool IsControllerButtonDown()
+    {
+        for (var controller = 0; controller < PadInput.Controllers; controller++)
+        {
+            if (PadInput.Read(controller).IsDown(PadButtons.Y))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /// <summary>Keeps the window readable on large screens and completely visible on small ones.</summary>
@@ -394,8 +445,38 @@ internal sealed class LocalTasksWindow : IDisposable
         using (ui.FontSize(HeadingTextSize * window.ContentScale))
         using (parchment.HeadingFont(ui, label))
         {
-            return ui.TreeNode(label);
+            var isOpen = ui.TreeNode(label);
+            headingItem = ui.LastItem;
+            return isOpen;
         }
+    }
+
+    /// <summary>Returns the tasks that the filter shows.</summary>
+    private IReadOnlyList<T> ApplyFilter<T>(IReadOnlyList<T> tasks, Func<T, bool> isShown) =>
+        filter.IsActive ? tasks.Where(isShown).ToList() : tasks;
+
+    /// <summary>Writes beside a section heading how many of its tasks the filter hides.</summary>
+    private void DrawHiddenCount(UiDraw ui, UiCursor sectionStart, int hiddenCount)
+    {
+        if (hiddenCount == 0)
+        {
+            return;
+        }
+
+        var nextItem = ui.Cursor;
+
+        using (ui.FontSize(NoteTextSize * window.ContentScale))
+        {
+            var note = $"{hiddenCount} {Text("list.hidden")}";
+            var size = ui.MeasureText(note);
+            var largestX = sectionStart.AvailWidth - size.Width - ((CreateControlWidth + 6) * ui.Scale);
+            ui.SetCursor(
+                sectionStart.X + MathF.Max(0, MathF.Min(headingItem.Width, largestX)),
+                sectionStart.Y + ((headingItem.Height - size.Height) * 0.7f));
+            ui.TextDisabled(note);
+        }
+
+        ui.SetCursor(nextItem.X, nextItem.Y);
     }
 
     private static bool DrawCreateControl(UiDraw ui, string id, float sectionStartX, float sectionWidth)
@@ -450,62 +531,113 @@ internal sealed class LocalTasksWindow : IDisposable
             ui.EndChild();
         }
 
-        DrawPriorityLegend(ui);
+        DrawFooter(ui);
     }
 
-    /// <summary>Explains the priority marks at the bottom of the sheet.</summary>
-    private void DrawPriorityLegend(UiDraw ui)
+    /// <summary>
+    /// Draws the priorities, which explain the marks and filter the list, and the switches at the bottom of the sheet.
+    /// </summary>
+    private void DrawFooter(UiDraw ui)
     {
         using (ui.FontSize(NoteTextSize * window.ContentScale))
         {
             var start = ui.Cursor;
             var x = start.X;
-            var y = start.Y + (5 * ui.Scale);
-            ui.SetCursor(x, y);
-            ui.TextDisabled(Text("editor.priority"));
-            x += ui.LastItem.Width + (18 * ui.Scale);
 
             foreach (var priority in new[] { TaskPriority.Low, TaskPriority.Normal, TaskPriority.High })
             {
-                ui.SetCursor(x, y);
-                var cursor = ui.Cursor;
-                DrawPriorityMarks(ui, cursor.ScreenX, cursor.ScreenY + ((cursor.FontSize - (PriorityMarkSize * ui.Scale)) / 2), priority);
-                x += PriorityMarksWidth(ui) + (7 * ui.Scale);
-                ui.SetCursor(x, y);
-                ui.Text(PriorityColor(priority), PriorityText(priority));
-                x += ui.LastItem.Width + (22 * ui.Scale);
+                ui.SetCursor(x, start.Y);
+                x += DrawPriorityFilter(ui, priority) + (6 * ui.Scale);
             }
 
-            ui.SetCursor(start.X, start.Y);
-            DrawHudSwitch(ui);
+            var end = start.X + start.AvailWidth;
+
+            if (getHudHint is not null)
+            {
+                end = DrawSwitch(ui, "hud", end, start.Y, Text("hud.switch"), settings.IsHudEnabled, settings.ToggleHud, getHudHint())
+                    - (12 * ui.Scale);
+            }
+
+            DrawSwitch(
+                ui,
+                "open-only",
+                end,
+                start.Y,
+                Text("filter.openOnly"),
+                settings.ShowsOpenTasksOnly,
+                settings.ToggleOpenTasksOnly,
+                Text("filter.openOnlyHint"));
         }
     }
 
-    /// <summary>Draws the switch for the HUD at the right end of the current line.</summary>
-    private void DrawHudSwitch(UiDraw ui)
+    /// <summary>Draws one priority of the footer at the cursor and returns its width.</summary>
+    private float DrawPriorityFilter(UiDraw ui, TaskPriority priority)
     {
-        if (isHudEnabled is null || toggleHud is null)
+        var start = ui.Cursor;
+        var label = PriorityText(priority);
+        var labelSize = ui.MeasureText(label);
+        var padding = 6 * ui.Scale;
+        var labelOffset = padding + PriorityMarksWidth(ui) + (6 * ui.Scale);
+        var width = labelOffset + labelSize.Width + padding;
+        var height = labelSize.Height + (8 * ui.Scale);
+
+        if (ParchmentStyle.InkButton(ui, $"##filter-{priority}", width, height))
         {
-            return;
+            filter.Toggle(priority);
         }
 
-        var start = ui.Cursor;
-        var label = Text("hud.switch");
-        var labelSize = ui.MeasureText(label);
-        var rowHeight = labelSize.Height + (10 * ui.Scale);
-        var checkboxWidth = 29 * ui.Scale;
-        ui.SetCursor(start.X + MathF.Max(0, start.AvailWidth - checkboxWidth - labelSize.Width - (2 * ui.Scale)), start.Y);
-        var isEnabled = isHudEnabled();
+        ParchmentStyle.Tooltip(ui, Text("filter.priorityHint"));
+        var isChosen = filter.IsChosen(priority);
 
-        if (parchment.Checkbox(ui, "##hud-switch", rowHeight, ref isEnabled))
+        if (isChosen)
         {
-            toggleHud();
+            // Dark and slightly transparent like the HUD, which also needs the HUD's brighter colours.
+            ui.DrawRect(
+                UiLayer.Window,
+                start.ScreenX,
+                start.ScreenY,
+                start.ScreenX + width,
+                start.ScreenY + height,
+                new Color(18, 14, 10, 195),
+                5 * ui.Scale);
+        }
+
+        DrawPriorityMarks(
+            ui,
+            start.ScreenX + padding,
+            start.ScreenY + ((height - (PriorityMarkSize * ui.Scale)) / 2),
+            priority,
+            isChosen);
+        ui.SetCursor(start.X + labelOffset, start.Y + (4 * ui.Scale));
+        ui.Text(isChosen ? PinnedTasksHud.PriorityColor(priority) : PriorityColor(priority), label);
+        return width;
+    }
+
+    /// <summary>Draws a checkbox with a label that ends at a given position, and returns where it starts.</summary>
+    private float DrawSwitch(
+        UiDraw ui,
+        string id,
+        float endX,
+        float y,
+        string label,
+        bool isOn,
+        Action toggle,
+        string hint)
+    {
+        var labelSize = ui.MeasureText(label);
+        var startX = endX - labelSize.Width - (31 * ui.Scale);
+        ui.SetCursor(startX, y);
+
+        if (parchment.Checkbox(ui, $"##switch-{id}", labelSize.Height + (8 * ui.Scale), ref isOn))
+        {
+            toggle();
         }
 
         var labelStart = ui.Cursor;
-        ui.SetCursor(labelStart.X, labelStart.Y + (5 * ui.Scale));
+        ui.SetCursor(labelStart.X, y + (4 * ui.Scale));
         ui.Text(label);
-        ParchmentStyle.Tooltip(ui, getHudHint?.Invoke() ?? string.Empty);
+        ParchmentStyle.Tooltip(ui, hint);
+        return startX;
     }
 
     private void DrawServerTaskStatus(UiDraw ui)
@@ -573,6 +705,11 @@ internal sealed class LocalTasksWindow : IDisposable
         IReadOnlyList<ServerTaskSnapshotTask> tasks,
         bool isShared)
     {
+        var allTaskCount = tasks.Count;
+        tasks = ApplyFilter(
+            tasks,
+            task => filter.Shows(task.Id, task.Title, task.Priority, task.Status == EmberTaskStatus.Completed));
+
         if (isShared ? !serverSharedTasksInitialStateApplied : !serverPersonalTasksInitialStateApplied)
         {
             ui.SetNextItemOpen(true);
@@ -605,6 +742,8 @@ internal sealed class LocalTasksWindow : IDisposable
             ParchmentStyle.Tooltip(ui, Text("button.new"));
         }
 
+        DrawHiddenCount(ui, sectionStart, allTaskCount - tasks.Count);
+
         if (!isOpen)
         {
             return;
@@ -616,7 +755,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
         if (tasks.Count == 0)
         {
-            ui.TextDisabled(Text("list.empty"));
+            ui.TextDisabled(Text(allTaskCount == 0 ? "list.empty" : "list.allHidden"));
             ui.TreePop();
             return;
         }
@@ -625,6 +764,7 @@ internal sealed class LocalTasksWindow : IDisposable
         {
             var rowStartX = ui.Cursor.X;
             var isSelected = selectedServerTaskId == task.Id && selectedServerTaskIsShared == isShared;
+            isRowFocused = false;
             var isCompleted = task.Status == EmberTaskStatus.Completed;
 
             if (CanCompleteServerScope(isShared) && serverTaskActions.IsAvailable)
@@ -665,6 +805,12 @@ internal sealed class LocalTasksWindow : IDisposable
                 ui.SetCursor(rowStartX, rowEndY);
             }
 
+            if (isRowFocused && CanCompleteServerScope(isShared) && serverTaskActions.IsAvailable)
+            {
+                toggleFocusedTask = () =>
+                    QueueServerStatusChange(task, isShared, task.Status != EmberTaskStatus.Completed);
+            }
+
             if (interaction.MouseClicked && IsTaskTitleDoubleClick($"server:{isShared}:{task.Id}"))
             {
                 BeginServerTaskTitleEdit(task, isShared);
@@ -680,6 +826,11 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void DrawTaskListSection(UiDraw ui, string heading, IReadOnlyList<EmberTask> tasks, bool isWorld)
     {
+        var allTaskCount = tasks.Count;
+        tasks = ApplyFilter(
+            tasks,
+            task => filter.Shows(task.Id.Value, task.Title, task.Priority, task.Status == EmberTaskStatus.Completed));
+
         if (isWorld ? !worldTasksInitialStateApplied : !personalTasksInitialStateApplied)
         {
             ui.SetNextItemOpen(true);
@@ -709,6 +860,8 @@ internal sealed class LocalTasksWindow : IDisposable
 
         ParchmentStyle.Tooltip(ui, Text("button.new"));
 
+        DrawHiddenCount(ui, sectionStart, allTaskCount - tasks.Count);
+
         if (isOpen)
         {
             ui.Separator();
@@ -717,7 +870,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
             if (tasks.Count == 0)
             {
-                ui.TextDisabled(Text("list.empty"));
+                ui.TextDisabled(Text(allTaskCount == 0 ? "list.empty" : "list.allHidden"));
             }
             else
             {
@@ -725,6 +878,7 @@ internal sealed class LocalTasksWindow : IDisposable
                 {
                     var rowStartX = ui.Cursor.X;
                     var isSelected = selectedTaskId == task.Id && selectedTaskIsWorld == isWorld;
+                    isRowFocused = false;
                     var isCompleted = task.Status == EmberTaskStatus.Completed;
 
                     if (CompactCheckbox(ui, $"##completed-{task.Id}", ref isCompleted))
@@ -757,6 +911,12 @@ internal sealed class LocalTasksWindow : IDisposable
                     DrawDeleteControl(ui, $"local-{task.Id}", interaction.IsRowHovered, () => QueueLocalDelete(task.Id, isWorld));
                     ui.SetCursor(rowStartX, rowEndY);
 
+                    if (isRowFocused)
+                    {
+                        toggleFocusedTask = () =>
+                            QueueCompletionChange(task.Id, isWorld, task.Status != EmberTaskStatus.Completed);
+                    }
+
                     if (interaction.MouseClicked && IsTaskTitleDoubleClick($"local:{isWorld}:{task.Id}"))
                     {
                         BeginLocalTaskTitleEdit(task, isWorld);
@@ -786,6 +946,7 @@ internal sealed class LocalTasksWindow : IDisposable
             ref focusInlineTaskTitle,
             () =>
         {
+            filter.ExpectNewTask(inlineTaskTitle);
             var draft = new TaskDraft(inlineTaskTitle, null, TaskCategories.Other, TaskDraft.DefaultPriority);
             var query = CreateQuery();
             QueueTaskAction(isWorld, manager => manager.Create(draft, DateTimeOffset.UtcNow), query);
@@ -810,6 +971,7 @@ internal sealed class LocalTasksWindow : IDisposable
             ref focusInlineTaskTitle,
             () =>
         {
+            filter.ExpectNewTask(inlineTaskTitle);
             QueueServerAction(
                 ServerTaskAction.Create,
                 isShared,
@@ -1187,6 +1349,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
         // The next frame checks the size again, with a fresh set of attempts.
         resizeAttempts = 0;
+        restartFilter = true;
         window.Show();
     }
 
@@ -1194,6 +1357,7 @@ internal sealed class LocalTasksWindow : IDisposable
     {
         CancelInlineTaskCreation();
         CancelTaskTitleEdit();
+        controllerButton.Reset();
         window.Hide();
     }
 
@@ -1267,6 +1431,7 @@ internal sealed class LocalTasksWindow : IDisposable
             UiSelectableFlags.AllowOverlap | UiSelectableFlags.AllowDoubleClick);
 
         var selectableItem = ui.LastItem;
+        isRowFocused |= selectableItem.Focused;
         var isRowHovered = ui.Pointer is { } pointer
             && pointer.X >= selectableItem.MinX
             && pointer.X < selectableItem.MaxX + reservedEndWidth
@@ -1332,6 +1497,7 @@ internal sealed class LocalTasksWindow : IDisposable
             Client.Post(() => TogglePin(taskId));
         }
 
+        isRowFocused |= parchment.IsLastControlFocused;
         ParchmentStyle.Tooltip(ui, Text(isPinned ? "button.unpin" : "button.pin"));
     }
 
@@ -1361,6 +1527,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
         // Drawn marks do not depend on whether the game's font contains a suitable symbol.
         var control = ui.LastItem;
+        isRowFocused |= control.Focused;
         DrawPriorityMarks(
             ui,
             control.MinX + ((control.Width - PriorityMarksWidth(ui)) / 2),
@@ -1373,9 +1540,16 @@ internal sealed class LocalTasksWindow : IDisposable
     private static float PriorityMarksWidth(UiDraw ui) => (PriorityMarkSize + (2 * PriorityMarkStep)) * ui.Scale;
 
     /// <summary>Draws three round marks at a screen position; the filled ones show the priority.</summary>
-    private static void DrawPriorityMarks(UiDraw ui, float left, float top, TaskPriority priority)
+    private static void DrawPriorityMarks(
+        UiDraw ui,
+        float left,
+        float top,
+        TaskPriority priority,
+        bool isOnDarkBackground = false)
     {
         var size = PriorityMarkSize * ui.Scale;
+        var color = isOnDarkBackground ? PinnedTasksHud.PriorityColor(priority) : PriorityColor(priority);
+        var emptyColor = isOnDarkBackground ? new Color(240, 231, 212, 110) : ParchmentStyle.FaintInk;
 
         for (var index = 0; index < 3; index++)
         {
@@ -1387,7 +1561,7 @@ internal sealed class LocalTasksWindow : IDisposable
                 top,
                 markLeft + size,
                 top + size,
-                isFilled ? PriorityColor(priority) : ParchmentStyle.FaintInk,
+                isFilled ? color : emptyColor,
                 size / 2,
                 isFilled ? 0 : MathF.Max(1, ui.Scale));
         }
@@ -1407,6 +1581,7 @@ internal sealed class LocalTasksWindow : IDisposable
                 ui.Cursor.FontSize + (8 * ui.Scale));
         }
 
+        isRowFocused |= ui.LastItem.Focused;
         ParchmentStyle.Tooltip(ui, Text("button.delete"));
 
         if (!clicked)
@@ -1453,8 +1628,12 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private readonly record struct TaskRowInteraction(bool Activated, bool MouseClicked, bool IsRowHovered);
 
-    private bool CompactCheckbox(UiDraw ui, string label, ref bool value) =>
-        parchment.Checkbox(ui, label, ui.Cursor.FontSize + (8 * ui.Scale), ref value);
+    private bool CompactCheckbox(UiDraw ui, string label, ref bool value)
+    {
+        var clicked = parchment.Checkbox(ui, label, ui.Cursor.FontSize + (8 * ui.Scale), ref value);
+        isRowFocused |= parchment.IsLastControlFocused;
+        return clicked;
+    }
 
     private string Text(string key) => text(key);
 }

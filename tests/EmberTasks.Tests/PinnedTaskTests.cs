@@ -108,7 +108,10 @@ public sealed class PinnedTaskTests : IDisposable
     public void The_largest_layout_fits_the_panel_and_counts_hidden_tasks()
     {
         var tasks = Enumerable.Range(0, 8)
-            .Select(_ => Task("A very long title that needs far more than two lines", TaskPriority.Low))
+            .Select(index => Task("A very long title that needs far more than two lines", TaskPriority.Low) with
+            {
+                Scope = index % 2 == 0 ? PinnedTaskScope.Shared : PinnedTaskScope.Personal
+            })
             .ToList();
 
         var layout = PinnedTasksLayout.Create(tasks, line => line.Length <= 12);
@@ -144,6 +147,23 @@ public sealed class PinnedTaskTests : IDisposable
         Assert.All(layout.Rows.Zip(layout.Rows.Skip(1)), pair =>
             Assert.Equal(pair.First.Top + pair.First.Height + PinnedTasksLayout.RowGap, pair.Second.Top));
         Assert.True(layout.Rows[^1].Top + layout.Rows[^1].Height + PinnedTasksLayout.RowGap <= layout.Height);
+    }
+
+    [Fact]
+    public void Tasks_are_grouped_after_choosing_the_most_important_ones()
+    {
+        var world = Enumerable.Range(0, 5)
+            .Select(index => Task($"World {index}", TaskPriority.High) with { Scope = PinnedTaskScope.World })
+            .ToList();
+        var personal = Task("Personal", TaskPriority.High);
+
+        var layout = PinnedTasksLayout.Create([world[0], personal, .. world.Skip(1)], _ => true);
+
+        Assert.Equal([PinnedTaskScope.Personal, PinnedTaskScope.World], layout.Headings.Select(heading => heading.Scope));
+        Assert.Equal([personal, .. world.Take(4)], layout.Rows.Select(row => row.Task));
+        Assert.Equal(1, layout.HiddenTaskCount);
+        Assert.True(layout.Headings[1].Top >= layout.Rows[0].Top + layout.Rows[0].Height);
+        Assert.Equal(layout.Headings[1].Top + PinnedTasksLayout.ScopeHeadingHeight, layout.Rows[1].Top);
     }
 
     [Fact]

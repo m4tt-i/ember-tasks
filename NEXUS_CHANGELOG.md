@@ -2,6 +2,17 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uploads the section of the current version, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.7.4
+
+- IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.
+- IMPORTANT: Server owners need to restart the server to install this update. Remove the old Ember Tasks file first.
+- New: Click Low, Normal or High at the bottom of the F8 window to see only those tasks. You can choose several.
+- New: Turn on Open only to hide completed tasks. The window shows how many tasks are hidden.
+- New: Choose in the mod's Kiln settings which priorities appear on your screen while playing.
+- New: First controller support. Hold the left stick button and press the right one to open the window. Y ticks off the selected task, holding Y closes the window. This will be improved further.
+- Changed: The on-screen list is now grouped into Personal Tasks and World Tasks, or Shared Tasks on a server.
+- Your existing tasks are kept.
+
 ## 0.7.1
 
 - IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.
