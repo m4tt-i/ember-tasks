@@ -28,6 +28,8 @@ Check `git status --short --branch` and preserve changes made by others. GitHub 
 2. After project-owner approval, run it again with **publish** on.
 3. Check the file, changelog, and review status on the mod page.
 
+If a push of larger files over HTTPS stops with `HTTP 401`, repeat it with `git -c http.postBuffer=20971520 push origin main`. This worked for 0.7.1.
+
 The API key is stored only as the repository secret `NEXUSMODS_API_KEY`. The mod and file IDs in the workflow are public identifiers.
 
 ## Historical reference: 0.4.21
