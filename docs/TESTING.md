@@ -10,7 +10,7 @@ On 2026-12-26, the Release build and package completed with zero warnings and ze
 
 ### In-game verification
 
-Not yet performed. Use the [in-game test checklist](#in-game-test-checklist), which includes the 0.5.1 changes.
+On 2026-12-26, 0.5.1 loaded on the project owner's dedicated server with Kiln 0.2.0-dev.33.30. The server log recorded nine accepted F8 task actions and no Ember Tasks faults, and the owner reported that everything worked. Individual checklist items were not recorded. Multiple simultaneous players, players without the management permission, and lists with more than 100 tasks are not confirmed. Continue with the [in-game test checklist](#in-game-test-checklist).
 
 ## Version 0.5.0 scope
 
@@ -35,7 +35,7 @@ The probe is an internal verification package and must not be distributed to pla
 
 ### In-game test checklist
 
-**Status: not yet performed.** Tick an item only after observing it in the running game. For every failure, note the step, time, and relevant `ember-tasks` log lines, with personal data removed.
+**Status: a first dedicated-server test of 0.5.1 is summarized above; the individual items are still open.** Tick an item only after observing it in the running game. For every failure, note the step, time, and relevant `ember-tasks` log lines, with personal data removed.
 
 #### Preparation
 

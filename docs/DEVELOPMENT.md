@@ -22,7 +22,7 @@ Check `git status --short --branch` and preserve changes made by others. GitHub 
 
 ### Publishing to Nexus Mods
 
-`.github/workflows/publish-nexus.yml` runs only when started by hand on GitHub: **Actions > Publish to Nexus Mods > Run workflow**. It uses the version from `kiln.mod.json` and that version's section in `CHANGELOG.md`, so update both first.
+`.github/workflows/publish-nexus.yml` runs only when started by hand on GitHub: **Actions > Publish to Nexus Mods > Run workflow**. It uses the version from `kiln.mod.json` and that version's section in `NEXUS_CHANGELOG.md`, so update both first. `NEXUS_CHANGELOG.md` holds short notes for players; `CHANGELOG.md` stays the complete technical history.
 
 1. Run it with **publish** off. This builds, tests, and checks the API key, the file ID, and that the version is new, without uploading.
 2. After project-owner approval, run it again with **publish** on.

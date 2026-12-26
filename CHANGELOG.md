@@ -18,6 +18,7 @@
 ### Compatibility
 
 - Network channel versions and stored data formats are unchanged from 0.5.0.
+- Kiln does not hot-reload or remove mods that provide a Community Library while the server runs. Installing this or a later version requires a server restart, and only one Ember Tasks package may remain in the mods folder.
 
 ## 0.5.0 - Unreleased
 

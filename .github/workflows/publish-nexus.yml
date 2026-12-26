@@ -44,14 +44,14 @@ jobs:
         id: release
         run: |
           version=$(jq -er .version kiln.mod.json)
-          # Take the lines between this version's heading and the next one, without Markdown markers.
+          # Nexus Mods gets its own player-friendly notes. Take this version's entries, one per line, without list markers.
           changelog=$(awk -v version="$version" '
             /^## / { inside = ($2 == version); next }
-            inside && NF { gsub(/`/, ""); sub(/^### /, ""); print }
-          ' CHANGELOG.md)
+            inside && NF { sub(/^- /, ""); print }
+          ' NEXUS_CHANGELOG.md)
 
           if [ -z "$changelog" ]; then
-            echo "::error::CHANGELOG.md has no entries for version $version."
+            echo "::error::NEXUS_CHANGELOG.md has no entries for version $version."
             exit 1
           fi
 
