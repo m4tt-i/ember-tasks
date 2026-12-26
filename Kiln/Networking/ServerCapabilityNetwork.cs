@@ -17,6 +17,7 @@ internal sealed class ServerCapabilityNetwork : IDisposable
     private const string ProtocolVersion = "2";
 
     private readonly Action<string> logInfo;
+    private readonly PendingServerReply pendingReply = new();
     private NetChannel? channel;
 
     /// <summary>
@@ -37,6 +38,12 @@ internal sealed class ServerCapabilityNetwork : IDisposable
     /// does not use this protocol version.
     /// </summary>
     public ServerCapabilityReply? ServerCapabilities { get; private set; }
+
+    /// <summary>
+    /// Gets whether a sent request can still be answered in time. An overdue request may be sent again.
+    /// </summary>
+    public bool IsWaitingForReply =>
+        pendingReply.RequestId is not null && !pendingReply.IsOverdue(Environment.TickCount64);
 
     /// <summary>
     /// Registers the optional discovery channel on supported Kiln runtimes.
@@ -86,10 +93,16 @@ internal sealed class ServerCapabilityNetwork : IDisposable
             return false;
         }
 
-        State = channel.SendToServer(new ClientCapabilityRequest(ProtocolVersion))
-            ? ServerCapabilityState.AwaitingReply
-            : ServerCapabilityState.NoCompatibleServer;
-        return State == ServerCapabilityState.AwaitingReply;
+        if (!channel.SendToServer(new ClientCapabilityRequest(ProtocolVersion)))
+        {
+            pendingReply.Clear();
+            State = ServerCapabilityState.NoCompatibleServer;
+            return false;
+        }
+
+        pendingReply.Start(Environment.TickCount64);
+        State = ServerCapabilityState.AwaitingReply;
+        return true;
     }
 
     private void OnChannelReady(NetPeer peer)
@@ -131,6 +144,7 @@ internal sealed class ServerCapabilityNetwork : IDisposable
             return;
         }
 
+        pendingReply.Clear();
         var previousCapabilities = ServerCapabilities;
         var discoveredNow = previousCapabilities is null;
         ServerCapabilities = reply;
@@ -148,6 +162,7 @@ internal sealed class ServerCapabilityNetwork : IDisposable
 
     private void ClearCapabilities()
     {
+        pendingReply.Clear();
         ServerCapabilities = null;
         State = ServerCapabilityState.NoCompatibleServer;
     }

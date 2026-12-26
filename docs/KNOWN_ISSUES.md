@@ -1,10 +1,13 @@
 # Known Limitations
 
-- **0.5.0:** Real client/server operation, multiple clients, a restart, and the Community Library probe have not yet been documented as successful. TestKit does not replace these tests; see [TESTING.md](TESTING.md).
+- **0.5.0 and 0.5.1:** Real client/server operation, multiple clients, a restart, and the Community Library probe have not yet been documented as successful. TestKit does not replace these tests; see [TESTING.md](TESTING.md).
 - **Local host:** `/todo add` requires an authenticated server identity and can fail in single-player with `Personal tasks require an authenticated player.` Create local personal tasks through the task list; a local chat adapter remains open.
 - **Display:** The `✦` priority marker may appear as `?` depending on the game font; explicit confirmation for 0.4.23 is missing. New titles are limited to 60 characters and are wrapped. Completed titles previously used one measured line across several rows and now use a separate line per row; the local check succeeded, and the test log covers the dedicated regression check.
 - **Earlier UI approaches:** Automatic window width sometimes shrank sharply when sections were collapsed or expanded; the width has been fixed since 0.4.21. A `+` inside a shared clickable heading toggled the list instead of creating a task; the click targets are now separate. The old detail and editor windows were later deliberately replaced by inline controls.
 - **Kiln SDK in the editor:** Different Kiln SDK versions in one C# Dev Kit solution caused `MSB4240` and follow-up errors. Open different projects in separate VS Code windows, remove deleted folders from the workspace, and reload the window. Resolved according to the user.
-- **Snapshot pages:** The server limits its replies, and the current client view initially retrieves only the first page per task scope. Large lists can therefore appear incomplete; see `ServerTaskSnapshotNetwork` and the historical roadmap entry for 0.4.1.
+- **Snapshot limits:** Since 0.5.1 the client loads all pages of a server-task list, up to the protocol offset limit of 10,000 tasks per scope. This has automated tests for combining pages but no real multiplayer test yet.
 - **0.5.0 development:** SDK 33.8 reported `KILN042` for the Community Library provider using `Kiln.Saves`; SDK 33.27 allows this with an explicit minimum runtime in the manifest. See [KILN.md](KILN.md).
+- **Concurrent edits:** A priority change also sends the title and description last seen by that client, so it can overwrite a title that another player has just changed.
+- **Server window size:** `Kiln menu > Server > Ember Tasks` does not page its tables. By estimate, about 250 tasks across both scopes could exceed the 32 KiB page limit of Kiln server windows; this has not been tested.
+- **System clock:** A task cannot be changed while the system clock is set earlier than its last modification.
 - **Limits:** Automatic inventory/base counting, a HUD, a public task read/write API, and F8 category management are not implemented. Scope and priorities: [ROADMAP.md](ROADMAP.md).

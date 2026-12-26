@@ -9,5 +9,6 @@ Dates describe states evidenced by commits or conversations, not decision times 
 - **2026-12-22:** Introduce 0.5.0 as a small Community Library handshake without task data or mutation, plus a separate probe consumer. SDK 33.8 blocked providers with Kiln services; moved to 33.27 after user approval. API extensions require a separate scope/permission design and real tests.
 - **2026-12-24:** The user removed Ember Flow locally. Agent knowledge belongs in the actual Git repository. Documentation was initially set to German, with code and configuration in English.
 - **2026-12-24 (supersedes the documentation language above):** All files, including documentation, are written in English; conversation with the project owner is in German. The existing German documents were translated.
+- **2026-12-26:** The F8 delete control works without a confirmation, as requested by the project owner. The server window keeps its existing confirmation.
 
 Detailed changes over time: [CHANGELOG.md](../CHANGELOG.md); test evidence: [TESTING.md](TESTING.md).

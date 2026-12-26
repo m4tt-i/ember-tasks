@@ -111,6 +111,11 @@ internal sealed class ServerTaskActionNetwork : IDisposable
         return channel.SendToServer(request);
     }
 
+    /// <summary>
+    /// Forgets the last refusal after the player has moved on to another task.
+    /// </summary>
+    public void ClearLastError() => lastError = null;
+
     private void HandleRequest(ServerTaskActionRequest request, NetContext context)
     {
         if (request.ProtocolVersion != ProtocolVersion || request.RequestId == Guid.Empty || context.Player == EntityId.None)

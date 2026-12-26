@@ -9,6 +9,10 @@ namespace EmberTasks.Tests;
 /// is called on the harness's tick thread: kiln.Run(() => ...). Docs: docs/kiln/modding/unit-tests.md.</summary>
 public sealed class ModTests
 {
+    // The project file is the only place that defines the version, so this test needs no change for a release.
+    private static string ExpectedVersion =>
+        typeof(EmberTasks.EmberTasksMod).Assembly.GetName().Version!.ToString(3);
+
     [Fact]
     public void The_mod_loads_and_writes_its_runtime_diagnostic()
     {
@@ -17,7 +21,7 @@ public sealed class ModTests
         kiln.Step(); // The first step loads the mod and starts the server.
         Assert.True(mod.IsLoaded, mod.Error ?? kiln.DumpLogs());
         Assert.True(
-            kiln.HasLog("Ember Tasks 0.4.8 runtime changed.", mod.Id),
+            kiln.HasLog($"Ember Tasks {ExpectedVersion} runtime changed.", mod.Id),
             kiln.DumpLogs());
     }
 }

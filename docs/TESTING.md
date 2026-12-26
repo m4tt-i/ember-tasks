@@ -1,5 +1,17 @@
 # Testing
 
+## Version 0.5.1 scope
+
+The verification target is the F8 delete control, visible errors, over-long title input, complete server-task lists, and repeated unanswered requests.
+
+### Automated verification
+
+On 2026-12-26, the Release build and package completed with zero warnings and zero errors, and the TestKit suite reported 53 passed, 0 failed, and 1 skipped. New tests cover combining snapshot pages, duplicate tasks, lost access, a server that sends no further tasks, the reply deadline, the title length check, and the logged version. They do not cover F8 rendering or a real client/server connection.
+
+### In-game verification
+
+Not yet performed. Use the [in-game test checklist](#in-game-test-checklist), which includes the 0.5.1 changes.
+
 ## Version 0.5.0 scope
 
 The verification target is the first Ember Tasks Community Library boundary. `ember-tasks:api.capabilities` must accept requested major version `1` on the authoritative server tick and return bit `0` (`1`). It must reject another requested major version. The contract must never disclose tasks, categories, player identities, or mutable task operations.
@@ -9,12 +21,12 @@ The verification target is the first Ember Tasks Community Library boundary. `em
 - The Ember Tasks 0.5.0 provider builds with Kiln SDK 0.2.0-dev.33.27 without warnings.
 - The independently built `Ember Tasks Library Probe` imports the checked-in contract and builds without warnings.
 - The generated provider contract exactly matches `contracts/ember-tasks.contract.json`.
-- Both package manifests declare `Kiln >= 0.2.0-dev.33.27`; the probe declares an exact `ember-tasks =0.5.0` dependency and the exact member shape.
+- Both package manifests declare `Kiln >= 0.2.0-dev.33.27`; the probe declares an exact dependency on the current Ember Tasks version and the exact member shape.
 - Kiln TestKit loads the provider and probe from separate mod folders, then verifies that the probe receives `flags=1` through the real Community Library binding.
 
 ### Real-server verification
 
-- On a separate server or local test host with Kiln 0.2.0-dev.33.27 or later, install Ember Tasks 0.5.0 and the internal probe package together.
+- On a separate server or local test host with Kiln 0.2.0-dev.33.27 or later, install Ember Tasks 0.5.1 and the internal probe package together.
 - Confirm both packages load without an error and the probe logs `Ember Tasks capability contract accepted: flags=1.` once after the authoritative world is active.
 - Confirm the probe does not add a player-facing window, command, task, storage file, network channel, or task mutation.
 - Remove the probe and restart. Confirm Ember Tasks loads normally and its existing task behavior is unchanged.
@@ -30,7 +42,7 @@ The probe is an internal verification package and must not be distributed to pla
 - [ ] Use a separate test world or test server, and back up existing Ember Tasks data and the world.
 - [ ] Install Kiln 0.2.0-dev.33.27 or later, using the same build on client and server.
 - [ ] Before updating, note a few existing tasks, including one completed task and one with a long title.
-- [ ] Install `ember-tasks-0.5.0`. Confirm that it loads without `ember-tasks` errors in the Kiln log.
+- [ ] Install `ember-tasks-0.5.1`. Confirm that it loads without `ember-tasks` errors and that its log lines name version 0.5.1.
 
 #### A. Single-player or local host
 
@@ -40,6 +52,9 @@ The probe is an internal verification package and must not be distributed to pla
 - [ ] Double-clicking a title edits it. Enter saves and Escape cancels.
 - [ ] The priority marker cycles Low, Normal, and High. Record whether it appears as `✦` or `?`.
 - [ ] A task can be completed and reopened. A long completed title is struck through on every line.
+- [ ] The `x` control deletes a personal and a world task immediately. A double-click on it deletes only one task.
+- [ ] The priority and `x` controls sit side by side without overlapping the title.
+- [ ] A title over 60 characters stays in the field with a length message, both when creating and when editing. It can be saved after shortening.
 - [ ] Tasks and changes survive a full game restart.
 - [ ] Record the result of `/todo add Test`. The message `Personal tasks require an authenticated player.` is a known limitation, not a new failure.
 
@@ -49,6 +64,8 @@ The probe is an internal verification package and must not be distributed to pla
 - [ ] `/todo add Server test`, `/todo list`, `/todo done Server test`, and `/todo delete Server test` work, and the open `F8` window follows the changes.
 - [ ] `Kiln menu > Server > Ember Tasks` opens and shows the same server tasks.
 - [ ] An administrator can create, edit, complete, and delete a shared task.
+- [ ] With more than 100 personal server tasks, `F8` shows all of them.
+- [ ] Server tasks appear after joining without staying on `Loading server tasks...`.
 - [ ] Server tasks survive a server restart.
 - [ ] After disconnecting, the local tasks reappear unchanged.
 
@@ -57,6 +74,7 @@ The probe is an internal verification package and must not be distributed to pla
 - [ ] Neither player can see the other player's personal server tasks.
 - [ ] A shared task change by one player appears for the other without reopening the window.
 - [ ] With default permissions, a non-administrator can complete and reopen shared tasks but cannot create, edit, reprioritize, or delete them. Check both `F8` and `/todo shared`.
+- [ ] If two players complete the same shared task at almost the same time, the refused player sees a message above the list.
 - [ ] After reconnecting, a player sees the current server tasks and correct controls.
 - [ ] A player without the Ember Tasks client mod can join and use `/todo`.
 

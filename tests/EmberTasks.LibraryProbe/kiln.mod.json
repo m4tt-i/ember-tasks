@@ -12,7 +12,7 @@
   "gate": 1,
   "dependencies": {
     "kiln": ">=0.2.0-dev.33.27",
-    "ember-tasks": "=0.5.0"
+    "ember-tasks": "=0.5.1"
   },
   "libraries": {
     "format": 1,

@@ -19,6 +19,9 @@ internal sealed class LocalTasksWindow : IDisposable
     private const int TaskTitleLineCharacterLimit = 35;
     private const long TaskTitleDoubleClickWindowMilliseconds = 500;
     private const float PriorityControlWidth = 24;
+    private const float DeleteControlWidth = 24;
+    private const float RowControlsWidth = PriorityControlWidth + DeleteControlWidth;
+    private const long RepeatedDeleteGuardMilliseconds = 500;
 
     private readonly Func<string, string> text;
     private readonly TaskManager taskManager = new();
@@ -51,6 +54,7 @@ internal sealed class LocalTasksWindow : IDisposable
     private string editingTaskTitle = string.Empty;
     private string? lastClickedTaskKey;
     private long lastTaskTitleClickTickCount;
+    private long lastDeleteTickCount = -RepeatedDeleteGuardMilliseconds;
     private bool personalTasksInitialStateApplied;
     private bool worldTasksInitialStateApplied;
     private bool serverPersonalTasksInitialStateApplied;
@@ -174,8 +178,8 @@ internal sealed class LocalTasksWindow : IDisposable
             CancelInlineTaskCreation();
         }
 
+        DrawActionError(ui, actionError);
         DrawBorderlessTaskList(ui, "task-list", DrawTaskLists);
-        DrawActionError(ui);
     }
 
     private void DrawTaskLists(UiDraw ui)
@@ -197,8 +201,9 @@ internal sealed class LocalTasksWindow : IDisposable
         DrawServerTaskStatus(ui);
         ui.Separator();
 
+        // A local error means that nothing was sent. Otherwise the server's own refusal is the relevant message.
+        DrawActionError(ui, actionError ?? serverTaskActions.LastError);
         DrawBorderlessTaskList(ui, "server-task-list", DrawServerTaskLists);
-        DrawActionError(ui);
     }
 
     /// <summary>
@@ -369,14 +374,16 @@ internal sealed class LocalTasksWindow : IDisposable
                 isSelected,
                 isCompleted,
                 task.Priority,
-                PriorityControlWidth * ui.Scale);
+                RowControlsWidth * ui.Scale);
 
             var rowEndY = ui.Cursor.Y;
 
             if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
             {
-                ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (PriorityControlWidth * ui.Scale)), titleStart.Y);
+                ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (RowControlsWidth * ui.Scale)), titleStart.Y);
                 DrawPriorityCycleControl(ui, $"server-{task.Id}", task.Priority, () => QueueServerPriorityChange(task, isShared));
+                ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
+                DrawDeleteControl(ui, $"server-{task.Id}", () => QueueServerDelete(task, isShared));
                 ui.SetCursor(rowStartX, rowEndY);
             }
 
@@ -465,11 +472,13 @@ internal sealed class LocalTasksWindow : IDisposable
                         isSelected,
                         isCompleted,
                         task.Priority,
-                        PriorityControlWidth * ui.Scale);
+                        RowControlsWidth * ui.Scale);
 
                     var rowEndY = ui.Cursor.Y;
-                    ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (PriorityControlWidth * ui.Scale)), titleStart.Y);
+                    ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (RowControlsWidth * ui.Scale)), titleStart.Y);
                     DrawPriorityCycleControl(ui, $"local-{task.Id}", task.Priority, () => QueueLocalPriorityChange(task, isWorld));
+                    ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
+                    DrawDeleteControl(ui, $"local-{task.Id}", () => QueueLocalDelete(task.Id, isWorld));
                     ui.SetCursor(rowStartX, rowEndY);
 
                     if (interaction.MouseClicked && IsTaskTitleDoubleClick($"local:{isWorld}:{task.Id}"))
@@ -540,7 +549,7 @@ internal sealed class LocalTasksWindow : IDisposable
             Text("editor.inlineTitleHint"));
     }
 
-    private static void DrawInlineTaskTitleField(
+    private void DrawInlineTaskTitleField(
         UiDraw ui,
         string id,
         ref string value,
@@ -548,7 +557,8 @@ internal sealed class LocalTasksWindow : IDisposable
         Action submit,
         Action cancel,
         bool commitOnFocusLoss,
-        string tooltip)
+        string tooltip,
+        string? unchangedTitle = null)
     {
         if (requestFocus)
         {
@@ -564,12 +574,30 @@ internal sealed class LocalTasksWindow : IDisposable
                 0,
                 0);
         var field = ui.LastItem;
+        ui.Tooltip(tooltip);
+
+        // The field allows longer input than a title may have. Such input stays open for correction instead of being
+        // sent, refused, and lost.
+        var isTooLong = TaskModelValidation.IsTitleTooLong(value, unchangedTitle);
+
+        if (isTooLong)
+        {
+            using (ui.PushColor(UiColorSlot.Text, ErrorTextColor))
+            {
+                ui.TextWrapped(
+                    $"{Text("editor.titleTooLong")} {value.Trim().Length}/{TaskModelValidation.MaximumTitleLength}");
+            }
+        }
 
         if (submitted)
         {
             if (string.IsNullOrWhiteSpace(value))
             {
                 cancel();
+            }
+            else if (isTooLong)
+            {
+                requestFocus = true;
             }
             else
             {
@@ -582,13 +610,11 @@ internal sealed class LocalTasksWindow : IDisposable
             {
                 cancel();
             }
-            else if (commitOnFocusLoss)
+            else if (commitOnFocusLoss && !isTooLong)
             {
                 submit();
             }
         }
-
-        ui.Tooltip(tooltip);
     }
 
     private void DrawInlineLocalTaskTitleEdit(UiDraw ui, EmberTask task, bool isWorld)
@@ -606,7 +632,8 @@ internal sealed class LocalTasksWindow : IDisposable
             },
             CancelTaskTitleEdit,
             commitOnFocusLoss: true,
-            Text("editor.inlineEditHint"));
+            Text("editor.inlineEditHint"),
+            task.Title);
     }
 
     private void DrawInlineServerTaskTitleEdit(UiDraw ui, ServerTaskSnapshotTask task, bool isShared)
@@ -630,7 +657,8 @@ internal sealed class LocalTasksWindow : IDisposable
             },
             CancelTaskTitleEdit,
             commitOnFocusLoss: true,
-            Text("editor.inlineEditHint"));
+            Text("editor.inlineEditHint"),
+            task.Title);
     }
 
     private void QueueComplete(EmberTaskId id, bool isWorld)
@@ -682,6 +710,16 @@ internal sealed class LocalTasksWindow : IDisposable
             NextPriority(task.Priority));
     }
 
+    private void QueueLocalDelete(EmberTaskId id, bool isWorld)
+    {
+        QueueTaskAction(isWorld, manager => manager.Delete(id), CreateQuery());
+    }
+
+    private void QueueServerDelete(ServerTaskSnapshotTask task, bool isShared)
+    {
+        QueueServerAction(ServerTaskAction.Delete, isShared, task.Id, null, null, null, TaskPriority.Normal);
+    }
+
     private void QueueServerAction(
         ServerTaskAction action,
         bool isShared,
@@ -715,7 +753,9 @@ internal sealed class LocalTasksWindow : IDisposable
     {
         if (isWorld)
         {
-            postToServer(() => worldTasks.TryApply(operation, query));
+            // The operation runs later on the server tick, so its result has to be handed back to the window.
+            var failureMessage = Text("error.operationFailed");
+            postToServer(() => actionError = worldTasks.TryApply(operation, query) ? null : failureMessage);
             return;
         }
 
@@ -758,6 +798,7 @@ internal sealed class LocalTasksWindow : IDisposable
         selectedServerTaskIsShared = isShared;
         selectedTaskId = null;
         actionError = null;
+        serverTaskActions.ClearLastError();
     }
 
     private void BeginLocalTaskTitleEdit(EmberTask task, bool isWorld)
@@ -896,6 +937,10 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private string PriorityText(TaskPriority priority) => Text($"priority.{priority.ToString().ToLowerInvariant()}");
 
+    private static Color ErrorTextColor => new(218, 83, 78);
+
+    private static Color DeleteTextColor => new(170, 170, 170);
+
     private static Color PriorityTextColor(TaskPriority priority) => priority switch
     {
         TaskPriority.Low => new Color(94, 181, 97),
@@ -984,15 +1029,50 @@ internal sealed class LocalTasksWindow : IDisposable
         ui.Tooltip($"{Text("editor.priorityCycleHint")} {PriorityText(priority)}.");
     }
 
-    private void DrawActionError(UiDraw ui)
+    private void DrawDeleteControl(UiDraw ui, string taskKey, Action deleteTask)
     {
-        if (string.IsNullOrWhiteSpace(actionError))
+        bool clicked;
+
+        using (ui.PushColor(UiColorSlot.Text, DeleteTextColor))
+        {
+            clicked = ui.SmallButton($"x##delete-{taskKey}");
+        }
+
+        ui.Tooltip(Text("button.delete"));
+
+        if (!clicked)
         {
             return;
         }
 
+        // Deleting has no confirmation, and the next row moves under the pointer. A double-click must not delete both.
+        var tickCount = Environment.TickCount64;
+
+        if (tickCount - lastDeleteTickCount < RepeatedDeleteGuardMilliseconds)
+        {
+            return;
+        }
+
+        lastDeleteTickCount = tickCount;
+        deleteTask();
+    }
+
+    /// <summary>
+    /// Draws an error above the list, because the fixed-height list can push content below it out of view.
+    /// </summary>
+    private static void DrawActionError(UiDraw ui, string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            return;
+        }
+
+        using (ui.PushColor(UiColorSlot.Text, ErrorTextColor))
+        {
+            ui.TextWrapped(message);
+        }
+
         ui.Spacing();
-        ui.TextDisabled(actionError);
     }
 
     private static TaskPriority NextPriority(TaskPriority priority) => priority switch

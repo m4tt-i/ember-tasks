@@ -38,6 +38,18 @@ internal static class TaskModelValidation
     }
 
     /// <summary>
+    /// Returns whether a title is too long to be saved. Keeping an unchanged older title is always allowed.
+    /// </summary>
+    public static bool IsTitleTooLong(string title, string? unchangedTitle = null)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+
+        var normalizedTitle = title.Trim();
+        return normalizedTitle.Length > MaximumTitleLength
+            && !string.Equals(normalizedTitle, unchangedTitle, StringComparison.Ordinal);
+    }
+
+    /// <summary>
     /// Validates and normalizes a task title.
     /// </summary>
     public static string NormalizeTitle(string? title)

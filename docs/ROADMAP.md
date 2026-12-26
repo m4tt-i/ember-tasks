@@ -8,7 +8,7 @@ The task model, local and world-/player-bound persistence, `/todo`, a UI with in
 
 ## Priorities and open decisions
 
-1. Test 0.5.0 in the real game and catch up on multiplayer tests with at least two clients, covering privacy, permissions, reconnecting, and a server restart. Testing may be organized in parallel with low-risk development.
+1. Test 0.5.1 in the real game and catch up on multiplayer tests with at least two clients, covering privacy, permissions, reconnecting, and a server restart. Testing may be organized in parallel with low-risk development.
 2. Develop the Community Library step by step. A read-only shared-task API and a test consumer are proposals, not agreed or implemented features. First define scope, authorization, versioning, lifetime, and error behavior; review write access separately.
 3. Plan an optional HUD for pinned tasks; its exact interaction and timing are open. Multiple languages following the game language are desired; check Kiln support first.
 4. Explore advanced tasks and structured progress objectives; do not automatically interpret free text as an inventory objective. Proposals and open semantics: [FUTURE_IDEAS.md](FUTURE_IDEAS.md).

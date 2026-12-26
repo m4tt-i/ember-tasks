@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.1 - Unreleased
+
+### Added
+
+- A small `x` control at the end of each editable F8 task row deletes the task immediately, without a confirmation. Shared server tasks show it only to players with the management permission. A second delete click within half a second is ignored, so a double-click cannot also delete the next row.
+
+### Fixed
+
+- Private local tasks can be deleted again; 0.4.22 had removed the only control for this.
+- F8 now shows refusals sent by the server and failed changes to world tasks. Errors appear above the task list.
+- Titles over 60 characters stay in the input field with a length message instead of being refused and lost. Unchanged older titles remain valid.
+- F8 loads every page of long server-task lists instead of only the first.
+- Snapshot and permission requests that receive no reply within five seconds are sent again instead of blocking until disconnect.
+- Log messages show the actual mod version instead of `0.4.8`.
+
+### Compatibility
+
+- Network channel versions and stored data formats are unchanged from 0.5.0.
+
 ## 0.5.0 - Unreleased
 
 ### Added

@@ -45,6 +45,7 @@
     "editSharedServerTask": "Edit Shared Server Task",
     "title": "Title",
     "titlePlaceholder": "Task title",
+    "titleTooLong": "This title is too long. Shorten it to save. Characters:",
     "inlineTitleHint": "Type a task and press Enter.",
     "inlineEditHint": "Press Enter to save, click elsewhere to save, or press Escape to cancel.",
     "priorityCycleHint": "Click to change priority. Current:",

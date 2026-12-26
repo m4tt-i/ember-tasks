@@ -23,7 +23,8 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
     private readonly PersonalServerTaskService personalTasks;
     private readonly Action<string> logInfo;
     private NetChannel? channel;
-    private Guid? pendingRequestId;
+    private readonly PendingServerReply pendingReply = new();
+    private ServerTaskSnapshotAssembler assembler = new();
     private bool refreshQueued;
     private volatile ServerTaskSnapshotView view = ServerTaskSnapshotView.Unavailable;
 
@@ -103,18 +104,43 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
             return false;
         }
 
-        if (pendingRequestId is not null)
+        if (pendingReply.RequestId is not null)
         {
             refreshQueued = true;
             return false;
         }
 
-        var requestId = Guid.NewGuid();
-        pendingRequestId = requestId;
+        assembler = new ServerTaskSnapshotAssembler();
+        return RequestNextPage();
+    }
 
-        if (!channel.SendToServer(new ServerTaskSnapshotRequest(ProtocolVersion, requestId, 0, 0)))
+    /// <summary>
+    /// Restarts a refresh whose reply did not arrive in time. Call this regularly from the client tick.
+    /// </summary>
+    public void RetryOverdueRequest()
+    {
+        if (!pendingReply.IsOverdue(Environment.TickCount64))
         {
-            pendingRequestId = null;
+            return;
+        }
+
+        pendingReply.Clear();
+        refreshQueued = false;
+        RequestRefresh();
+    }
+
+    private bool RequestNextPage()
+    {
+        var requestId = pendingReply.Start(Environment.TickCount64);
+        var request = new ServerTaskSnapshotRequest(
+            ProtocolVersion,
+            requestId,
+            assembler.PersonalOffset,
+            assembler.SharedOffset);
+
+        if (channel?.SendToServer(request) != true)
+        {
+            pendingReply.Clear();
             State = view.IsAvailable
                 ? ServerTaskSnapshotState.Available
                 : ServerTaskSnapshotState.NoCompatibleServer;
@@ -160,16 +186,27 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
     {
         if (!context.Sender.IsServer
             || reply.ProtocolVersion != ProtocolVersion
-            || pendingRequestId is not Guid requestId
+            || pendingReply.RequestId is not Guid requestId
             || reply.RequestId != requestId)
         {
             return;
         }
 
-        pendingRequestId = null;
-        view = new ServerTaskSnapshotView(true, reply.Personal, reply.Shared, DateTimeOffset.UtcNow);
+        pendingReply.Clear();
+        assembler.Add(reply.Personal, reply.Shared);
+
+        // The previous view stays visible until every page has arrived, so the list never shows a partial refresh.
+        if (!assembler.IsComplete)
+        {
+            RequestNextPage();
+            return;
+        }
+
+        var personal = assembler.Personal;
+        var shared = assembler.Shared;
+        view = new ServerTaskSnapshotView(true, personal, shared, DateTimeOffset.UtcNow);
         State = ServerTaskSnapshotState.Available;
-        logInfo($"Ember Tasks received a server task snapshot: personal={reply.Personal.Tasks.Length}, shared={reply.Shared.Tasks.Length}.");
+        logInfo($"Ember Tasks received a server task snapshot: personal={personal.Tasks.Length}, shared={shared.Tasks.Length}.");
         SnapshotReceived?.Invoke();
 
         if (refreshQueued)
@@ -213,7 +250,7 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
 
     private void ClearView()
     {
-        pendingRequestId = null;
+        pendingReply.Clear();
         refreshQueued = false;
         view = ServerTaskSnapshotView.Unavailable;
         State = ServerTaskSnapshotState.NoCompatibleServer;
