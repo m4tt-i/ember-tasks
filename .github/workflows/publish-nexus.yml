@@ -1,0 +1,139 @@
+name: Publish to Nexus Mods
+
+# This workflow never runs on its own. Start it on GitHub under Actions > Publish to Nexus Mods > Run workflow.
+# Without the "publish" option it only builds, tests, and checks everything.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Really upload this version to Nexus Mods (leave off for a trial run)
+        type: boolean
+        default: false
+      archive_previous:
+        description: Move the previous version to the archived files on Nexus Mods
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Two uploads at the same time could create the same version twice.
+concurrency:
+  group: publish-nexus
+  cancel-in-progress: false
+
+env:
+  NEXUS_MOD_ID: "24958054957606"
+  NEXUS_FILE_ID: "8653941"
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Read version and changelog
+        id: release
+        run: |
+          version=$(jq -er .version kiln.mod.json)
+          # Take the lines between this version's heading and the next one, without Markdown markers.
+          changelog=$(awk -v version="$version" '
+            /^## / { inside = ($2 == version); next }
+            inside && NF { gsub(/`/, ""); sub(/^### /, ""); print }
+          ' CHANGELOG.md)
+
+          if [ -z "$changelog" ]; then
+            echo "::error::CHANGELOG.md has no entries for version $version."
+            exit 1
+          fi
+
+          {
+            echo "version=$version"
+            echo "package=bin/Release/ember-tasks-$version.zip"
+            echo "changelog<<CHANGELOG_END"
+            echo "$changelog"
+            echo "CHANGELOG_END"
+          } >> "$GITHUB_OUTPUT"
+
+          printf '## Ember Tasks %s\n\n%s\n' "$version" "$changelog" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Restore packages
+        run: dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config
+
+      - name: Build and package
+        run: dotnet build EmberTasks.csproj --configuration Release --no-restore --target:KilnPack
+
+      - name: Run automated tests
+        run: dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+
+      - name: Check package
+        env:
+          PACKAGE: ${{ steps.release.outputs.package }}
+        run: unzip -l "$PACKAGE"
+
+      - name: Check Nexus Mods access, file, and version
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          if [ -z "$NEXUSMODS_API_KEY" ]; then
+            echo "::error::The repository secret NEXUSMODS_API_KEY is missing."
+            exit 1
+          fi
+
+          read_nexus() {
+            curl --fail-with-body --silent --show-error \
+              --header "apikey: $NEXUSMODS_API_KEY" "https://api.nexusmods.com/v3/$1"
+          }
+
+          files=$(read_nexus "mods/$NEXUS_MOD_ID/files")
+          echo "$files" | jq -r '.data.mod_files[] | "File \(.id): \(.name)"'
+
+          if ! echo "$files" | jq -e --arg id "$NEXUS_FILE_ID" 'any(.data.mod_files[]; .id == $id)' > /dev/null; then
+            echo "::error::File $NEXUS_FILE_ID does not belong to the Ember Tasks page. The valid IDs are listed above."
+            exit 1
+          fi
+
+          versions=$(read_nexus "mod-files/$NEXUS_FILE_ID/versions")
+          echo "$versions" | jq -r '.data.versions[] | "Existing version: \(.version) (\(.category))"'
+
+          if echo "$versions" | jq -e --arg version "$VERSION" 'any(.data.versions[]; .version == $version)' > /dev/null; then
+            echo "::error::Version $VERSION already exists on Nexus Mods."
+            exit 1
+          fi
+
+      # The action is pinned to a reviewed commit because it receives the API key.
+      - name: Upload to Nexus Mods
+        if: inputs.publish
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ env.NEXUS_FILE_ID }}
+          mod_id: ${{ env.NEXUS_MOD_ID }}
+          filename: ${{ steps.release.outputs.package }}
+          version: ${{ steps.release.outputs.version }}
+          display_name: Ember Tasks
+          category: main
+          archive_existing_version: ${{ inputs.archive_previous }}
+          primary_mod_manager_download: true
+          allow_mod_manager_download: false
+          update_mod_version: true
+          changelog: ${{ steps.release.outputs.changelog }}
+
+      - name: Report result
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [ "$PUBLISH" = "true" ]; then
+            echo "**Uploaded to Nexus Mods.** Check the file and its review status on the mod page." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "**Trial run:** all checks passed and nothing was uploaded." >> "$GITHUB_STEP_SUMMARY"
+          fi

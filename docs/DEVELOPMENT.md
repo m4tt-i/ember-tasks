@@ -20,6 +20,16 @@ Diagnosis: filter the Kiln log for `ember-tasks`; record client and server logs 
 
 Check `git status --short --branch` and preserve changes made by others. GitHub Actions `.github/workflows/build.yml` restores packages, builds, tests, and uploads artifacts on push/PR; the latest confirmed run is recorded in [HANDOVER.md](HANDOVER.md). Push or publish only with user approval. Before a release, check the version, changelog, minimum Kiln version, real test results, package contents, and absence of secrets; create a tag/release only after approval. The Nexus ZIP and the GitHub release are separate publications.
 
+### Publishing to Nexus Mods
+
+`.github/workflows/publish-nexus.yml` runs only when started by hand on GitHub: **Actions > Publish to Nexus Mods > Run workflow**. It uses the version from `kiln.mod.json` and that version's section in `CHANGELOG.md`, so update both first.
+
+1. Run it with **publish** off. This builds, tests, and checks the API key, the file ID, and that the version is new, without uploading.
+2. After project-owner approval, run it again with **publish** on.
+3. Check the file, changelog, and review status on the mod page.
+
+The API key is stored only as the repository secret `NEXUSMODS_API_KEY`. The mod and file IDs in the workflow are public identifiers.
+
 ## Historical reference: 0.4.21
 
 - .NET SDK 10.
