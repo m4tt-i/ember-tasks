@@ -83,11 +83,11 @@ public sealed class TaskManagerTests
         var manager = new TaskManager();
         var task = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Normal), Timestamp(0));
 
-        Assert.Throws<InvalidOperationException>(() => manager.Reopen(task.Id, Timestamp(5)));
+        Assert.Throws<TaskRefusedException>(() => manager.Reopen(task.Id, Timestamp(5)));
 
         manager.Complete(task.Id, Timestamp(5));
 
-        Assert.Throws<InvalidOperationException>(() => manager.Complete(task.Id, Timestamp(10)));
+        Assert.Throws<TaskRefusedException>(() => manager.Complete(task.Id, Timestamp(10)));
     }
 
     [Fact]
@@ -140,15 +140,50 @@ public sealed class TaskManagerTests
     }
 
     [Fact]
-    public void Operations_reject_a_modification_timestamp_that_moves_backwards()
+    public void A_clock_that_was_set_back_does_not_block_changes()
     {
         var manager = new TaskManager();
         var task = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Normal), Timestamp(10));
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => manager.Edit(
-            task.Id,
-            Draft("Gather more resin", TaskCategories.Gathering, TaskPriority.Normal),
-            Timestamp(5)));
+        var edited = manager.Rename(task.Id, "Gather more resin", Timestamp(5));
+
+        Assert.Equal("Gather more resin", edited.Title);
+        Assert.Equal(Timestamp(10), edited.ModifiedAt);
+        Assert.Equal(EmberTaskStatus.Completed, manager.Complete(task.Id, Timestamp(5)).Status);
+    }
+
+    [Fact]
+    public void Changing_one_field_keeps_a_newer_value_of_the_other_field()
+    {
+        var manager = new TaskManager();
+        var task = manager.Create(Draft("Gather resin", TaskCategories.Gathering, TaskPriority.Normal, "Near the base"), Timestamp(0));
+
+        manager.Rename(task.Id, "Gather more resin", Timestamp(1));
+        var result = manager.ChangePriority(task.Id, TaskPriority.High, Timestamp(2));
+
+        Assert.Equal("Gather more resin", result.Title);
+        Assert.Equal(TaskPriority.High, result.Priority);
+        Assert.Equal("Near the base", result.Description);
+    }
+
+    [Fact]
+    public void A_full_collection_refuses_new_tasks_but_keeps_restored_ones()
+    {
+        var source = new TaskManager();
+
+        for (var index = 0; index < 3; index++)
+        {
+            source.Create(Draft($"Task {index}", TaskCategories.Other, TaskPriority.Normal), Timestamp(index));
+        }
+
+        var limited = new TaskManager(maximumTaskCount: 2);
+        limited.ReplaceAll(source.Snapshot());
+
+        var exception = Assert.Throws<TaskRefusedException>(
+            () => limited.Create(Draft("One more", TaskCategories.Other, TaskPriority.Normal), Timestamp(5)));
+
+        Assert.Equal(TaskRefusal.LimitReached, exception.Refusal);
+        Assert.Equal(3, limited.Snapshot().Count);
     }
 
     private static TaskDraft Draft(

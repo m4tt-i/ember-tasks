@@ -173,9 +173,11 @@ public sealed class TaskStorageTests
 
         coordinator.Load();
 
-        Assert.Throws<IOException>(() => manager.Create(
+        var exception = Assert.Throws<TaskRefusedException>(() => manager.Create(
             new TaskDraft("Gather resin", null, TaskCategories.Gathering, TaskPriority.High),
             Timestamp(0)));
+        Assert.Equal(TaskRefusal.StorageFailed, exception.Refusal);
+        Assert.IsType<IOException>(exception.InnerException);
         Assert.Empty(manager.Snapshot());
     }
 
@@ -188,7 +190,9 @@ public sealed class TaskStorageTests
 
         coordinator.Load();
 
-        Assert.Throws<IOException>(() => categories.Create("Expedition"));
+        var exception = Assert.Throws<TaskRefusedException>(() => categories.Create("Expedition"));
+        Assert.Equal(TaskRefusal.StorageFailed, exception.Refusal);
+        Assert.IsType<IOException>(exception.InnerException);
         Assert.Empty(categories.CustomSnapshot());
     }
 

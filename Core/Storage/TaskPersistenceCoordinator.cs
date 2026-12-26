@@ -84,11 +84,11 @@ internal sealed class TaskPersistenceCoordinator : IDisposable
             storage.Save(currentSnapshot);
             persistedSnapshot = currentSnapshot;
         }
-        catch
+        catch (Exception exception)
         {
             categoryCatalog.ReplaceCustom(persistedSnapshot.CustomCategories);
             taskManager.ReplaceAll(persistedSnapshot.Tasks);
-            throw;
+            throw new TaskRefusedException(TaskRefusal.StorageFailed, "The task collection could not be saved.", exception);
         }
     }
 

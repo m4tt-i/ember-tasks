@@ -1,5 +1,62 @@
 # Changelog
 
+## 0.7.1 - 2026-12-26
+
+### Added
+
+- Hold the key left of `1` (`^` on a German keyboard) while playing to show the mouse pointer and tick off pinned tasks on the HUD. A second click reopens a task; ticked tasks leave the HUD when the key is released. The key can be changed in Kiln's key bindings.
+- A refused change on the HUD shows its reason as a short message.
+
+### Known limits
+
+- While the key is held, new mouse and keyboard input goes to Kiln instead of the game. A character that is already running keeps running.
+
+## 0.7.0 - Unreleased
+
+### Added
+
+- A HUD panel shows open pinned tasks while playing. The pin beside a task's priority marks in F8 adds or removes it.
+- The panel shows up to five tasks, highest priority first, and counts the rest. It is hidden when nothing is pinned and while a game menu or the Kiln menu is open.
+- Players can move, resize, or hide the panel on Kiln's own HUD page (`Kiln menu > HUD`).
+- The `HUD` checkbox at the bottom of F8 shows or hides the panel. The same setting is in the mod's Kiln settings, and `Show or hide pinned tasks` can be assigned to a key.
+
+### Compatibility
+
+- Pins are stored only on the player's computer in `pinned-tasks.json`. Task data, permissions, and network messages are unchanged, so pinning needs no new server version. The 500 most recent pins are remembered.
+
+## 0.6.1 - Unreleased
+
+### Changed
+
+- New tasks start with Normal priority everywhere. F8 used Low before, while `/todo` and the server window used Normal.
+- A player can keep up to 200 personal tasks per server, including completed ones. Larger existing lists stay complete and editable; only adding is refused. Shared, world, and local tasks have no such limit.
+
+### Fixed
+
+- Changing a priority no longer overwrites a title that another player has just changed, and renaming no longer resets a priority. On a remote server this needs 0.6.1 on both sides.
+- F8, `/todo`, and the server window name the actual reason when a change is refused, for example a missing task, an invalid title, or a failed save.
+- Tasks can be changed while the system clock is behind their last modification. The modification time then stays unchanged.
+- F8 no longer resets the parchment window to an old, smaller size each time it opens.
+
+### Compatibility
+
+- Stored data and channel versions are unchanged. Action requests have an optional `EditedField` value that older servers ignore.
+
+## 0.6.0 - Unreleased
+
+### Changed
+
+- The F8 window is a parchment sheet with torn, transparent edges instead of Kiln's framed window. It has its own title row, a fixed size that grows on tall screens, and can no longer be resized.
+- Headings use the Almendra font and text uses Fondamento, both bundled under the SIL Open Font License. Titles with characters they lack keep the game's font.
+- Task titles use ink colours. One to three marks show the priority: one blue mark for Low, two ochre marks for Normal, three red marks for High. A legend at the bottom explains them.
+- Titles wrap at the measured width instead of after 35 characters, so they no longer run into the priority marks.
+- Completion checkboxes are drawn in ink.
+- The delete control is faint until the pointer is over its row. It still deletes without a confirmation.
+
+### Compatibility
+
+- Stored data, network channels, and the minimum Kiln version are unchanged. The remembered position of the older F8 window is not reused.
+
 ## 0.5.1 - 2026-12-26
 
 ### Added

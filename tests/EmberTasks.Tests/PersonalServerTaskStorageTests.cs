@@ -23,14 +23,14 @@ public sealed class PersonalServerTaskStorageTests
         service.TasksChanged += reportedOwner => changedOwner = reportedOwner;
 
         var loadResult = kiln.As(mod, () => service.Open(owner));
-        var applied = kiln.As(mod, () => service.TryApply(
+        var applied = kiln.As(mod, () => service.Apply(
             owner,
             (manager, _) => manager.Create(
                 new TaskDraft("Notify the owner", null, TaskCategories.Other, TaskPriority.Normal),
                 DateTimeOffset.UtcNow)));
 
         Assert.True(loadResult.CanRestore);
-        Assert.True(applied);
+        Assert.True(applied.Succeeded);
         Assert.Equal(owner, changedOwner);
         Assert.Equal("Notify the owner", Assert.Single(service.Query(owner)).Title);
         service.Dispose();

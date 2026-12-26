@@ -4,6 +4,10 @@ As of 2026-12-26. Start with [AGENTS.md](../AGENTS.md); load further details onl
 
 - **Repository:** `development/` is the Git root; branch `main`, remote `m4tt-i/ember-tasks`. Recheck the Git status and remote state before working. There is no blanket approval to push or release.
 - **Working state:** 0.5.1 is committed and pushed to `main`. It is published on Nexus Mods; there is no confirmed GitHub release.
+- **0.7.1:** Tick off pinned tasks on the HUD with the mouse while a key is held. The owner used it in the game. [Test points](TESTING.md#version-071-scope).
+- **0.7.0:** HUD panel for pinned tasks (`Kiln/Ui/PinnedTasksHud.cs`, `Core/Storage/PinnedTaskStore.cs`). The owner tested it in the game successfully.
+- **0.6.1:** Single-field edits, specific refusal reasons, Normal as the default priority, tolerance for a clock set back, and a limit of 200 personal tasks per player and server. [Changelog](../CHANGELOG.md).
+- **0.6.0:** Parchment appearance for F8 (`Kiln/Ui/ParchmentStyle.cs`, `icons/parchment.png`, supplied by the owner). The owner confirmed the first version in the game on a compatible server. A follow-up added bundled fonts, new priority colours, a legend, and measured wrapping.
 - **0.5.1:** F8 delete control without confirmation, visible errors, protected over-long titles, complete server-task lists, repeated unanswered requests, and the correct version in logs. [Changelog](../CHANGELOG.md).
 - **0.5.0:** Kiln SDK/TestKit/runtime `0.2.0-dev.33.27` or later; authority-only Community Library handshake and a separate internal probe; no task data or write access. [API](API.md), [Kiln](KILN.md).
 - **Verification:** On 2026-12-26, the 0.5.1 build and packaging succeeded locally without warnings; TestKit reported 53 passed, 0 failed, 1 skipped. GitHub Actions [succeeded for 0.5.1](https://github.com/m4tt-i/ember-tasks/actions/runs/51950957532); the `Build` workflow [succeeded for 0.5.0](https://github.com/m4tt-i/ember-tasks/actions/runs/51577292388). A first session on the owner's dedicated server succeeded; multiple simultaneous players are not confirmed. [Test log](TESTING.md).

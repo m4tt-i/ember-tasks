@@ -257,7 +257,7 @@ internal sealed class ServerTasksWindow : IDisposable
             return refusal;
         }
 
-        return TryAddTask(submit.Text("personal-new-title"), operation => personalTasks.TryApply(owner, operation));
+        return TryAddTask(submit.Text("personal-new-title"), operation => personalTasks.Apply(owner, operation));
     }
 
     private ServerUiReply ChangePersonalTask(ServerUiSubmit submit, Func<TaskManager, EmberTaskId, DateTimeOffset, EmberTask> operation)
@@ -268,9 +268,7 @@ internal sealed class ServerTasksWindow : IDisposable
             return refusal;
         }
 
-        return personalTasks.TryApply(owner, (manager, _) => operation(manager, taskId, DateTimeOffset.UtcNow))
-            ? ServerUiReply.Done("Personal task updated.")
-            : ServerUiReply.Refuse("The personal task could not be changed.");
+        return ToReply(personalTasks.Apply(owner, (manager, _) => operation(manager, taskId, DateTimeOffset.UtcNow)), "Personal task updated.");
     }
 
     private ServerUiReply AddSharedTask(ServerUiSubmit submit)
@@ -280,7 +278,7 @@ internal sealed class ServerTasksWindow : IDisposable
             return refusal;
         }
 
-        return TryAddTask(submit.Text("shared-new-title"), operation => sharedTasks.TryApply(operation, new TaskQuery()));
+        return TryAddTask(submit.Text("shared-new-title"), operation => sharedTasks.Apply(operation, new TaskQuery()));
     }
 
     private ServerUiReply ChangeSharedTask(
@@ -294,9 +292,7 @@ internal sealed class ServerTasksWindow : IDisposable
             return refusal;
         }
 
-        return sharedTasks.TryApply((manager, _) => operation(manager, taskId, DateTimeOffset.UtcNow), new TaskQuery())
-            ? ServerUiReply.Done("Shared task updated.")
-            : ServerUiReply.Refuse("The shared task could not be changed.");
+        return ToReply(sharedTasks.Apply((manager, _) => operation(manager, taskId, DateTimeOffset.UtcNow), new TaskQuery()), "Shared task updated.");
     }
 
     private bool TryGetPersonalOwner(ServerUiViewer viewer, out ServerTaskOwner owner, out ServerUiReply refusal)
@@ -349,17 +345,18 @@ internal sealed class ServerTasksWindow : IDisposable
         return true;
     }
 
-    private static ServerUiReply TryAddTask(string? title, Func<Action<TaskManager, TaskCategoryCatalog>, bool> apply)
+    private static ServerUiReply TryAddTask(string? title, Func<Action<TaskManager, TaskCategoryCatalog>, TaskOperationResult> apply)
     {
         if (string.IsNullOrWhiteSpace(title))
         {
             return ServerUiReply.Refuse("Enter a task title.");
         }
 
-        return apply((manager, _) => manager.Create(new TaskDraft(title, null, TaskCategories.Other, TaskPriority.Normal), DateTimeOffset.UtcNow))
-            ? ServerUiReply.Done("Task created.")
-            : ServerUiReply.Refuse("The task could not be created. Review its title and try again.");
+        return ToReply(apply((manager, _) => manager.Create(new TaskDraft(title, null, TaskCategories.Other, TaskDraft.DefaultPriority), DateTimeOffset.UtcNow)), "Task created.");
     }
+
+    private static ServerUiReply ToReply(TaskOperationResult result, string successMessage) =>
+        result.Succeeded ? ServerUiReply.Done(successMessage) : ServerUiReply.Refuse(result.Message!);
 
     private static bool TryReadSelectedTask(ServerUiSubmit submit, string rowId, out EmberTaskId taskId, out ServerUiReply refusal)
     {

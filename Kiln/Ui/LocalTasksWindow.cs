@@ -16,22 +16,35 @@ namespace EmberTasks.Kiln.Ui;
 /// </remarks>
 internal sealed class LocalTasksWindow : IDisposable
 {
-    private const int TaskTitleLineCharacterLimit = 35;
     private const long TaskTitleDoubleClickWindowMilliseconds = 500;
-    private const float PriorityControlWidth = 24;
-    private const float DeleteControlWidth = 24;
-    private const float RowControlsWidth = PriorityControlWidth + DeleteControlWidth;
+    private const float PriorityControlWidth = 40;
+    private const float DeleteControlWidth = 26;
+    private const float PinControlWidth = 26;
+    private const float CreateControlWidth = 28;
+    private const float TextSize = 19;
+    private const float HeadingTextSize = 23;
+    private const float TitleTextSize = 34;
+    private const float NoteTextSize = 15;
+    private const float PriorityMarkSize = 7;
+    private const float PriorityMarkStep = 10;
+    private const float LegendHeight = 30;
+    private const long ResizeRetryMilliseconds = 1000;
+    private const int MaximumResizeAttempts = 5;
+    private const float RowControlsWidth = PinControlWidth + PriorityControlWidth + DeleteControlWidth;
     private const long RepeatedDeleteGuardMilliseconds = 500;
 
     private readonly Func<string, string> text;
     private readonly TaskManager taskManager = new();
     private readonly TaskCategoryCatalog categoryCatalog = new();
     private readonly TaskPersistenceCoordinator persistence;
+    private readonly PinnedTaskStore pins;
     private readonly WorldTaskService worldTasks;
     private readonly ServerCapabilityNetwork serverCapabilities;
     private readonly ServerTaskSnapshotNetwork serverTaskSnapshots;
     private readonly ServerTaskActionNetwork serverTaskActions;
     private readonly Action<Action> postToServer;
+    private readonly ParchmentStyle parchment;
+    private readonly string versionNote;
     private readonly UiWindow window;
     private readonly KeyBinding openBinding;
 
@@ -59,7 +72,15 @@ internal sealed class LocalTasksWindow : IDisposable
     private bool worldTasksInitialStateApplied;
     private bool serverPersonalTasksInitialStateApplied;
     private bool serverSharedTasksInitialStateApplied;
+    private float requestedSizeFactor;
+    private int resizeAttempts;
+    private long lastResizeTickCount;
     private volatile string? actionError;
+    private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
+    private IReadOnlyList<PinnedTask> shownPins = [];
+    private Func<bool>? isHudEnabled;
+    private Action? toggleHud;
+    private Func<string>? getHudHint;
 
     /// <summary>
     /// Initializes the task window and loads the private task collection for this client installation.
@@ -84,29 +105,34 @@ internal sealed class LocalTasksWindow : IDisposable
 
         persistence = new TaskPersistenceCoordinator(taskManager, categoryCatalog, new LocalTaskStorage(dataDirectory));
         loadResult = persistence.Load();
+        pins = new PinnedTaskStore(dataDirectory);
 
-        // The Player style intentionally uses Kiln's modern in-game look rather than the legacy classic window scale.
-#pragma warning disable KILN150
+        versionNote = $"v{version}";
+        parchment = new ParchmentStyle();
+
+        // The parchment replaces Kiln's frame, title bar, and background. Its proportions are fixed because stretching
+        // the picture would distort the torn edges.
         window = KilnUi.Window(
             Text("window.title"),
             Draw,
             new UiWindowOptions
             {
                 StartOpen = false,
-                Width = 560,
-                Height = 620,
+                Width = ParchmentStyle.WindowWidth,
+                Height = ParchmentStyle.WindowHeight,
                 Position = (0.5f, 0.5f),
                 FirstUsePivot = (0.5f, 0.5f),
                 Interactive = true,
                 AutoResize = false,
-                PlacementId = "local-tasks",
+                Resizable = false,
+                TitleBar = false,
+                BackgroundAlpha = 0,
+                // A new id, so the size remembered for the older framed window is not reused.
+                PlacementId = "parchment-tasks",
                 RememberPlacement = true,
                 AcceptDock = true,
-                Style = UiStyle.Player
+                Theme = parchment.Theme
             });
-        window.TitleNote = $"v{version}";
-
-#pragma warning restore KILN150
 
         openBinding = KeyBindings.Register(
             "ember-tasks.open-local-tasks",
@@ -121,11 +147,110 @@ internal sealed class LocalTasksWindow : IDisposable
         }
     }
 
+    /// <summary>Gets the current keyboard key of the task window, or an empty text when it has none.</summary>
+    public string OpenKeyText => openBinding.KeyboardKey.IsNone ? string.Empty : openBinding.KeyboardKey.ToString();
+
+    /// <summary>
+    /// Returns the open pinned tasks from the lists this window currently offers. Call it from the render thread.
+    /// </summary>
+    /// <remarks>The same list is returned until a task list or a pin changes, so calling it every frame is cheap.</remarks>
+    /// <param name="keptIds">Pinned tasks to return even when they are completed. A change needs a new set.</param>
+    public IReadOnlyList<PinnedTask> GetPinnedTasks(IReadOnlySet<Guid> keptIds)
+    {
+        var world = worldTasks.View;
+        var server = serverTaskSnapshots.View;
+        var canUseServerActions = serverTaskActions.IsAvailable;
+        var source = (
+            displayedTasks,
+            world,
+            server,
+            pins.PinnedIds,
+            keptIds,
+            UsesServerTasks,
+            CanCompletePersonal: canUseServerActions && CanCompleteServerScope(isShared: false),
+            CanCompleteShared: canUseServerActions && CanCompleteServerScope(isShared: true));
+
+        if (!ReferenceEquals(shownPinsSource.LocalTasks, source.displayedTasks)
+            || !ReferenceEquals(shownPinsSource.WorldTasks, world)
+            || !ReferenceEquals(shownPinsSource.ServerTasks, server)
+            || !ReferenceEquals(shownPinsSource.Pins, source.PinnedIds)
+            || !ReferenceEquals(shownPinsSource.KeptIds, keptIds)
+            || shownPinsSource.UsesServerTasks != source.UsesServerTasks
+            || shownPinsSource.CanCompletePersonal != source.CanCompletePersonal
+            || shownPinsSource.CanCompleteShared != source.CanCompleteShared)
+        {
+            var tasks = source.UsesServerTasks
+                ? server.Personal.Tasks.Select(task => CreatePinnedTask(task, source.CanCompletePersonal))
+                    .Concat(server.Shared.Tasks.Select(task => CreatePinnedTask(task, source.CanCompleteShared)))
+                : source.displayedTasks.Concat(world.Tasks)
+                    .Select(task => new PinnedTask(task.Id.Value, task.Title, task.Priority, IsOpen(task.Status)));
+            shownPins = PinnedTask.Select(tasks, source.PinnedIds, keptIds);
+            shownPinsSource = source;
+        }
+
+        return shownPins;
+    }
+
+    private static PinnedTask CreatePinnedTask(ServerTaskSnapshotTask task, bool canComplete) =>
+        new(task.Id, task.Title, task.Priority, IsOpen(task.Status), canComplete);
+
+    /// <summary>Gets whether the window is shown.</summary>
+    public bool IsOpenOnScreen => window.Open;
+
+    /// <summary>Gets the reason why the latest change was refused, or null.</summary>
+    public string? LastActionError => actionError ?? (UsesServerTasks ? serverTaskActions.LastError : null);
+
+    /// <summary>
+    /// Completes or reopens a task by its identifier, in the same way as its checkbox in this window.
+    /// </summary>
+    /// <remarks>A server still checks the permission. An unknown identifier is ignored.</remarks>
+    public void SetTaskCompleted(Guid taskId, bool isCompleted)
+    {
+        actionError = null;
+        serverTaskActions.ClearLastError();
+
+        if (UsesServerTasks)
+        {
+            var server = serverTaskSnapshots.View;
+
+            if (server.Personal.Tasks.FirstOrDefault(task => task.Id == taskId) is { } personalTask)
+            {
+                QueueServerStatusChange(personalTask, isShared: false, isCompleted);
+            }
+            else if (server.Shared.Tasks.FirstOrDefault(task => task.Id == taskId) is { } sharedTask)
+            {
+                QueueServerStatusChange(sharedTask, isShared: true, isCompleted);
+            }
+
+            return;
+        }
+
+        if (displayedTasks.FirstOrDefault(task => task.Id.Value == taskId) is { } localTask)
+        {
+            QueueCompletionChange(localTask.Id, isWorld: false, isCompleted);
+        }
+        else if (worldTasks.View.Tasks.FirstOrDefault(task => task.Id.Value == taskId) is { } worldTask)
+        {
+            QueueCompletionChange(worldTask.Id, isWorld: true, isCompleted);
+        }
+    }
+
+    /// <summary>Adds the HUD switch to the window. Without this call no switch is shown.</summary>
+    public void ConnectHud(Func<bool> isEnabled, Action toggle, Func<string> getHint)
+    {
+        isHudEnabled = isEnabled ?? throw new ArgumentNullException(nameof(isEnabled));
+        toggleHud = toggle ?? throw new ArgumentNullException(nameof(toggle));
+        getHudHint = getHint ?? throw new ArgumentNullException(nameof(getHint));
+    }
+
+    private static bool IsOpen(EmberTaskStatus status) => status is EmberTaskStatus.Open or EmberTaskStatus.InProgress;
+
     /// <inheritdoc />
     public void Dispose()
     {
         openBinding.Dispose();
         window.Dispose();
+        parchment.Dispose();
         persistence.Dispose();
     }
 
@@ -148,6 +273,54 @@ internal sealed class LocalTasksWindow : IDisposable
             CloseWindowLayout();
             return;
         }
+
+        ApplySizeFactor(ui);
+
+        // Font sizes only follow the display scale, so the window's own size factor is applied here.
+        using (ui.FontSize(TextSize * window.ContentScale))
+        using (parchment.TextFont(ui, string.Empty))
+        {
+            parchment.DrawSheet(ui, DrawContents);
+        }
+    }
+
+    /// <summary>Keeps the window readable on large screens and completely visible on small ones.</summary>
+    private void ApplySizeFactor(UiDraw ui)
+    {
+        var uiScale = ui.Scale / window.ContentScale;
+        var wantedFactor = ParchmentStyle.CalculateSizeFactor(ui.Height, uiScale);
+        var shownWidth = ui.WindowRect.Width;
+
+        if (MathF.Abs(wantedFactor - requestedSizeFactor) >= 0.01f)
+        {
+            requestedSizeFactor = wantedFactor;
+            resizeAttempts = 0;
+        }
+
+        // Kiln applies a size once. It is requested again a few times in case something else restored an older size.
+        var tickCount = Environment.TickCount64;
+
+        if (MathF.Abs(shownWidth - (ParchmentStyle.WindowWidth * uiScale * wantedFactor)) > 2
+            && resizeAttempts < MaximumResizeAttempts
+            && (resizeAttempts == 0 || tickCount - lastResizeTickCount >= ResizeRetryMilliseconds))
+        {
+            resizeAttempts++;
+            lastResizeTickCount = tickCount;
+            window.Resize(ParchmentStyle.WindowWidth * wantedFactor, ParchmentStyle.WindowHeight * wantedFactor);
+        }
+
+        var contentFactor = ParchmentStyle.CalculateContentFactor(shownWidth, uiScale, wantedFactor);
+
+        if (MathF.Abs(contentFactor - window.ContentScale) >= 0.01f)
+        {
+            // Takes effect in the next frame.
+            window.ContentScale = contentFactor;
+        }
+    }
+
+    private void DrawContents(UiDraw ui)
+    {
+        DrawHeader(ui);
 
         if (!loadResult.CanRestore)
         {
@@ -182,6 +355,56 @@ internal sealed class LocalTasksWindow : IDisposable
         DrawBorderlessTaskList(ui, "task-list", DrawTaskLists);
     }
 
+    /// <summary>Draws the title, version, and close control that replace Kiln's title bar.</summary>
+    private void DrawHeader(UiDraw ui)
+    {
+        var start = ui.Cursor;
+        var controlWidth = CreateControlWidth * ui.Scale;
+
+        using (ui.FontSize(TitleTextSize * window.ContentScale))
+        using (parchment.HeadingFont(ui, Text("window.title")))
+        {
+            ui.Text(Text("window.title"));
+        }
+
+        var title = ui.LastItem;
+        var nextLineY = ui.Cursor.Y;
+
+        using (ui.FontSize(NoteTextSize * window.ContentScale))
+        {
+            var noteHeight = ui.MeasureText(versionNote).Height;
+            ui.SetCursor(start.X + title.Width + (10 * ui.Scale), start.Y + ((title.Height - noteHeight) * 0.7f));
+            ui.TextDisabled(versionNote);
+        }
+
+        ui.SetCursor(start.X + MathF.Max(0, start.AvailWidth - controlWidth), start.Y);
+
+        if (ParchmentStyle.InkButton(ui, "x##close-window", controlWidth, controlWidth))
+        {
+            CloseWindowLayout();
+        }
+
+        ParchmentStyle.Tooltip(ui, Text("button.close"));
+        ui.SetCursor(start.X, nextLineY + (4 * ui.Scale));
+    }
+
+    /// <summary>Draws a collapsible section heading. Its line end stays free for the separate create control.</summary>
+    private bool DrawSectionHeading(UiDraw ui, string label)
+    {
+        using (ui.FontSize(HeadingTextSize * window.ContentScale))
+        using (parchment.HeadingFont(ui, label))
+        {
+            return ui.TreeNode(label);
+        }
+    }
+
+    private static bool DrawCreateControl(UiDraw ui, string id, float sectionStartX, float sectionWidth)
+    {
+        var width = CreateControlWidth * ui.Scale;
+        ui.SameLine(sectionStartX + MathF.Max(0, sectionWidth - width));
+        return ParchmentStyle.InkButton(ui, $"+##{id}", width, 0);
+    }
+
     private void DrawTaskLists(UiDraw ui)
     {
         DrawTaskListSection(ui, Text("list.personalTasks"), displayedTasks, isWorld: false);
@@ -213,20 +436,76 @@ internal sealed class LocalTasksWindow : IDisposable
     /// The child region remains necessary for scrolling long task lists. Its visual frame is deliberately removed so
     /// task rows use the primary window's available width and align with its content edge.
     /// </remarks>
-    private static void DrawBorderlessTaskList(UiDraw ui, string id, Action<UiDraw> drawContents)
+    private void DrawBorderlessTaskList(UiDraw ui, string id, Action<UiDraw> drawContents)
     {
-        using (ui.PushColor(UiColorSlot.ChildBg, new Color(0, 0, 0, 0)))
-        using (ui.PushColor(UiColorSlot.Border, new Color(0, 0, 0, 0)))
+        using (ui.PushColor(UiColorSlot.ChildBg, ParchmentStyle.Transparent))
         using (ui.PushVar(UiStyleVar.WindowPadding, 0, 0))
         using (ui.PushVar(UiStyleVar.ChildBorderSize, 0, 0))
         {
-            if (ui.BeginChild(id, 0, 540 * ui.Scale))
+            if (ui.BeginChild(id, 0, MathF.Max(1, ui.Cursor.AvailHeight - (LegendHeight * ui.Scale))))
             {
                 drawContents(ui);
             }
 
             ui.EndChild();
         }
+
+        DrawPriorityLegend(ui);
+    }
+
+    /// <summary>Explains the priority marks at the bottom of the sheet.</summary>
+    private void DrawPriorityLegend(UiDraw ui)
+    {
+        using (ui.FontSize(NoteTextSize * window.ContentScale))
+        {
+            var start = ui.Cursor;
+            var x = start.X;
+            var y = start.Y + (5 * ui.Scale);
+            ui.SetCursor(x, y);
+            ui.TextDisabled(Text("editor.priority"));
+            x += ui.LastItem.Width + (18 * ui.Scale);
+
+            foreach (var priority in new[] { TaskPriority.Low, TaskPriority.Normal, TaskPriority.High })
+            {
+                ui.SetCursor(x, y);
+                var cursor = ui.Cursor;
+                DrawPriorityMarks(ui, cursor.ScreenX, cursor.ScreenY + ((cursor.FontSize - (PriorityMarkSize * ui.Scale)) / 2), priority);
+                x += PriorityMarksWidth(ui) + (7 * ui.Scale);
+                ui.SetCursor(x, y);
+                ui.Text(PriorityColor(priority), PriorityText(priority));
+                x += ui.LastItem.Width + (22 * ui.Scale);
+            }
+
+            ui.SetCursor(start.X, start.Y);
+            DrawHudSwitch(ui);
+        }
+    }
+
+    /// <summary>Draws the switch for the HUD at the right end of the current line.</summary>
+    private void DrawHudSwitch(UiDraw ui)
+    {
+        if (isHudEnabled is null || toggleHud is null)
+        {
+            return;
+        }
+
+        var start = ui.Cursor;
+        var label = Text("hud.switch");
+        var labelSize = ui.MeasureText(label);
+        var rowHeight = labelSize.Height + (10 * ui.Scale);
+        var checkboxWidth = 29 * ui.Scale;
+        ui.SetCursor(start.X + MathF.Max(0, start.AvailWidth - checkboxWidth - labelSize.Width - (2 * ui.Scale)), start.Y);
+        var isEnabled = isHudEnabled();
+
+        if (parchment.Checkbox(ui, "##hud-switch", rowHeight, ref isEnabled))
+        {
+            toggleHud();
+        }
+
+        var labelStart = ui.Cursor;
+        ui.SetCursor(labelStart.X, labelStart.Y + (5 * ui.Scale));
+        ui.Text(label);
+        ParchmentStyle.Tooltip(ui, getHudHint?.Invoke() ?? string.Empty);
     }
 
     private void DrawServerTaskStatus(UiDraw ui)
@@ -313,17 +592,17 @@ internal sealed class LocalTasksWindow : IDisposable
             ui.SetNextItemOpen(true);
         }
 
-        var isOpen = ui.TreeNode($"{heading}##server-{(isShared ? "shared" : "personal")}-tasks");
-        ui.SameLine();
+        var sectionStart = ui.Cursor;
+        var isOpen = DrawSectionHeading(ui, $"{heading}##server-{(isShared ? "shared" : "personal")}-tasks");
 
         if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
         {
-            if (ui.SmallButton($"+##new-server-{(isShared ? "shared" : "personal")}-task"))
+            if (DrawCreateControl(ui, $"new-server-{(isShared ? "shared" : "personal")}-task", sectionStart.X, sectionStart.AvailWidth))
             {
                 BeginInlineServerTaskCreation(isShared);
             }
 
-            ui.Tooltip(Text("button.new"));
+            ParchmentStyle.Tooltip(ui, Text("button.new"));
         }
 
         if (!isOpen)
@@ -354,8 +633,6 @@ internal sealed class LocalTasksWindow : IDisposable
                 {
                     QueueServerStatusChange(task, isShared, isCompleted);
                 }
-
-                ui.SameLine();
             }
 
             var titleStart = ui.Cursor;
@@ -373,17 +650,18 @@ internal sealed class LocalTasksWindow : IDisposable
                 rowStartX,
                 isSelected,
                 isCompleted,
-                task.Priority,
                 RowControlsWidth * ui.Scale);
 
             var rowEndY = ui.Cursor.Y;
+            DrawPinControl(ui, titleStart, task.Id, isCompleted);
+            ui.SetCursor(rowStartX, rowEndY);
 
             if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
             {
-                ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (RowControlsWidth * ui.Scale)), titleStart.Y);
+                ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - ((PriorityControlWidth + DeleteControlWidth) * ui.Scale)), titleStart.Y);
                 DrawPriorityCycleControl(ui, $"server-{task.Id}", task.Priority, () => QueueServerPriorityChange(task, isShared));
                 ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
-                DrawDeleteControl(ui, $"server-{task.Id}", () => QueueServerDelete(task, isShared));
+                DrawDeleteControl(ui, $"server-{task.Id}", interaction.IsRowHovered, () => QueueServerDelete(task, isShared));
                 ui.SetCursor(rowStartX, rowEndY);
             }
 
@@ -421,15 +699,15 @@ internal sealed class LocalTasksWindow : IDisposable
             ui.SetNextItemOpen(true);
         }
 
-        var isOpen = ui.TreeNode($"{heading}##{(isWorld ? "world" : "personal")}-tasks");
-        ui.SameLine();
+        var sectionStart = ui.Cursor;
+        var isOpen = DrawSectionHeading(ui, $"{heading}##{(isWorld ? "world" : "personal")}-tasks");
 
-        if (ui.SmallButton($"+##new-{(isWorld ? "world" : "personal")}-task"))
+        if (DrawCreateControl(ui, $"new-{(isWorld ? "world" : "personal")}-task", sectionStart.X, sectionStart.AvailWidth))
         {
             BeginInlineLocalTaskCreation(isWorld);
         }
 
-        ui.Tooltip(Text("button.new"));
+        ParchmentStyle.Tooltip(ui, Text("button.new"));
 
         if (isOpen)
         {
@@ -454,8 +732,6 @@ internal sealed class LocalTasksWindow : IDisposable
                         QueueCompletionChange(task.Id, isWorld, isCompleted);
                     }
 
-                    ui.SameLine();
-
                     var titleStart = ui.Cursor;
 
                     if (IsEditingLocalTask(task.Id, isWorld))
@@ -471,14 +747,14 @@ internal sealed class LocalTasksWindow : IDisposable
                         rowStartX,
                         isSelected,
                         isCompleted,
-                        task.Priority,
                         RowControlsWidth * ui.Scale);
 
                     var rowEndY = ui.Cursor.Y;
-                    ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (RowControlsWidth * ui.Scale)), titleStart.Y);
+                    DrawPinControl(ui, titleStart, task.Id.Value, isCompleted);
+                    ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - ((PriorityControlWidth + DeleteControlWidth) * ui.Scale)), titleStart.Y);
                     DrawPriorityCycleControl(ui, $"local-{task.Id}", task.Priority, () => QueueLocalPriorityChange(task, isWorld));
                     ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
-                    DrawDeleteControl(ui, $"local-{task.Id}", () => QueueLocalDelete(task.Id, isWorld));
+                    DrawDeleteControl(ui, $"local-{task.Id}", interaction.IsRowHovered, () => QueueLocalDelete(task.Id, isWorld));
                     ui.SetCursor(rowStartX, rowEndY);
 
                     if (interaction.MouseClicked && IsTaskTitleDoubleClick($"local:{isWorld}:{task.Id}"))
@@ -510,7 +786,7 @@ internal sealed class LocalTasksWindow : IDisposable
             ref focusInlineTaskTitle,
             () =>
         {
-            var draft = new TaskDraft(inlineTaskTitle, null, TaskCategories.Other, TaskPriority.Low);
+            var draft = new TaskDraft(inlineTaskTitle, null, TaskCategories.Other, TaskDraft.DefaultPriority);
             var query = CreateQuery();
             QueueTaskAction(isWorld, manager => manager.Create(draft, DateTimeOffset.UtcNow), query);
             CancelInlineTaskCreation();
@@ -541,7 +817,7 @@ internal sealed class LocalTasksWindow : IDisposable
                 inlineTaskTitle,
                 null,
                 TaskCategories.Other.Value,
-                TaskPriority.Low);
+                TaskDraft.DefaultPriority);
             CancelInlineTaskCreation();
         },
             CancelInlineTaskCreation,
@@ -566,6 +842,7 @@ internal sealed class LocalTasksWindow : IDisposable
             requestFocus = false;
         }
 
+        using var titleFont = parchment.TextFont(ui, value);
         var submitted = ui.TextField(
                 id,
                 ref value,
@@ -574,7 +851,7 @@ internal sealed class LocalTasksWindow : IDisposable
                 0,
                 0);
         var field = ui.LastItem;
-        ui.Tooltip(tooltip);
+        ParchmentStyle.Tooltip(ui, tooltip);
 
         // The field allows longer input than a title may have. Such input stays open for correction instead of being
         // sent, refused, and lost.
@@ -582,7 +859,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
         if (isTooLong)
         {
-            using (ui.PushColor(UiColorSlot.Text, ErrorTextColor))
+            using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.ErrorInk))
             {
                 ui.TextWrapped(
                     $"{Text("editor.titleTooLong")} {value.Trim().Length}/{TaskModelValidation.MaximumTitleLength}");
@@ -626,8 +903,8 @@ internal sealed class LocalTasksWindow : IDisposable
             ref focusEditingTaskTitle,
             () =>
             {
-                var draft = new TaskDraft(editingTaskTitle, task.Description, task.Category, task.Priority);
-                QueueTaskAction(isWorld, manager => manager.Edit(task.Id, draft, DateTimeOffset.UtcNow), CreateQuery());
+                var title = editingTaskTitle;
+                QueueTaskAction(isWorld, manager => manager.Rename(task.Id, title, DateTimeOffset.UtcNow), CreateQuery());
                 CancelTaskTitleEdit();
             },
             CancelTaskTitleEdit,
@@ -652,7 +929,8 @@ internal sealed class LocalTasksWindow : IDisposable
                     editingTaskTitle,
                     task.Description,
                     task.CategoryId,
-                    task.Priority);
+                    task.Priority,
+                    ServerTaskEditedField.Title);
                 CancelTaskTitleEdit();
             },
             CancelTaskTitleEdit,
@@ -694,8 +972,8 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private void QueueLocalPriorityChange(EmberTask task, bool isWorld)
     {
-        var draft = new TaskDraft(task.Title, task.Description, task.Category, NextPriority(task.Priority));
-        QueueTaskAction(isWorld, manager => manager.Edit(task.Id, draft, DateTimeOffset.UtcNow), CreateQuery());
+        var priority = NextPriority(task.Priority);
+        QueueTaskAction(isWorld, manager => manager.ChangePriority(task.Id, priority, DateTimeOffset.UtcNow), CreateQuery());
     }
 
     private void QueueServerPriorityChange(ServerTaskSnapshotTask task, bool isShared)
@@ -707,7 +985,8 @@ internal sealed class LocalTasksWindow : IDisposable
             task.Title,
             task.Description,
             task.CategoryId,
-            NextPriority(task.Priority));
+            NextPriority(task.Priority),
+            ServerTaskEditedField.Priority);
     }
 
     private void QueueLocalDelete(EmberTaskId id, bool isWorld)
@@ -727,7 +1006,8 @@ internal sealed class LocalTasksWindow : IDisposable
         string? taskTitle,
         string? taskDescription,
         string? taskCategoryId,
-        TaskPriority taskPriority)
+        TaskPriority taskPriority,
+        ServerTaskEditedField editedField = ServerTaskEditedField.All)
     {
         var request = new ServerTaskActionRequest(
             "1",
@@ -738,7 +1018,8 @@ internal sealed class LocalTasksWindow : IDisposable
             taskTitle,
             taskDescription,
             taskCategoryId,
-            taskPriority);
+            taskPriority,
+            editedField);
 
         if (!serverTaskActions.TrySend(request))
         {
@@ -754,8 +1035,7 @@ internal sealed class LocalTasksWindow : IDisposable
         if (isWorld)
         {
             // The operation runs later on the server tick, so its result has to be handed back to the window.
-            var failureMessage = Text("error.operationFailed");
-            postToServer(() => actionError = worldTasks.TryApply(operation, query) ? null : failureMessage);
+            postToServer(() => actionError = RefusalText(worldTasks.Apply(operation, query)));
             return;
         }
 
@@ -772,12 +1052,16 @@ internal sealed class LocalTasksWindow : IDisposable
             actionError = null;
             RefreshDisplayedTasks(query);
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             taskManager.ReplaceAll(previousTasks);
-            actionError = Text("error.operationFailed");
+            actionError = RefusalText(TaskOperationResult.FromException(exception));
         }
     }
+
+    /// <summary>Returns the localized reason for a refusal, or null after a success.</summary>
+    private string? RefusalText(TaskOperationResult result) =>
+        result.Refusal is { } refusal ? Text($"error.{refusal.ToString().ToLowerInvariant()}") : null;
 
     private void RefreshDisplayedTasks(TaskQuery query)
     {
@@ -901,7 +1185,8 @@ internal sealed class LocalTasksWindow : IDisposable
             return;
         }
 
-        window.Resize(560, 620);
+        // The next frame checks the size again, with a fresh set of attempts.
+        resizeAttempts = 0;
         window.Show();
     }
 
@@ -937,15 +1222,19 @@ internal sealed class LocalTasksWindow : IDisposable
 
     private string PriorityText(TaskPriority priority) => Text($"priority.{priority.ToString().ToLowerInvariant()}");
 
-    private static Color ErrorTextColor => new(218, 83, 78);
-
-    private static Color DeleteTextColor => new(170, 170, 170);
-
-    private static Color PriorityTextColor(TaskPriority priority) => priority switch
+    private static Color PriorityColor(TaskPriority priority) => priority switch
     {
-        TaskPriority.Low => new Color(94, 181, 97),
-        TaskPriority.High => new Color(218, 83, 78),
-        _ => new Color(225, 188, 67)
+        TaskPriority.High => new Color(163, 28, 18),
+        TaskPriority.Normal => new Color(176, 98, 0),
+        _ => new Color(38, 84, 124)
+    };
+
+    /// <summary>The number of filled marks, so that priorities can be told apart without colour.</summary>
+    internal static int PriorityMarkCount(TaskPriority priority) => priority switch
+    {
+        TaskPriority.High => 3,
+        TaskPriority.Normal => 2,
+        _ => 1
     };
 
     private TaskRowInteraction DrawTaskSelectable(
@@ -955,37 +1244,39 @@ internal sealed class LocalTasksWindow : IDisposable
         float rowStartX,
         bool isSelected,
         bool isCompleted,
-        TaskPriority priority,
         float reservedEndWidth)
     {
         var cursor = ui.Cursor;
         var horizontalPadding = 4 * ui.Scale;
-        var verticalPadding = 2 * ui.Scale;
-        var displayedTitleLines = WrapTaskTitle(title);
-        var displayedTitle = string.Join("\n", displayedTitleLines);
+        var verticalPadding = 4 * ui.Scale;
         var rowWidth = MathF.Max(1, cursor.AvailWidth - reservedEndWidth);
-        var wrappedWidth = MathF.Max(1, rowWidth - horizontalPadding);
-        var wrappedTitleSize = ui.MeasureText(displayedTitle, 0, wrappedWidth);
-        var rowHeight = MathF.Max(cursor.LineHeight, wrappedTitleSize.Height + (verticalPadding * 2));
-        var priorityColor = PriorityTextColor(priority);
-        bool wasSelected;
+        var titleWidth = MathF.Max(1, rowWidth - (2 * horizontalPadding));
 
-        using (ui.PushColor(UiColorSlot.Text, priorityColor))
-        {
-            wasSelected = ui.Selectable(
-                id,
-                isSelected,
-                rowWidth,
-                rowHeight,
-                UiSelectableFlags.AllowOverlap | UiSelectableFlags.AllowDoubleClick);
-        }
+        // Measuring and drawing must use the same font.
+        using var titleFont = parchment.TextFont(ui, title);
+        var displayedTitleLines = TaskTitleLayout.Wrap(title, line => ui.MeasureText(line).Width <= titleWidth);
+        var displayedTitle = string.Join("\n", displayedTitleLines);
+        var wrappedTitleSize = ui.MeasureText(displayedTitle);
+        var rowHeight = MathF.Max(cursor.LineHeight, wrappedTitleSize.Height + (verticalPadding * 2));
+        var titleColor = isCompleted ? ParchmentStyle.FadedInk : ParchmentStyle.Ink;
+        var wasSelected = ui.Selectable(
+            id,
+            isSelected,
+            rowWidth,
+            rowHeight,
+            UiSelectableFlags.AllowOverlap | UiSelectableFlags.AllowDoubleClick);
 
         var selectableItem = ui.LastItem;
+        var isRowHovered = ui.Pointer is { } pointer
+            && pointer.X >= selectableItem.MinX
+            && pointer.X < selectableItem.MaxX + reservedEndWidth
+            && pointer.Y >= selectableItem.MinY
+            && pointer.Y < selectableItem.MaxY;
         ui.SetCursor(cursor.X + horizontalPadding, cursor.Y + verticalPadding);
 
-        using (ui.PushColor(UiColorSlot.Text, priorityColor))
+        using (ui.PushColor(UiColorSlot.Text, titleColor))
         {
-            ui.TextWrapped(displayedTitle);
+            ui.Text(displayedTitle);
         }
 
         var titleItem = ui.LastItem;
@@ -993,7 +1284,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
         if (!isCompleted || !titleItem.Visible)
         {
-            return new TaskRowInteraction(wasSelected, selectableItem.Clicked);
+            return new TaskRowInteraction(wasSelected, selectableItem.Clicked, isRowHovered);
         }
 
         var lineThickness = MathF.Max(1, ui.Scale);
@@ -1004,41 +1295,119 @@ internal sealed class LocalTasksWindow : IDisposable
             var lineWidth = ui.MeasureText(displayedTitleLines[lineIndex]).Width;
             var lineY = titleItem.MinY + (lineHeight * (lineIndex + 0.5f));
             ui.DrawRect(
+                UiLayer.Window,
                 titleItem.MinX,
                 lineY,
                 MathF.Min(titleItem.MinX + lineWidth, selectableItem.MaxX),
                 lineY + lineThickness,
-                priorityColor,
-                0,
-                filled: true);
+                titleColor);
         }
 
-        return new TaskRowInteraction(wasSelected, selectableItem.Clicked);
+        return new TaskRowInteraction(wasSelected, selectableItem.Clicked, isRowHovered);
+    }
+
+    /// <summary>
+    /// Draws the pin control. It needs no server permission because a pin only changes this player's own display.
+    /// </summary>
+    private void DrawPinControl(UiDraw ui, UiCursor titleStart, Guid taskId, bool isCompleted)
+    {
+        // Completed tasks are not shown on the HUD. Their pin is kept in case they are reopened.
+        if (isCompleted)
+        {
+            return;
+        }
+
+        var isPinned = pins.IsPinned(taskId);
+        ui.SetCursor(
+            titleStart.X + MathF.Max(0, titleStart.AvailWidth - (RowControlsWidth * ui.Scale)),
+            titleStart.Y);
+
+        if (parchment.PinButton(
+            ui,
+            $"##pin-{taskId}",
+            PinControlWidth * ui.Scale,
+            ui.Cursor.FontSize + (8 * ui.Scale),
+            isPinned))
+        {
+            Client.Post(() => TogglePin(taskId));
+        }
+
+        ParchmentStyle.Tooltip(ui, Text(isPinned ? "button.unpin" : "button.pin"));
+    }
+
+    private void TogglePin(Guid taskId)
+    {
+        try
+        {
+            pins.Toggle(taskId);
+            actionError = null;
+        }
+        catch (TaskRefusedException exception)
+        {
+            actionError = RefusalText(TaskOperationResult.FromException(exception));
+        }
     }
 
     private void DrawPriorityCycleControl(UiDraw ui, string taskKey, TaskPriority priority, Action cyclePriority)
     {
-        using (ui.PushColor(UiColorSlot.Text, PriorityTextColor(priority)))
+        if (ParchmentStyle.InkButton(
+            ui,
+            $"##priority-{taskKey}",
+            PriorityControlWidth * ui.Scale,
+            ui.Cursor.FontSize + (8 * ui.Scale)))
         {
-            if (ui.SmallButton($"✦##priority-{taskKey}"))
-            {
-                cyclePriority();
-            }
+            cyclePriority();
         }
 
-        ui.Tooltip($"{Text("editor.priorityCycleHint")} {PriorityText(priority)}.");
+        // Drawn marks do not depend on whether the game's font contains a suitable symbol.
+        var control = ui.LastItem;
+        DrawPriorityMarks(
+            ui,
+            control.MinX + ((control.Width - PriorityMarksWidth(ui)) / 2),
+            control.MinY + ((control.Height - (PriorityMarkSize * ui.Scale)) / 2),
+            priority);
+
+        ParchmentStyle.Tooltip(ui, $"{Text("editor.priorityCycleHint")} {PriorityText(priority)}.");
     }
 
-    private void DrawDeleteControl(UiDraw ui, string taskKey, Action deleteTask)
+    private static float PriorityMarksWidth(UiDraw ui) => (PriorityMarkSize + (2 * PriorityMarkStep)) * ui.Scale;
+
+    /// <summary>Draws three round marks at a screen position; the filled ones show the priority.</summary>
+    private static void DrawPriorityMarks(UiDraw ui, float left, float top, TaskPriority priority)
+    {
+        var size = PriorityMarkSize * ui.Scale;
+
+        for (var index = 0; index < 3; index++)
+        {
+            var isFilled = index < PriorityMarkCount(priority);
+            var markLeft = left + (index * PriorityMarkStep * ui.Scale);
+            ui.DrawRect(
+                UiLayer.Window,
+                markLeft,
+                top,
+                markLeft + size,
+                top + size,
+                isFilled ? PriorityColor(priority) : ParchmentStyle.FaintInk,
+                size / 2,
+                isFilled ? 0 : MathF.Max(1, ui.Scale));
+        }
+    }
+
+    private void DrawDeleteControl(UiDraw ui, string taskKey, bool isRowHovered, Action deleteTask)
     {
         bool clicked;
 
-        using (ui.PushColor(UiColorSlot.Text, DeleteTextColor))
+        // The control stays faintly visible outside the hovered row, so it can still be found with a gamepad.
+        using (ui.PushColor(UiColorSlot.Text, isRowHovered ? ParchmentStyle.Ink : ParchmentStyle.FaintInk))
         {
-            clicked = ui.SmallButton($"x##delete-{taskKey}");
+            clicked = ParchmentStyle.InkButton(
+                ui,
+                $"x##delete-{taskKey}",
+                DeleteControlWidth * ui.Scale,
+                ui.Cursor.FontSize + (8 * ui.Scale));
         }
 
-        ui.Tooltip(Text("button.delete"));
+        ParchmentStyle.Tooltip(ui, Text("button.delete"));
 
         if (!clicked)
         {
@@ -1067,7 +1436,7 @@ internal sealed class LocalTasksWindow : IDisposable
             return;
         }
 
-        using (ui.PushColor(UiColorSlot.Text, ErrorTextColor))
+        using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.ErrorInk))
         {
             ui.TextWrapped(message);
         }
@@ -1082,61 +1451,10 @@ internal sealed class LocalTasksWindow : IDisposable
         _ => TaskPriority.Low
     };
 
-    private readonly record struct TaskRowInteraction(bool Activated, bool MouseClicked);
+    private readonly record struct TaskRowInteraction(bool Activated, bool MouseClicked, bool IsRowHovered);
 
-    private static IReadOnlyList<string> WrapTaskTitle(string title)
-    {
-        var lines = new List<string>();
-        var words = title.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        var currentLine = string.Empty;
-
-        foreach (var originalWord in words)
-        {
-            var word = originalWord;
-
-            while (word.Length > TaskTitleLineCharacterLimit)
-            {
-                if (currentLine.Length > 0)
-                {
-                    lines.Add(currentLine);
-                    currentLine = string.Empty;
-                }
-
-                lines.Add(word[..TaskTitleLineCharacterLimit]);
-                word = word[TaskTitleLineCharacterLimit..];
-            }
-
-            if (currentLine.Length == 0)
-            {
-                currentLine = word;
-            }
-            else if (currentLine.Length + 1 + word.Length <= TaskTitleLineCharacterLimit)
-            {
-                currentLine = $"{currentLine} {word}";
-            }
-            else
-            {
-                lines.Add(currentLine);
-                currentLine = word;
-            }
-        }
-
-        if (currentLine.Length > 0)
-        {
-            lines.Add(currentLine);
-        }
-
-        return lines.Count == 0 ? [string.Empty] : lines;
-    }
-
-    private static bool CompactCheckbox(UiDraw ui, string label, ref bool value)
-    {
-        using (ui.PushVar(UiStyleVar.FramePadding, 1, 1))
-        using (ui.PushVar(UiStyleVar.FrameRounding, 8))
-        {
-            return ui.Checkbox(label, ref value);
-        }
-    }
+    private bool CompactCheckbox(UiDraw ui, string label, ref bool value) =>
+        parchment.Checkbox(ui, label, ui.Cursor.FontSize + (8 * ui.Scale), ref value);
 
     private string Text(string key) => text(key);
 }

@@ -130,7 +130,7 @@ internal sealed class EmberTask
     }
 
     /// <summary>
-    /// Creates an updated copy with new editable values and a later modification timestamp.
+    /// Creates an updated copy with new editable values and a modification timestamp that is never earlier than before.
     /// </summary>
     public EmberTask Update(TaskDraft draft, DateTimeOffset modifiedAt)
     {
@@ -162,7 +162,7 @@ internal sealed class EmberTask
     }
 
     /// <summary>
-    /// Creates an updated copy with a different lifecycle status and a later modification timestamp.
+    /// Creates an updated copy with a different lifecycle status and a modification timestamp that is never earlier than before.
     /// </summary>
     public EmberTask ChangeStatus(EmberTaskStatus status, DateTimeOffset modifiedAt)
     {
@@ -184,17 +184,12 @@ internal sealed class EmberTask
             NormalizeModifiedAt(modifiedAt));
     }
 
+    /// <summary>
+    /// Keeps modification times in order without refusing a change when the system clock was set back.
+    /// </summary>
     private DateTimeOffset NormalizeModifiedAt(DateTimeOffset modifiedAt)
     {
         var normalizedModifiedAt = modifiedAt.ToUniversalTime();
-
-        if (normalizedModifiedAt < ModifiedAt)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(modifiedAt),
-                "A task modification timestamp cannot be earlier than its previous modification timestamp.");
-        }
-
-        return normalizedModifiedAt;
+        return normalizedModifiedAt < ModifiedAt ? ModifiedAt : normalizedModifiedAt;
     }
 }

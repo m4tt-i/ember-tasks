@@ -9,7 +9,23 @@ namespace EmberTasks.Core.Tasks;
 /// </remarks>
 internal sealed class TaskManager
 {
+    /// <summary>The number of personal tasks one player may keep on a server, including completed ones.</summary>
+    public const int MaximumPersonalServerTasks = 200;
+
     private readonly Dictionary<EmberTaskId, EmberTask> tasks = [];
+    private readonly int maximumTaskCount;
+
+    /// <summary>
+    /// Initializes an empty collection.
+    /// </summary>
+    /// <param name="maximumTaskCount">
+    /// The size at which new tasks are refused. Restoring a larger, older collection always remains possible.
+    /// </param>
+    public TaskManager(int maximumTaskCount = int.MaxValue)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumTaskCount);
+        this.maximumTaskCount = maximumTaskCount;
+    }
 
     /// <summary>
     /// Raised after a task changes the in-memory collection.
@@ -22,6 +38,13 @@ internal sealed class TaskManager
     public EmberTask Create(TaskDraft draft, DateTimeOffset createdAt)
     {
         ArgumentNullException.ThrowIfNull(draft);
+
+        if (tasks.Count >= maximumTaskCount)
+        {
+            throw new TaskRefusedException(
+                TaskRefusal.LimitReached,
+                $"The collection cannot contain more than {maximumTaskCount} tasks.");
+        }
 
         var task = EmberTask.Create(
             draft.Title,
@@ -66,6 +89,30 @@ internal sealed class TaskManager
     }
 
     /// <summary>
+    /// Changes only the title and keeps the current value of every other field.
+    /// </summary>
+    /// <remarks>
+    /// Callers may have an outdated view of the task. Changing one field prevents them from undoing another player's
+    /// change to a different field.
+    /// </remarks>
+    public EmberTask Rename(EmberTaskId id, string title, DateTimeOffset modifiedAt)
+    {
+        ArgumentNullException.ThrowIfNull(title);
+        var task = Get(id);
+        return Edit(id, new TaskDraft(title, task.Description, task.Category, task.Priority), modifiedAt);
+    }
+
+    /// <summary>
+    /// Changes only the priority and keeps the current value of every other field.
+    /// </summary>
+    /// <inheritdoc cref="Rename" path="/remarks" />
+    public EmberTask ChangePriority(EmberTaskId id, TaskPriority priority, DateTimeOffset modifiedAt)
+    {
+        var task = Get(id);
+        return Edit(id, new TaskDraft(task.Title, task.Description, task.Category, priority), modifiedAt);
+    }
+
+    /// <summary>
     /// Marks an open or in-progress task as completed.
     /// </summary>
     public EmberTask Complete(EmberTaskId id, DateTimeOffset modifiedAt)
@@ -74,7 +121,7 @@ internal sealed class TaskManager
 
         if (currentTask.Status is not (EmberTaskStatus.Open or EmberTaskStatus.InProgress))
         {
-            throw new InvalidOperationException("Only open or in-progress tasks can be completed.");
+            throw new TaskRefusedException(TaskRefusal.StateChanged, "Only open or in-progress tasks can be completed.");
         }
 
         var completedTask = currentTask.ChangeStatus(EmberTaskStatus.Completed, modifiedAt);
@@ -92,7 +139,7 @@ internal sealed class TaskManager
 
         if (currentTask.Status != EmberTaskStatus.Completed)
         {
-            throw new InvalidOperationException("Only completed tasks can be reopened.");
+            throw new TaskRefusedException(TaskRefusal.StateChanged, "Only completed tasks can be reopened.");
         }
 
         var reopenedTask = currentTask.ChangeStatus(EmberTaskStatus.Open, modifiedAt);

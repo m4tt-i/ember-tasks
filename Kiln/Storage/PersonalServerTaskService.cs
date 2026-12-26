@@ -38,7 +38,7 @@ internal sealed class PersonalServerTaskService : IDisposable
             return existingCollection.LoadResult;
         }
 
-        var manager = new TaskManager();
+        var manager = new TaskManager(TaskManager.MaximumPersonalServerTasks);
         var categories = new TaskCategoryCatalog();
         var coordinator = new TaskPersistenceCoordinator(manager, categories, new PersonalServerTaskStorage(owner));
         var loadResult = coordinator.Load();
@@ -56,24 +56,24 @@ internal sealed class PersonalServerTaskService : IDisposable
     /// <summary>
     /// Applies a mutation only to the personal collection identified by the verified owner.
     /// </summary>
-    public bool TryApply(ServerTaskOwner owner, Action<TaskManager, TaskCategoryCatalog> operation)
+    public TaskOperationResult Apply(ServerTaskOwner owner, Action<TaskManager, TaskCategoryCatalog> operation)
     {
         ArgumentNullException.ThrowIfNull(operation);
 
         if (!collections.TryGetValue(owner, out var collection))
         {
-            return false;
+            return new TaskOperationResult(TaskRefusal.StorageFailed);
         }
 
         try
         {
             operation(collection.TaskManager, collection.CategoryCatalog);
             TasksChanged?.Invoke(owner);
-            return true;
+            return TaskOperationResult.Success;
         }
-        catch (Exception)
+        catch (Exception exception)
         {
-            return false;
+            return TaskOperationResult.FromException(exception);
         }
     }
 

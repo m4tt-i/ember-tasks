@@ -94,18 +94,18 @@ internal sealed class WorldTaskService : IDisposable
     /// <summary>
     /// Applies one task operation and then publishes the matching task view.
     /// </summary>
-    /// <returns><see langword="true"/> when the operation and persistence succeeded.</returns>
-    public bool TryApply(Action<TaskManager> operation, TaskQuery query)
+    /// <returns>Success only when the operation and persistence succeeded; otherwise the reason.</returns>
+    public TaskOperationResult Apply(Action<TaskManager> operation, TaskQuery query)
     {
         ArgumentNullException.ThrowIfNull(operation);
-        return TryApply((manager, _) => operation(manager), query);
+        return Apply((manager, _) => operation(manager), query);
     }
 
     /// <summary>
     /// Applies one task or category operation and then publishes the matching task and category view.
     /// </summary>
-    /// <returns><see langword="true"/> when the operation and persistence succeeded.</returns>
-    public bool TryApply(Action<TaskManager, TaskCategoryCatalog> operation, TaskQuery query)
+    /// <returns>Success only when the operation and persistence succeeded; otherwise the reason.</returns>
+    public TaskOperationResult Apply(Action<TaskManager, TaskCategoryCatalog> operation, TaskQuery query)
     {
         ArgumentNullException.ThrowIfNull(operation);
         ArgumentNullException.ThrowIfNull(query);
@@ -113,7 +113,7 @@ internal sealed class WorldTaskService : IDisposable
         if (taskManager is null)
         {
             view = WorldTaskView.Unavailable;
-            return false;
+            return new TaskOperationResult(TaskRefusal.StorageFailed);
         }
 
         try
@@ -121,13 +121,13 @@ internal sealed class WorldTaskService : IDisposable
             operation(taskManager, categoryCatalog!);
             view = new WorldTaskView(true, taskManager.Query(query), categoryCatalog!.Snapshot(), false);
             TasksChanged?.Invoke();
-            return true;
+            return TaskOperationResult.Success;
         }
-        catch (Exception)
+        catch (Exception exception)
         {
             // The persistence coordinator restores its last saved snapshot before rethrowing a write failure.
             view = new WorldTaskView(true, taskManager.Query(query), categoryCatalog!.Snapshot(), true);
-            return false;
+            return TaskOperationResult.FromException(exception);
         }
     }
 

@@ -1,5 +1,67 @@
 # Testing
 
+## Version 0.7.1 scope
+
+Ticking off pinned tasks on the HUD while a key is held.
+
+On 2026-12-26, the local Release build and packaging succeeded without warnings. TestKit reported 91 passed, 0 failed, 1 skipped. New tests cover keeping ticked tasks in place and the position of the click areas, not the input handling.
+
+On 2026-12-26, the owner used the pointer in the game. It also works while running, and the character keeps running. Alt+Tab with the key held had no effect. Individual points below were not recorded, and a server session with this version is not confirmed. Checklist:
+
+- holding the key shows the pointer and checkboxes, and releasing it returns the mouse to the camera at once;
+- a click ticks the right task, a second click reopens it, and ticked tasks disappear after releasing the key;
+- the world is neither blurred nor darkened, and the character reacts normally afterwards, also when the key was pressed while running;
+- after Alt+Tab with the key held, the game accepts input again; otherwise `Esc` or the key must end the pointer;
+- without pinned tasks, with the HUD switched off, and in game menus the key does nothing;
+- on a server, shared tasks can only be ticked off with the completion permission.
+
+## Version 0.7.0 scope
+
+The pin control in F8 and the HUD panel for open pinned tasks.
+
+On 2026-12-26, the local Release build and packaging succeeded without warnings. TestKit reported 89 passed, 0 failed, 1 skipped. New tests cover storing, removing, and limiting pins, a damaged pin file, a failed save, the selection and order, and the panel layout. They do not cover rendering.
+
+On 2026-12-26, the owner tested 0.7.0 in the game and reported that everything works. Individual points were not recorded. Checklist:
+
+- pinning a task in F8 shows it on the HUD at once, and completing, deleting, or unpinning it removes it;
+- the panel is readable, does not cover parts of the game's HUD, and disappears in the inventory, map, and Kiln menu;
+- the panel can be moved, resized, and hidden with `Kiln menu > HUD`, and the example tasks appear while arranging;
+- the `HUD` checkbox in F8, the Kiln setting, and an assigned key show or hide the panel, and the choice survives a restart, also when it was changed on a remote server;
+- on a compatible server, pinned shared tasks work without management permission and follow changes by other players;
+- pins are still there after a game restart, and only tasks of the current server or world are shown.
+
+## Version 0.6.1 scope
+
+Single-field edits, refusal reasons, the default priority, the personal task limit, a clock set back, and the F8 window size.
+
+On 2026-12-26, the local Release build and packaging succeeded without warnings. TestKit reported 82 passed, 0 failed, 1 skipped. Not yet seen in the game. Check that:
+
+- F8 opens at the same large size every time, also after opening it more than five times;
+- a new task starts with Normal priority in F8, `/todo`, and the server window;
+- with two players, a rename and a priority change of the same shared task both survive;
+- a refused change shows its specific reason.
+
+## Version 0.6.0 scope
+
+The F8 window uses a parchment picture with transparent edges, its own title row, and a fixed size.
+
+### Automated verification
+
+On 2026-12-26, the local Release build and packaging succeeded without warnings. TestKit reported 75 passed, 0 failed, 1 skipped. The new tests cover the size calculation, title wrapping, and font selection, not the appearance.
+
+### In-game verification
+
+On 2026-12-26, the owner opened the first 0.6.0 build on a compatible server. Screenshots showed transparent edges without a frame, collapsible sections, a scrolling list, and the inline title field. Long titles overlapped the priority marks, and Low and Normal were hard to tell apart; both have since been changed.
+
+Pending for the current build. Check that:
+
+- the torn edges are transparent and no frame, grey box, or outer scroll bar is visible;
+- the window can be moved by dragging a free area, and it closes with `x`, `Esc`, and `F8`;
+- text, checkboxes, priority marks, and `x` are aligned, readable, and clickable;
+- creating, renaming, completing, and deleting tasks still work, including a list long enough to scroll;
+- both fonts load, umlauts are correct, and the legend is readable;
+- size and sharpness suit the player's display.
+
 ## Version 0.5.1 scope
 
 The verification target is the F8 delete control, visible errors, over-long title input, complete server-task lists, and repeated unanswered requests.

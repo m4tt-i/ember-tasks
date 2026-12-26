@@ -1,7 +1,8 @@
 {
   "config": {
     "client": {
-      "enableRuntimeDiagnostics": "Enable client runtime diagnostics"
+      "enableRuntimeDiagnostics": "Enable client runtime diagnostics",
+      "showPinnedTasksHud": "Show pinned tasks on the HUD"
     },
     "server": {
       "enableRuntimeDiagnostics": "Enable server runtime diagnostics"
@@ -13,8 +14,21 @@
   "window": {
     "title": "Ember Tasks"
   },
+  "hud": {
+    "title": "Pinned tasks",
+    "switch": "HUD",
+    "switchHint": "Show or hide the pinned tasks on the HUD.",
+    "pointerHint": "To tick tasks off while playing, hold:",
+    "defaultPointerKey": "the key left of 1",
+    "more": "more",
+    "exampleHigh": "Upgrade the Flame Altar",
+    "exampleNormal": "Gather resin",
+    "exampleLow": "Decorate the great hall"
+  },
   "key": {
     "openTasks": "Open Ember Tasks",
+    "toggleHud": "Show or hide pinned tasks",
+    "hudPointer": "Tick off pinned tasks with the mouse (hold)",
     "category": "Ember Tasks"
   },
   "storage": {
@@ -70,6 +84,8 @@
     "complete": "Complete",
     "reopen": "Reopen",
     "delete": "Delete",
+    "pin": "Show on HUD",
+    "unpin": "Remove from HUD",
     "new": "New task",
     "addCategory": "Add category",
     "renameCategory": "Rename category",
@@ -78,7 +94,12 @@
     "close": "Close"
   },
   "error": {
-    "operationFailed": "The task could not be changed. Review its values and try again."
+    "storagefailed": "The change could not be saved. The last saved state is still in use.",
+    "taskmissing": "This task no longer exists.",
+    "invalidtitle": "A task title needs 1 to 60 characters.",
+    "invaliddetails": "The task contains a value that is not valid.",
+    "statechanged": "This task was already completed or reopened.",
+    "limitreached": "You have reached the task limit. Delete some tasks first."
   },
   "server": {
     "connected": "Connected to an Ember Tasks server",

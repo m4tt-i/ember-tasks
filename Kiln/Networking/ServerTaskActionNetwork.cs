@@ -175,7 +175,7 @@ internal sealed class ServerTaskActionNetwork : IDisposable
 
             return TryApplyToCollection(
                 request,
-                operation => personalTasks.TryApply(owner, operation),
+                operation => personalTasks.Apply(owner, operation),
                 out refusal);
         }
 
@@ -201,7 +201,7 @@ internal sealed class ServerTaskActionNetwork : IDisposable
 
         return TryApplyToCollection(
             request,
-            operation => sharedTasks.TryApply(operation, new TaskQuery()),
+            operation => sharedTasks.Apply(operation, new TaskQuery()),
             out refusal);
     }
 
@@ -237,33 +237,15 @@ internal sealed class ServerTaskActionNetwork : IDisposable
 
     private static bool TryApplyToCollection(
         ServerTaskActionRequest request,
-        Func<Action<TaskManager, TaskCategoryCatalog>, bool> apply,
+        Func<Action<TaskManager, TaskCategoryCatalog>, TaskOperationResult> apply,
         out string? refusal)
     {
-        try
-        {
-            var success = apply((manager, categories) => ApplyOperation(manager, categories, request));
-            refusal = success ? null : "The server task could not be changed.";
-            return success;
-        }
-        catch (ArgumentException)
-        {
-            refusal = "The submitted task details are invalid.";
-            return false;
-        }
-        catch (InvalidOperationException)
-        {
-            refusal = "The requested task state change is not valid.";
-            return false;
-        }
-        catch (KeyNotFoundException)
-        {
-            refusal = "The selected task no longer exists.";
-            return false;
-        }
+        var result = apply((manager, categories) => ApplyOperation(manager, categories, request));
+        refusal = result.Message;
+        return result.Succeeded;
     }
 
-    private static void ApplyOperation(TaskManager manager, TaskCategoryCatalog categories, ServerTaskActionRequest request)
+    internal static void ApplyOperation(TaskManager manager, TaskCategoryCatalog categories, ServerTaskActionRequest request)
     {
         switch (request.Action)
         {
@@ -271,7 +253,7 @@ internal sealed class ServerTaskActionNetwork : IDisposable
                 manager.Create(CreateDraft(categories, request), DateTimeOffset.UtcNow);
                 return;
             case ServerTaskAction.Edit:
-                manager.Edit(ToTaskId(request.TaskId), CreateDraft(categories, request), DateTimeOffset.UtcNow);
+                ApplyEdit(manager, categories, request);
                 return;
             case ServerTaskAction.Complete:
                 manager.Complete(ToTaskId(request.TaskId), DateTimeOffset.UtcNow);
@@ -284,6 +266,26 @@ internal sealed class ServerTaskActionNetwork : IDisposable
                 return;
             default:
                 throw new ArgumentOutOfRangeException(nameof(request.Action));
+        }
+    }
+
+    private static void ApplyEdit(TaskManager manager, TaskCategoryCatalog categories, ServerTaskActionRequest request)
+    {
+        var id = ToTaskId(request.TaskId);
+
+        switch (request.EditedField)
+        {
+            case ServerTaskEditedField.All:
+                manager.Edit(id, CreateDraft(categories, request), DateTimeOffset.UtcNow);
+                return;
+            case ServerTaskEditedField.Title:
+                manager.Rename(id, request.Title ?? string.Empty, DateTimeOffset.UtcNow);
+                return;
+            case ServerTaskEditedField.Priority:
+                manager.ChangePriority(id, request.Priority, DateTimeOffset.UtcNow);
+                return;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(request), "The edited field is not supported.");
         }
     }
 
@@ -376,8 +378,27 @@ internal enum ServerTaskAction
 }
 
 /// <summary>
+/// Identifies which value the player changed in an edit.
+/// </summary>
+internal enum ServerTaskEditedField
+{
+    /// <summary>All submitted values apply. Clients before 0.6.1 do not name a field and always mean this.</summary>
+    All,
+
+    /// <summary>Only the title applies.</summary>
+    Title,
+
+    /// <summary>Only the priority applies.</summary>
+    Priority
+}
+
+/// <summary>
 /// Contains an untrusted client request to change one server-owned task collection.
 /// </summary>
+/// <remarks>
+/// <c>EditedField</c> is an optional addition within protocol version 1. Older servers ignore it and apply all values, so
+/// a client must still send the complete task.
+/// </remarks>
 internal sealed record ServerTaskActionRequest(
     string ProtocolVersion,
     Guid RequestId,
@@ -387,7 +408,8 @@ internal sealed record ServerTaskActionRequest(
     string? Title,
     string? Description,
     string? CategoryId,
-    TaskPriority Priority);
+    TaskPriority Priority,
+    ServerTaskEditedField EditedField = ServerTaskEditedField.All);
 
 /// <summary>
 /// Reports whether the server accepted a client task action.

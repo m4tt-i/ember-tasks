@@ -10,5 +10,11 @@ Dates describe states evidenced by commits or conversations, not decision times 
 - **2026-12-24:** The user removed Ember Flow locally. Agent knowledge belongs in the actual Git repository. Documentation was initially set to German, with code and configuration in English.
 - **2026-12-24 (supersedes the documentation language above):** All files, including documentation, are written in English; conversation with the project owner is in German. The existing German documents were translated.
 - **2026-12-26:** The F8 delete control works without a confirmation, as requested by the project owner. The server window keeps its existing confirmation.
+- **2026-12-26:** The owner chose a parchment look for F8 and supplied the picture. The window has a fixed size because stretching would distort the torn edges. The HUD follows later.
+- **2026-12-26:** The owner approved Normal as the default priority and a limit of 200 personal server tasks per player. Existing larger lists are never cut.
+- **2026-12-26:** Pins belong to the player's computer, not to a task. This keeps the server protocol unchanged and lets players pin shared tasks they may not edit. Kiln's own HUD page handles moving and resizing, so Ember Tasks has no separate settings for it.
+- **2026-12-26:** The owner asked for a direct way to show or hide the HUD: a checkbox in F8, backed by a client setting, and a key without a default.
+- **2026-12-26:** The owner confirmed that the parchment picture was generated with ChatGPT. The README states this.
+- **2026-12-26:** The owner chose holding `^` over key-only controls for ticking off tasks on the HUD. The binding is `Backquote`, the key left of `1` on every layout, which the consulted key lists for the game do not mention.
 
 Detailed changes over time: [CHANGELOG.md](../CHANGELOG.md); test evidence: [TESTING.md](TESTING.md).

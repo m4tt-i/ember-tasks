@@ -27,6 +27,10 @@ public sealed class EmberTasksMod : Mod
     private ServerTaskActionNetwork? serverTaskActionNetwork;
     private ServerTasksWindow? serverTasksWindow;
     private LocalTasksWindow? localTasksWindow;
+    private PinnedTasksHud? pinnedTasksHud;
+    private KeyBinding? toggleHudBinding;
+    private KeyBinding? hudPointerBinding;
+    private volatile bool isHudEnabled = true;
     private DateTimeOffset nextCapabilityRefreshAt;
 
     /// <summary>
@@ -68,6 +72,12 @@ public sealed class EmberTasksMod : Mod
             Client.Tick -= OnClientTick;
         }
 
+        hudPointerBinding?.Dispose();
+        hudPointerBinding = null;
+        toggleHudBinding?.Dispose();
+        toggleHudBinding = null;
+        pinnedTasksHud?.Dispose();
+        pinnedTasksHud = null;
         localTasksWindow?.Dispose();
         localTasksWindow = null;
         communityLibrary = null;
@@ -168,7 +178,79 @@ public sealed class EmberTasksMod : Mod
             Context.Scheduler.Post,
             Context.Info.Version);
         Log.Info($"Ember Tasks {Context.Info.Version} task window registered. Press F8 to open it.");
+        InitializePinnedTasksHud(localTasksWindow);
     }
+
+    private void InitializePinnedTasksHud(LocalTasksWindow window)
+    {
+        if (!Hud.Available)
+        {
+            Log.Info("The Ember Tasks HUD for pinned tasks is unavailable in this runtime.");
+            return;
+        }
+
+        pinnedTasksHud = new PinnedTasksHud(key => Text(key), window, () => isHudEnabled);
+        window.ConnectHud(() => isHudEnabled, ToggleHud, GetHudHint);
+        isHudEnabled = clientConfiguration!.Value.ShowPinnedTasksHud;
+        clientConfiguration.Changed += _ => isHudEnabled = clientConfiguration.Value.ShowPinnedTasksHud;
+
+        // Unassigned by default, so it cannot conflict with a key the player already uses.
+        toggleHudBinding = KeyBindings.Register(
+            "ember-tasks.toggle-hud",
+            "None",
+            ToggleHud,
+            Text("key.toggleHud"),
+            Text("key.category"));
+
+        // "Backquote" is the key left of 1 on every keyboard layout, for example ^ on a German one.
+        hudPointerBinding = KeyBindings.Register(
+            "ember-tasks.hud-pointer",
+            "Backquote",
+            () => pinnedTasksHud?.BeginPointer(),
+            Text("key.hudPointer"),
+            Text("key.category"));
+        hudPointerBinding.OnRelease = () => pinnedTasksHud?.EndPointer();
+
+        // Kiln removes this subscription when the mod unloads.
+        Events.On<RenderFrameEvent>(frame => pinnedTasksHud?.Draw(frame));
+    }
+
+    /// <summary>Explains the HUD switch and names the key that shows the mouse pointer.</summary>
+    private string GetHudHint()
+    {
+        var hint = Text("hud.switchHint");
+
+        if (hudPointerBinding is not { } binding || binding.KeyboardKey.IsNone)
+        {
+            return hint;
+        }
+
+        var key = binding.KeyboardKey == binding.Default ? Text("hud.defaultPointerKey") : binding.KeyboardKey.ToString();
+        return $"{hint}\n{Text("hud.pointerHint")} {key}";
+    }
+
+    /// <summary>Shows or hides the HUD at once and saves the choice as soon as Kiln allows it.</summary>
+    private void ToggleHud()
+    {
+        var isEnabled = !isHudEnabled;
+        isHudEnabled = isEnabled;
+
+        // Settings may only be saved on Kiln's tick thread, which is not always the client's main thread.
+        Client.Post(() =>
+        {
+            if (Game.IsTickThread)
+            {
+                SaveHudSetting(isEnabled);
+            }
+            else
+            {
+                Context.Scheduler.Post(() => SaveHudSetting(isEnabled));
+            }
+        });
+    }
+
+    private void SaveHudSetting(bool isEnabled) =>
+        clientConfiguration?.Set("showPinnedTasksHud", isEnabled);
 
     [Subscribe]
     private void OnWorldLoaded(WorldLoadedEvent worldLoaded)

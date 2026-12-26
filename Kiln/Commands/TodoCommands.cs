@@ -99,7 +99,7 @@ internal sealed class TodoCommands : IDisposable
             context,
             argumentOffset: 0,
             list: query => personalTasks.Query(owner, query),
-            apply: operation => personalTasks.TryApply(owner, operation),
+            apply: operation => personalTasks.Apply(owner, operation),
             title: "Personal tasks");
     }
 
@@ -143,7 +143,7 @@ internal sealed class TodoCommands : IDisposable
             context,
             argumentOffset: 1,
             list: sharedTasks.Query,
-            apply: operation => sharedTasks.TryApply(operation, new TaskQuery()),
+            apply: operation => sharedTasks.Apply(operation, new TaskQuery()),
             title: "Shared tasks");
     }
 
@@ -166,7 +166,7 @@ internal sealed class TodoCommands : IDisposable
         CommandContext context,
         int argumentOffset,
         Func<TaskQuery, IReadOnlyList<EmberTask>> list,
-        Func<Action<TaskManager, TaskCategoryCatalog>, bool> apply,
+        Func<Action<TaskManager, TaskCategoryCatalog>, TaskOperationResult> apply,
         string title)
     {
         var operation = context.ArgOrDefault(argumentOffset, "list")!.ToLowerInvariant();
@@ -180,7 +180,7 @@ internal sealed class TodoCommands : IDisposable
         if (operation == "add")
         {
             var taskTitle = context.Rest(argumentOffset + 1);
-            Apply(context, apply, manager => manager.Create(new TaskDraft(taskTitle, null, TaskCategories.Other, TaskPriority.Normal), DateTimeOffset.UtcNow));
+            Apply(context, apply, manager => manager.Create(new TaskDraft(taskTitle, null, TaskCategories.Other, TaskDraft.DefaultPriority), DateTimeOffset.UtcNow));
             return;
         }
 
@@ -214,11 +214,7 @@ internal sealed class TodoCommands : IDisposable
                     return;
                 }
 
-                Apply(context, apply, manager =>
-                {
-                    var task = manager.Get(taskToEdit.Id);
-                    manager.Edit(taskToEdit.Id, new TaskDraft(newTitle, task.Description, task.Category, task.Priority), DateTimeOffset.UtcNow);
-                });
+                Apply(context, apply, manager => manager.Rename(taskToEdit.Id, newTitle, DateTimeOffset.UtcNow));
                 return;
             case "category":
                 if (!TryReadTaskAndValue(context, argumentOffset + 1, out var categorySearch, out var categoryName)
@@ -242,11 +238,7 @@ internal sealed class TodoCommands : IDisposable
                     return;
                 }
 
-                Apply(context, apply, manager =>
-                {
-                    var task = manager.Get(taskToPrioritize.Id);
-                    manager.Edit(taskToPrioritize.Id, new TaskDraft(task.Title, task.Description, task.Category, priority), DateTimeOffset.UtcNow);
-                });
+                Apply(context, apply, manager => manager.ChangePriority(taskToPrioritize.Id, priority, DateTimeOffset.UtcNow));
                 return;
             default:
                 context.Fail("Unknown task operation. Use /todo help.");
@@ -269,11 +261,13 @@ internal sealed class TodoCommands : IDisposable
         }
     }
 
-    private static void Apply(CommandContext context, Func<Action<TaskManager, TaskCategoryCatalog>, bool> apply, Action<TaskManager> operation)
+    private static void Apply(CommandContext context, Func<Action<TaskManager, TaskCategoryCatalog>, TaskOperationResult> apply, Action<TaskManager> operation)
     {
-        if (!apply((manager, _) => operation(manager)))
+        var result = apply((manager, _) => operation(manager));
+
+        if (!result.Succeeded)
         {
-            context.Fail("The task could not be changed. Check your task permission and try again.");
+            context.Fail(result.Message!);
             return;
         }
 
