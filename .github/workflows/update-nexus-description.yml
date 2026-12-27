@@ -1,0 +1,77 @@
+name: Update Nexus Mods description
+
+# This workflow never runs on its own. Start it on GitHub under Actions > Update Nexus Mods description > Run workflow.
+# Without the "publish" option it only saves the current description and shows what would change.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Really replace the description on Nexus Mods (leave off for a trial run)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-nexus-description
+  cancel-in-progress: false
+
+env:
+  NEXUS_MOD_URL: https://api.nexusmods.com/v3/mods/24958054957606
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Save current description and show changes
+        run: |
+          if ! grep -q '[^[:space:]]' NEXUS_DESCRIPTION.txt; then
+            echo "::error::NEXUS_DESCRIPTION.txt is missing or empty."
+            exit 1
+          fi
+
+          mkdir backup
+          curl --fail-with-body --silent --show-error "$NEXUS_MOD_URL" | jq -er .data.description > backup/raw.txt
+          # Nexus Mods stores a line break as a <br /> tag. Remove the tags so that the backup can be pasted into the editor.
+          sed 's/<br \/>//g' backup/raw.txt > backup/description.txt
+          diff --unified backup/description.txt NEXUS_DESCRIPTION.txt || true
+
+      - name: Keep backup of current description
+        uses: actions/upload-artifact@v4
+        with:
+          name: previous-nexus-description
+          path: backup
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Replace description
+        if: inputs.publish
+        env:
+          NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
+        run: |
+          if [ -z "$NEXUSMODS_API_KEY" ]; then
+            echo "::error::The repository secret NEXUSMODS_API_KEY is missing."
+            exit 1
+          fi
+
+          # Only the description is sent. Nexus Mods leaves all other page details unchanged.
+          jq --null-input --rawfile description NEXUS_DESCRIPTION.txt '{description: $description}' > request.json
+          curl --fail-with-body --silent --show-error --request PATCH \
+            --header "apikey: $NEXUSMODS_API_KEY" --header "Content-Type: application/json" \
+            --data-binary @request.json "$NEXUS_MOD_URL"
+
+      - name: Report result
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [ "$PUBLISH" = "true" ]; then
+            echo "**Description sent to Nexus Mods.** Check how it looks on the mod page." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "**Trial run:** nothing was changed. The differences are in the job log." >> "$GITHUB_STEP_SUMMARY"
+          fi
