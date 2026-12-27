@@ -2,7 +2,7 @@
 
 This file records what each version implemented. Current priorities are in [docs/ROADMAP.md](docs/ROADMAP.md), test evidence is in [docs/TESTING.md](docs/TESTING.md), and all changes are in [CHANGELOG.md](CHANGELOG.md). Items marked as superseded refer to a feature that no longer exists in that form and need no further work.
 
-**State on 2026-12-27:** Version 0.7.4 is published on Nexus Mods. Version 0.8.1, which contains 0.7.5 to 0.8.0, is ready for publication. Tests with several simultaneous players are still missing.
+**State on 2026-12-27:** Version 0.8.1, which contains 0.7.5 to 0.8.0, is published on Nexus Mods. Tests with several simultaneous players are still missing.
 
 ## Version 0.0.1 - Project Initialization
 
@@ -648,7 +648,7 @@ The initial Community Library surface is intentionally too small to let another 
 | Turn recipes off in the settings | Complete in implementation; not yet confirmed in the game |
 | Count chests | Planned for 0.8.2 |
 
-## Version 0.8.1 - Recipe Improvements (ready for publication)
+## Version 0.8.1 - Recipe Improvements (published on 2026-12-27)
 
 | Item | Status |
 | --- | --- |

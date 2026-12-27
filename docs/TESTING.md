@@ -4,7 +4,7 @@
 
 **Result on 2026-12-27 (owner):** The HUD hides at the flame, all section pins work, and both effects work. At a seed bed, `F` notes only the recipe the station is set to, not the one selected in the game's `change recipe` list; see [known issues](KNOWN_ISSUES.md). The other points were not reported.
 
-On 2026-12-27, the local Release build and packaging succeeded without warnings, and the automated tests passed. New tests cover when an effect starts and ends, not its drawing. Not yet seen in the game. Check that:
+On 2026-12-27, build, packaging, and tests succeeded locally and on [GitHub Actions](https://github.com/m4tt-i/ember-tasks/actions/runs/52126542368): 131 passed, 0 failed, 1 skipped. New tests cover when an effect starts and ends, not its drawing. Not yet seen in the game. Check that:
 
 - `F` at a seed bed notes the recipe chosen there, and the game's own use of the key at such stations, if any, still works;
 - without a chosen recipe a message says so, and changing the choice changes what is noted;
