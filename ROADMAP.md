@@ -2,7 +2,7 @@
 
 This file records what each version implemented. Current priorities are in [docs/ROADMAP.md](docs/ROADMAP.md), test evidence is in [docs/TESTING.md](docs/TESTING.md), and all changes are in [CHANGELOG.md](CHANGELOG.md). Items marked as superseded refer to a feature that no longer exists in that form and need no further work.
 
-**State on 2026-12-27:** Version 0.8.2 is released on GitHub. Version 0.8.1, which contains 0.7.5 to 0.8.0, is published on Nexus Mods. Tests with several simultaneous players are still missing.
+**State on 2026-12-27:** Version 0.8.2 is published on GitHub and Nexus Mods. Tests with several simultaneous players are still missing.
 
 ## Version 0.0.1 - Project Initialization
 
@@ -657,7 +657,7 @@ The initial Community Library surface is intentionally too small to let another 
 | Light up completed tasks and ready recipes on the HUD | Confirmed by the owner in the game |
 | Hide the HUD at the flame altar and on similar screens | Confirmed by the owner at the flame |
 
-## Version 0.8.2 - Update Notices (released on GitHub on 2026-12-27)
+## Version 0.8.2 - Update Notices (published on 2026-12-27)
 
 | Item | Status |
 | --- | --- |
