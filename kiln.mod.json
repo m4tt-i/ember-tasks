@@ -1,7 +1,7 @@
 {
   "id": "ember-tasks",
   "name": "Ember Tasks",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "A universal task management foundation for Enshrouded.",
   "authors": ["M4TT-i"],
   "license": "MIT",
@@ -12,6 +12,11 @@
   "gate": 1,
   "dependencies": {
     "kiln": ">=0.2.0-dev.33.27"
+  },
+  "updates": {
+    "provider": "github",
+    "repository": "m4tt-i/ember-tasks",
+    "asset": "ember-tasks-{version}.zip"
   },
   "libraries": {
     "format": 1,

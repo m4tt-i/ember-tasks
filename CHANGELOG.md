@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.2 - 2026-12-27
+
+### Added
+
+- The manifest names the GitHub repository in `updates`, so that the Kiln launcher can show when a newer version is released. The launcher only shows a notice with a link; it downloads nothing by itself. Versions before 0.8.2 do not have this entry.
+- The publishing workflow creates the GitHub release with the same ZIP that it uploads to Nexus Mods.
+
 ## 0.8.1 - 2026-12-27
 
 ### Added

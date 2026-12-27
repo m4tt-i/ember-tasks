@@ -1,12 +1,16 @@
-name: Publish to Nexus Mods
+name: Publish
 
-# This workflow never runs on its own. Start it on GitHub under Actions > Publish to Nexus Mods > Run workflow.
+# This workflow never runs on its own. Start it on GitHub under Actions > Publish > Run workflow.
 # Without the "publish" option it only builds, tests, and checks everything.
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Really upload this version to Nexus Mods (leave off for a trial run)
+        description: Really publish this version on Nexus Mods and GitHub (leave off for a trial run)
+        type: boolean
+        default: false
+      github_only:
+        description: Skip Nexus Mods and create only the GitHub release
         type: boolean
         default: false
       archive_previous:
@@ -30,6 +34,8 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
 
     steps:
       - name: Check out source
@@ -63,6 +69,9 @@ jobs:
             echo "CHANGELOG_END"
           } >> "$GITHUB_OUTPUT"
 
+          # The GitHub release shows the same notes as a list.
+          echo "$changelog" | sed 's/^/- /' > release-notes.md
+
           printf '## Ember Tasks %s\n\n%s\n' "$version" "$changelog" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Restore packages
@@ -77,9 +86,23 @@ jobs:
       - name: Check package
         env:
           PACKAGE: ${{ steps.release.outputs.package }}
-        run: unzip -l "$PACKAGE"
+        run: |
+          unzip -l "$PACKAGE"
+          # Without this entry the Kiln launcher cannot find new versions.
+          unzip -p "${PACKAGE%.zip}.kiln" '*kiln.mod.json' | jq -e '.updates'
+
+      # The GitHub release gets exactly the ZIP that was tested here and uploaded to Nexus Mods.
+      - name: Keep package for the GitHub release
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-package
+          path: |
+            ${{ steps.release.outputs.package }}
+            release-notes.md
+          if-no-files-found: error
 
       - name: Check Nexus Mods access, file, and version
+        if: ${{ !inputs.github_only }}
         env:
           NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
           VERSION: ${{ steps.release.outputs.version }}
@@ -112,7 +135,7 @@ jobs:
 
       # The action is pinned to a reviewed commit because it receives the API key.
       - name: Upload to Nexus Mods
-        if: inputs.publish
+        if: ${{ inputs.publish && !inputs.github_only }}
         uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
         with:
           api_key: ${{ secrets.NEXUSMODS_API_KEY }}
@@ -131,9 +154,47 @@ jobs:
       - name: Report result
         env:
           PUBLISH: ${{ inputs.publish }}
+          GITHUB_ONLY: ${{ inputs.github_only }}
         run: |
-          if [ "$PUBLISH" = "true" ]; then
+          if [ "$PUBLISH" = "true" ] && [ "$GITHUB_ONLY" = "true" ]; then
+            echo "**Nexus Mods was skipped.** Only the GitHub release is created." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$PUBLISH" = "true" ]; then
             echo "**Uploaded to Nexus Mods.** Check the file and its review status on the mod page." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "**Trial run:** all checks passed and nothing was uploaded." >> "$GITHUB_STEP_SUMMARY"
+            echo "**Trial run:** all checks passed and nothing was published." >> "$GITHUB_STEP_SUMMARY"
           fi
+
+  # A separate job, so that only these few lines may write to the repository.
+  github-release:
+    needs: publish
+    if: inputs.publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Get package
+        uses: actions/download-artifact@v4
+        with:
+          name: release-package
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.publish.outputs.version }}
+          GITHUB_ONLY: ${{ inputs.github_only }}
+        run: |
+          if gh release view "v$VERSION" > /dev/null 2>&1; then
+            if [ "$GITHUB_ONLY" = "true" ]; then
+              echo "::error::The GitHub release v$VERSION already exists."
+              exit 1
+            fi
+            echo "The GitHub release v$VERSION already exists and stays unchanged." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # The Kiln launcher looks for the tag v<version> and this file name.
+          gh release create "v$VERSION" "bin/Release/ember-tasks-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "Ember Tasks $VERSION" --notes-file release-notes.md --latest
+          echo "**Created the GitHub release v$VERSION.**" >> "$GITHUB_STEP_SUMMARY"

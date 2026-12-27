@@ -18,15 +18,19 @@ Diagnosis: filter the Kiln log for `ember-tasks`; record client and server logs 
 
 ## Git, CI, and publication
 
-Check `git status --short --branch` and preserve changes made by others. GitHub Actions `.github/workflows/build.yml` restores packages, builds, tests, and uploads artifacts on push/PR; the latest confirmed run is recorded in [HANDOVER.md](HANDOVER.md). Push or publish only with user approval. Before a release, check the version, changelog, minimum Kiln version, real test results, package contents, and absence of secrets; create a tag/release only after approval. The Nexus ZIP and the GitHub release are separate publications.
+Check `git status --short --branch` and preserve changes made by others. GitHub Actions `.github/workflows/build.yml` restores packages, builds, tests, and uploads artifacts on push/PR; the latest confirmed run is recorded in [HANDOVER.md](HANDOVER.md). Push or publish only with user approval. Before a release, check the version, changelog, minimum Kiln version, real test results, package contents, and absence of secrets; create a tag/release only after approval. The publishing workflow creates both the Nexus file and the GitHub release.
 
-### Publishing to Nexus Mods
+### Publishing to Nexus Mods and GitHub
 
-`.github/workflows/publish-nexus.yml` runs only when started by hand on GitHub: **Actions > Publish to Nexus Mods > Run workflow**. It uses the version from `kiln.mod.json` and that version's section in `NEXUS_CHANGELOG.md`, so update both first. `NEXUS_CHANGELOG.md` holds short notes for players; `CHANGELOG.md` stays the complete technical history.
+`.github/workflows/publish-nexus.yml` runs only when started by hand on GitHub: **Actions > Publish > Run workflow**. It uses the version from `kiln.mod.json` and that version's section in `NEXUS_CHANGELOG.md`, so update both first. `NEXUS_CHANGELOG.md` holds short notes for players; `CHANGELOG.md` stays the complete technical history.
 
-1. Run it with **publish** off. This builds, tests, and checks the API key, the file ID, and that the version is new, without uploading.
-2. After project-owner approval, run it again with **publish** on.
-3. Check the file, changelog, and review status on the mod page.
+1. Run it with **publish** off. This builds, tests, and checks the API key, the file ID, and that the version is new, without publishing anything.
+2. After project-owner approval, run it again with **publish** on. It uploads the file to Nexus Mods and then creates the GitHub release `v<version>` with the same ZIP and the notes from `NEXUS_CHANGELOG.md`.
+3. Check the file, changelog, and review status on the mod page, and the [GitHub release](https://github.com/m4tt-i/ember-tasks/releases).
+
+With **github_only** also on, the workflow skips Nexus Mods and creates only the GitHub release. A later run for Nexus Mods leaves an existing release of that version unchanged.
+
+The Kiln launcher finds new versions through the GitHub release: `updates` in `kiln.mod.json` names the repository and the ZIP. The SDK properties `KilnUpdates...` have no effect here, because this project keeps its own `kiln.mod.json`. The tag must be `v<version>`, the ZIP must keep its name `ember-tasks-<version>.zip`, and drafts and pre-releases do not count. The launcher checks on **Check for updates** or, if the player turns it on, daily; it never downloads a version by itself.
 
 If a push of larger files over HTTPS stops with `HTTP 401`, repeat it with `git -c http.postBuffer=20971520 push origin main`. This worked for 0.7.1.
 

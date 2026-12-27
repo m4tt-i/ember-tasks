@@ -646,7 +646,7 @@ The initial Community Library surface is intentionally too small to let another 
 | Save noted recipes and raise the number of crafts with `F` | Complete in implementation; not yet confirmed in the game |
 | Show recipes, icons, and own stock in F8 and on the HUD | Works in the game according to the owner; improved in 0.8.1 |
 | Turn recipes off in the settings | Complete in implementation; not yet confirmed in the game |
-| Count chests | Planned for 0.8.2 |
+| Count chests | Planned for 0.8.3 |
 
 ## Version 0.8.1 - Recipe Improvements (published on 2026-12-27)
 
@@ -656,3 +656,10 @@ The initial Community Library surface is intentionally too small to let another 
 | Show or hide whole sections on the HUD | Confirmed by the owner in the game |
 | Light up completed tasks and ready recipes on the HUD | Confirmed by the owner in the game |
 | Hide the HUD at the flame altar and on similar screens | Confirmed by the owner at the flame |
+
+## Version 0.8.2 - Update Notices
+
+| Item | Status |
+| --- | --- |
+| Name the GitHub repository for the launcher's update check | Complete; a notice can only be seen once a version after 0.8.2 is released |
+| Create the GitHub release in the publishing workflow | Complete |

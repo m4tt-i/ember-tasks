@@ -1,5 +1,12 @@
 # Testing
 
+## Version 0.8.2 scope
+
+On 2026-12-27, the local Release build, packaging, and tests succeeded: 131 passed, 0 failed, 1 skipped. The packaged `kiln.mod.json` contains the `updates` entry. The game was not tested, because no game code changed. Check that:
+
+- the launcher reports 0.8.2 as up to date after **Check for updates**;
+- once a later version is released, the launcher shows a notice with a link to it.
+
 ## Version 0.8.1 scope
 
 **Result on 2026-12-27 (owner):** The HUD hides at the flame, all section pins work, and both effects work. At a seed bed, `F` notes only the recipe the station is set to, not the one selected in the game's `change recipe` list; see [known issues](KNOWN_ISSUES.md). The other points were not reported.

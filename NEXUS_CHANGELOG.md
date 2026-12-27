@@ -1,6 +1,13 @@
 # Nexus Mods Changelog
 
-Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uploads the section of the current version, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
+Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
+
+## 0.8.2
+
+- IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.
+- New: From this version on, the Kiln launcher can tell you when a new version of Ember Tasks is out. Click Check for updates in the launcher. Nothing is downloaded automatically.
+- Nothing changes in the game compared to 0.8.1.
+- Your existing tasks and recipes are kept.
 
 ## 0.8.1
 
