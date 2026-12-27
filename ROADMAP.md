@@ -1,5 +1,9 @@
 # Development Roadmap
 
+This file records what each version implemented. Current priorities are in [docs/ROADMAP.md](docs/ROADMAP.md), test evidence is in [docs/TESTING.md](docs/TESTING.md), and all changes are in [CHANGELOG.md](CHANGELOG.md). Items marked as superseded refer to a feature that no longer exists in that form and need no further work.
+
+**State on 2026-12-27:** Version 0.7.4 is published on Nexus Mods. Version 0.8.1, which contains 0.7.5 to 0.8.0, is ready for publication. Tests with several simultaneous players are still missing.
+
 ## Version 0.0.1 - Project Initialization
 
 | Item | Status |
@@ -33,6 +37,20 @@
 | Check client and network service availability | Complete; verified on client and dedicated server |
 | Handle unavailable services safely | Implemented; explicit unavailable-service test pending |
 | Implement startup and shutdown diagnostics | Startup verified; shutdown test pending |
+
+No task management functionality is planned before version 0.1.0.
+
+## Version 0.0.3 - Architectural Foundation
+
+| Item | Status |
+| --- | --- |
+| Establish the initial modular directory structure | Complete; `Core`, `Kiln`, and `tests` now have explicit responsibilities |
+| Separate framework-independent logic from Kiln-specific code | Complete; runtime classification is in Core and Kiln observation is in an adapter |
+| Establish client and server responsibilities | Complete; boundaries are documented without enabling task features |
+| Establish configuration handling | Complete; client and server configuration conventions are documented; no persisted configuration exists yet |
+| Establish logging conventions | Complete; lifecycle and runtime diagnostics are documented as state-transition logs |
+| Introduce the automated testing environment | Complete; Kiln TestKit load and diagnostic verification added |
+| Document architectural decisions | Complete; see `docs/ARCHITECTURE.md` |
 
 No task management functionality is planned before version 0.1.0.
 
@@ -133,7 +151,7 @@ The owner verified world-task persistence, separate world collections, and the f
 | Item | Status |
 | --- | --- |
 | Improve interface usability | Complete; unavailable world-task controls are hidden instead of presented as a disabled choice |
-| Add configurable display preferences | Deferred; no preference is added without a defined player-facing behavior |
+| Add configurable display preferences | Complete; HUD visibility since version 0.7.0, HUD priorities and hiding completed tasks since version 0.7.4 |
 | Add custom categories | Complete in version 0.2.3; custom categories use scope-owned storage and stable task references |
 | Implement task import and export | Deferred; import and export require an explicit format, conflict policy, and privacy review |
 | Improve accessibility | Deferred; broader accessibility work needs a dedicated interaction review and real-client evaluation |
@@ -165,7 +183,7 @@ Custom categories are never transferred between scopes. Private categories stay 
 | Associate personal tasks with verified player identities | Complete in implementation; `ServerTaskOwner` validates the non-zero SteamID64 supplied by a future Kiln command or server-window context |
 | Implement server-owned task storage | Complete in implementation; personal collections use Kiln `PlayerData` and never local client files |
 | Implement world-owned task storage | Complete; the existing guarded `WorldData` collection remains the shared world collection |
-| Verify persistence across server restarts | Pending; automated PlayerData persistence is covered, but a real dedicated-server restart remains required |
+| Verify persistence across server restarts | Complete; confirmed by the owner on 2026-12-26 |
 | Investigate migration from the legacy 0.3.0 release | Complete; the legacy task book uses incompatible numeric identifiers and unversioned fields, so this release does not import it automatically |
 
 Version 0.3.0 intentionally exposes no chat commands, server windows, network protocol, or permissions UI. Those entry points follow in versions 0.3.1 through 0.3.8, where every player-triggered operation validates the authenticated caller and the applicable Kiln permission node.
@@ -210,7 +228,7 @@ Task GUIDs remain the internal stable identifiers and are never accepted or disp
 | Add priority-dependent visual accents | Complete in implementation; written priority remains visible for accessibility |
 | Move task creation and editing into a separate window | Complete in implementation; the task's selected scope determines its storage route |
 | Close task windows with Escape | Complete in implementation through Kiln's captured `UiKey.Escape` input |
-| Verify interactive behavior in a real client | Pending; automated tests cover composition but do not simulate interactive overlay input |
+| Verify interactive behavior in a real client | Superseded; the task editor and detail windows were removed in version 0.4.22 |
 
 ## Version 0.3.4 - Client Window Refinement
 
@@ -220,7 +238,7 @@ Task GUIDs remain the internal stable identifiers and are never accepted or disp
 | Make task sections independently collapsible | Complete in implementation; personal and hosted-world sections have separate native disclosure headers |
 | Use compact task creation controls | Complete in implementation; each section header has a small `+` button that opens the matching task editor |
 | Remove section task counts | Complete in implementation; section headers do not display task counts |
-| Verify interactive behavior in a real client | Pending; Kiln TestKit does not render or click the client overlay |
+| Verify interactive behavior in a real client | Superseded; version 0.6.0 replaced this layout with the parchment window |
 
 The refinement affects presentation only. Filters, task storage, and the existing client/server thread routing are unchanged. Its first real-client check found that the full-width task-section headers intercepted clicks on the compact creation buttons; version 0.3.5 corrects that interaction defect.
 
@@ -229,7 +247,7 @@ The refinement affects presentation only. Filters, task storage, and the existin
 | Item | Status |
 | --- | --- |
 | Give each task-section expansion control and creation control separate click targets | Complete in implementation; sections use tree-node controls and a distinct compact `+` button |
-| Verify task creation in a real client | Pending; a player must confirm that `+` opens the matching editor without toggling its section |
+| Verify task creation in a real client | Superseded; version 0.4.18 replaced the editor with inline creation |
 
 The task-section tree control preserves the expected disclosure arrow but does not occupy the creation button's click area. No task data or routing changes.
 
@@ -240,7 +258,7 @@ The task-section tree control preserves the expected disclosure arrow but does n
 | Add direct completion and reopening controls to task rows | Complete in implementation; each checkbox queues the existing complete or reopen operation in its matching scope |
 | Remove redundant open-status text from task rows | Complete in implementation; status remains available in the selected-task detail panel |
 | Add color-coded, written priority labels | Complete in implementation; low, normal, and high labels are green, yellow, and red while retaining their text |
-| Verify interactive behavior and color readability in a real client | Pending; Kiln TestKit does not render or click the client overlay |
+| Verify interactive behavior and color readability in a real client | Complete; covered by the version 0.4.6 session on 2026-12-20 |
 
 The checkboxes do not bypass validation or persistence; they route through the same existing local or hosted-world operations as the previous detail-panel controls.
 
@@ -357,7 +375,7 @@ This corrective package repairs runtime scope selection and delayed permission d
 | Remove list-row status and category metadata | Complete; version 0.4.22 also intentionally removes category display from the former selected-detail workflow |
 | Separate shared completion from shared administration | Complete in implementation; the new completion permission defaults to everyone while shared management remains administrator-only |
 | Recheck shared completion server-side | Complete in implementation; chat, ServerUi, and network actions authorize completion and reopening independently from create, edit, and delete |
-| Verify interactive behavior in a real client and server | Pending; requires the dedicated-server checks recorded in `docs/TESTING.md` |
+| Verify interactive behavior in a real client and server | Complete; verified by the owner on 2026-12-20, including a non-administrator completing shared tasks |
 
 Local-host personal chat commands remain deferred. They need a dedicated local-storage command route and must not fabricate a server player identity.
 
@@ -368,7 +386,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Reduce completion-checkbox visual size | Complete in implementation; the native checkbox uses a local compact frame padding |
 | Round completion-checkbox frames | Complete in implementation; the native checkbox uses a local frame-rounding style value |
 | Preserve checkbox interaction and authorization | Complete in implementation; the native Kiln checkbox and existing completion routes remain unchanged |
-| Verify visual size, shape, and clickability in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+| Verify visual size, shape, and clickability in a real client | Superseded; version 0.6.0 draws its own ink checkboxes |
 
 ## Version 0.4.8 - Smooth Server Snapshot Refresh
 
@@ -387,8 +405,8 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Use Kiln's game-look title placeholder where available | Complete in implementation; `TextBox` is used only when `UiWidgets.Available`, with the previous labeled text field retained as a fallback |
 | Place category and priority controls side by side | Complete in implementation; the controls share one two-column editor row |
 | Use primary create or save and secondary cancel actions | Complete in implementation; the game-look widget path uses Kiln's primary and secondary button styles, with the existing plain-button fallback |
-| Verify the refined editor in every supported scope | Pending; requires the real-client checks recorded in `docs/TESTING.md` |
-| Test standalone, single-player, hosted, dedicated, and mixed-client compatibility | Pending; this remains the broader universal compatibility target |
+| Verify the refined editor in every supported scope | Superseded; the task editor and detail windows were removed in version 0.4.22 |
+| Test standalone, single-player, hosted, dedicated, and mixed-client compatibility | Partly complete; single-player and a dedicated server with one connected client are verified. Several simultaneous players, vanilla clients, Kiln clients without Ember Tasks, and mixed environments have not been tested |
 
 ## Version 0.4.10 - Task Editor Docking Refinement
 
@@ -397,7 +415,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Render category and priority captions as muted labels | Complete in implementation; the editor no longer uses interactive-looking table headers for those labels |
 | Dock the editor to the overview window's right side | Complete in implementation; the overview opts in to Kiln window docking and the editor requests `DockSide.Right` whenever it opens |
 | Preserve a matching new-task draft when its `+` control is used again | Complete in implementation; reopening preserves entered fields and requests the right-side dock again |
-| Verify right-side placement, movement, and draft preservation in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+| Verify right-side placement, movement, and draft preservation in a real client | Superseded; the task editor and detail windows were removed in version 0.4.22 |
 
 ## Version 0.4.11 - Mod Icon
 
@@ -405,7 +423,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | --- | --- |
 | Add a distinct Ember Tasks icon | Complete in implementation; the package includes a transparent 256 by 256 parchment-checklist icon rather than the generic Kiln mark |
 | Package the icon with the mod | Complete in implementation; `mod-icon.png` is present at the package root |
-| Verify the icon in Kiln and the in-game window title row | Pending; requires a real-client check |
+| Verify the icon in Kiln | Complete; confirmed by the owner on 2026-12-26. The `F8` window has had its own title row since version 0.6.0 |
 
 ## Version 0.4.12 - Completed Task Presentation
 
@@ -413,7 +431,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | --- | --- |
 | Strike through completed task titles | Complete in implementation; local and server task titles receive a thin priority-colored line after their selectable row is drawn |
 | Preserve completion controls and task selection | Complete in implementation; the line is visual only and does not change existing checkbox, selection, or server-action routing |
-| Verify the strike-through in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+| Verify the strike-through in a real client | Complete; verified locally on 2026-12-20 and on a server on 2026-12-26 |
 
 ## Version 0.4.13 - Docked Task Layout
 
@@ -423,7 +441,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Dock task details beside the overview | Complete in implementation; details normally dock at the overview's right edge |
 | Stack the editor above task details | Complete in implementation; an open editor docks right of the overview and details dock directly below it |
 | Restore the compact detail position after closing the editor | Complete in implementation; editor closure re-docks details beside the overview |
-| Verify the docked layout in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+| Verify the docked layout in a real client | Complete for a local world on 2026-12-20; the separate windows were removed in version 0.4.22 |
 
 ## Version 0.4.14 - Detail Action and Placement Refinement
 
@@ -432,7 +450,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Remove the duplicate detail heading | Complete in implementation; the window title row remains the only `Task Details` heading |
 | Use compact game-look detail actions | Complete in implementation; edit, delete, create, save, and cancel use the matching compact action styles where widgets are available |
 | Keep details below a closed editor | Complete in implementation; closing the editor leaves details at its lower dock position for the next editor opening |
-| Verify actions and persistent detail placement in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+| Verify actions and persistent detail placement in a real client | Superseded; the task editor and detail windows were removed in version 0.4.22 |
 
 ## Version 0.4.23 - UI Hint and Priority Glyph Refinement
 
@@ -440,7 +458,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | --- | --- |
 | Shorten the inline new-task hover hint | Complete in implementation; it now reads `Type a task and press Enter.` |
 | Use a distinct priority glyph | Complete in implementation; the priority-cycle control now uses `✦` and retains its priority colour and tooltip |
-| Verify the glyph in the installed game font | Pending; requires the real-client check recorded in `docs/TESTING.md` |
+| Verify the glyph in the installed game font | Superseded; version 0.6.0 draws priority marks instead of a glyph |
 
 ## Version 0.4.22 - Inline Editing and Priority Control
 
@@ -451,7 +469,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Retain existing category data while removing category controls | Complete; categories remain persisted and are forwarded unchanged by title and priority updates |
 | Add compact task-row priority control | Complete in implementation; its coloured marker cycles Low, Normal, and High for permitted local and server tasks |
 | Preserve server authorization for priority changes | Complete; shared controls appear only with the existing shared-task management capability, while the server continues to authorize every request |
-| Verify inline editing and priority cycling in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+| Verify inline editing and priority cycling in a real client | Complete; confirmed by the owner on a server on 2026-12-26 |
 
 ## Version 0.4.21 - Stable Task List and Wrapped Titles
 
@@ -462,7 +480,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Increase the title limit and bound visible title lines | Complete in implementation; new and renamed titles allow 60 characters while visible lines contain no more than 35 characters |
 | Cancel empty inline entries on Enter or focus loss | Complete in implementation |
 | Draw completed-title strike-through per visible line | Complete in implementation |
-| Verify width, inline cancellation, wrapping, and per-line strike-through in a real client | Local-world verification complete on 2026-12-20; a final compatible dedicated-server regression check remains recorded in `docs/TESTING.md` |
+| Verify width, inline cancellation, wrapping, and per-line strike-through in a real client | Superseded; version 0.6.0 replaced this layout with the parchment window |
 
 ## Version 0.4.20 - Editor Height Fix
 
@@ -470,7 +488,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | --- | --- |
 | Restore safe editor height after removing description controls | Complete in implementation; title, category, priority, save, and cancel controls fit inside the editor window |
 | Preserve the detail window's lower dock position | Complete in implementation; it still docks beneath the editor |
-| Verify editor actions in a real client | Local-world verification complete on 2026-12-20; a final compatible dedicated-server regression check remains recorded in `docs/TESTING.md` |
+| Verify editor actions in a real client | Superseded; the task editor and detail windows were removed in version 0.4.22 |
 
 ## Version 0.4.19 - Wrapped Row Alignment Fix
 
@@ -478,7 +496,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | --- | --- |
 | Restore the list-row origin after wrapped title rendering | Complete in implementation; each following checkbox starts at the section's left row edge rather than at the previous title position |
 | Preserve the available width for long titles | Complete in implementation; wrapping now uses the full title area for every task row |
-| Verify local and server title alignment in a real client | Local-world verification complete on 2026-12-20; a final compatible dedicated-server regression check remains recorded in `docs/TESTING.md` |
+| Verify local and server title alignment in a real client | Superseded; version 0.6.0 replaced this layout with the parchment window |
 
 ## Version 0.4.18 - Inline Task Creation
 
@@ -506,7 +524,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Remove the nested task-list frame and inset padding | Complete in implementation; local and server task lists retain their scroll regions without a visible child-panel frame |
 | Align task rows with the primary window content edge | Complete in implementation; the child region uses no internal window padding |
 | Preserve scrolling for long task lists | Complete in implementation; the existing fixed-height child regions remain in place |
-| Verify borderless list width and scrolling in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+| Verify borderless list width and scrolling in a real client | Superseded; version 0.6.0 replaced this layout with the parchment window |
 
 ## Version 0.4.15 - Compact Automatic Width
 
@@ -515,7 +533,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Use Kiln automatic sizing for the overview width | Superseded by version 0.4.21; automatic sizing could shrink the task list too far, so the overview now has a stable fixed width |
 | Preserve a practical task-list height | Complete in implementation; local and server list children have a fixed 540-unit height |
 | Keep details closed when `+` opens an editor | Complete in implementation; the editor docks existing details below itself but does not show hidden details |
-| Verify width, height, and detail visibility in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+| Verify width, height, and detail visibility in a real client | Superseded; version 0.6.0 replaced this layout with the parchment window |
 
 ## Version 0.5.0 - Community Library Foundation
 
@@ -532,16 +550,109 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 
 The initial Community Library surface is intentionally too small to let another mod observe or change any task. It establishes a stable, versioned integration boundary before wider APIs are considered.
 
-## Version 0.0.3 - Architectural Foundation
+## Version 0.5.1 - Task List and Synchronization Fixes
 
 | Item | Status |
 | --- | --- |
-| Establish the initial modular directory structure | Complete; `Core`, `Kiln`, and `tests` now have explicit responsibilities |
-| Separate framework-independent logic from Kiln-specific code | Complete; runtime classification is in Core and Kiln observation is in an adapter |
-| Establish client and server responsibilities | Complete; boundaries are documented without enabling task features |
-| Establish configuration handling | Complete; client and server configuration conventions are documented; no persisted configuration exists yet |
-| Establish logging conventions | Complete; lifecycle and runtime diagnostics are documented as state-transition logs |
-| Introduce the automated testing environment | Complete; Kiln TestKit load and diagnostic verification added |
-| Document architectural decisions | Complete; see `docs/ARCHITECTURE.md` |
+| Delete tasks directly in `F8` | Complete; deletion happens without a confirmation, as requested by the owner |
+| Show refusals and failed changes above the list | Complete |
+| Keep titles that are too long in the input field | Complete |
+| Load every page of long server-task lists | Complete in implementation; not tested with more than 100 real tasks |
+| Repeat requests that receive no reply | Complete in implementation |
+| Verify on a dedicated server | Complete with one player on 2026-12-26 |
 
-No task management functionality is planned before version 0.1.0.
+## Version 0.6.0 - Parchment Window
+
+| Item | Status |
+| --- | --- |
+| Show `F8` as a parchment sheet with its own title row | Complete; seen by the owner on a compatible server |
+| Bundle fitting fonts under the SIL Open Font License | Complete |
+| Show priorities as one to three coloured marks | Complete |
+| Wrap titles at the measured width | Complete |
+
+## Version 0.6.1 - Reliable Changes
+
+| Item | Status |
+| --- | --- |
+| Change title and priority independently | Complete in implementation; the case with two players is not tested in the game |
+| Name the actual reason for a refused change | Complete in implementation |
+| Limit personal server tasks to 200 per player | Complete in implementation; larger existing lists are kept |
+| Use Normal as the default priority everywhere | Complete |
+| Keep the window size when `F8` is opened again | Complete in implementation |
+
+## Version 0.7.0 - HUD for Pinned Tasks
+
+| Item | Status |
+| --- | --- |
+| Pin tasks and show up to five of them on the HUD | Complete; tested by the owner in the game |
+| Move, resize, and hide the panel | Complete; uses Kiln's own HUD page |
+| Show or hide the HUD from `F8`, the settings, or a key | Complete |
+| Avoid overlaps with the game's interface | Complete; the owner confirmed on 2026-12-26 that the HUD overlaps nothing |
+| Display task progress and objectives | Planned; tasks have no progress values yet |
+
+## Version 0.7.1 - HUD Pointer
+
+| Item | Status |
+| --- | --- |
+| Tick off pinned tasks with the mouse while a key is held | Complete; tested by the owner in the game |
+
+## Version 0.7.2 - Grouped HUD
+
+| Item | Status |
+| --- | --- |
+| Group pinned tasks by personal, world, and shared lists | Complete; used by the owner as part of version 0.7.4 |
+
+## Version 0.7.3 - Controller Actions
+
+| Item | Status |
+| --- | --- |
+| Complete a task with Y and close the window by holding Y | Complete; used by the owner as part of version 0.7.4 |
+
+## Version 0.7.4 - Filters
+
+| Item | Status |
+| --- | --- |
+| Filter `F8` by priority and hide completed tasks | Complete; used by the owner in the game |
+| Choose the priorities shown on the HUD | Complete |
+| Open `F8` with both sticks on a controller | Complete; the owner asked for the improvement in version 0.7.5 |
+| Publish on Nexus Mods | Complete on 2026-12-26 |
+
+## Version 0.7.5 - Controller Improvement (part of 0.8.1)
+
+| Item | Status |
+| --- | --- |
+| Close `F8` with the combination that opens it | Complete; confirmed by the owner in the game |
+
+## Version 0.7.6 - German Translation (part of 0.8.1)
+
+| Item | Status |
+| --- | --- |
+| Translate the window, HUD, key names, and server window | Complete; F8 and HUD confirmed by the owner in the game |
+| Answer each player on a server in their own language | Complete in implementation; not yet confirmed on a real server |
+| Translate `/todo` | Not planned; the owner wants it to stay English |
+
+## Versions 0.7.7 to 0.7.11 - Recipe Prototype (completed)
+
+| Item | Status |
+| --- | --- |
+| Read recipes and own stock | Confirmed by the owner in an own world; a server is untested |
+| Note several recipes with `F` without pinning them in the game | Confirmed by the owner in the game |
+| Show ingredients beside the crafting menu | Replaced in 0.8.0 by the F8 section and the HUD block |
+
+## Version 0.8.0 - Recipes (part of 0.8.1)
+
+| Item | Status |
+| --- | --- |
+| Save noted recipes and raise the number of crafts with `F` | Complete in implementation; not yet confirmed in the game |
+| Show recipes, icons, and own stock in F8 and on the HUD | Works in the game according to the owner; improved in 0.8.1 |
+| Turn recipes off in the settings | Complete in implementation; not yet confirmed in the game |
+| Count chests | Planned for 0.8.2 |
+
+## Version 0.8.1 - Recipe Improvements (ready for publication)
+
+| Item | Status |
+| --- | --- |
+| Note recipes at seed beds and other production stations | Partial: only the active recipe; Kiln does not report the one selected in the `change recipe` list |
+| Show or hide whole sections on the HUD | Confirmed by the owner in the game |
+| Light up completed tasks and ready recipes on the HUD | Confirmed by the owner in the game |
+| Hide the HUD at the flame altar and on similar screens | Confirmed by the owner at the flame |

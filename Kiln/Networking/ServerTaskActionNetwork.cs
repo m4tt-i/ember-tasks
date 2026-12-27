@@ -1,5 +1,6 @@
 using EmberTasks.Core.Server;
 using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Runtime;
 using EmberTasks.Kiln.Server;
 using EmberTasks.Kiln.Storage;
 using Kiln;
@@ -22,6 +23,7 @@ internal sealed class ServerTaskActionNetwork : IDisposable
     private readonly WorldTaskService sharedTasks;
     private readonly PersonalServerTaskService personalTasks;
     private readonly ServerTaskSnapshotNetwork snapshots;
+    private readonly PlayerTexts texts;
     private readonly Action<string> logInfo;
     private NetChannel? channel;
     private volatile string? lastError;
@@ -33,11 +35,13 @@ internal sealed class ServerTaskActionNetwork : IDisposable
         WorldTaskService sharedTasks,
         PersonalServerTaskService personalTasks,
         ServerTaskSnapshotNetwork snapshots,
+        PlayerTexts texts,
         Action<string> logInfo)
     {
         this.sharedTasks = sharedTasks ?? throw new ArgumentNullException(nameof(sharedTasks));
         this.personalTasks = personalTasks ?? throw new ArgumentNullException(nameof(personalTasks));
         this.snapshots = snapshots ?? throw new ArgumentNullException(nameof(snapshots));
+        this.texts = texts ?? throw new ArgumentNullException(nameof(texts));
         this.logInfo = logInfo ?? throw new ArgumentNullException(nameof(logInfo));
     }
 
@@ -123,7 +127,8 @@ internal sealed class ServerTaskActionNetwork : IDisposable
             return;
         }
 
-        var result = TryApply(context.Player, request, out var refusal);
+        var result = TryApply(context.Player, request, out var refusalKey);
+        var refusal = refusalKey is null ? null : texts.For(context.Player)(refusalKey);
 
         if (result)
         {
@@ -140,7 +145,7 @@ internal sealed class ServerTaskActionNetwork : IDisposable
             return;
         }
 
-        lastError = reply.Succeeded ? null : reply.Message ?? "The server task could not be changed.";
+        lastError = reply.Succeeded ? null : reply.Message ?? texts.In(Game.Language)("error.actionfailed");
     }
 
     private void HandleChangedNotice(ServerTaskChangedNotice notice, NetContext context)
@@ -158,17 +163,18 @@ internal sealed class ServerTaskActionNetwork : IDisposable
         lastError = null;
     }
 
-    private bool TryApply(EntityId player, ServerTaskActionRequest request, out string? refusal)
+    /// <summary>Applies a request and names the text key of the reason when it is refused.</summary>
+    private bool TryApply(EntityId player, ServerTaskActionRequest request, out string? refusalKey)
     {
         if (!Enum.IsDefined(request.Scope) || !Enum.IsDefined(request.Action))
         {
-            refusal = "The requested task operation is not supported.";
+            refusalKey = "refusal.unsupported";
             return false;
         }
 
         if (request.Scope == ServerTaskScope.Personal)
         {
-            if (!TryGetPersonalOwner(player, out var owner, out refusal))
+            if (!TryGetPersonalOwner(player, out var owner, out refusalKey))
             {
                 return false;
             }
@@ -176,12 +182,12 @@ internal sealed class ServerTaskActionNetwork : IDisposable
             return TryApplyToCollection(
                 request,
                 operation => personalTasks.Apply(owner, operation),
-                out refusal);
+                out refusalKey);
         }
 
         if (!Permissions.Has(player, ServerTaskPermissions.SharedView) || !sharedTasks.View.IsAvailable)
         {
-            refusal = "You may not access shared server tasks.";
+            refusalKey = "refusal.noSharedAccess";
             return false;
         }
 
@@ -189,29 +195,29 @@ internal sealed class ServerTaskActionNetwork : IDisposable
 
         if (canChangeStatus && !Permissions.Has(player, ServerTaskPermissions.SharedComplete))
         {
-            refusal = "You may not complete shared server tasks.";
+            refusalKey = "refusal.noSharedComplete";
             return false;
         }
 
         if (!canChangeStatus && !Permissions.Has(player, ServerTaskPermissions.SharedManage))
         {
-            refusal = "You may not manage shared server tasks.";
+            refusalKey = "refusal.noSharedManage";
             return false;
         }
 
         return TryApplyToCollection(
             request,
             operation => sharedTasks.Apply(operation, new TaskQuery()),
-            out refusal);
+            out refusalKey);
     }
 
-    private bool TryGetPersonalOwner(EntityId player, out ServerTaskOwner owner, out string? refusal)
+    private bool TryGetPersonalOwner(EntityId player, out ServerTaskOwner owner, out string? refusalKey)
     {
         owner = default;
 
         if (!Permissions.Has(player, ServerTaskPermissions.Personal) || !Players.Available)
         {
-            refusal = "You may not manage personal server tasks.";
+            refusalKey = "refusal.noPersonal";
             return false;
         }
 
@@ -219,7 +225,7 @@ internal sealed class ServerTaskActionNetwork : IDisposable
 
         if (connectedPlayer?.SteamId is not ulong steamId || steamId == 0)
         {
-            refusal = "Personal tasks require an authenticated player.";
+            refusalKey = "refusal.notAuthenticated";
             return false;
         }
 
@@ -227,21 +233,21 @@ internal sealed class ServerTaskActionNetwork : IDisposable
 
         if (!personalTasks.Open(owner).CanRestore)
         {
-            refusal = "Personal server tasks are currently unavailable.";
+            refusalKey = "refusal.personalUnavailable";
             return false;
         }
 
-        refusal = null;
+        refusalKey = null;
         return true;
     }
 
     private static bool TryApplyToCollection(
         ServerTaskActionRequest request,
         Func<Action<TaskManager, TaskCategoryCatalog>, TaskOperationResult> apply,
-        out string? refusal)
+        out string? refusalKey)
     {
         var result = apply((manager, categories) => ApplyOperation(manager, categories, request));
-        refusal = result.Message;
+        refusalKey = result.TextKey;
         return result.Succeeded;
     }
 

@@ -1,6 +1,7 @@
 using EmberTasks.Configuration;
 using EmberTasks.Core.Runtime;
 using EmberTasks.Kiln.Commands;
+using EmberTasks.Kiln.Crafting;
 using EmberTasks.Kiln.Integration;
 using EmberTasks.Kiln.Networking;
 using EmberTasks.Kiln.Runtime;
@@ -28,9 +29,13 @@ public sealed class EmberTasksMod : Mod
     private ServerTasksWindow? serverTasksWindow;
     private LocalTasksWindow? localTasksWindow;
     private PinnedTasksHud? pinnedTasksHud;
+    private RecipesHud? recipesHud;
+    private RecipeNotes? recipeNotes;
     private KeyBinding? toggleHudBinding;
     private KeyBinding? hudPointerBinding;
     private DateTimeOffset nextCapabilityRefreshAt;
+    private ClientSettings? clientSettings;
+    private string? keyNameLanguage;
 
     /// <summary>
     /// Records the available runtime environment when Kiln loads Ember Tasks.
@@ -42,6 +47,7 @@ public sealed class EmberTasksMod : Mod
         LogRuntimeIfChanged();
         communityLibrary = new EmberTasksCommunityLibrary(Context.Libraries);
         communityLibrary.Register();
+        var playerTexts = new PlayerTexts((language, key, values) => TextIn(language, key, values));
         todoCommands = new TodoCommands(worldTasks, personalServerTasks);
         todoCommands.Register();
         serverCapabilityNetwork = new ServerCapabilityNetwork(Log.Info);
@@ -49,9 +55,9 @@ public sealed class EmberTasksMod : Mod
         serverTaskSnapshotNetwork = new ServerTaskSnapshotNetwork(worldTasks, personalServerTasks, Log.Info);
         serverTaskSnapshotNetwork.SnapshotReceived += RefreshServerCapabilities;
         serverTaskSnapshotNetwork.Register();
-        serverTaskActionNetwork = new ServerTaskActionNetwork(worldTasks, personalServerTasks, serverTaskSnapshotNetwork, Log.Info);
+        serverTaskActionNetwork = new ServerTaskActionNetwork(worldTasks, personalServerTasks, serverTaskSnapshotNetwork, playerTexts, Log.Info);
         serverTaskActionNetwork.Register();
-        serverTasksWindow = new ServerTasksWindow(worldTasks, personalServerTasks);
+        serverTasksWindow = new ServerTasksWindow(worldTasks, personalServerTasks, playerTexts);
         serverTasksWindow.Register();
 
         if (Client.Available && Client.IsClient)
@@ -77,8 +83,12 @@ public sealed class EmberTasksMod : Mod
         toggleHudBinding = null;
         pinnedTasksHud?.Dispose();
         pinnedTasksHud = null;
+        recipesHud?.Dispose();
+        recipesHud = null;
         localTasksWindow?.Dispose();
         localTasksWindow = null;
+        recipeNotes?.Dispose();
+        recipeNotes = null;
         communityLibrary = null;
         todoCommands?.Dispose();
         todoCommands = null;
@@ -107,6 +117,8 @@ public sealed class EmberTasksMod : Mod
     private void OnClientTick(in TickInfo _)
     {
         LogRuntimeIfChanged();
+        RefreshKeyNames();
+        recipeNotes?.Update();
         serverTaskSnapshotNetwork?.RetryOverdueRequest();
 
         if (!Client.IsRemote
@@ -167,7 +179,13 @@ public sealed class EmberTasksMod : Mod
             return;
         }
 
-        var settings = new ClientSettings(clientConfiguration!, Context.Scheduler.Post);
+        keyNameLanguage = Game.Language;
+        var settings = clientSettings = new ClientSettings(clientConfiguration!, Context.Scheduler.Post);
+        recipeNotes = new RecipeNotes(
+            Context.DataDirectory,
+            key => Text(key),
+            settings,
+            new RecipeReader(Context.Scheduler.Post, key => Text(key), Log.Info));
         localTasksWindow = new LocalTasksWindow(
             Context.DataDirectory,
             key => Text(key),
@@ -177,12 +195,13 @@ public sealed class EmberTasksMod : Mod
             serverTaskActionNetwork!,
             Context.Scheduler.Post,
             settings,
+            recipeNotes,
             Context.Info.Version);
         Log.Info($"Ember Tasks {Context.Info.Version} task window registered. Press F8 to open it.");
-        InitializePinnedTasksHud(localTasksWindow, settings);
+        InitializeHud(localTasksWindow, recipeNotes, settings);
     }
 
-    private void InitializePinnedTasksHud(LocalTasksWindow window, ClientSettings settings)
+    private void InitializeHud(LocalTasksWindow window, RecipeNotes recipes, ClientSettings settings)
     {
         if (!Hud.Available)
         {
@@ -190,8 +209,21 @@ public sealed class EmberTasksMod : Mod
             return;
         }
 
-        pinnedTasksHud = new PinnedTasksHud(key => Text(key), window, () => settings.IsHudEnabled);
+        recipesHud = new RecipesHud(key => Text(key), recipes, settings);
+        pinnedTasksHud = new PinnedTasksHud(key => Text(key), window, recipesHud, settings);
         window.ConnectHud(GetHudHint);
+
+        RegisterHudKeys(settings);
+
+        // Kiln removes this subscription when the mod unloads.
+        Events.On<RenderFrameEvent>(frame => pinnedTasksHud?.Draw(frame));
+    }
+
+    /// <summary>Registers the two HUD keys, replacing earlier registrations.</summary>
+    private void RegisterHudKeys(ClientSettings settings)
+    {
+        toggleHudBinding?.Dispose();
+        hudPointerBinding?.Dispose();
 
         // Unassigned by default, so it cannot conflict with a key the player already uses.
         toggleHudBinding = KeyBindings.Register(
@@ -209,9 +241,28 @@ public sealed class EmberTasksMod : Mod
             Text("key.hudPointer"),
             Text("key.category"));
         hudPointerBinding.OnRelease = () => pinnedTasksHud?.EndPointer();
+    }
 
-        // Kiln removes this subscription when the mod unloads.
-        Events.On<RenderFrameEvent>(frame => pinnedTasksHud?.Draw(frame));
+    /// <summary>
+    /// Translates the names on Kiln's key page once the game reports its language, which happens after mods are loaded.
+    /// </summary>
+    private void RefreshKeyNames()
+    {
+        if (localTasksWindow is null || keyNameLanguage == Game.Language)
+        {
+            return;
+        }
+
+        keyNameLanguage = Game.Language;
+        localTasksWindow.RefreshKeyName();
+        recipeNotes?.RefreshKeyName();
+
+        if (pinnedTasksHud is not null)
+        {
+            // A held pointer key would lose its release when its binding is replaced.
+            pinnedTasksHud.EndPointer();
+            RegisterHudKeys(clientSettings!);
+        }
     }
 
     /// <summary>Explains the HUD switch and names the key that shows the mouse pointer.</summary>

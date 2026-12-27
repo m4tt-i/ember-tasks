@@ -4,13 +4,20 @@ This file is the compact planning entry point available in the repository. Histo
 
 ## Implemented, but not conclusively tested everywhere
 
-The task model, local and world-/player-bound persistence, `/todo`, a UI with inline creation and editing, priorities and checkboxes, separate server permissions, and optional network synchronization are implemented. Local use, server loading, and individual admin/non-admin actions were tested in practice earlier; see the test log for the exact version and scope. 0.5.0 adds only an API handshake; see the [handover](HANDOVER.md).
+The task model, local and world-/player-bound persistence, `/todo`, a UI with inline creation and editing, priorities and checkboxes, separate server permissions, and optional network synchronization are implemented. Local use, server loading, and individual admin/non-admin actions were tested in practice earlier; see the test log for the exact version and scope. 0.5.0 adds only an API handshake; 0.6.0 to 0.7.4 add the parchment window, the HUD for pinned tasks, filters, and first controller support; see the [handover](HANDOVER.md).
 
 ## Priorities and open decisions
 
-1. Test 0.5.1 in the real game and catch up on multiplayer tests with at least two clients, covering privacy, permissions, reconnecting, and a server restart. Testing may be organized in parallel with low-risk development.
-2. Develop the Community Library step by step. A read-only shared-task API and a test consumer are proposals, not agreed or implemented features. First define scope, authorization, versioning, lifetime, and error behavior; review write access separately.
-3. Check the HUD for pinned tasks (0.7.0) in the game. Multiple languages following the game language are desired; check Kiln support first.
-4. Explore advanced tasks and structured progress objectives; do not automatically interpret free text as an inventory objective. Proposals and open semantics: [FUTURE_IDEAS.md](FUTURE_IDEAS.md).
+The owner approved this order on 2026-12-26. Ember Tasks stays a fast and simple task list.
 
-Long-term vision, without a promise of implementation: optional extensions and Community Libraries, projects, gameplay and world integration, inventory/base logistics, and player contracts. Import/export, accessibility, design, and display options need separate prioritization. The earlier master plan assigned an extension system to 0.5.1; whether a read API should come first is undecided.
+| Version | Content |
+| --- | --- |
+| 0.7.x | Confirm 0.7.5 and the German translation (0.7.6) in the game; text entry with a controller; tests with at least two players, covering privacy, permissions, and reconnecting |
+| 0.8 | Collection tasks with automatic progress in the window and on the HUD, starting with the player's own inventory ([concept](FUTURE_IDEAS.md)) |
+| 0.9 | One level of subtasks, recurring tasks, taking on a shared task |
+| 0.10 | Map markers for tasks, boss and crafting objectives |
+| 1.0 | Tested, stable, with an installation guide |
+
+Open decisions: whether progress may decrease when items are used up, and how several players contribute to a shared collection task. Free text is never interpreted as an objective.
+
+Parked until players or mod authors ask for them: projects and Kanban views, custom fields, logistics, contracts with rewards, guilds and community features, web access, Discord commands, import and export, and an interface that lets other mods change tasks. The first extension of the interface would be reading shared tasks, after a privacy and permission design.

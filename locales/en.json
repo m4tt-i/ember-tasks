@@ -1,20 +1,4 @@
 {
-  "config": {
-    "client": {
-      "enableRuntimeDiagnostics": "Enable client runtime diagnostics",
-      "showPinnedTasksHud": "Show pinned tasks on the HUD",
-      "showLowPriorityOnHud": "HUD: show Low priority",
-      "showNormalPriorityOnHud": "HUD: show Normal priority",
-      "showHighPriorityOnHud": "HUD: show High priority",
-      "showOpenTasksOnly": "Task window: hide completed tasks"
-    },
-    "server": {
-      "enableRuntimeDiagnostics": "Enable server runtime diagnostics"
-    }
-  },
-  "runtime": {
-    "diagnosticsDisabled": "Runtime diagnostics are disabled by configuration."
-  },
   "window": {
     "title": "Ember Tasks"
   },
@@ -29,27 +13,38 @@
     "world": "World Tasks",
     "shared": "Shared Tasks",
     "switch": "HUD",
-    "switchHint": "Show or hide the pinned tasks on the HUD.",
-    "pointerHint": "To tick tasks off while playing, hold:",
+    "switchHint": "Show or hide the pinned tasks and recipes on the HUD.",
+    "pointerHint": "To tick them off while playing, hold:",
     "defaultPointerKey": "the key left of 1",
     "more": "more",
     "exampleHigh": "Upgrade the Flame Altar",
     "exampleNormal": "Gather resin",
     "exampleLow": "Decorate the great hall"
   },
+  "recipes": {
+    "title": "Recipes",
+    "empty": "To note a recipe, select it in a crafting menu and press:",
+    "noted": "Noted:",
+    "unreadable": "This recipe cannot be read here.",
+    "fewer": "Craft one less",
+    "more": "Craft one more",
+    "unknownItem": "Unknown item",
+    "anyItem": "Any suitable item",
+    "orSimilar": "or similar",
+    "exampleName": "Wooden Palisade",
+    "exampleFirst": "Wood Logs",
+    "exampleSecond": "String",
+    "chooseAtStation": "First choose what this station should produce."
+  },
   "key": {
+    "noteRecipe": "Note the selected recipe",
     "openTasks": "Open Ember Tasks",
-    "toggleHud": "Show or hide pinned tasks",
-    "hudPointer": "Tick off pinned tasks with the mouse (hold)",
+    "toggleHud": "Show or hide the Ember Tasks HUD",
+    "hudPointer": "Tick off HUD entries with the mouse (hold)",
     "category": "Ember Tasks"
   },
   "storage": {
     "unavailable": "Local task data could not be loaded safely. It has been left unchanged."
-  },
-  "scope": {
-    "label": "Task scope",
-    "local": "Local tasks",
-    "world": "World tasks"
   },
   "list": {
     "empty": "No tasks in this section.",
@@ -61,51 +56,19 @@
     "sharedServerTasks": "Shared Server Tasks"
   },
   "editor": {
-    "newTask": "New task",
-    "editTask": "Edit task",
-    "newPersonalTask": "New Personal Task",
-    "editPersonalTask": "Edit Personal Task",
-    "newWorldTask": "New World Task",
-    "editWorldTask": "Edit World Task",
-    "newPersonalServerTask": "New Personal Server Task",
-    "editPersonalServerTask": "Edit Personal Server Task",
-    "newSharedServerTask": "New Shared Server Task",
-    "editSharedServerTask": "Edit Shared Server Task",
-    "title": "Title",
-    "titlePlaceholder": "Task title",
     "titleTooLong": "This title is too long. Shorten it to save. Characters:",
     "inlineTitleHint": "Type a task and press Enter.",
     "inlineEditHint": "Press Enter to save, click elsewhere to save, or press Escape to cancel.",
-    "priorityCycleHint": "Click to change priority. Current:",
-    "category": "Category",
-    "priority": "Priority",
-    "personalTaskHint": "Stored only on this computer.",
-    "worldTaskHint": "Shared with players in this hosted world.",
-    "personalServerTaskHint": "Only visible to you on this server.",
-    "sharedServerTaskHint": "Visible to everyone on this server."
-  },
-  "detail": {
-    "heading": "Task Details",
-    "noSelection": "Select a task to view its details."
-  },
-  "categoryManagement": {
-    "label": "Category name"
+    "priorityCycleHint": "Click to change priority. Current:"
   },
   "button": {
-    "create": "Create task",
-    "save": "Save changes",
-    "edit": "Edit task",
-    "complete": "Complete",
-    "reopen": "Reopen",
     "delete": "Delete",
     "pin": "Show on HUD",
     "unpin": "Remove from HUD",
     "new": "New task",
-    "addCategory": "Add category",
-    "renameCategory": "Rename category",
-    "deleteCategory": "Delete category",
-    "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "showSection": "Show this section's pinned entries on the HUD",
+    "hideSection": "Hide this section on the HUD"
   },
   "error": {
     "storagefailed": "The change could not be saved. The last saved state is still in use.",
@@ -113,14 +76,14 @@
     "invalidtitle": "A task title needs 1 to 60 characters.",
     "invaliddetails": "The task contains a value that is not valid.",
     "statechanged": "This task was already completed or reopened.",
-    "limitreached": "You have reached the task limit. Delete some tasks first."
+    "limitreached": "You have reached the task limit. Delete some tasks first.",
+    "actionfailed": "The server task could not be changed."
   },
   "server": {
     "connected": "Connected to an Ember Tasks server",
     "loading": "Loading server tasks...",
     "unavailable": "This compatible server does not provide task snapshots.",
     "noTasksAvailable": "No server task scopes are available for this player.",
-    "readOnly": "Server tasks are read-only for this player.",
     "actionsUnavailable": "This server does not provide task actions for this client."
   },
   "category": {
@@ -132,8 +95,7 @@
     "combat": "Combat",
     "trading": "Trading",
     "logistics": "Logistics",
-    "other": "Other",
-    "custom": "Custom"
+    "other": "Other"
   },
   "priority": {
     "low": "Low",
@@ -147,12 +109,43 @@
     "cancelled": "Cancelled",
     "archived": "Archived"
   },
-  "sort": {
-    "createdat": "Created",
-    "modifiedat": "Modified",
-    "title": "Title",
-    "priority": "Priority",
-    "ascending": "Ascending",
-    "descending": "Descending"
+  "refusal": {
+    "unsupported": "The requested task operation is not supported.",
+    "noSharedAccess": "You may not access shared server tasks.",
+    "noSharedComplete": "You may not complete shared server tasks.",
+    "noSharedManage": "You may not manage shared server tasks.",
+    "noPersonal": "You may not manage personal server tasks.",
+    "notAuthenticated": "Personal tasks require an authenticated player.",
+    "personalUnavailable": "Personal server tasks are currently unavailable."
+  },
+  "serverWindow": {
+    "sharedUnavailable": "Shared server tasks are unavailable until the world has finished loading.",
+    "mayComplete": "You may complete shared tasks, but only server administrators may create or delete them.",
+    "mayView": "You may view shared tasks, but you may not change them.",
+    "columnStatus": "Status",
+    "columnTitle": "Title",
+    "columnCategory": "Category",
+    "columnPriority": "Priority",
+    "personalEmpty": "No personal tasks exist yet.",
+    "sharedEmpty": "No shared tasks exist yet.",
+    "personalNewTitle": "New personal task title",
+    "sharedNewTitle": "New shared task title",
+    "titleHint": "Enter a task title",
+    "personalAdd": "Add personal task",
+    "sharedAdd": "Add shared task",
+    "personalSelect": "Select personal task",
+    "sharedSelect": "Select shared task",
+    "complete": "Complete selected task",
+    "reopen": "Reopen selected task",
+    "delete": "Delete selected task",
+    "deleteConfirm": "Delete this task permanently?",
+    "selectionLimit": "Only the first {0} tasks can be selected here. Use /todo for other tasks.",
+    "noAccess": "You may not use this server window.",
+    "unknownAction": "The requested server-window action is not available.",
+    "personalUpdated": "Personal task updated.",
+    "sharedUpdated": "Shared task updated.",
+    "created": "Task created.",
+    "enterTitle": "Enter a task title.",
+    "selectValid": "Select a valid task."
   }
 }

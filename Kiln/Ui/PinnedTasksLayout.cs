@@ -70,7 +70,15 @@ internal sealed record PinnedTasksLayout(
             return lines;
         }
 
-        var lastLine = lines[MaximumLinesPerTask - 1];
+        return [.. lines.Take(MaximumLinesPerTask - 1), Cut(lines[MaximumLinesPerTask - 1], fits)];
+    }
+
+    /// <summary>Returns a text that fits one line, with dots in place of a removed end.</summary>
+    internal static string ShortenLine(string line, Func<string, bool> fits) => fits(line) ? line : Cut(line, fits);
+
+    private static string Cut(string line, Func<string, bool> fits)
+    {
+        var lastLine = line;
 
         while (lastLine.Length > 0 && !fits(lastLine + "..."))
         {
@@ -79,6 +87,6 @@ internal sealed record PinnedTasksLayout(
             lastLine = lastLine[..^removed];
         }
 
-        return [.. lines.Take(MaximumLinesPerTask - 1), lastLine.TrimEnd() + "..."];
+        return lastLine.TrimEnd() + "...";
     }
 }

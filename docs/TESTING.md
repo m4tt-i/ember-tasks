@@ -1,5 +1,87 @@
 # Testing
 
+## Version 0.8.1 scope
+
+**Result on 2026-12-27 (owner):** The HUD hides at the flame, all section pins work, and both effects work. At a seed bed, `F` notes only the recipe the station is set to, not the one selected in the game's `change recipe` list; see [known issues](KNOWN_ISSUES.md). The other points were not reported.
+
+On 2026-12-27, the local Release build and packaging succeeded without warnings, and the automated tests passed. New tests cover when an effect starts and ends, not its drawing. Not yet seen in the game. Check that:
+
+- `F` at a seed bed notes the recipe chosen there, and the game's own use of the key at such stations, if any, still works;
+- without a chosen recipe a message says so, and changing the choice changes what is noted;
+- the HUD disappears while talking to the flame and in all other menus, and returns afterwards;
+- the construction hammer keeps its ingredients on the HUD when all are there;
+- the pin beside a heading hides only this section on the HUD, is still set after a restart, and does not overlap the heading, the hidden count, or `+`;
+- a completed task lights up, is struck through, and fades out, also when it is ticked off in F8, on the HUD, or by another player;
+- a recipe lights up once when the last ingredient is there, also when it was taken from a chest, but not after loading a world.
+
+## Version 0.8.0 scope
+
+**Result on 2026-12-27 (owner):** Recipes appear in F8 and on the HUD. Reported: the HUD covers the conversation with the flame, seed beds cannot be noted, and a ready recipe shows no ingredients on the HUD (intended, changed in 0.8.1). The other points were not reported.
+
+On 2026-12-27, the local Release build and packaging succeeded without warnings. TestKit reported 123 passed, 0 failed, 1 skipped. The tests cover storage, counting, and the HUD layout, not drawing or keys. Not yet seen in the game. Check that:
+
+- `F` notes a recipe, shows a message above the crafting menu, and raises the crafts when pressed again, without the game pinning it;
+- typing an `f` in a search field of the crafting menu, if it has one, does not note a recipe;
+- F8 shows the section with icons, names, and counts in line, and nothing overlaps at the end of a row;
+- `-` and `+` also work while held, and clicking the name folds the ingredients;
+- the HUD block does not cover the game's HUD at its default place, follows the inventory, and turns a ready recipe green;
+- the HUD pointer key also ticks recipes off, and works when only recipes are shown;
+- recipes are still there after a restart;
+- `showRecipes` off hides everything, and `F` pins in the game again;
+- all of this works on a server, where `kiln.log` names the recipe with `from game data`.
+
+## Version 0.7.11 prototype scope
+
+On 2026-12-27, the local Release build and packaging succeeded without warnings, and the automated tests passed. Not yet seen in the game. Check that ingredients with alternatives, such as the stone of the construction hammer, are named in the game's language at the workbench and in manual crafting, also right after the game was started.
+
+## Version 0.7.10 prototype scope
+
+**Result on 2026-12-27 (owner):** Recipes and their ingredients are readable. Some alternatives were named in English ("Stone") although the game was German; fixed in 0.7.11. The counts, the key, and the comparison in the log were not reported.
+
+On 2026-12-27, the local Release build and packaging succeeded without warnings, and the automated tests passed. Not yet seen in the game. The points of 0.7.9 apply. In an own world, `kiln.log` also states for each recipe whether the way for joined players gives the same ingredients (`both ways agree`). A test on a server is still needed. Check too that `Code uses SetCursorPos()` no longer appears in the log.
+
+## Version 0.7.9 prototype scope
+
+On 2026-12-27, the local Release build and packaging succeeded without warnings, and the automated tests passed. Reading the recipe data itself is not covered by them and has not been seen in the game. Check that the panel offers to note a recipe, that ingredients and amounts equal those shown by the game, and that ingredients with alternatives have a sensible name and count. If the panel shows a reason in brackets, record it.
+
+## Version 0.7.8 prototype scope
+
+**Result on 2026-12-27 (owner's screenshots):** The panel appeared and reported no problem reading the inventory, but every recipe was reported as unreadable, so nothing could be noted, and the game pinned recipes as usual. The panel covered the game's recipe details and cut off long lines. The log shows a hosted world and the cause: `ContentRegistry.Get must be called on the tick thread`. All 22 ingredient alternatives could be read.
+
+
+On 2026-12-27, the local Release build and packaging succeeded without warnings, and the automated tests passed. They do not cover the key. Not yet seen in the game. In addition to the points below, check that `F` notes a recipe without the game's pinned-recipe display appearing, that the checkbox allows both, and that `F` works as usual outside the crafting menu.
+
+## Version 0.7.7 prototype scope
+
+On 2026-12-27, the local Release build and packaging succeeded without warnings. TestKit reported 115 passed, 0 failed, 1 skipped. The new tests cover only the counting and the list of noted recipes, not the panel or the key. Not yet seen in the game. Check in an own world and on a dedicated server that:
+
+- the panel appears beside the crafting menu and shows the name and ingredients of the selected recipe;
+- the counts match the inventory and follow it within a moment;
+- `F` notes the recipe (0.7.7 also pins it in the game; superseded by 0.7.8); a second and third recipe stay noted;
+- typing an `f` in a search field of the crafting menu, if it has one, does not note a recipe by accident;
+- an ingredient such as "any wood" shows a sensible name and count;
+- the frame rate stays the same while the menu is open.
+
+Lines starting with `Crafting prototype:` in the client's `kiln.log` show what could be read.
+
+## Version 0.7.6 scope
+
+**Result on 2026-12-27 (owner):** The German texts in F8 and on the HUD are right. The server window and switching languages were not reported.
+
+On 2026-12-26, the local Release build and packaging succeeded without warnings. TestKit reported 112 passed, 0 failed, 1 skipped. New tests compare the keys and placeholders of both languages and confirm that `/todo` replies stay English. Not yet seen in the game. With the game set to German, check that:
+
+- F8, its hints, and the HUD are German, no text is cut off or overlaps, and umlauts are correct;
+- the key names on Kiln's key page are German, and a changed key is still the chosen one;
+- the server window and refused changes on a server are German (the server needs this version too);
+- existing task titles are unchanged, and `/todo help` is English;
+- after switching the game to English, everything is English again.
+
+## Version 0.7.5 scope
+
+**Result on 2026-12-27 (owner):** Opening and closing with LS+RS works well.
+
+On 2026-12-26, the local Release build and packaging succeeded without warnings. TestKit reported 110 passed, 0 failed, 1 skipped. Not yet seen in the game. Check that LS+RS opens F8 and stays open when the sticks are let go, that the same combination closes it, that it does not reopen by itself, and that the character does not lock on, sprint, or sneak after closing.
+
 ## Version 0.7.4 scope
 
 On 2026-12-26, the local Release build and packaging succeeded without warnings. TestKit reported 100 passed, 0 failed, 1 skipped. The owner then used it in the game and reported that everything works for now, but that the controller controls still need improvement. No individual points were reported, so these remain open:
@@ -10,6 +92,8 @@ On 2026-12-26, the local Release build and packaging succeeded without warnings.
 - a task just ticked off or added stays visible until F8 is opened again;
 - the three HUD priority settings take effect at once;
 - LS held, then RS opens F8 with a controller, on foot and in building mode; note what the character does because of LS. Also check a player who had already changed the F8 key.
+
+On 2026-12-26, the owner also confirmed that the Ember Tasks icon appears in Kiln's mod list, and that on a server completed tasks are struck through correctly and that renaming by double-click and changing the priority work.
 
 ## Version 0.7.3 scope
 
@@ -47,7 +131,7 @@ On 2026-12-26, the local Release build and packaging succeeded without warnings.
 On 2026-12-26, the owner tested 0.7.0 in the game and reported that everything works. Individual points were not recorded. Checklist:
 
 - pinning a task in F8 shows it on the HUD at once, and completing, deleting, or unpinning it removes it;
-- the panel is readable, does not cover parts of the game's HUD, and disappears in the inventory, map, and Kiln menu;
+- (confirmed by the owner on 2026-12-26: the panel overlaps nothing) the panel is readable, does not cover parts of the game's HUD, and disappears in the inventory, map, and Kiln menu;
 - the panel can be moved, resized, and hidden with `Kiln menu > HUD`, and the example tasks appear while arranging;
 - the `HUD` checkbox in F8, the Kiln setting, and an assigned key show or hide the panel, and the choice survives a restart, also when it was changed on a remote server;
 - on a compatible server, pinned shared tasks work without management permission and follow changes by other players;
@@ -151,7 +235,7 @@ The probe is an internal verification package and must not be distributed to pla
 - [ ] An administrator can create, edit, complete, and delete a shared task.
 - [ ] With more than 100 personal server tasks, `F8` shows all of them.
 - [ ] Server tasks appear after joining without staying on `Loading server tasks...`.
-- [ ] Server tasks survive a server restart.
+- [x] Server tasks survive a server restart. Confirmed by the owner on 2026-12-26.
 - [ ] After disconnecting, the local tasks reappear unchanged.
 
 #### C. Dedicated server with at least two clients

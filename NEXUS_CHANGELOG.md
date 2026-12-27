@@ -2,6 +2,22 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uploads the section of the current version, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.1
+
+- IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.
+- IMPORTANT: Server owners need to restart the server to install this update. Remove the old Ember Tasks file first.
+- New: Note recipes. Select a recipe in a crafting menu and press F. Press F again to craft it more often. You can note as many recipes as you like, and they stay until you remove them.
+- New: The F8 window and your screen show the ingredients of your noted recipes and count what you carry. Chests are not counted yet.
+- New: At seed beds, smelters and similar stations, F notes the recipe that is currently active there.
+- New: Completed tasks light up on your screen before they disappear. Recipes light up when you have everything you need.
+- New: Click the pin next to a heading in F8 to show or hide all personal tasks, world tasks or recipes on your screen.
+- New: German translation. Ember Tasks follows the language of your game.
+- Changed: The two stick buttons that open the window on a controller now also close it.
+- Changed: F no longer pins a recipe in the game itself. The game's own Pin button still does. You can turn recipes off in the mod's Kiln settings to get the old F back.
+- Fixed: The on-screen list no longer covers conversations with the Flame.
+- Note: Recipes were tested in self-hosted worlds so far. Please report problems on servers.
+- Your existing tasks are kept.
+
 ## 0.7.4
 
 - IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.

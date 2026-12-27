@@ -40,7 +40,10 @@ internal readonly record struct TaskOperationResult(TaskRefusal? Refusal)
     /// <summary>Gets whether the operation succeeded.</summary>
     public bool Succeeded => Refusal is null;
 
-    /// <summary>Gets an English explanation for server replies, or null when the operation succeeded.</summary>
+    /// <summary>Gets the key of the translated explanation, or null when the operation succeeded.</summary>
+    public string? TextKey => Refusal is { } refusal ? $"error.{refusal.ToString().ToLowerInvariant()}" : null;
+
+    /// <summary>Gets an English explanation for chat replies, or null when the operation succeeded.</summary>
     public string? Message => Refusal switch
     {
         null => null,

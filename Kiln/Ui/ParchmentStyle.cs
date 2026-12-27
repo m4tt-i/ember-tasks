@@ -241,6 +241,16 @@ internal sealed class ParchmentStyle : IDisposable
         }
     }
 
+    /// <summary>Draws an <see cref="InkButton"/> that repeats while it is held.</summary>
+    public static bool InkRepeatButton(UiDraw ui, string label, float width, float height)
+    {
+        using (ui.PushVar(UiStyleVar.FramePadding, 0, 0))
+        using (ui.PushVar(UiStyleVar.FrameBorderSize, 0))
+        {
+            return ui.RepeatButton(label, width, height);
+        }
+    }
+
     /// <summary>Shows a tooltip with inner padding, which the padding-free window theme would otherwise remove.</summary>
     public static void Tooltip(UiDraw ui, string message)
     {

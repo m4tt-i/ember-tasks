@@ -32,7 +32,7 @@ If a push of larger files over HTTPS stops with `HTTP 401`, repeat it with `git 
 
 #### Updating the page description
 
-`NEXUS_DESCRIPTION.txt` holds the complete Nexus page description in BBCode. Edit this file instead of the page: the next run replaces the whole description. `.github/workflows/update-nexus-description.yml` also runs only when started by hand. With **publish** off, it shows the differences and saves the current description as the artifact `previous-nexus-description` (kept for 90 days). After project-owner approval, run it with **publish** on, then check the page. The Nexus endpoint (`PATCH /mods/{id}`) is marked experimental, and this workflow has not been run yet.
+`NEXUS_DESCRIPTION.txt` holds the complete Nexus page description in BBCode. Edit this file instead of the page: the next run replaces the whole description. `.github/workflows/update-nexus-description.yml` also runs only when started by hand. With **publish** off, it shows the differences and saves the current description as the artifact `previous-nexus-description` (kept for 90 days). After project-owner approval, run it with **publish** on, then check the page. The Nexus endpoint (`PATCH /mods/{id}`) is marked experimental; the first real run on 2026-12-27 succeeded ([run](https://github.com/m4tt-i/ember-tasks/actions/runs/52114053811)).
 
 Pictures are embedded with `[img]` and must already be in the page's gallery, because the Nexus API offers no picture upload. Removing a picture from the gallery may break it in the description.
 

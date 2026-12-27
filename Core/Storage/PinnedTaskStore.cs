@@ -1,4 +1,3 @@
-using System.Text.Json;
 using EmberTasks.Core.Tasks;
 
 namespace EmberTasks.Core.Storage;
@@ -20,17 +19,15 @@ internal sealed class PinnedTaskStore
 
     private const string FileName = "pinned-tasks.json";
 
-    private readonly string filePath;
-    private bool isFileUnreadable;
+    private readonly JsonListFile<Guid> file;
     private volatile IReadOnlyList<Guid> pinnedIds = [];
     private volatile HashSet<Guid> lookup = [];
 
     /// <summary>Loads the pins below the supplied client-local data directory.</summary>
     public PinnedTaskStore(string dataDirectory)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
-        filePath = Path.Combine(dataDirectory, FileName);
-        Load();
+        file = new JsonListFile<Guid>(dataDirectory, FileName);
+        Publish([.. file.Load().Distinct().TakeLast(MaximumPins)]);
     }
 
     /// <summary>Gets the pinned task identifiers, oldest pin first. Every change publishes a new list.</summary>
@@ -55,51 +52,8 @@ internal sealed class PinnedTaskStore
             changed.RemoveRange(0, changed.Count - MaximumPins);
         }
 
-        try
-        {
-            Save(changed);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            throw new TaskRefusedException(TaskRefusal.StorageFailed, "The pinned tasks could not be saved.", exception);
-        }
-
+        file.Save(changed, "The pinned tasks could not be saved.");
         Publish(changed);
-    }
-
-    private void Load()
-    {
-        if (!File.Exists(filePath))
-        {
-            return;
-        }
-
-        try
-        {
-            var stored = JsonSerializer.Deserialize<List<Guid>>(File.ReadAllText(filePath)) ?? [];
-            Publish([.. stored.Distinct().TakeLast(MaximumPins)]);
-        }
-        catch (Exception exception) when (exception is JsonException or IOException or UnauthorizedAccessException)
-        {
-            isFileUnreadable = true;
-        }
-    }
-
-    private void Save(List<Guid> ids)
-    {
-        Directory.CreateDirectory(Path.GetDirectoryName(filePath)!);
-
-        if (isFileUnreadable)
-        {
-            // A damaged file is kept beside the new one instead of being lost.
-            File.Copy(filePath, filePath + ".unreadable", overwrite: true);
-            isFileUnreadable = false;
-        }
-
-        // The complete file is written first, so an interrupted save cannot damage the current one.
-        var temporaryPath = filePath + ".temporary";
-        File.WriteAllText(temporaryPath, JsonSerializer.Serialize(ids));
-        File.Move(temporaryPath, filePath, overwrite: true);
     }
 
     private void Publish(List<Guid> ids)

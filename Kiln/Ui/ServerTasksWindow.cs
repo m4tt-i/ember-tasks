@@ -1,5 +1,6 @@
 using EmberTasks.Core.Server;
 using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Runtime;
 using EmberTasks.Kiln.Server;
 using EmberTasks.Kiln.Storage;
 using Kiln;
@@ -20,15 +21,17 @@ internal sealed class ServerTasksWindow : IDisposable
 
     private readonly WorldTaskService sharedTasks;
     private readonly PersonalServerTaskService personalTasks;
+    private readonly PlayerTexts texts;
     private IDisposable? registration;
 
     /// <summary>
     /// Initializes the server window over the existing server-owned task services.
     /// </summary>
-    public ServerTasksWindow(WorldTaskService sharedTasks, PersonalServerTaskService personalTasks)
+    public ServerTasksWindow(WorldTaskService sharedTasks, PersonalServerTaskService personalTasks, PlayerTexts texts)
     {
         this.sharedTasks = sharedTasks ?? throw new ArgumentNullException(nameof(sharedTasks));
         this.personalTasks = personalTasks ?? throw new ArgumentNullException(nameof(personalTasks));
+        this.texts = texts ?? throw new ArgumentNullException(nameof(texts));
     }
 
     /// <summary>
@@ -69,22 +72,24 @@ internal sealed class ServerTasksWindow : IDisposable
     private ServerPage BuildPage(ServerUiViewer viewer)
     {
         var rows = new List<ServerRow>();
+        var text = texts.For(viewer.Player);
 
         if (viewer.SteamId == 0)
         {
-            rows.Add(TextRow("authentication", "An authenticated player is required to view server tasks.", ServerTextStyle.Error));
+            rows.Add(TextRow("authentication", text("refusal.notAuthenticated"), ServerTextStyle.Error));
             return new ServerPage(rows);
         }
 
         if (Permissions.Has(viewer.Player, ServerTaskPermissions.Personal))
         {
-            AddPersonalRows(rows, ServerTaskOwner.FromSteamId(viewer.SteamId));
+            AddPersonalRows(rows, text, ServerTaskOwner.FromSteamId(viewer.SteamId));
         }
 
         if (Permissions.Has(viewer.Player, ServerTaskPermissions.SharedView))
         {
             AddSharedRows(
                 rows,
+                text,
                 Permissions.Has(viewer.Player, ServerTaskPermissions.SharedComplete),
                 Permissions.Has(viewer.Player, ServerTaskPermissions.SharedManage));
         }
@@ -92,62 +97,74 @@ internal sealed class ServerTasksWindow : IDisposable
         return new ServerPage(rows);
     }
 
-    private void AddPersonalRows(ICollection<ServerRow> rows, ServerTaskOwner owner)
+    private void AddPersonalRows(ICollection<ServerRow> rows, PlayerText text, ServerTaskOwner owner)
     {
-        rows.Add(TextRow("personal-heading", "Personal Server Tasks", ServerTextStyle.Heading));
+        rows.Add(TextRow("personal-heading", text("list.serverPersonalTasks"), ServerTextStyle.Heading));
 
         if (!personalTasks.Open(owner).CanRestore)
         {
-            rows.Add(TextRow("personal-unavailable", "Personal server tasks are currently unavailable.", ServerTextStyle.Warning));
+            rows.Add(TextRow("personal-unavailable", text("refusal.personalUnavailable"), ServerTextStyle.Warning));
             return;
         }
 
-        AddCollectionRows(rows, "personal", "Personal task", personalTasks.Query(owner), canComplete: true, canManage: true);
+        AddCollectionRows(rows, text, "personal", personalTasks.Query(owner), canComplete: true, canManage: true);
     }
 
-    private void AddSharedRows(ICollection<ServerRow> rows, bool canComplete, bool canManage)
+    private void AddSharedRows(ICollection<ServerRow> rows, PlayerText text, bool canComplete, bool canManage)
     {
-        rows.Add(TextRow("shared-heading", "Shared Server Tasks", ServerTextStyle.Heading));
+        rows.Add(TextRow("shared-heading", text("list.sharedServerTasks"), ServerTextStyle.Heading));
 
         if (!sharedTasks.View.IsAvailable)
         {
-            rows.Add(TextRow("shared-unavailable", "Shared server tasks are unavailable until the world has finished loading.", ServerTextStyle.Warning));
+            rows.Add(TextRow("shared-unavailable", text("serverWindow.sharedUnavailable"), ServerTextStyle.Warning));
             return;
         }
 
-        AddCollectionRows(rows, "shared", "Shared task", sharedTasks.Query(new TaskQuery()), canComplete, canManage);
+        AddCollectionRows(rows, text, "shared", sharedTasks.Query(new TaskQuery()), canComplete, canManage);
 
         if (!canManage)
         {
             rows.Add(TextRow(
                 "shared-permissions",
                 canComplete
-                    ? "You may complete shared tasks, but only server administrators may create or delete them."
-                    : "You may view shared tasks, but you may not change them.",
+                    ? text("serverWindow.mayComplete")
+                    : text("serverWindow.mayView"),
                 ServerTextStyle.Muted));
         }
     }
 
     private static void AddCollectionRows(
         ICollection<ServerRow> rows,
+        PlayerText text,
         string prefix,
-        string singularTitle,
         IReadOnlyList<EmberTask> tasks,
         bool canComplete,
         bool canManage)
     {
         if (tasks.Count == 0)
         {
-            rows.Add(TextRow($"{prefix}-empty", $"No {singularTitle.ToLowerInvariant()}s exist yet.", ServerTextStyle.Muted));
+            rows.Add(TextRow($"{prefix}-empty", text($"serverWindow.{prefix}Empty"), ServerTextStyle.Muted));
         }
         else
         {
             rows.Add(new ServerTableRow
             {
                 Id = $"{prefix}-table",
-                Columns = ["Status", "Title", "Category", "Priority"],
+                Columns =
+                [
+                    text("serverWindow.columnStatus"),
+                    text("serverWindow.columnTitle"),
+                    text("serverWindow.columnCategory"),
+                    text("serverWindow.columnPriority")
+                ],
                 Rows = tasks.Take(256)
-                    .Select(task => (IReadOnlyList<string>)[task.Status.ToString(), task.Title, task.Category.Value, task.Priority.ToString()])
+                    .Select(task => (IReadOnlyList<string>)
+                    [
+                        text($"status.{task.Status.ToString().ToLowerInvariant()}"),
+                        task.Title,
+                        TaskCategories.IsBuiltIn(task.Category) ? text($"category.{task.Category.Value}") : task.Category.Value,
+                        text($"priority.{task.Priority.ToString().ToLowerInvariant()}")
+                    ])
                     .ToArray()
             });
         }
@@ -164,14 +181,14 @@ internal sealed class ServerTasksWindow : IDisposable
             {
                 Id = titleFieldId,
                 Kind = ServerFieldKind.Text,
-                Label = $"New {singularTitle.ToLowerInvariant()} title",
-                Hint = "Enter a task title",
+                Label = text($"serverWindow.{prefix}NewTitle"),
+                Hint = text("serverWindow.titleHint"),
                 MaxBytes = TaskModelValidation.MaximumTitleLength * 4
             });
             rows.Add(new ServerButtonRow
             {
                 Id = $"{prefix}-add",
-                Label = $"Add {singularTitle.ToLowerInvariant()}",
+                Label = text($"serverWindow.{prefix}Add"),
                 Sends = [titleFieldId]
             });
         }
@@ -189,7 +206,7 @@ internal sealed class ServerTasksWindow : IDisposable
         rows.Add(new ServerChoiceRow
         {
             Id = selectedTaskId,
-            Label = $"Select {singularTitle.ToLowerInvariant()}",
+            Label = text($"serverWindow.{prefix}Select"),
             Options = choices,
             Value = choices[0].Value
         });
@@ -198,13 +215,13 @@ internal sealed class ServerTasksWindow : IDisposable
             rows.Add(new ServerButtonRow
             {
                 Id = $"{prefix}-complete",
-                Label = "Complete selected task",
+                Label = text("serverWindow.complete"),
                 Sends = [selectedTaskId]
             });
             rows.Add(new ServerButtonRow
             {
                 Id = $"{prefix}-reopen",
-                Label = "Reopen selected task",
+                Label = text("serverWindow.reopen"),
                 Sends = [selectedTaskId]
             });
         }
@@ -214,16 +231,16 @@ internal sealed class ServerTasksWindow : IDisposable
             rows.Add(new ServerButtonRow
             {
                 Id = $"{prefix}-delete",
-                Label = "Delete selected task",
+                Label = text("serverWindow.delete"),
                 Sends = [selectedTaskId],
                 Danger = true,
-                Confirm = "Delete this task permanently?"
+                Confirm = text("serverWindow.deleteConfirm")
             });
         }
 
         if (tasks.Count > MaximumSelectableTasks)
         {
-            rows.Add(TextRow($"{prefix}-selection-limit", $"Only the first {MaximumSelectableTasks} tasks can be selected here. Use /todo for other tasks.", ServerTextStyle.Warning));
+            rows.Add(TextRow($"{prefix}-selection-limit", text("serverWindow.selectionLimit", MaximumSelectableTasks), ServerTextStyle.Warning));
         }
     }
 
@@ -231,7 +248,7 @@ internal sealed class ServerTasksWindow : IDisposable
     {
         if (!CanView(submit.Viewer))
         {
-            return ValueTask.FromResult(ServerUiReply.Refuse("You may not use this server window."));
+            return ValueTask.FromResult(ServerUiReply.Refuse(texts.For(submit.Viewer.Player)("serverWindow.noAccess")));
         }
 
         var reply = submit.Button switch
@@ -244,7 +261,7 @@ internal sealed class ServerTasksWindow : IDisposable
             "shared-complete" => ChangeSharedTask(submit, requireManagement: false, (manager, id, at) => manager.Complete(id, at)),
             "shared-reopen" => ChangeSharedTask(submit, requireManagement: false, (manager, id, at) => manager.Reopen(id, at)),
             "shared-delete" => ChangeSharedTask(submit, requireManagement: true, (manager, id, _) => manager.Delete(id)),
-            _ => ServerUiReply.Refuse("The requested server-window action is not available.")
+            _ => ServerUiReply.Refuse(texts.For(submit.Viewer.Player)("serverWindow.unknownAction"))
         };
 
         return ValueTask.FromResult(reply);
@@ -257,7 +274,7 @@ internal sealed class ServerTasksWindow : IDisposable
             return refusal;
         }
 
-        return TryAddTask(submit.Text("personal-new-title"), operation => personalTasks.Apply(owner, operation));
+        return TryAddTask(texts.For(submit.Viewer.Player), submit.Text("personal-new-title"), operation => personalTasks.Apply(owner, operation));
     }
 
     private ServerUiReply ChangePersonalTask(ServerUiSubmit submit, Func<TaskManager, EmberTaskId, DateTimeOffset, EmberTask> operation)
@@ -268,7 +285,7 @@ internal sealed class ServerTasksWindow : IDisposable
             return refusal;
         }
 
-        return ToReply(personalTasks.Apply(owner, (manager, _) => operation(manager, taskId, DateTimeOffset.UtcNow)), "Personal task updated.");
+        return ToReply(texts.For(submit.Viewer.Player), personalTasks.Apply(owner, (manager, _) => operation(manager, taskId, DateTimeOffset.UtcNow)), "serverWindow.personalUpdated");
     }
 
     private ServerUiReply AddSharedTask(ServerUiSubmit submit)
@@ -278,7 +295,7 @@ internal sealed class ServerTasksWindow : IDisposable
             return refusal;
         }
 
-        return TryAddTask(submit.Text("shared-new-title"), operation => sharedTasks.Apply(operation, new TaskQuery()));
+        return TryAddTask(texts.For(submit.Viewer.Player), submit.Text("shared-new-title"), operation => sharedTasks.Apply(operation, new TaskQuery()));
     }
 
     private ServerUiReply ChangeSharedTask(
@@ -292,7 +309,7 @@ internal sealed class ServerTasksWindow : IDisposable
             return refusal;
         }
 
-        return ToReply(sharedTasks.Apply((manager, _) => operation(manager, taskId, DateTimeOffset.UtcNow), new TaskQuery()), "Shared task updated.");
+        return ToReply(texts.For(submit.Viewer.Player), sharedTasks.Apply((manager, _) => operation(manager, taskId, DateTimeOffset.UtcNow), new TaskQuery()), "serverWindow.sharedUpdated");
     }
 
     private bool TryGetPersonalOwner(ServerUiViewer viewer, out ServerTaskOwner owner, out ServerUiReply refusal)
@@ -301,7 +318,7 @@ internal sealed class ServerTasksWindow : IDisposable
 
         if (viewer.SteamId == 0 || !Permissions.Has(viewer.Player, ServerTaskPermissions.Personal))
         {
-            refusal = ServerUiReply.Refuse("You may not manage personal server tasks.");
+            refusal = ServerUiReply.Refuse(texts.For(viewer.Player)("refusal.noPersonal"));
             return false;
         }
 
@@ -309,7 +326,7 @@ internal sealed class ServerTasksWindow : IDisposable
 
         if (!personalTasks.Open(owner).CanRestore)
         {
-            refusal = ServerUiReply.Refuse("Personal server tasks are currently unavailable.");
+            refusal = ServerUiReply.Refuse(texts.For(viewer.Player)("refusal.personalUnavailable"));
             return false;
         }
 
@@ -323,7 +340,7 @@ internal sealed class ServerTasksWindow : IDisposable
             || !Permissions.Has(viewer.Player, ServerTaskPermissions.SharedManage)
             || !sharedTasks.View.IsAvailable)
         {
-            refusal = ServerUiReply.Refuse("You may not manage shared server tasks.");
+            refusal = ServerUiReply.Refuse(texts.For(viewer.Player)("refusal.noSharedManage"));
             return false;
         }
 
@@ -337,7 +354,7 @@ internal sealed class ServerTasksWindow : IDisposable
             || !Permissions.Has(viewer.Player, ServerTaskPermissions.SharedComplete)
             || !sharedTasks.View.IsAvailable)
         {
-            refusal = ServerUiReply.Refuse("You may not complete shared server tasks.");
+            refusal = ServerUiReply.Refuse(texts.For(viewer.Player)("refusal.noSharedComplete"));
             return false;
         }
 
@@ -345,27 +362,27 @@ internal sealed class ServerTasksWindow : IDisposable
         return true;
     }
 
-    private static ServerUiReply TryAddTask(string? title, Func<Action<TaskManager, TaskCategoryCatalog>, TaskOperationResult> apply)
+    private static ServerUiReply TryAddTask(PlayerText text, string? title, Func<Action<TaskManager, TaskCategoryCatalog>, TaskOperationResult> apply)
     {
         if (string.IsNullOrWhiteSpace(title))
         {
-            return ServerUiReply.Refuse("Enter a task title.");
+            return ServerUiReply.Refuse(text("serverWindow.enterTitle"));
         }
 
-        return ToReply(apply((manager, _) => manager.Create(new TaskDraft(title, null, TaskCategories.Other, TaskDraft.DefaultPriority), DateTimeOffset.UtcNow)), "Task created.");
+        return ToReply(text, apply((manager, _) => manager.Create(new TaskDraft(title, null, TaskCategories.Other, TaskDraft.DefaultPriority), DateTimeOffset.UtcNow)), "serverWindow.created");
     }
 
-    private static ServerUiReply ToReply(TaskOperationResult result, string successMessage) =>
-        result.Succeeded ? ServerUiReply.Done(successMessage) : ServerUiReply.Refuse(result.Message!);
+    private static ServerUiReply ToReply(PlayerText text, TaskOperationResult result, string successKey) =>
+        result.TextKey is { } refusalKey ? ServerUiReply.Refuse(text(refusalKey)) : ServerUiReply.Done(text(successKey));
 
-    private static bool TryReadSelectedTask(ServerUiSubmit submit, string rowId, out EmberTaskId taskId, out ServerUiReply refusal)
+    private bool TryReadSelectedTask(ServerUiSubmit submit, string rowId, out EmberTaskId taskId, out ServerUiReply refusal)
     {
         taskId = default;
         var value = submit.Text(rowId);
 
         if (string.IsNullOrWhiteSpace(value) || !Guid.TryParse(value, out var guid) || guid == Guid.Empty)
         {
-            refusal = ServerUiReply.Refuse("Select a valid task.");
+            refusal = ServerUiReply.Refuse(texts.For(submit.Viewer.Player)("serverWindow.selectValid"));
             return false;
         }
 

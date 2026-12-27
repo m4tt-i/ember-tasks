@@ -1,0 +1,72 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Kiln.TestKit;
+using Xunit;
+
+namespace EmberTasks.Tests;
+
+public sealed class TranslationTests
+{
+    private static readonly string LocaleDirectory = Path.Combine(AppContext.BaseDirectory, "locales");
+
+    public static TheoryData<string> Translations =>
+        [.. Directory.GetFiles(LocaleDirectory, "*.json").Select(path => Path.GetFileName(path)).Where(name => name != "en.json")];
+
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void A_translation_has_the_same_keys_and_placeholders_as_English(string fileName)
+    {
+        var english = Read("en.json");
+        var translation = Read(fileName);
+
+        Assert.Equal(english.Keys.Order(), translation.Keys.Order());
+
+        foreach (var (key, text) in translation)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(text), key);
+            Assert.Equal(Placeholders(english[key]), Placeholders(text));
+        }
+    }
+
+    [Fact]
+    public void Chat_replies_stay_English_when_the_game_is_German()
+    {
+        using var kiln = new KilnHarness();
+        kiln.Language = "de-de";
+        kiln.Load<EmberTasks.EmberTasksMod>();
+        kiln.Step();
+        var player = kiln.Players.Join("Ada", 76561198000000001UL);
+        kiln.Step();
+
+        var added = kiln.RunCommand(player, "todo add Gather resin");
+
+        Assert.True(added.Ok, added.Text);
+        Assert.Contains("Task updated.", added.Text, StringComparison.Ordinal);
+    }
+
+    private static Dictionary<string, string> Read(string fileName)
+    {
+        using var document = JsonDocument.Parse(File.ReadAllText(Path.Combine(LocaleDirectory, fileName)));
+        var texts = new Dictionary<string, string>();
+        Collect(document.RootElement, string.Empty);
+        return texts;
+
+        void Collect(JsonElement element, string prefix)
+        {
+            foreach (var property in element.EnumerateObject())
+            {
+                if (property.Value.ValueKind == JsonValueKind.Object)
+                {
+                    Collect(property.Value, $"{prefix}{property.Name}.");
+                }
+                else
+                {
+                    texts[prefix + property.Name] = property.Value.GetString()!;
+                }
+            }
+        }
+    }
+
+    private static string[] Placeholders(string text) =>
+        [.. Regex.Matches(text, @"\{[^}]*\}").Select(match => match.Value).Order()];
+}

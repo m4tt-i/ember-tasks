@@ -34,4 +34,29 @@ public sealed class EmberTasksClientConfiguration
     /// Gets or sets whether the task window hides completed tasks.
     /// </summary>
     public bool ShowOpenTasksOnly { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether recipes can be noted in the crafting menus and are shown in the task window and on the HUD.
+    /// </summary>
+    public bool ShowRecipes { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether pinned personal tasks are shown on the HUD.
+    /// </summary>
+    public bool ShowPersonalTasksOnHud { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether pinned world tasks, or the shared tasks of a server, are shown on the HUD.
+    /// </summary>
+    public bool ShowWorldTasksOnHud { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether pinned recipes are shown on the HUD.
+    /// </summary>
+    public bool ShowRecipesOnHud { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether completed tasks and ready recipes light up on the HUD.
+    /// </summary>
+    public bool ShowHudEffects { get; set; } = true;
 }

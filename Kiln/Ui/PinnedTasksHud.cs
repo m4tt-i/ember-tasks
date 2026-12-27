@@ -1,4 +1,5 @@
 using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Runtime;
 using Kiln;
 using KilnUi = Kiln.Ui;
 
@@ -15,26 +16,27 @@ namespace EmberTasks.Kiln.Ui;
 /// </remarks>
 internal sealed class PinnedTasksHud : IDisposable
 {
-    private const float HeadingTextSize = 17;
-    private const float TextSize = 17;
-    private const float HintTextSize = 14;
+    internal const float HeadingTextSize = 17;
+    internal const float TextSize = 17;
+    internal const float HintTextSize = 14;
     private const float MarkSize = 6;
     private const float MarkStep = 8;
-    private const float MarksWidth = 32;
-    private const float DistanceFromScreenEdge = 24;
-    private const float CheckboxSize = 15;
+    internal const float MarksWidth = 32;
+    internal const float DistanceFromScreenEdge = 24;
+    internal const float CheckboxSize = 15;
     private const long AnswerTimeoutMilliseconds = 2000;
 
-    private static readonly Color BackgroundColor = new(18, 14, 10, 165);
-    private static readonly Color HeadingColor = new(232, 198, 132);
-    private static readonly Color TextColor = new(240, 231, 212);
-    private static readonly Color HintColor = new(190, 176, 150);
-    private static readonly Color CompletedColor = new(176, 164, 140);
+    internal static readonly Color BackgroundColor = new(18, 14, 10, 165);
+    internal static readonly Color HeadingColor = new(232, 198, 132);
+    internal static readonly Color TextColor = new(240, 231, 212);
+    internal static readonly Color HintColor = new(190, 176, 150);
+    internal static readonly Color CompletedColor = new(176, 164, 140);
     private static readonly Color EmptyMarkColor = new(240, 231, 212, 60);
 
     private readonly Func<string, string> text;
     private readonly LocalTasksWindow tasksWindow;
-    private readonly Func<bool> isEnabled;
+    private readonly ClientSettings settings;
+    private readonly RecipesHud recipesHud;
     private readonly HudPanel panel;
     private readonly UiTheme pointerTheme;
     private readonly UiScreen pointerScreen;
@@ -44,8 +46,8 @@ internal sealed class PinnedTasksHud : IDisposable
     private long reportErrorsUntil;
     private volatile bool pointerWasSeen;
 
-    // Tasks ticked off while the pointer is shown stay visible until the key is released.
-    private volatile HashSet<Guid> keptIds = [];
+    // Lets completed tasks light up and stay for a moment, or until the pointer key is released.
+    private readonly CompletionEffects<Guid> effects = new();
 
     private IReadOnlyList<PinnedTask>? layoutTasks;
     private float layoutScale;
@@ -54,15 +56,18 @@ internal sealed class PinnedTasksHud : IDisposable
     /// <summary>Registers the panel. Must be called while the client mod loads.</summary>
     /// <param name="text">Returns localized text.</param>
     /// <param name="tasksWindow">Supplies the pinned tasks and changes them.</param>
-    /// <param name="isEnabled">Reports whether the player wants to see the panel.</param>
+    /// <param name="recipesHud">Draws the noted recipes and shares the mouse pointer.</param>
+    /// <param name="settings">Contains what the player wants to see.</param>
     public PinnedTasksHud(
         Func<string, string> text,
         LocalTasksWindow tasksWindow,
-        Func<bool> isEnabled)
+        RecipesHud recipesHud,
+        ClientSettings settings)
     {
         this.text = text ?? throw new ArgumentNullException(nameof(text));
         this.tasksWindow = tasksWindow ?? throw new ArgumentNullException(nameof(tasksWindow));
-        this.isEnabled = isEnabled ?? throw new ArgumentNullException(nameof(isEnabled));
+        this.recipesHud = recipesHud ?? throw new ArgumentNullException(nameof(recipesHud));
+        this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
 
         panel = Hud.Panel("pinned-tasks", new HudPanelOptions
         {
@@ -85,8 +90,9 @@ internal sealed class PinnedTasksHud : IDisposable
             CloseButton = false,
             Theme = pointerTheme
         });
-        pointerScreen.Closed += () => keptIds = [];
     }
+
+    private bool IsAnyPanelVisible => panel.IsVisible || recipesHud.IsVisible;
 
     /// <summary>
     /// Shows the mouse pointer, so that pinned tasks can be ticked off. Does nothing when no panel is visible.
@@ -95,12 +101,11 @@ internal sealed class PinnedTasksHud : IDisposable
     public void BeginPointer()
     {
         // The task window already shows the pointer and has its own checkboxes.
-        if (!panel.IsVisible || tasksWindow.IsOpenOnScreen || pointerScreen.IsOpen)
+        if (!IsAnyPanelVisible || tasksWindow.IsOpenOnScreen || pointerScreen.IsOpen)
         {
             return;
         }
 
-        keptIds = [];
         pointerWasSeen = false;
         pointerScreen.Open();
     }
@@ -115,17 +120,29 @@ internal sealed class PinnedTasksHud : IDisposable
     public void Draw(RenderFrameEvent frame)
     {
         var isPointerShown = pointerScreen.IsOpen;
-        var tasks = isEnabled() && frame.Screen.InGame ? tasksWindow.GetPinnedTasks(keptIds) : [];
+        recipesHud.Draw(frame, isPointerShown);
+        var tasks = settings.IsHudEnabled && frame.Screen.InGame ? tasksWindow.GetPinnedTasks(effects.WatchedIds) : [];
         ReportRefusedChange();
         UpdateRequestedStates(tasks, isPointerShown);
 
         // The panel stays visible beside the F8 window, so that pinning a task shows its effect at once.
-        panel.Visible = tasks.Count > 0 && !frame.MenuOpen;
+        panel.Visible = tasks.Count > 0 && !frame.MenuOpen && HudDrawing.IsPlaying(frame.Screen);
 
-        if (!panel.IsVisible)
+        if (!frame.Screen.InGame)
+        {
+            effects.Reset();
+        }
+
+        if (!panel.Visible || !panel.IsVisible)
         {
             return;
         }
+
+        effects.Update(
+            tasks.Select(task => (task.Id, !task.IsOpen)),
+            Environment.TickCount64,
+            settings.ShowsHudEffects,
+            keepsDone: isPointerShown);
 
         var scale = panel.Scale;
         var draw = frame.Draw;
@@ -163,15 +180,16 @@ internal sealed class PinnedTasksHud : IDisposable
         // stay blocked after the player returns.
         var hasPointer = ui.Pointer is not null;
 
-        if (!panel.IsVisible || (pointerWasSeen && !hasPointer))
+        if (!IsAnyPanelVisible || (pointerWasSeen && !hasPointer))
         {
             ui.CloseScreen();
             return;
         }
 
         pointerWasSeen |= hasPointer;
+        recipesHud.DrawPointerAreas(ui);
 
-        if (layout is null)
+        if (!panel.IsVisible || layout is null)
         {
             return;
         }
@@ -204,7 +222,6 @@ internal sealed class PinnedTasksHud : IDisposable
         var expiresAt = Environment.TickCount64 + AnswerTimeoutMilliseconds;
         requestedStates[task.Id] = (!task.IsOpen, expiresAt);
         reportErrorsUntil = expiresAt;
-        keptIds = [.. keptIds, task.Id];
         tasksWindow.SetTaskCompleted(task.Id, isCompleted: task.IsOpen);
     }
 
@@ -310,6 +327,7 @@ internal sealed class PinnedTasksHud : IDisposable
         Func<string, float, float>? measureWidth)
     {
         var left = rect.X + (PinnedTasksLayout.Padding * scale);
+        var tickCount = Environment.TickCount64;
         var y = rect.Y + (PinnedTasksLayout.Padding * scale);
 
         fillRect(
@@ -330,14 +348,27 @@ internal sealed class PinnedTasksHud : IDisposable
         foreach (var row in contents.Rows)
         {
             var isOpen = IsShownAsOpen(row.Task);
-            var titleColor = isOpen ? TextColor : CompletedColor;
+            var opacity = isPointerShown ? 1 : effects.GetOpacity(row.Task.Id, tickCount);
+            var titleColor = HudDrawing.Fade(isOpen ? TextColor : CompletedColor, opacity);
             y = rect.Y + (row.Top * scale);
 
-            // While the pointer is shown, a checkbox in the priority's colour replaces the marks.
-            if (isPointerShown && row.Task.CanComplete)
+            if (effects.GetGlowProgress(row.Task.Id, tickCount) is { } progress)
+            {
+                HudDrawing.DrawGlow(
+                    progress,
+                    rect.X,
+                    y - (PinnedTasksLayout.RowGap / 2 * scale),
+                    rect.X + (PinnedTasksLayout.PanelWidth * scale),
+                    y + ((row.Height + (PinnedTasksLayout.RowGap / 2)) * scale),
+                    scale,
+                    fillRect);
+            }
+
+            // While the pointer is shown, and for a completed task, a checkbox in the priority's colour replaces the marks.
+            if (!isOpen || (isPointerShown && row.Task.CanComplete))
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale);
-                DrawCheckbox(PriorityColor(row.Task.Priority), !isOpen, left, boxTop, scale, fillRect);
+                DrawCheckbox(HudDrawing.Fade(PriorityColor(row.Task.Priority), opacity), !isOpen, left, boxTop, scale, fillRect);
             }
             else
             {
@@ -376,7 +407,7 @@ internal sealed class PinnedTasksHud : IDisposable
         }
     }
 
-    private static void DrawCheckbox(
+    internal static void DrawCheckbox(
         Color color,
         bool isTicked,
         float left,
@@ -393,7 +424,7 @@ internal sealed class PinnedTasksHud : IDisposable
             3 * scale);
 
         FillInset(0, color);
-        FillInset(2, new Color(18, 14, 10));
+        FillInset(2, new Color(18, 14, 10, color.A));
 
         if (isTicked)
         {

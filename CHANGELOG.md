@@ -1,5 +1,102 @@
 # Changelog
 
+## 0.8.1 - 2026-12-27
+
+### Added
+
+- `F` also notes the recipe that a production station such as a seed bed is set to. The game keeps receiving the key there.
+- A pin beside each section heading in F8 shows or hides personal tasks, world tasks, or recipes on the HUD. The pins of single entries are kept.
+- Tasks that are completed while shown on the HUD light up, are struck through, and fade out. A recipe lights up when its last ingredient is there. The client setting `showHudEffects` turns this off.
+
+### Changed
+
+- A recipe that is ready keeps its ingredients on the HUD, in green, unless space is short.
+
+### Fixed
+
+- The HUD stayed in front of some of the game's screens, such as the flame altar. It is now shown only while playing or chatting.
+
+### Known limits
+
+- At production stations only the active recipe can be noted, because Kiln does not report the one selected in the game's `change recipe` list.
+- Recipes were tested in the game only in a self-hosted world, not after joining a server.
+
+## 0.8.0 - Unreleased
+
+### Added
+
+- Recipes: `F` in a crafting menu notes the selected recipe, and every further press raises the number of crafts. Several recipes can be noted and are kept after a restart in the client-local `noted-recipes.json`.
+- A collapsible `Recipes` section in F8 lists the ingredients with the game's own icons and the player's stock. The number of crafts can be changed, and a recipe can be ticked off, deleted, and shown on or removed from the HUD.
+- A separate HUD block shows the noted recipes and what is still missing. It can be moved on Kiln's HUD page, and recipes can be ticked off with the HUD pointer key.
+- The client setting `showRecipes` turns recipes off completely. `F` then always reaches the game.
+
+### Changed
+
+- The prototype's panel beside the crafting menu and its option to also pin in the game are gone. A short message confirms a noted recipe. The game's own button still pins.
+
+### Known limits
+
+- Only the player's own inventory is counted, not chests. A recipe is not ticked off automatically.
+- Recipes belong to this computer, not to a world or server, and are never sent to a server.
+
+## 0.7.11 - Unreleased prototype
+
+### Fixed
+
+- Some recipe and ingredient names stayed English with the game set to German. Kiln answers in English until the game's texts are loaded, and the prototype kept that first answer. Names are now looked up whenever they are shown.
+
+## 0.7.10 - Unreleased prototype
+
+### Fixed
+
+- While hosting a world, recipes are read from Kiln's recipe registry on the world's own thread. The log of 0.7.8 showed that asking on the client's thread was refused. After joining another world, the game's loaded data is used as in 0.7.9.
+- The task list in F8 no longer causes a Dear ImGui warning about its size in `kiln.log`.
+
+## 0.7.9 - Unreleased prototype
+
+### Changed
+
+- The panel no longer repeats the ingredients of the selected recipe, which the game already shows. It starts on the left and wraps long texts.
+
+### Fixed
+
+- Recipes could not be read in the game with 0.7.8. They now come from the game's loaded data instead of the world's recipe registry. If reading fails, the panel shows the reason.
+
+## 0.7.8 - Unreleased prototype
+
+### Changed
+
+- Noting a recipe with `F` no longer pins it in the game, so the game's own pinned-recipe display does not appear. `Also pin in the game` in the panel restores the former behaviour until the game is closed. Outside a readable recipe in the crafting menu, the game always receives the key.
+
+## 0.7.7 - Unreleased prototype
+
+### Added
+
+- Prototype for recipe tasks: a panel beside the game's crafting menu compares the ingredients of the selected recipe with the player's own items. `F` notes the recipe and is still passed on to the game, which pins it. Several recipes can be noted, each with a number of crafts.
+
+### Known limits
+
+- Noted recipes are not saved, are no tasks yet, and do not appear in F8 or on the HUD. Only the player's own inventory is counted, not chests.
+- Not intended for publication. Reading recipes after joining someone else's world is undocumented and must be tried.
+
+## 0.7.6 - Unreleased
+
+### Added
+
+- German translation of the F8 window, the HUD, the key names, and the server window. It follows the game's language; other languages show English.
+- A server answers each player in the language of that player's game, for refused changes in F8 and in the server window.
+
+### Known limits
+
+- `/todo` commands and their replies stay English on purpose. Task titles are never translated.
+- Kiln builds the names on its settings page from the setting itself, so they stay English. The name of the HUD panel on Kiln's HUD page follows the language only from the next mod load.
+
+## 0.7.5 - Unreleased
+
+### Changed
+
+- The controller combination that opens the F8 window also closes it, by default both sticks. It closes when the buttons are let go. Holding Y still works. A combination chosen by the player is followed too, unless its last button is A, B, Y, or the d-pad, which have a use in the window.
+
 ## 0.7.4 - 2026-12-26
 
 ### Added

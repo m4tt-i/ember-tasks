@@ -1,5 +1,6 @@
 using EmberTasks.Core.Storage;
 using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Crafting;
 using EmberTasks.Kiln.Networking;
 using EmberTasks.Kiln.Runtime;
 using EmberTasks.Kiln.Storage;
@@ -15,7 +16,7 @@ namespace EmberTasks.Kiln.Ui;
 /// Rendering reads immutable task snapshots. Local changes are posted to the client main thread; hosted-world changes
 /// are posted to the server tick thread. Rendering never performs file I/O or accesses Kiln world data directly.
 /// </remarks>
-internal sealed class LocalTasksWindow : IDisposable
+internal sealed partial class LocalTasksWindow : IDisposable
 {
     private const long TaskTitleDoubleClickWindowMilliseconds = 500;
     private const float PriorityControlWidth = 40;
@@ -46,10 +47,11 @@ internal sealed class LocalTasksWindow : IDisposable
     private readonly Action<Action> postToServer;
     private readonly ParchmentStyle parchment;
     private readonly ClientSettings settings;
+    private readonly RecipeNotes recipes;
     private readonly TaskListFilter filter = new();
     private readonly string versionNote;
     private readonly UiWindow window;
-    private readonly KeyBinding openBinding;
+    private KeyBinding openBinding;
 
     private volatile IReadOnlyList<EmberTask> displayedTasks = [];
     private TaskStorageLoadResult loadResult;
@@ -80,11 +82,12 @@ internal sealed class LocalTasksWindow : IDisposable
     private long lastResizeTickCount;
     private volatile string? actionError;
     private readonly TapOrHold controllerButton = new();
+    private readonly ControllerCombination closeCombination = new();
     private bool isRowFocused;
     private UiItem headingItem;
     private volatile bool restartFilter;
     private Action? toggleFocusedTask;
-    private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, object HudPriorities, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
+    private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, object HudPriorities, object HudSections, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
     private IReadOnlyList<PinnedTask> shownPins = [];
     private Func<string>? getHudHint;
 
@@ -100,6 +103,7 @@ internal sealed class LocalTasksWindow : IDisposable
         ServerTaskActionNetwork serverTaskActions,
         Action<Action> postToServer,
         ClientSettings settings,
+        RecipeNotes recipes,
         string version)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
@@ -110,6 +114,7 @@ internal sealed class LocalTasksWindow : IDisposable
         this.serverTaskActions = serverTaskActions ?? throw new ArgumentNullException(nameof(serverTaskActions));
         this.postToServer = postToServer ?? throw new ArgumentNullException(nameof(postToServer));
         this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        this.recipes = recipes ?? throw new ArgumentNullException(nameof(recipes));
 
         persistence = new TaskPersistenceCoordinator(taskManager, categoryCatalog, new LocalTaskStorage(dataDirectory));
         loadResult = persistence.Load();
@@ -142,15 +147,7 @@ internal sealed class LocalTasksWindow : IDisposable
                 Theme = parchment.Theme
             });
 
-        // Both sticks pressed: the game itself does not use this combination. The left one still reaches the game, where it
-        // sprints or sneaks. LB would block, or remove a building piece, and RB would open the quick item wheel.
-        openBinding = KeyBindings.RegisterSlots(
-            "ember-tasks.open-local-tasks",
-            "F8",
-            new Dictionary<string, string> { ["controller"] = "Pad:LS+RS" },
-            ToggleWindowLayout,
-            Text("key.openTasks"),
-            Text("key.category"));
+        openBinding = RegisterOpenBinding();
 
         if (loadResult.CanRestore)
         {
@@ -175,6 +172,7 @@ internal sealed class LocalTasksWindow : IDisposable
             pins.PinnedIds,
             keptIds,
             settings.HudPriorities,
+            settings.HudSections,
             UsesServerTasks,
             CanCompletePersonal: canUseServerActions && CanCompleteServerScope(isShared: false),
             CanCompleteShared: canUseServerActions && CanCompleteServerScope(isShared: true));
@@ -185,6 +183,7 @@ internal sealed class LocalTasksWindow : IDisposable
             || !ReferenceEquals(shownPinsSource.Pins, source.PinnedIds)
             || !ReferenceEquals(shownPinsSource.KeptIds, keptIds)
             || !ReferenceEquals(shownPinsSource.HudPriorities, source.HudPriorities)
+            || !ReferenceEquals(shownPinsSource.HudSections, source.HudSections)
             || shownPinsSource.UsesServerTasks != source.UsesServerTasks
             || shownPinsSource.CanCompletePersonal != source.CanCompletePersonal
             || shownPinsSource.CanCompleteShared != source.CanCompleteShared)
@@ -194,7 +193,12 @@ internal sealed class LocalTasksWindow : IDisposable
                     .Concat(server.Shared.Tasks.Select(task => CreatePinnedTask(task, source.CanCompleteShared, PinnedTaskScope.Shared)))
                 : source.displayedTasks.Select(task => CreatePinnedTask(task, PinnedTaskScope.Personal))
                     .Concat(world.Tasks.Select(task => CreatePinnedTask(task, PinnedTaskScope.World)));
-            shownPins = PinnedTask.Select(tasks.Where(task => source.HudPriorities.Contains(task.Priority)), source.PinnedIds, keptIds);
+            shownPins = PinnedTask.Select(
+                tasks.Where(task => source.HudPriorities.Contains(task.Priority)
+                    && source.HudSections.Contains(
+                        task.Scope == PinnedTaskScope.Personal ? HudSection.Personal : HudSection.World)),
+                source.PinnedIds,
+                keptIds);
             shownPinsSource = source;
         }
 
@@ -293,6 +297,7 @@ internal sealed class LocalTasksWindow : IDisposable
         {
             restartFilter = false;
             filter.Restart();
+            recipeFilter.Restart();
         }
 
         // Font sizes only follow the display scale, so the window's own size factor is applied here.
@@ -303,6 +308,68 @@ internal sealed class LocalTasksWindow : IDisposable
         }
 
         HandleControllerButton(ui);
+        HandleCloseCombination();
+    }
+
+    /// <summary>Closes the window with the same controller buttons that open it.</summary>
+    /// <remarks>Kiln does not run controller bindings while a window has the input, so the buttons are read here.</remarks>
+    private void HandleCloseCombination()
+    {
+        var buttons = GetCloseButtons(openBinding.PadKey);
+        var areAllDown = false;
+        var isAnyDown = false;
+
+        for (var controller = 0; controller < PadInput.Controllers; controller++)
+        {
+            var state = PadInput.Read(controller);
+            areAllDown |= state.IsDown(buttons);
+            isAnyDown |= (state.Buttons & buttons) != PadButtons.None;
+        }
+
+        if (closeCombination.Update(areAllDown, isAnyDown))
+        {
+            CloseWindowLayout();
+        }
+    }
+
+    /// <summary>
+    /// Returns the buttons of the player's controller binding, or none if its last button already has a use in the window.
+    /// </summary>
+    internal static PadButtons GetCloseButtons(KeyChord binding)
+    {
+        const PadButtons usedInWindow = PadButtons.A | PadButtons.B | PadButtons.Y
+            | PadButtons.Up | PadButtons.Down | PadButtons.Left | PadButtons.Right;
+
+        if (!binding.IsPad)
+        {
+            return PadButtons.None;
+        }
+
+        // Kiln numbers its controller keys from 0x200 in the order of the PadButtons bits.
+        var button = (PadButtons)(1u << (int)(binding.VirtualKey - 0x200));
+
+        if ((button & usedInWindow) != PadButtons.None)
+        {
+            return PadButtons.None;
+        }
+
+        foreach (var (modifier, heldButton) in new[]
+        {
+            (KeyMods.PadLB, PadButtons.LB),
+            (KeyMods.PadRB, PadButtons.RB),
+            (KeyMods.PadLT, PadButtons.LT),
+            (KeyMods.PadRT, PadButtons.RT),
+            (KeyMods.PadLS, PadButtons.LeftStick),
+            (KeyMods.PadRS, PadButtons.RightStick)
+        })
+        {
+            if ((binding.Mods & modifier) != 0)
+            {
+                button |= heldButton;
+            }
+        }
+
+        return button;
     }
 
     /// <summary>Lets Y on a controller complete or reopen the selected task, and close the window when held.</summary>
@@ -469,13 +536,36 @@ internal sealed class LocalTasksWindow : IDisposable
         {
             var note = $"{hiddenCount} {Text("list.hidden")}";
             var size = ui.MeasureText(note);
-            var largestX = sectionStart.AvailWidth - size.Width - ((CreateControlWidth + 6) * ui.Scale);
+            var largestX = sectionStart.AvailWidth - size.Width - ((RowControlsWidth + 6) * ui.Scale);
             ui.SetCursor(
                 sectionStart.X + MathF.Max(0, MathF.Min(headingItem.Width, largestX)),
                 sectionStart.Y + ((headingItem.Height - size.Height) * 0.7f));
             ui.TextDisabled(note);
         }
 
+        ui.SetCursor(nextItem.X, nextItem.Y);
+    }
+
+    /// <summary>
+    /// Draws the pin beside a section heading. It shows or hides the section on the HUD without changing its entries' pins.
+    /// </summary>
+    private void DrawSectionPin(UiDraw ui, UiCursor sectionStart, HudSection section)
+    {
+        if (getHudHint is null)
+        {
+            return;
+        }
+
+        var nextItem = ui.Cursor;
+        var isShown = settings.HudSections.Contains(section);
+        PlaceRowControl(ui, sectionStart, RowControlsWidth);
+        DrawHudPin(
+            ui,
+            $"section-{section}",
+            isShown,
+            () => settings.ToggleHudSection(section),
+            isShown ? "button.hideSection" : "button.showSection",
+            headingItem.Height);
         ui.SetCursor(nextItem.X, nextItem.Y);
     }
 
@@ -526,6 +616,10 @@ internal sealed class LocalTasksWindow : IDisposable
             if (ui.BeginChild(id, 0, MathF.Max(1, ui.Cursor.AvailHeight - (LegendHeight * ui.Scale))))
             {
                 drawContents(ui);
+                DrawRecipeSection(ui);
+
+                // The last row ends by moving the cursor. Dear ImGui needs an element after that to measure the list.
+                ui.Spacing();
             }
 
             ui.EndChild();
@@ -742,6 +836,7 @@ internal sealed class LocalTasksWindow : IDisposable
             ParchmentStyle.Tooltip(ui, Text("button.new"));
         }
 
+        DrawSectionPin(ui, sectionStart, isShared ? HudSection.World : HudSection.Personal);
         DrawHiddenCount(ui, sectionStart, allTaskCount - tasks.Count);
 
         if (!isOpen)
@@ -860,6 +955,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
         ParchmentStyle.Tooltip(ui, Text("button.new"));
 
+        DrawSectionPin(ui, sectionStart, isWorld ? HudSection.World : HudSection.Personal);
         DrawHiddenCount(ui, sectionStart, allTaskCount - tasks.Count);
 
         if (isOpen)
@@ -1223,7 +1319,7 @@ internal sealed class LocalTasksWindow : IDisposable
 
     /// <summary>Returns the localized reason for a refusal, or null after a success.</summary>
     private string? RefusalText(TaskOperationResult result) =>
-        result.Refusal is { } refusal ? Text($"error.{refusal.ToString().ToLowerInvariant()}") : null;
+        result.TextKey is { } key ? Text(key) : null;
 
     private void RefreshDisplayedTasks(TaskQuery query)
     {
@@ -1339,6 +1435,27 @@ internal sealed class LocalTasksWindow : IDisposable
         inlineTaskCreationActive
         && inlineServerTaskScope == (isShared ? ServerTaskScope.Shared : ServerTaskScope.Personal);
 
+    /// <summary>Names the key again after the game's language changed. The player's own key choice is kept.</summary>
+    public void RefreshKeyName()
+    {
+        // Kiln takes the name only when a binding is registered.
+        openBinding.Dispose();
+        openBinding = RegisterOpenBinding();
+    }
+
+    private KeyBinding RegisterOpenBinding()
+    {
+        // Both sticks pressed: the game itself does not use this combination. The left one still reaches the game, where it
+        // sprints or sneaks. LB would block, or remove a building piece, and RB would open the quick item wheel.
+        return KeyBindings.RegisterSlots(
+            "ember-tasks.open-local-tasks",
+            "F8",
+            new Dictionary<string, string> { ["controller"] = "Pad:LS+RS" },
+            ToggleWindowLayout,
+            Text("key.openTasks"),
+            Text("key.category"));
+    }
+
     private void ToggleWindowLayout()
     {
         if (window.Open)
@@ -1358,6 +1475,7 @@ internal sealed class LocalTasksWindow : IDisposable
         CancelInlineTaskCreation();
         CancelTaskTitleEdit();
         controllerButton.Reset();
+        closeCombination.Reset();
         window.Hide();
     }
 
@@ -1482,23 +1600,30 @@ internal sealed class LocalTasksWindow : IDisposable
             return;
         }
 
-        var isPinned = pins.IsPinned(taskId);
-        ui.SetCursor(
-            titleStart.X + MathF.Max(0, titleStart.AvailWidth - (RowControlsWidth * ui.Scale)),
-            titleStart.Y);
+        PlaceRowControl(ui, titleStart, RowControlsWidth);
+        DrawHudPin(ui, taskId.ToString(), pins.IsPinned(taskId), () => Client.Post(() => TogglePin(taskId)));
+    }
 
+    private void DrawHudPin(
+        UiDraw ui,
+        string id,
+        bool isPinned,
+        Action toggle,
+        string? hintKey = null,
+        float height = 0)
+    {
         if (parchment.PinButton(
             ui,
-            $"##pin-{taskId}",
+            $"##pin-{id}",
             PinControlWidth * ui.Scale,
-            ui.Cursor.FontSize + (8 * ui.Scale),
+            height > 0 ? height : ui.Cursor.FontSize + (8 * ui.Scale),
             isPinned))
         {
-            Client.Post(() => TogglePin(taskId));
+            toggle();
         }
 
         isRowFocused |= parchment.IsLastControlFocused;
-        ParchmentStyle.Tooltip(ui, Text(isPinned ? "button.unpin" : "button.pin"));
+        ParchmentStyle.Tooltip(ui, Text(hintKey ?? (isPinned ? "button.unpin" : "button.pin")));
     }
 
     private void TogglePin(Guid taskId)

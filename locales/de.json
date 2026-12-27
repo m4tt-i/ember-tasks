@@ -1,0 +1,151 @@
+{
+  "window": {
+    "title": "Ember Tasks"
+  },
+  "filter": {
+    "priorityHint": "Klicken, um nur die gewählten Prioritäten anzuzeigen. Erneut klicken, um eine abzuwählen.",
+    "openOnly": "Nur offene",
+    "openOnlyHint": "Erledigte Aufgaben ausblenden."
+  },
+  "hud": {
+    "title": "Angepinnte Aufgaben",
+    "personal": "Persönliche Aufgaben",
+    "world": "Weltaufgaben",
+    "shared": "Gemeinsame Aufgaben",
+    "switch": "HUD",
+    "switchHint": "Angepinnte Aufgaben und Rezepte im HUD ein- oder ausblenden.",
+    "pointerHint": "Zum Abhaken beim Spielen gedrückt halten:",
+    "defaultPointerKey": "die Taste links neben der 1",
+    "more": "weitere",
+    "exampleHigh": "Flammenaltar verbessern",
+    "exampleNormal": "Harz sammeln",
+    "exampleLow": "Große Halle einrichten"
+  },
+  "recipes": {
+    "title": "Rezepte",
+    "empty": "Um ein Rezept zu merken, wähle es in einem Handwerksmenü aus und drücke:",
+    "noted": "Gemerkt:",
+    "unreadable": "Dieses Rezept lässt sich hier nicht lesen.",
+    "fewer": "Einmal weniger herstellen",
+    "more": "Einmal mehr herstellen",
+    "unknownItem": "Unbekannter Gegenstand",
+    "anyItem": "Ein passender Gegenstand",
+    "orSimilar": "oder Ähnliches",
+    "exampleName": "Hölzerne Palisade",
+    "exampleFirst": "Holzscheite",
+    "exampleSecond": "Garn",
+    "chooseAtStation": "Wähle zuerst aus, was hier hergestellt werden soll."
+  },
+  "key": {
+    "noteRecipe": "Ausgewähltes Rezept merken",
+    "openTasks": "Ember Tasks öffnen",
+    "toggleHud": "HUD von Ember Tasks ein-/ausblenden",
+    "hudPointer": "HUD-Einträge mit der Maus abhaken (halten)",
+    "category": "Ember Tasks"
+  },
+  "storage": {
+    "unavailable": "Die lokalen Aufgaben konnten nicht sicher geladen werden. Sie wurden nicht verändert."
+  },
+  "list": {
+    "empty": "Keine Aufgaben in diesem Bereich.",
+    "allHidden": "Der Filter blendet alle Aufgaben in diesem Bereich aus.",
+    "hidden": "ausgeblendet",
+    "personalTasks": "Persönliche Aufgaben",
+    "worldTasks": "Weltaufgaben",
+    "serverPersonalTasks": "Persönliche Serveraufgaben",
+    "sharedServerTasks": "Gemeinsame Serveraufgaben"
+  },
+  "editor": {
+    "titleTooLong": "Dieser Titel ist zu lang. Kürze ihn, um zu speichern. Zeichen:",
+    "inlineTitleHint": "Aufgabe eingeben und Enter drücken.",
+    "inlineEditHint": "Zum Speichern Enter drücken oder woanders klicken, zum Abbrechen Escape drücken.",
+    "priorityCycleHint": "Klicken, um die Priorität zu ändern. Aktuell:"
+  },
+  "button": {
+    "delete": "Löschen",
+    "pin": "Im HUD anzeigen",
+    "unpin": "Aus dem HUD entfernen",
+    "new": "Neue Aufgabe",
+    "close": "Schließen",
+    "showSection": "Angepinnte Einträge dieses Bereichs im HUD anzeigen",
+    "hideSection": "Diesen Bereich im HUD ausblenden"
+  },
+  "error": {
+    "storagefailed": "Die Änderung konnte nicht gespeichert werden. Es gilt weiterhin der zuletzt gespeicherte Stand.",
+    "taskmissing": "Diese Aufgabe gibt es nicht mehr.",
+    "invalidtitle": "Ein Aufgabentitel braucht 1 bis 60 Zeichen.",
+    "invaliddetails": "Die Aufgabe enthält einen ungültigen Wert.",
+    "statechanged": "Diese Aufgabe wurde bereits erledigt oder wieder geöffnet.",
+    "limitreached": "Du hast die Höchstzahl an Aufgaben erreicht. Lösche zuerst einige.",
+    "actionfailed": "Die Serveraufgabe konnte nicht geändert werden."
+  },
+  "server": {
+    "connected": "Mit einem Ember-Tasks-Server verbunden",
+    "loading": "Serveraufgaben werden geladen...",
+    "unavailable": "Dieser Server stellt keine Aufgabenlisten bereit.",
+    "noTasksAvailable": "Für dich sind auf diesem Server keine Aufgabenbereiche verfügbar.",
+    "actionsUnavailable": "Auf diesem Server lassen sich Aufgaben hier nicht ändern."
+  },
+  "category": {
+    "building": "Bauen",
+    "crafting": "Herstellung",
+    "gathering": "Sammeln",
+    "farming": "Landwirtschaft",
+    "exploration": "Erkundung",
+    "combat": "Kampf",
+    "trading": "Handel",
+    "logistics": "Logistik",
+    "other": "Sonstiges"
+  },
+  "priority": {
+    "low": "Niedrig",
+    "normal": "Normal",
+    "high": "Hoch"
+  },
+  "status": {
+    "open": "Offen",
+    "inprogress": "In Arbeit",
+    "completed": "Erledigt",
+    "cancelled": "Abgebrochen",
+    "archived": "Archiviert"
+  },
+  "refusal": {
+    "unsupported": "Diese Aktion wird nicht unterstützt.",
+    "noSharedAccess": "Du darfst nicht auf gemeinsame Serveraufgaben zugreifen.",
+    "noSharedComplete": "Du darfst gemeinsame Serveraufgaben nicht abhaken.",
+    "noSharedManage": "Du darfst gemeinsame Serveraufgaben nicht verwalten.",
+    "noPersonal": "Du darfst keine persönlichen Serveraufgaben verwalten.",
+    "notAuthenticated": "Persönliche Aufgaben erfordern einen angemeldeten Spieler.",
+    "personalUnavailable": "Persönliche Serveraufgaben sind derzeit nicht verfügbar."
+  },
+  "serverWindow": {
+    "sharedUnavailable": "Gemeinsame Serveraufgaben sind erst verfügbar, wenn die Welt fertig geladen ist.",
+    "mayComplete": "Du darfst gemeinsame Aufgaben abhaken, aber nur Serveradministratoren dürfen sie erstellen oder löschen.",
+    "mayView": "Du darfst gemeinsame Aufgaben ansehen, aber nicht ändern.",
+    "columnStatus": "Status",
+    "columnTitle": "Titel",
+    "columnCategory": "Kategorie",
+    "columnPriority": "Priorität",
+    "personalEmpty": "Es gibt noch keine persönlichen Aufgaben.",
+    "sharedEmpty": "Es gibt noch keine gemeinsamen Aufgaben.",
+    "personalNewTitle": "Titel der neuen persönlichen Aufgabe",
+    "sharedNewTitle": "Titel der neuen gemeinsamen Aufgabe",
+    "titleHint": "Aufgabentitel eingeben",
+    "personalAdd": "Persönliche Aufgabe hinzufügen",
+    "sharedAdd": "Gemeinsame Aufgabe hinzufügen",
+    "personalSelect": "Persönliche Aufgabe auswählen",
+    "sharedSelect": "Gemeinsame Aufgabe auswählen",
+    "complete": "Ausgewählte Aufgabe abhaken",
+    "reopen": "Ausgewählte Aufgabe wieder öffnen",
+    "delete": "Ausgewählte Aufgabe löschen",
+    "deleteConfirm": "Diese Aufgabe endgültig löschen?",
+    "selectionLimit": "Hier lassen sich nur die ersten {0} Aufgaben auswählen. Nutze /todo für weitere.",
+    "noAccess": "Du darfst dieses Serverfenster nicht benutzen.",
+    "unknownAction": "Diese Aktion ist im Serverfenster nicht verfügbar.",
+    "personalUpdated": "Persönliche Aufgabe geändert.",
+    "sharedUpdated": "Gemeinsame Aufgabe geändert.",
+    "created": "Aufgabe erstellt.",
+    "enterTitle": "Gib einen Aufgabentitel ein.",
+    "selectValid": "Wähle eine gültige Aufgabe aus."
+  }
+}
