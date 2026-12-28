@@ -36,7 +36,23 @@
     "exampleName": "Palizzata di legno",
     "exampleFirst": "Tronchi di legno",
     "exampleSecond": "Spago",
-    "chooseAtStation": "Scegli prima cosa deve produrre questa postazione."
+    "chooseAtStation": "Scegli prima cosa deve produrre questa postazione.",
+    "share": "Condividi",
+    "shareHint": "Tutti vedono questa ricetta e ciò che contengono i forzieri delle basi contate.",
+    "sharedTitle": "Ricette condivise",
+    "alreadyShared": "Questa ricetta è già condivisa in questa base.",
+    "sharedLimit": "Ci sono troppe ricette condivise. Rimuovine prima alcune.",
+    "sharedMissing": "Questa ricetta condivisa non esiste più.",
+    "mayNotShare": "Non puoi condividere ricette qui.",
+    "shareInBase": "Vai in una base o scegline una sotto «Forzieri contati»."
+  },
+  "bases": {
+    "counted": "Forzieri contati:",
+    "hint": "Scegli le basi i cui forzieri contano. Dai un nome a un altare della fiamma per riconoscere la sua base.",
+    "automatic": "base attuale o ultima visitata",
+    "none": "nessuna",
+    "unnamed": "Base",
+    "here": "qui"
   },
   "key": {
     "noteRecipe": "Annota la ricetta selezionata",
@@ -149,5 +165,75 @@
     "created": "Attività creata.",
     "enterTitle": "Inserisci un titolo per l'attività.",
     "selectValid": "Seleziona un'attività valida."
+  },
+  "config": {
+    "enableRuntimeDiagnostics": {
+      "name": "Righe di log aggiuntive",
+      "description": "Scrive nel log di Kiln righe aggiuntive sui cambi di mondo e di server. Utile per segnalare un problema."
+    },
+    "showPinnedTasksHud": {
+      "name": "Mostra l'HUD",
+      "description": "Mostra sullo schermo le attività fissate e le ricette annotate mentre giochi."
+    },
+    "showLowPriorityOnHud": {
+      "name": "Priorità bassa nell'HUD",
+      "description": "Mostra sullo schermo le attività fissate con priorità bassa."
+    },
+    "showNormalPriorityOnHud": {
+      "name": "Priorità normale nell'HUD",
+      "description": "Mostra sullo schermo le attività fissate con priorità normale."
+    },
+    "showHighPriorityOnHud": {
+      "name": "Priorità alta nell'HUD",
+      "description": "Mostra sullo schermo le attività fissate con priorità alta."
+    },
+    "showOpenTasksOnly": {
+      "name": "Nascondi le attività completate",
+      "description": "Nasconde le attività completate nella finestra F8."
+    },
+    "showRecipes": {
+      "name": "Ricette",
+      "description": "Permette di annotare ricette con F nei menu di creazione. Disattiva questa opzione per nascondere le ricette ovunque e restituire F al gioco."
+    },
+    "countBaseChests": {
+      "name": "Conta i forzieri della base",
+      "description": "Conta i forzieri della base attuale, o dell'ultima visitata, per le ricette annotate. Su un server funziona solo se anche lì è installato Ember Tasks."
+    },
+    "showPersonalTasksOnHud": {
+      "name": "Attività personali nell'HUD",
+      "description": "Mostra sullo schermo le tue attività personali fissate."
+    },
+    "showWorldTasksOnHud": {
+      "name": "Attività del mondo e condivise nell'HUD",
+      "description": "Mostra sullo schermo le attività del mondo fissate o le attività condivise di un server."
+    },
+    "showRecipesOnHud": {
+      "name": "Ricette nell'HUD",
+      "description": "Mostra sullo schermo le ricette annotate. Restano nella finestra F8."
+    },
+    "showHudEffects": {
+      "name": "Effetti dell'HUD",
+      "description": "Illumina sullo schermo le attività completate e le ricette pronte, riproduce un suono per le ricette pronte e fa apparire e scorrere le voci in modo fluido."
+    },
+    "hudParchmentOpacity": {
+      "name": "Opacità della pergamena dell'HUD",
+      "description": "Opacità della pergamena sullo schermo, in percentuale. Con valori più bassi si vede meglio il mondo dietro."
+    },
+    "allowBaseChestCounting": {
+      "name": "Consenti di contare i forzieri",
+      "description": "Permette ai giocatori di contare i forzieri della base in cui si trovano per le ricette annotate. Riceve una risposta solo chi può aprire i forzieri."
+    },
+    "showSharedRecipesOnHud": {
+      "name": "Ricette condivise nell'HUD",
+      "description": "Mostra sullo schermo le ricette condivise. Restano nella finestra F8."
+    },
+    "allowPlayersToShareRecipes": {
+      "name": "Tutti possono condividere ricette",
+      "description": "Permette a ogni giocatore di condividere ricette con tutti. Disattiva questa opzione per riservarlo agli amministratori."
+    },
+    "allowChoosingBases": {
+      "name": "I giocatori possono scegliere le basi",
+      "description": "Permette ai giocatori di scegliere le basi i cui forzieri contano, anche da lontano. Se è disattivato, conta solo la base in cui si trovano."
+    }
   }
 }

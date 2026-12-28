@@ -2,6 +2,22 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.15
+
+- IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.
+- New: Share recipes! Click Share next to a noted recipe in the F8 window, and everyone in your world sees it with its ingredients. It counts what lies in the chests of your base, so you can gather together.
+- New: Choose which bases count. Under Counted chests in the F8 window you can tick one or several bases, and you no longer have to stand there. Name your Flame Altars to tell your bases apart.
+- New: Server owners can choose whether everyone may share recipes or only admins, and whether players may choose the bases. By default, everything is allowed.
+- Sharing and choosing bases on a server work once the server runs this version, too.
+- Changed: The F8 window is tidier. Click the eye next to a heading to show or hide that list on your screen; empty pins only appear when you point at a row. Point at the eyes and pins and see what happens!
+- Changed: Your recipes now sit right below your tasks on the same sheet, so you only have one panel to move around.
+- New: When you have everything for a recipe, it flashes, plays a sound, and leaves your screen. You still find it in the F8 window, folded up and with a green name.
+- Changed: Tasks and recipes now flash white when you tick them off.
+- Fixed: When space on your screen is short, recipes now leave out finished ingredients instead of disappearing.
+- Fixed: A recipe that becomes ready while a chest is open now lights up after you close it.
+- Fixed: Your tasks and recipes no longer show up on the loading screen when you teleport or start playing.
+- Your existing tasks and recipes are kept.
+
 ## 0.8.7
 
 - IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.

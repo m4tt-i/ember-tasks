@@ -103,7 +103,7 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
 
         try
         {
-            inputs = ReadWorldInputs(recipeId);
+            inputs = WorldRecipeData.ReadInputs(recipeId);
         }
         catch (Exception exception)
         {
@@ -112,7 +112,7 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
 
         if (inputs is not null && (Client.IsHosting || inputs.All(input => input.Category == 0)))
         {
-            results[recipeId] = CreateResult(recipeId, "the world", () => inputs, ReadWorldCategory);
+            results[recipeId] = CreateResult(recipeId, "the world", () => inputs, WorldRecipeData.ReadCategory);
             return;
         }
 
@@ -130,7 +130,7 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
     {
         try
         {
-            var materials = readInputs().Select(input => ReadMaterial(input, readCategory)).ToArray();
+            var materials = readInputs().Select(input => WorldRecipeData.CreateMaterial(input, readCategory, log)).ToArray();
             log($"Recipes: recipe 0x{recipeId:x8} from {source}: "
                 + string.Join(", ", materials.Select(material => $"{material.AmountPerCraft} x {GetMaterialName(material)} [{material.Options.Count}]")));
             return new RecipeResult(new RecipeDetails(recipeId, materials), null);
@@ -140,47 +140,6 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
             log($"Recipes: recipe 0x{recipeId:x8} from {source} could not be read: {exception.Message}");
             return new RecipeResult(null, exception.Message);
         }
-    }
-
-    private static IReadOnlyList<GameRecipeData.Input> ReadWorldInputs(uint recipeId)
-    {
-        if (!Capabilities.Is("kiln.content"))
-        {
-            throw new InvalidOperationException("Kiln's recipe registry is unavailable");
-        }
-
-        var entry = Content.Recipes.Get(recipeId)
-            ?? throw new InvalidOperationException("the world's registry does not list it");
-        return [.. entry.Inputs.Select(input => new GameRecipeData.Input(input.Item.Value, input.Category, input.Count))];
-    }
-
-    private static IReadOnlyList<MaterialOption> ReadWorldCategory(uint categoryId)
-    {
-        return Capabilities.Is("stations.read") && Stations.Category(categoryId) is { } category
-            ? [.. category.Options.Select(option => new MaterialOption(option.Item.Value, option.Scaling))]
-            : [];
-    }
-
-    private RecipeMaterial ReadMaterial(GameRecipeData.Input input, Func<uint, IReadOnlyList<MaterialOption>> readCategory)
-    {
-        if (input.Category == 0)
-        {
-            return new RecipeMaterial(input.Count, [new MaterialOption(input.Item)]);
-        }
-
-        IReadOnlyList<MaterialOption> options = [];
-
-        try
-        {
-            options = readCategory(input.Category);
-        }
-        catch (Exception exception)
-        {
-            // The other ingredients are still useful, so the recipe is not refused.
-            log($"Recipes: category 0x{input.Category:x8} could not be read: {exception.Message}");
-        }
-
-        return new RecipeMaterial(input.Count, options, AcceptsSimilar: true);
     }
 
     private void LogInventoryProblem(string reason)

@@ -1,11 +1,13 @@
 using EmberTasks.Core.Crafting;
 using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Crafting;
+using EmberTasks.Kiln.Networking;
 using EmberTasks.Kiln.Runtime;
 using Kiln;
 
 namespace EmberTasks.Kiln.Ui;
 
-/// <content>Draws the noted recipes below the task lists.</content>
+/// <content>Draws the noted and the shared recipes below the task lists.</content>
 internal sealed partial class LocalTasksWindow
 {
     private const float IngredientTextSize = 16;
@@ -13,33 +15,110 @@ internal sealed partial class LocalTasksWindow
 
     // Recipes have no priority, so only "open only" applies to them.
     private readonly TaskListFilter recipeFilter = new();
-    private readonly HashSet<uint> collapsedRecipeIds = [];
+    private readonly RecipeFolding recipeFolding = new();
     private bool recipesInitialStateApplied;
+    private bool sharedRecipesInitialStateApplied;
 
-    private void DrawRecipeSection(UiDraw ui)
+    /// <summary>Contains what a recipe's row shows and what its controls do. A control without an action is left out.</summary>
+    private sealed record RecipeRow(
+        Guid Id,
+        string Title,
+        bool IsCompleted,
+        bool IsOnHud,
+        IReadOnlyList<(RecipeMaterial Material, MaterialNeed Need)> Needs,
+        Action ToggleOnHud,
+        Action<bool>? SetCompleted,
+        Action<int>? ChangeCrafts,
+        Action? Remove,
+        Action? Share = null,
+        Action<UiDraw>? DrawBases = null)
+    {
+        /// <summary>Gets whether the recipe is open and everything it needs is available.</summary>
+        public bool IsReady => !IsCompleted && Needs.Count > 0 && Needs.All(item => item.Need.IsEnough);
+    }
+
+    private void DrawRecipeSections(UiDraw ui)
     {
         if (!recipes.IsEnabled)
         {
             return;
         }
 
-        var allItems = recipes.Items;
+        var shared = sharedRecipes.View;
+        DrawRecipeSection(
+            ui,
+            recipes.TitleKey,
+            HudSection.Recipes,
+            ref recipesInitialStateApplied,
+            [.. recipes.Items.Select(item => CreateRow(item, shared.CanShare))],
+            () => DrawOwnBases(ui));
+
+        // Without any shared recipe the section would only take up space.
+        if (shared.Recipes.Length > 0)
+        {
+            DrawRecipeSection(
+                ui,
+                "recipes.sharedTitle",
+                HudSection.SharedRecipes,
+                ref sharedRecipesInitialStateApplied,
+                [.. shared.Recipes.Select(item => CreateRow(item, shared.CanComplete))]);
+        }
+    }
+
+    private RecipeRow CreateRow(NotedRecipe item, bool canShare)
+    {
+        var id = item.Recipe.Id;
+        return new RecipeRow(
+            CreateRowId(id),
+            recipes.GetTitle(id, item.Crafts),
+            item.IsCompleted,
+            item.IsOnHud,
+            [.. item.Recipe.Materials.Select(material => (material, MaterialNeed.Create(material, item.Crafts, recipes.Stock)))],
+            () => QueueRecipeChange(store => store.ToggleOnHud(id)),
+            isCompleted => QueueRecipeChange(store => store.SetCompleted(id, isCompleted)),
+            difference => QueueRecipeChange(store => store.ChangeCrafts(id, difference)),
+            () => QueueRecipeChange(store => store.Remove(id)),
+            canShare ? () => QueueSharedRecipeChange(new(SharedRecipeAction.Share, RecipeId: id, Crafts: item.Crafts, BaseIds: baseChoice.ChosenIds)) : null);
+    }
+
+    private RecipeRow CreateRow(SharedRecipeEntry item, bool canComplete) => new(
+        item.Id,
+        recipes.GetTitle(item.RecipeId, item.Crafts),
+        item.IsCompleted,
+        sharedRecipes.IsOnHud(item.Id),
+        [.. item.Materials.Select(material => (material.ToRecipeMaterial(), material.GetNeed(item.Crafts)))],
+        () => Client.Post(() => actionError = RefusalText(sharedRecipes.ToggleOnHud(item.Id))),
+        canComplete
+            ? isCompleted => QueueSharedRecipeChange(new(isCompleted ? SharedRecipeAction.Complete : SharedRecipeAction.Reopen, item.Id))
+            : null,
+        item.CanChange ? difference => QueueSharedRecipeChange(new(SharedRecipeAction.ChangeCrafts, item.Id, Crafts: difference)) : null,
+        item.CanChange ? () => QueueSharedRecipeChange(new(SharedRecipeAction.Remove, item.Id)) : null,
+        DrawBases: ui => DrawSharedBases(ui, item));
+
+    private void DrawRecipeSection(
+        UiDraw ui,
+        string titleKey,
+        HudSection section,
+        ref bool initialStateApplied,
+        IReadOnlyList<RecipeRow> allRows,
+        Action? drawBases = null)
+    {
         recipeFilter.OpenOnly = settings.ShowsOpenTasksOnly;
-        var items = allItems
-            .Where(item => recipeFilter.Shows(CreateRowId(item.Recipe.Id), string.Empty, TaskPriority.Normal, item.IsCompleted))
+        var rows = allRows
+            .Where(row => recipeFilter.Shows(row.Id, string.Empty, TaskPriority.Normal, row.IsCompleted))
             .ToList();
 
-        if (!recipesInitialStateApplied)
+        if (!initialStateApplied)
         {
             ui.SetNextItemOpen(true);
-            recipesInitialStateApplied = true;
+            initialStateApplied = true;
         }
 
         ui.Spacing();
         var sectionStart = ui.Cursor;
-        var isOpen = DrawSectionHeading(ui, $"{Text(recipes.TitleKey)}##recipes");
-        DrawSectionPin(ui, sectionStart, HudSection.Recipes);
-        DrawHiddenCount(ui, sectionStart, allItems.Count - items.Count);
+        var isOpen = DrawSectionHeading(ui, $"{Text(titleKey)}##{section}");
+        DrawSectionEye(ui, sectionStart, section);
+        DrawHiddenCount(ui, sectionStart, allRows.Count - rows.Count);
 
         if (!isOpen)
         {
@@ -48,102 +127,252 @@ internal sealed partial class LocalTasksWindow
 
         ui.Separator();
 
-        if (allItems.Count == 0)
+        if (allRows.Count == 0)
         {
             using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.FadedInk))
             {
                 ui.TextWrapped($"{Text("recipes.empty")} {recipes.KeyName}");
             }
         }
-        else if (items.Count == 0)
+        else if (rows.Count == 0)
         {
             ui.TextDisabled(Text("list.allHidden"));
         }
 
-        foreach (var item in items)
+        foreach (var row in rows)
         {
-            DrawRecipe(ui, item);
+            DrawRecipe(ui, row, section);
         }
 
-        if (recipes.CountsChests && items.Any(item => !item.IsCompleted))
+        if (rows.Any(row => !row.IsCompleted))
         {
-            using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.FadedInk))
-            {
-                ui.TextWrapped(Text("recipes.withChests"));
-            }
+            drawBases?.Invoke();
         }
 
         ui.TreePop();
     }
 
-    private void DrawRecipe(UiDraw ui, NotedRecipe item)
+    private void DrawRecipe(UiDraw ui, RecipeRow row, HudSection section)
     {
-        var id = item.Recipe.Id;
         var rowStart = ui.Cursor;
         isRowFocused = false;
-        var isCompleted = item.IsCompleted;
+        var isCompleted = row.IsCompleted;
 
-        if (CompactCheckbox(ui, $"##recipe-completed-{id}", ref isCompleted))
+        if (row.SetCompleted is not null && CompactCheckbox(ui, $"##recipe-completed-{row.Id}", ref isCompleted))
         {
-            QueueRecipeChange(store => store.SetCompleted(id, isCompleted));
+            row.SetCompleted(isCompleted);
         }
 
         var titleStart = ui.Cursor;
         var interaction = DrawTaskSelectable(
             ui,
-            recipes.GetTitle(item),
-            $"##recipe-{id}",
+            row.Title,
+            $"##recipe-{row.Id}",
             rowStart.X,
             isSelected: false,
-            item.IsCompleted,
-            RowControlsWidth * ui.Scale);
+            row.IsCompleted,
+            RowControlsWidth * ui.Scale,
+            row.IsReady ? ParchmentStyle.EnoughInk : null);
         var rowEndY = ui.Cursor.Y;
 
-        if (!item.IsCompleted)
+        if (!row.IsCompleted)
         {
             PlaceRowControl(ui, titleStart, RowControlsWidth);
-            DrawHudPin(ui, $"recipe-{id}", item.IsOnHud, () => QueueRecipeChange(store => store.ToggleOnHud(id)));
-            PlaceRowControl(ui, titleStart, PriorityControlWidth + DeleteControlWidth);
-            DrawCraftsControl(ui, "-", "recipes.fewer", id, -1);
-            PlaceRowControl(ui, titleStart, (PriorityControlWidth / 2) + DeleteControlWidth);
-            DrawCraftsControl(ui, "+", "recipes.more", id, 1);
+            DrawHudPin(ui, $"recipe-{row.Id}", row.IsOnHud, section, interaction.IsRowHovered, row.ToggleOnHud);
+
+            if (row.ChangeCrafts is { } changeCrafts)
+            {
+                PlaceRowControl(ui, titleStart, PriorityControlWidth + DeleteControlWidth);
+                DrawCraftsControl(ui, "-", "recipes.fewer", row.Id, () => changeCrafts(-1));
+                PlaceRowControl(ui, titleStart, (PriorityControlWidth / 2) + DeleteControlWidth);
+                DrawCraftsControl(ui, "+", "recipes.more", row.Id, () => changeCrafts(1));
+            }
         }
 
-        PlaceRowControl(ui, titleStart, DeleteControlWidth);
-        DrawDeleteControl(
-            ui,
-            $"recipe-{id}",
-            interaction.IsRowHovered,
-            () => QueueRecipeChange(store => store.Remove(id)));
+        if (row.Remove is not null)
+        {
+            PlaceRowControl(ui, titleStart, DeleteControlWidth);
+            DrawDeleteControl(ui, $"recipe-{row.Id}", interaction.IsRowHovered, row.Remove);
+        }
+
         ui.SetCursor(rowStart.X, rowEndY);
 
-        if (isRowFocused)
+        if (isRowFocused && row.SetCompleted is { } setCompleted)
         {
-            toggleFocusedTask = () => QueueRecipeChange(store => store.SetCompleted(id, !item.IsCompleted));
+            toggleFocusedTask = () => setCompleted(!row.IsCompleted);
         }
 
-        if (interaction.Activated && !collapsedRecipeIds.Remove(id))
+        if (interaction.Activated)
         {
-            collapsedRecipeIds.Add(id);
+            recipeFolding.Toggle(row.Id, row.IsReady);
         }
 
-        if (!item.IsCompleted && !collapsedRecipeIds.Contains(id))
+        if (!row.IsCompleted && recipeFolding.IsOpen(row.Id, row.IsReady))
         {
-            DrawIngredients(ui, item, titleStart, rowStart.X);
+            DrawIngredients(ui, row, titleStart, rowStart.X);
+            row.DrawBases?.Invoke(ui);
         }
     }
 
+    /// <summary>Shows which chests count for the noted recipes and lets the player choose the bases.</summary>
+    private void DrawOwnBases(UiDraw ui)
+    {
+        var view = baseChoice.View;
+        var chosen = view.Bases.Where(baseChoice.IsChosen).ToList();
+
+        if (!settings.CountsBaseChests || !view.CanChoose || view.Bases.Length == 0)
+        {
+            if (recipes.CountsChests)
+            {
+                using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.FadedInk))
+                {
+                    ui.TextWrapped(Text("recipes.withChests"));
+                }
+            }
+
+            return;
+        }
+
+        var summary = chosen.Count == 0 ? Text("bases.automatic") : string.Join(", ", chosen.Select(GetBaseName));
+
+        if (!DrawBasesHeading(ui, "own", summary, canOpen: true))
+        {
+            return;
+        }
+
+        DrawBaseCheckbox(ui, "own-automatic", Text("bases.automatic"), chosen.Count == 0, _ =>
+            Client.Post(() => actionError = RefusalText(baseChoice.UseAutomatic())));
+
+        foreach (var item in view.Bases)
+        {
+            DrawBaseCheckbox(ui, $"own-{item.Id}", GetBaseName(item), baseChoice.IsChosen(item), _ =>
+                Client.Post(() => actionError = RefusalText(baseChoice.Toggle(item))));
+        }
+
+        ui.TreePop();
+    }
+
+    /// <summary>Shows which bases count for a shared recipe. Only players who may change the recipe can choose others.</summary>
+    private void DrawSharedBases(UiDraw ui, SharedRecipeEntry recipe)
+    {
+        var view = baseChoice.View;
+
+        if (!view.CanChoose)
+        {
+            return;
+        }
+
+        bool IsCounted(BaseEntry item) => item.AltarIds.Any(recipe.BaseIds.Contains);
+
+        var counted = view.Bases.Where(IsCounted).ToList();
+        var summary = counted.Count == 0 ? Text("bases.none") : string.Join(", ", counted.Select(GetBaseName));
+
+        if (!DrawBasesHeading(ui, recipe.Id.ToString(), summary, recipe.CanChange))
+        {
+            return;
+        }
+
+        foreach (var item in view.Bases)
+        {
+            DrawBaseCheckbox(ui, $"{recipe.Id}-{item.Id}", GetBaseName(item), IsCounted(item), isChosen =>
+            {
+                Guid[] changed = [.. counted.Where(other => other.Id != item.Id).Concat(isChosen ? [item] : []).Select(other => other.Id)];
+
+                // A shared recipe without a base would count nothing, so the last one stays.
+                if (changed.Length is > 0 and <= BaseStockReader.MaximumChosenBases)
+                {
+                    QueueSharedRecipeChange(new(SharedRecipeAction.SetBases, recipe.Id, BaseIds: changed));
+                }
+            });
+        }
+
+        ui.TreePop();
+    }
+
+    /// <summary>Draws the line with the counted bases. It opens the choice, which the caller must then close with TreePop.</summary>
+    private bool DrawBasesHeading(UiDraw ui, string id, string summary, bool canOpen)
+    {
+        using (ui.FontSize(IngredientTextSize * window.ContentScale))
+        using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.FadedInk))
+        using (parchment.TextFont(ui, summary))
+        {
+            if (!canOpen)
+            {
+                ui.TextWrapped($"{Text("bases.counted")} {summary}");
+                return false;
+            }
+
+            var start = ui.Cursor;
+            var isOpen = ui.TreeNode($"{Text("bases.counted")}##bases-{id}");
+            var label = ui.LastItem;
+            var next = ui.Cursor;
+            ParchmentStyle.Tooltip(ui, Text("bases.hint"));
+
+            var width = start.AvailWidth - label.Width - (12 * ui.Scale);
+            ui.SetCursor(start.X + label.Width + (6 * ui.Scale), start.Y);
+            ui.Text(PinnedTasksLayout.ShortenLine(summary, line => ui.MeasureText(line).Width <= width));
+            ui.SetCursor(next.X, next.Y);
+            return isOpen;
+        }
+    }
+
+    private void DrawBaseCheckbox(UiDraw ui, string id, string name, bool isChosen, Action<bool> change)
+    {
+        using (ui.FontSize(IngredientTextSize * window.ContentScale))
+        using (parchment.TextFont(ui, name))
+        {
+            var start = ui.Cursor;
+            var height = ui.MeasureText(name).Height;
+
+            if (parchment.Checkbox(ui, $"##base-{id}", height + (8 * ui.Scale), ref isChosen))
+            {
+                change(isChosen);
+            }
+
+            // The checkbox leaves the cursor beside it.
+            ui.SetCursor(ui.Cursor.X, start.Y + (4 * ui.Scale));
+            ui.Text(name);
+            ui.SetCursor(start.X, start.Y + height + (8 * ui.Scale));
+        }
+    }
+
+    /// <summary>Returns the name of a base's flame altar, or a short label for an unnamed one.</summary>
+    private string GetBaseName(BaseEntry item)
+    {
+        var name = string.IsNullOrWhiteSpace(item.Name) ? $"{Text("bases.unnamed")} {item.Id.ToString()[..4]}" : item.Name;
+        return item.IsCurrent ? $"{name} ({Text("bases.here")})" : name;
+    }
+
     /// <summary>Lists what the recipe needs, with the available stock before the slash.</summary>
-    private void DrawIngredients(UiDraw ui, NotedRecipe item, UiCursor titleStart, float rowStartX)
+    private void DrawIngredients(UiDraw ui, RecipeRow row, UiCursor titleStart, float rowStartX)
     {
         var nameX = titleStart.X + (14 * ui.Scale);
         var countEndX = titleStart.X + titleStart.AvailWidth - ((RowControlsWidth + 6) * ui.Scale);
 
         using (ui.FontSize(IngredientTextSize * window.ContentScale))
         {
-            foreach (var material in item.Recipe.Materials)
+            if (row.Share is not null)
             {
-                var need = MaterialNeed.Create(material, item.Crafts, recipes.Stock);
+                // The space below the row's other controls is free, so sharing needs no further line.
+                var start = ui.Cursor;
+                ui.SetCursor(countEndX + (6 * ui.Scale), start.Y);
+                var label = Text("recipes.share");
+
+                using (parchment.TextFont(ui, label))
+                using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.FadedInk))
+                {
+                    if (ParchmentStyle.InkButton(ui, $"{label}##share-{row.Id}", RowControlsWidth * ui.Scale, IngredientIconSize * ui.Scale))
+                    {
+                        row.Share();
+                    }
+                }
+
+                ParchmentStyle.Tooltip(ui, Text("recipes.shareHint"));
+                ui.SetCursor(start.X, start.Y);
+            }
+
+            foreach (var (material, need) in row.Needs)
+            {
                 var y = ui.Cursor.Y;
                 var name = recipes.GetMaterialName(material);
                 var color = need.IsEnough ? ParchmentStyle.EnoughInk : ParchmentStyle.Ink;
@@ -177,18 +406,18 @@ internal sealed partial class LocalTasksWindow
         ui.SetCursor(rowStartX, ui.Cursor.Y + (4 * ui.Scale));
     }
 
-    private void DrawCraftsControl(UiDraw ui, string symbol, string hintKey, uint recipeId, int difference)
+    private void DrawCraftsControl(UiDraw ui, string symbol, string hintKey, Guid rowId, Action change)
     {
         if (ParchmentStyle.InkRepeatButton(
             ui,
-            $"{symbol}##crafts-{recipeId}",
+            $"{symbol}##crafts-{rowId}",
             PriorityControlWidth / 2 * ui.Scale,
             ui.Cursor.FontSize + (8 * ui.Scale)))
         {
-            QueueRecipeChange(store => store.ChangeCrafts(recipeId, difference));
+            change();
         }
 
-        isRowFocused |= ui.LastItem.Focused;
+        isRowFocused |= ParchmentStyle.IsSelectedByController(ui.LastItem);
         ParchmentStyle.Tooltip(ui, Text(hintKey));
     }
 
@@ -199,6 +428,13 @@ internal sealed partial class LocalTasksWindow
     private void QueueRecipeChange(Action<NotedRecipeStore> change) =>
         Client.Post(() => actionError = RefusalText(recipes.Apply(change)));
 
-    /// <summary>The filter identifies rows as tasks do.</summary>
-    private static Guid CreateRowId(uint recipeId) => new(recipeId, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    private void QueueSharedRecipeChange(SharedRecipeRequest request) => Client.Post(() =>
+    {
+        actionError = null;
+        serverTaskActions.ClearLastError();
+        sharedRecipes.Change(request);
+    });
+
+    /// <summary>The filter and the HUD identify noted recipes in the same way as tasks.</summary>
+    internal static Guid CreateRowId(uint recipeId) => new(recipeId, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 }

@@ -690,8 +690,24 @@ The initial Community Library surface is intentionally too small to let another 
 | French, Spanish, Italian, and Brazilian Portuguese | Complete in implementation; not checked by native speakers or in the game |
 | Polish, Turkish, and languages with other scripts | Not planned yet: the bundled fonts lack characters, so headings or the whole window would use the game's font |
 
+## Versions 0.8.8 to 0.8.15 - Shared Recipes, Counted Bases, and a Tidier Window (in development)
+
+| Item | Status |
+| --- | --- |
+| Translate the names and descriptions of all settings | Texts and tests complete; visible only with Kiln 1.0, so not yet seen in the game |
+| Share recipes as shared tasks: all players by default, limited by a server setting | Sharing and counting confirmed by the owner alone on a server; a second player and the server setting are untested |
+| Choose which bases count, for the player's own and for shared recipes, with a server setting | Confirmed by the owner; the server setting is untested |
+| Eyes instead of pins at the headings of F8, pins only where needed, small movements | Seen by the owner; corrections of 0.8.12 not yet seen in the game |
+| Hide the HUD while the game hides its own, for example after a teleport or at the start | Failed in the game with 0.8.11; second attempt in 0.8.12 not yet seen |
+| Keep shared recipes on the HUD when space is short | Works; more ingredients per recipe since 0.8.12, not yet seen in the game |
+| Recipes docked below the tasks on one HUD sheet | Complete in implementation (0.8.13); not yet seen in the game |
+| Flash, sound, and leaving the HUD for a ready recipe | Complete in implementation (0.8.12); not yet seen in the game |
+
 ## Planned Next
+
+The order of the versions is in the [roadmap overview](docs/ROADMAP.md).
 
 | Version | Item |
 | --- | --- |
-| 0.8.8 | Share recipes as shared tasks: all players by default, limited by a server setting |
+| Kiln 1.0 | Check the translated settings in the game |
+| 0.8, next | Count only certain places, such as the harvest chests, in one or several bases (owner's idea, first for the owner's server). Chests have a position, so an area can select them; whether zones made in Kilnwarden can be read through `Gameplay.Zones` is not confirmed. Areas of our own are the alternative |

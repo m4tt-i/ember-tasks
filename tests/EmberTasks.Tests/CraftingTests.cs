@@ -191,7 +191,7 @@ public sealed class CraftingTests : IDisposable
     public void The_hud_layout_fits_the_panel_and_counts_hidden_recipes(int recipeCount, int lineCount)
     {
         var items = Enumerable.Range(1, recipeCount)
-            .Select(id => new RecipeHudItem((uint)id, "A name that is far too long", 1, true,
+            .Select(id => new RecipeHudItem(new Guid(id, 0, 0, new byte[8]), "A name that is far too long", 1, true,
                 [.. Enumerable.Range(0, lineCount).Select(index => new RecipeHudLine("A long ingredient name", "1 / 20", index % 2 == 0))]))
             .ToList();
 
@@ -199,7 +199,7 @@ public sealed class CraftingTests : IDisposable
 
         Assert.NotEmpty(layout.Rows);
         Assert.Equal(recipeCount, layout.Rows.Count + layout.HiddenRecipeCount);
-        Assert.True(layout.Height <= RecipesLayout.PanelHeight, $"Height {layout.Height}");
+        Assert.True(layout.Height <= RecipesLayout.SmallestSpace, $"Height {layout.Height}");
         Assert.All(layout.Rows, row =>
         {
             Assert.True(row.Title.Length * 8 <= 160);
@@ -211,18 +211,50 @@ public sealed class CraftingTests : IDisposable
     [Fact]
     public void A_ready_recipe_shows_its_ingredients_unless_space_is_short()
     {
-        var ready = new RecipeHudItem(1, "Torch", 1, true, [new("Resin", "5 / 2", true)]);
-        var missing = ready with { Id = 2, Lines = [new("Resin", "1 / 2", false)] };
+        var ready = new RecipeHudItem(Guid.NewGuid(), "Torch", 1, true, [new("Resin", "5 / 2", true)]);
+        var missing = ready with { Id = Guid.NewGuid(), Lines = [new("Resin", "1 / 2", false)] };
 
         var layout = RecipesLayout.Create([ready, missing], line => line.Length, line => line.Length, 160);
 
         Assert.All(layout.Rows, row => Assert.Single(row.Lines));
 
-        var large = missing with { Lines = [.. Enumerable.Repeat(missing.Lines[0], 9)] };
+        var large = missing with { Lines = [.. Enumerable.Repeat(missing.Lines[0], 11)] };
         layout = RecipesLayout.Create([large, ready], line => line.Length, line => line.Length, 160);
 
         Assert.Equal(2, layout.Rows.Count);
         Assert.Empty(layout.Rows[1].Lines);
-        Assert.True(layout.Height <= RecipesLayout.PanelHeight);
+        Assert.True(layout.Height <= RecipesLayout.SmallestSpace);
+    }
+
+    [Fact]
+    public void A_shared_recipe_stays_visible_below_long_ones_of_the_player()
+    {
+        RecipeHudItem Create(bool isShared, int missing) => new(Guid.NewGuid(), "Torch", 1, true,
+            [new("Resin", "5 / 2", true), .. Enumerable.Repeat(new RecipeHudLine("Wood", "1 / 2", false), missing)], isShared);
+
+        var layout = RecipesLayout.Create([Create(false, 7), Create(true, 4)], line => line.Length, line => line.Length, 160);
+
+        Assert.Equal(0, layout.HiddenRecipeCount);
+        Assert.True(layout.Rows[1].HasHeading);
+        Assert.All(layout.Rows, row => Assert.NotEmpty(row.Lines));
+        Assert.All(layout.Rows, row => Assert.Equal(row.Item.Lines.Count(line => !line.IsEnough), row.Lines.Count + row.HiddenLineCount));
+        Assert.True(layout.Height <= RecipesLayout.SmallestSpace);
+    }
+
+    [Fact]
+    public void Space_that_is_left_shows_further_missing_ingredients_of_the_upper_recipes()
+    {
+        var items = Enumerable.Range(0, 5)
+            .Select(_ => new RecipeHudItem(Guid.NewGuid(), "Torch", 1, true, [.. Enumerable.Repeat(new RecipeHudLine("Wood", "1 / 2", false), 4)]))
+            .ToList();
+
+        var layout = RecipesLayout.Create(items, line => line.Length, line => line.Length, 160);
+        var counts = layout.Rows.Select(row => row.Lines.Count).ToList();
+
+        Assert.Equal(0, layout.HiddenRecipeCount);
+        Assert.True(counts[0] > counts[^1], string.Join(", ", counts));
+        Assert.Equal(counts.OrderDescending(), counts);
+        Assert.True(layout.Height + RecipesLayout.IngredientLineHeight > RecipesLayout.SmallestSpace, $"Height {layout.Height}");
+        Assert.True(layout.Height <= RecipesLayout.SmallestSpace);
     }
 }

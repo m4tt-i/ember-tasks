@@ -17,16 +17,18 @@ internal sealed class PinnedTaskStore
     /// </summary>
     public const int MaximumPins = 500;
 
-    private const string FileName = "pinned-tasks.json";
+    private const string DefaultFileName = "pinned-tasks.json";
 
     private readonly JsonListFile<Guid> file;
     private volatile IReadOnlyList<Guid> pinnedIds = [];
     private volatile HashSet<Guid> lookup = [];
 
     /// <summary>Loads the pins below the supplied client-local data directory.</summary>
-    public PinnedTaskStore(string dataDirectory)
+    /// <param name="dataDirectory">The directory that contains the file.</param>
+    /// <param name="fileName">The file, if it is not the one for pinned tasks.</param>
+    public PinnedTaskStore(string dataDirectory, string fileName = DefaultFileName)
     {
-        file = new JsonListFile<Guid>(dataDirectory, FileName);
+        file = new JsonListFile<Guid>(dataDirectory, fileName);
         Publish([.. file.Load().Distinct().TakeLast(MaximumPins)]);
     }
 

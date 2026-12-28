@@ -5,7 +5,7 @@ using Kiln;
 namespace EmberTasks.Kiln.Crafting;
 
 /// <summary>
-/// Knows on the client what lies in the chests of the base the player is in or was in last.
+/// Knows on the client what lies in the chests of the chosen bases, or else of the base the player is in or was in last.
 /// </summary>
 /// <remarks>
 /// While hosting, the chests are read directly. After joining, only a server with Ember Tasks can count them, because a
@@ -15,6 +15,7 @@ namespace EmberTasks.Kiln.Crafting;
 internal sealed class BaseStock(
     BaseStockReader reader,
     BaseStockNetwork network,
+    BaseChoice choice,
     Action<Action> runOnWorldThread,
     Action<string> log)
 {
@@ -23,6 +24,10 @@ internal sealed class BaseStock(
     private long nextRequestAt;
     private int generation;
     private BaseStockState? loggedState;
+    private Guid[] countedBaseIds = [];
+
+    // Set when nothing is counted because the player is outside a base, for example after giving up a choice there.
+    private bool asksLastVisited;
     private volatile IReadOnlyDictionary<uint, int>? counts;
 
     /// <summary>Gets the last counts, or null when no base was counted. Every change publishes a new object.</summary>
@@ -32,6 +37,14 @@ internal sealed class BaseStock(
     public void Update(IReadOnlyList<NotedRecipe> recipes)
     {
         var tickCount = Environment.TickCount64;
+        var chosenBaseIds = choice.ChosenIds;
+
+        if (!ReferenceEquals(countedBaseIds, chosenBaseIds))
+        {
+            // The counts of other bases would be wrong now.
+            Reset();
+            countedBaseIds = chosenBaseIds;
+        }
 
         if (tickCount < nextRequestAt)
         {
@@ -46,6 +59,9 @@ internal sealed class BaseStock(
             return;
         }
 
+        var asksNow = asksLastVisited;
+        Guid[] requestedBaseIds = asksNow && choice.LastVisitedId is { } lastVisitedId ? [lastVisitedId] : chosenBaseIds;
+        asksLastVisited = false;
         var currentGeneration = generation;
 
         void Receive(BaseStockState state, IReadOnlyDictionary<uint, int> received) => Client.Post(() =>
@@ -53,19 +69,19 @@ internal sealed class BaseStock(
             // An answer may arrive after the player left the world or switched counting off.
             if (currentGeneration == generation)
             {
-                Apply(state, received);
+                Apply(state, received, mayAskLastVisited: !asksNow);
             }
         });
 
         if (Client.IsRemote)
         {
-            network.Request(itemIds, Receive);
+            network.Request(itemIds, requestedBaseIds, Receive);
         }
         else if (Client.IsHosting && Client.LocalPlayer is var player && player != EntityId.None)
         {
             runOnWorldThread(() =>
             {
-                var (state, read) = reader.Read(player, itemIds, isHost: true);
+                var (state, read) = reader.Read(player, itemIds, requestedBaseIds, isHost: true);
                 Receive(state, read);
             });
         }
@@ -85,9 +101,10 @@ internal sealed class BaseStock(
         nextRequestAt = 0;
         counts = null;
         loggedState = null;
+        asksLastVisited = false;
     }
 
-    private void Apply(BaseStockState state, IReadOnlyDictionary<uint, int> received)
+    private void Apply(BaseStockState state, IReadOnlyDictionary<uint, int> received, bool mayAskLastVisited)
     {
         if (loggedState != state)
         {
@@ -102,6 +119,13 @@ internal sealed class BaseStock(
         else if (state == BaseStockState.Counted && !ItemStock.AreSame(counts, received))
         {
             counts = received;
+        }
+        else if (mayAskLastVisited && state == BaseStockState.OutsideBase && counts is null && choice.LastVisitedId is not null)
+        {
+            // One request for the last visited base is enough, because its counts are then kept. If that base is gone,
+            // the next try waits for the usual interval.
+            asksLastVisited = true;
+            nextRequestAt = 0;
         }
     }
 }

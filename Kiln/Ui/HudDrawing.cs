@@ -5,10 +5,6 @@ namespace EmberTasks.Kiln.Ui;
 /// <summary>Contains what both HUD panels have in common.</summary>
 internal static class HudDrawing
 {
-    private static readonly Color GlowColor = new(255, 176, 48);
-    private static readonly Color StreakColor = new(255, 250, 228);
-    private const float StreakWidth = 46;
-
     /// <summary>
     /// Reports whether the player sees the world without a menu.
     /// </summary>
@@ -23,42 +19,31 @@ internal static class HudDrawing
     /// <summary>Makes a colour more transparent.</summary>
     public static Color Fade(Color color, float opacity) => new(color.R, color.G, color.B, (byte)(color.A * opacity));
 
-    /// <summary>Lights up one row inside the torn edges of its sheet.</summary>
-    public static void DrawRowGlow(float progress, HudArea sheet, float top, float height, float scale, RenderDraw draw)
+    /// <summary>Lets a white flash burst out of a row and beyond the edges of its sheet.</summary>
+    public static void DrawFlash(float progress, HudArea sheet, float top, float height, float scale, float opacity, RenderDraw draw)
     {
-        const float distanceFromEdge = PinnedTasksLayout.SidePadding / 2;
+        const int haloSteps = 6;
+        const float haloWidth = 42;
         const float halfGap = PinnedTasksLayout.RowGap / 2;
-        DrawGlow(
-            progress,
-            sheet.X + (distanceFromEdge * scale),
-            top - (halfGap * scale),
-            sheet.X + sheet.Width - (distanceFromEdge * scale),
-            top + ((height + halfGap) * scale),
-            scale,
-            draw);
-    }
+        var brightness = CompletionEffects<Guid>.GetBrightness(progress) * opacity;
+        var bottom = top + ((height + halfGap) * scale);
+        top -= halfGap * scale;
 
-    /// <summary>Lights up a row and lets a bright streak run across it.</summary>
-    private static void DrawGlow(
-        float progress,
-        float left,
-        float top,
-        float right,
-        float bottom,
-        float scale,
-        RenderDraw draw)
-    {
-        var brightness = CompletionEffects<Guid>.GetBrightness(progress);
-        draw.FillRect(left, top, right, bottom, Fade(new Color(GlowColor.R, GlowColor.G, GlowColor.B, 180), brightness), 4 * scale);
+        // The halo spreads quickly at first. Its layers overlap, so that it is brightest at the row.
+        var spread = haloWidth * scale * (1 - ((1 - progress) * (1 - progress)));
 
-        // The streak crosses the row in the first half.
-        var streakStart = left + (((right - left + (StreakWidth * scale)) * progress * 2) - (StreakWidth * scale));
-        var streakLeft = MathF.Max(left, streakStart);
-        var streakRight = MathF.Min(right, streakStart + (StreakWidth * scale));
-
-        if (streakRight > streakLeft)
+        for (var step = haloSteps; step >= 1; step--)
         {
-            draw.FillRect(streakLeft, top, streakRight, bottom, Fade(new Color(StreakColor.R, StreakColor.G, StreakColor.B, 190), brightness), 4 * scale);
+            var distance = spread * step / haloSteps;
+            draw.FillRect(
+                sheet.X - distance,
+                top - distance,
+                sheet.X + sheet.Width + distance,
+                bottom + distance,
+                Fade(new Color(255, 255, 255, 34), brightness),
+                distance + (4 * scale));
         }
+
+        draw.FillRect(sheet.X, top, sheet.X + sheet.Width, bottom, Fade(new Color(255, 255, 255, 235), brightness), 4 * scale);
     }
 }

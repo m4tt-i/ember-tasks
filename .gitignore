@@ -29,3 +29,6 @@ enshrouded_server.json
 
 # Server logs may contain player names, IDs and IP addresses
 *.log
+
+# macOS folder settings
+.DS_Store

@@ -36,7 +36,23 @@
     "exampleName": "Empalizada de madera",
     "exampleFirst": "Troncos de madera",
     "exampleSecond": "Cordel",
-    "chooseAtStation": "Elige primero lo que debe producir esta estación."
+    "chooseAtStation": "Elige primero lo que debe producir esta estación.",
+    "share": "Compartir",
+    "shareHint": "Todos ven esta receta y lo que hay para ella en los cofres de las bases contadas.",
+    "sharedTitle": "Recetas compartidas",
+    "alreadyShared": "Esta receta ya está compartida en esta base.",
+    "sharedLimit": "Hay demasiadas recetas compartidas. Quita primero algunas.",
+    "sharedMissing": "Esta receta compartida ya no existe.",
+    "mayNotShare": "No puedes compartir recetas aquí.",
+    "shareInBase": "Ve a una base o elige una en «Cofres contados»."
+  },
+  "bases": {
+    "counted": "Cofres contados:",
+    "hint": "Elige las bases cuyos cofres cuentan. Ponle un nombre a un altar de la llama para reconocer su base.",
+    "automatic": "base actual o última visitada",
+    "none": "ninguna",
+    "unnamed": "Base",
+    "here": "aquí"
   },
   "key": {
     "noteRecipe": "Anotar la receta seleccionada",
@@ -149,5 +165,75 @@
     "created": "Tarea creada.",
     "enterTitle": "Escribe un título para la tarea.",
     "selectValid": "Selecciona una tarea válida."
+  },
+  "config": {
+    "enableRuntimeDiagnostics": {
+      "name": "Líneas de registro adicionales",
+      "description": "Escribe líneas adicionales sobre los cambios de mundo y de servidor en el registro de Kiln. Útil para informar de un problema."
+    },
+    "showPinnedTasksHud": {
+      "name": "Mostrar el HUD",
+      "description": "Muestra en pantalla tus tareas fijadas y recetas anotadas mientras juegas."
+    },
+    "showLowPriorityOnHud": {
+      "name": "Prioridad baja en el HUD",
+      "description": "Muestra en pantalla las tareas fijadas de prioridad baja."
+    },
+    "showNormalPriorityOnHud": {
+      "name": "Prioridad normal en el HUD",
+      "description": "Muestra en pantalla las tareas fijadas de prioridad normal."
+    },
+    "showHighPriorityOnHud": {
+      "name": "Prioridad alta en el HUD",
+      "description": "Muestra en pantalla las tareas fijadas de prioridad alta."
+    },
+    "showOpenTasksOnly": {
+      "name": "Ocultar las tareas completadas",
+      "description": "Oculta las tareas completadas en la ventana F8."
+    },
+    "showRecipes": {
+      "name": "Recetas",
+      "description": "Permite anotar recetas con F en los menús de fabricación. Desactívalo para ocultar las recetas en todas partes y devolver la tecla F al juego."
+    },
+    "countBaseChests": {
+      "name": "Contar los cofres de la base",
+      "description": "Cuenta los cofres de tu base actual, o de la última que visitaste, para tus recetas anotadas. En un servidor solo funciona si también tiene Ember Tasks."
+    },
+    "showPersonalTasksOnHud": {
+      "name": "Tareas personales en el HUD",
+      "description": "Muestra en pantalla tus tareas personales fijadas."
+    },
+    "showWorldTasksOnHud": {
+      "name": "Tareas del mundo y compartidas en el HUD",
+      "description": "Muestra en pantalla las tareas del mundo fijadas o las tareas compartidas de un servidor."
+    },
+    "showRecipesOnHud": {
+      "name": "Recetas en el HUD",
+      "description": "Muestra en pantalla las recetas anotadas. Se conservan en la ventana F8."
+    },
+    "showHudEffects": {
+      "name": "Efectos del HUD",
+      "description": "Ilumina en pantalla las tareas completadas y las recetas listas, reproduce un sonido con las recetas listas y hace que las entradas aparezcan y se deslicen con suavidad."
+    },
+    "hudParchmentOpacity": {
+      "name": "Opacidad del pergamino del HUD",
+      "description": "Opacidad del pergamino en pantalla, en porcentaje. Con valores más bajos se ve mejor el mundo que hay detrás."
+    },
+    "allowBaseChestCounting": {
+      "name": "Permitir contar los cofres",
+      "description": "Permite a los jugadores contar los cofres de la base en la que están para sus recetas anotadas. Solo reciben respuesta quienes pueden abrir cofres."
+    },
+    "showSharedRecipesOnHud": {
+      "name": "Recetas compartidas en el HUD",
+      "description": "Muestra en pantalla las recetas compartidas. Se conservan en la ventana F8."
+    },
+    "allowPlayersToShareRecipes": {
+      "name": "Todos pueden compartir recetas",
+      "description": "Permite a cada jugador compartir recetas con todos. Desactívalo para que solo puedan los administradores."
+    },
+    "allowChoosingBases": {
+      "name": "Los jugadores pueden elegir bases",
+      "description": "Permite a los jugadores elegir las bases cuyos cofres cuentan, también desde lejos. Si está desactivado, solo cuenta la base en la que están."
+    }
   }
 }

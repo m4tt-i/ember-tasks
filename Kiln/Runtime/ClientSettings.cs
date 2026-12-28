@@ -14,7 +14,10 @@ internal enum HudSection
     World,
 
     /// <summary>Noted recipes.</summary>
-    Recipes
+    Recipes,
+
+    /// <summary>Recipes shared by the players of a world.</summary>
+    SharedRecipes
 }
 
 /// <summary>
@@ -29,6 +32,7 @@ internal sealed class ClientSettings
     private volatile bool showsOpenTasksOnly;
     private volatile bool showsRecipes;
     private volatile bool showsHudEffects;
+    private volatile bool logsRuntimeDiagnostics;
     private volatile bool countsBaseChests;
     private volatile float hudSheetOpacity;
     private volatile IReadOnlySet<HudSection> hudSections = new HashSet<HudSection>();
@@ -57,6 +61,9 @@ internal sealed class ClientSettings
 
     /// <summary>Gets whether entries on the HUD light up when they are done, fade in, and glide.</summary>
     public bool ShowsHudEffects => showsHudEffects;
+
+    /// <summary>Gets whether changes of the runtime are written to the log.</summary>
+    public bool LogsRuntimeDiagnostics => logsRuntimeDiagnostics;
 
     /// <summary>Gets how opaque the HUD's parchment is, from 0 to 1.</summary>
     public float HudSheetOpacity => hudSheetOpacity;
@@ -91,6 +98,7 @@ internal sealed class ClientSettings
             {
                 HudSection.Personal => "showPersonalTasksOnHud",
                 HudSection.World => "showWorldTasksOnHud",
+                HudSection.SharedRecipes => "showSharedRecipesOnHud",
                 _ => "showRecipesOnHud"
             },
             isShown);
@@ -111,6 +119,7 @@ internal sealed class ClientSettings
         showsRecipes = values.ShowRecipes;
         countsBaseChests = values.CountBaseChests;
         showsHudEffects = values.ShowHudEffects;
+        logsRuntimeDiagnostics = values.EnableRuntimeDiagnostics;
         hudSheetOpacity = values.HudParchmentOpacity / 100f;
 
         var sections = new HashSet<HudSection>();
@@ -128,6 +137,11 @@ internal sealed class ClientSettings
         if (values.ShowRecipesOnHud)
         {
             sections.Add(HudSection.Recipes);
+        }
+
+        if (values.ShowSharedRecipesOnHud)
+        {
+            sections.Add(HudSection.SharedRecipes);
         }
 
         hudSections = sections;

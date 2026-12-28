@@ -5,7 +5,7 @@ using Kiln;
 namespace EmberTasks.Kiln.Networking;
 
 /// <summary>
-/// Lets a client ask how many of certain items lie in the chests of the base its player stands in.
+/// Lets a client ask how many of certain items lie in the chests of the base its player stands in, or of chosen bases.
 /// </summary>
 /// <remarks>
 /// The client sends only item identifiers. The server takes the player from the authenticated sender, finds the base
@@ -42,7 +42,7 @@ internal sealed class BaseStockNetwork(BaseStockReader reader) : IDisposable
     }
 
     /// <summary>Asks the server. Nothing happens when it does not offer this; only the latest request is answered.</summary>
-    public void Request(uint[] itemIds, Action<BaseStockState, IReadOnlyDictionary<uint, int>> receive)
+    public void Request(uint[] itemIds, Guid[] baseIds, Action<BaseStockState, IReadOnlyDictionary<uint, int>> receive)
     {
         if (channel?.ReachesServer != true)
         {
@@ -51,19 +51,20 @@ internal sealed class BaseStockNetwork(BaseStockReader reader) : IDisposable
 
         expectedRequestId = Guid.NewGuid();
         receiver = receive;
-        channel.SendToServer(new BaseStockRequest(expectedRequestId, itemIds));
+        channel.SendToServer(new BaseStockRequest(expectedRequestId, itemIds, baseIds));
     }
 
     private void HandleRequest(BaseStockRequest request, NetContext context)
     {
         if (context.Player == EntityId.None
             || request.RequestId == Guid.Empty
-            || request.ItemIds is not { Length: > 0 and <= ItemStock.MaximumRequestedItems })
+            || request.ItemIds is not { Length: > 0 and <= ItemStock.MaximumRequestedItems }
+            || request.BaseIds is { Length: > BaseStockReader.MaximumChosenBases })
         {
             return;
         }
 
-        var (state, counts) = reader.Read(context.Player, request.ItemIds, isHost: false);
+        var (state, counts) = reader.Read(context.Player, request.ItemIds, request.BaseIds ?? [], isHost: false);
         context.Reply(new BaseStockReply(request.RequestId, state, counts));
     }
 
@@ -79,8 +80,12 @@ internal sealed class BaseStockNetwork(BaseStockReader reader) : IDisposable
     }
 }
 
-/// <summary>Asks for the number of certain items in the chests of the player's base.</summary>
-internal sealed record BaseStockRequest(Guid RequestId, uint[] ItemIds);
+/// <summary>Asks for the number of certain items in the chests of the player's base, or of chosen bases.</summary>
+/// <remarks>
+/// <c>BaseIds</c> is an optional addition within protocol version 1. A server before 0.8.8 ignores it, but it also offers
+/// no bases to choose from.
+/// </remarks>
+internal sealed record BaseStockRequest(Guid RequestId, uint[] ItemIds, Guid[]? BaseIds = null);
 
 /// <summary>Contains the counts of the requested items. Items that are not there are left out.</summary>
 internal sealed record BaseStockReply(Guid RequestId, BaseStockState State, Dictionary<uint, int> Counts);

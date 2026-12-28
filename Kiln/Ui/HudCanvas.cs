@@ -18,12 +18,18 @@ internal sealed class HudCanvas(ParchmentStyle parchment, ClientSettings setting
 
     private readonly List<Writing> writings = [];
 
+    /// <summary>
+    /// Gets or sets how opaque the whole HUD is, from 0 to 1. The canvas applies it to the sheet and the texts; symbols
+    /// that are drawn directly must apply it themselves.
+    /// </summary>
+    public float Opacity { get; set; } = 1;
+
     /// <summary>Forgets texts that were not written, before a new frame starts.</summary>
     public void Clear() => writings.Clear();
 
     /// <summary>Draws the sheet over an area. The opacity is a share of the one that the player chose.</summary>
     public void DrawSheet(RenderDraw draw, HudArea area, float opacity) =>
-        parchment.DrawHudSheet(draw, area, settings.HudSheetOpacity * opacity);
+        parchment.DrawHudSheet(draw, area, settings.HudSheetOpacity * opacity * Opacity);
 
     /// <summary>Collects one line of text. Its position is the upper left corner, or the upper right one.</summary>
     public void Write(
@@ -35,7 +41,7 @@ internal sealed class HudCanvas(ParchmentStyle parchment, ClientSettings setting
         bool isHeading = false,
         bool isRightAligned = false,
         bool isStruck = false) =>
-        writings.Add(new Writing(x, y, text, color, size, isHeading, isRightAligned, isStruck));
+        writings.Add(new Writing(x, y, text, HudDrawing.Fade(color, Opacity), size, isHeading, isRightAligned, isStruck));
 
     /// <summary>Writes the collected texts.</summary>
     public void Flush(UiDraw ui)

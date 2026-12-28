@@ -26,6 +26,10 @@ public sealed class EmberTasksMod : Mod
     private ServerTaskActionNetwork? serverTaskActionNetwork;
     private BaseStockReader? baseStockReader;
     private BaseStockNetwork? baseStockNetwork;
+    private SharedRecipeService? sharedRecipeService;
+    private SharedRecipeNetwork? sharedRecipeNetwork;
+    private SharedRecipes? sharedRecipes;
+    private BaseChoice? baseChoice;
     private ServerTasksWindow? serverTasksWindow;
     private LocalTasksWindow? localTasksWindow;
     private PinnedTasksHud? pinnedTasksHud;
@@ -55,9 +59,19 @@ public sealed class EmberTasksMod : Mod
         serverTaskSnapshotNetwork.Register();
         serverTaskActionNetwork = new ServerTaskActionNetwork(worldTasks, personalServerTasks, serverTaskSnapshotNetwork, playerTexts, Log.Info);
         serverTaskActionNetwork.Register();
-        baseStockReader = new BaseStockReader(() => serverConfiguration.Value.AllowBaseChestCounting, Log.Info);
+        baseStockReader = new BaseStockReader(
+            () => serverConfiguration.Value.AllowBaseChestCounting,
+            () => serverConfiguration.Value.AllowChoosingBases,
+            Log.Info);
         baseStockNetwork = new BaseStockNetwork(baseStockReader);
         baseStockNetwork.Register();
+        sharedRecipeService = new SharedRecipeService(
+            baseStockReader,
+            playerTexts,
+            () => serverConfiguration.Value.AllowPlayersToShareRecipes,
+            Log.Info);
+        sharedRecipeNetwork = new SharedRecipeNetwork(sharedRecipeService, baseStockReader);
+        sharedRecipeNetwork.Register();
         serverTasksWindow = new ServerTasksWindow(worldTasks, personalServerTasks, playerTexts);
         serverTasksWindow.Register();
 
@@ -84,7 +98,6 @@ public sealed class EmberTasksMod : Mod
         toggleHudBinding = null;
         pinnedTasksHud?.Dispose();
         pinnedTasksHud = null;
-        recipesHud?.Dispose();
         recipesHud = null;
         localTasksWindow?.Dispose();
         localTasksWindow = null;
@@ -94,6 +107,12 @@ public sealed class EmberTasksMod : Mod
         todoCommands = null;
         baseStockNetwork?.Dispose();
         baseStockNetwork = null;
+        sharedRecipeNetwork?.Dispose();
+        sharedRecipeNetwork = null;
+        sharedRecipes = null;
+        baseChoice = null;
+        sharedRecipeService?.Deactivate();
+        sharedRecipeService = null;
         serverTaskActionNetwork?.Dispose();
         serverTaskActionNetwork = null;
         if (serverTaskSnapshotNetwork is not null)
@@ -120,7 +139,9 @@ public sealed class EmberTasksMod : Mod
     {
         LogRuntimeIfChanged();
         RefreshKeyNames();
+        baseChoice?.Update();
         recipeNotes?.Update();
+        sharedRecipes?.Update();
         serverTaskSnapshotNetwork?.RetryOverdueRequest();
 
         if (!Client.IsRemote
@@ -183,12 +204,19 @@ public sealed class EmberTasksMod : Mod
 
         keyNameLanguage = Game.Language;
         var settings = clientSettings = new ClientSettings(clientConfiguration!, Context.Scheduler.Post);
+        baseChoice = new BaseChoice(baseStockReader!, sharedRecipeNetwork!, Context.DataDirectory, Context.Scheduler.Post);
         recipeNotes = new RecipeNotes(
             Context.DataDirectory,
             key => Text(key),
             settings,
             new RecipeReader(Context.Scheduler.Post, key => Text(key), Log.Info),
-            new BaseStock(baseStockReader!, baseStockNetwork!, Context.Scheduler.Post, Log.Info));
+            new BaseStock(baseStockReader!, baseStockNetwork!, baseChoice, Context.Scheduler.Post, Log.Info));
+        sharedRecipes = new SharedRecipes(
+            sharedRecipeService!,
+            sharedRecipeNetwork!,
+            settings,
+            Context.DataDirectory,
+            Context.Scheduler.Post);
         localTasksWindow = new LocalTasksWindow(
             Context.DataDirectory,
             key => Text(key),
@@ -199,6 +227,8 @@ public sealed class EmberTasksMod : Mod
             Context.Scheduler.Post,
             settings,
             recipeNotes,
+            sharedRecipes,
+            baseChoice,
             Context.Info.Version);
         Log.Info($"Ember Tasks {Context.Info.Version} task window registered. Press F8 to open it.");
         InitializeHud(localTasksWindow, recipeNotes, settings);
@@ -212,8 +242,8 @@ public sealed class EmberTasksMod : Mod
             return;
         }
 
-        recipesHud = new RecipesHud(key => Text(key), recipes, settings);
-        pinnedTasksHud = new PinnedTasksHud(key => Text(key), window, recipesHud, settings);
+        recipesHud = new RecipesHud(key => Text(key), recipes, sharedRecipes!, settings, Log.Info);
+        pinnedTasksHud = new PinnedTasksHud(key => Text(key), window, recipesHud, settings, Log.Info);
         window.ConnectHud(GetHudHint);
 
         RegisterHudKeys(settings);
@@ -287,6 +317,7 @@ public sealed class EmberTasksMod : Mod
     {
         worldTasks.Activate();
         personalServerTasks.Activate();
+        sharedRecipeService?.Activate();
         serverTasksWindow?.Register();
     }
 
@@ -295,5 +326,6 @@ public sealed class EmberTasksMod : Mod
     {
         worldTasks.Deactivate();
         personalServerTasks.Deactivate();
+        sharedRecipeService?.Deactivate();
     }
 }

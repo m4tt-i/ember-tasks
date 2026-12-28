@@ -26,8 +26,17 @@ internal sealed class ParchmentStyle : IDisposable
     private const float BottomMargin = 58;
 
     private const string CheckMarkPath = "icons/check.png";
-    private const string PinPath = "icons/pin.png";
-    private const string PinOutlinePath = "icons/pin-outline.png";
+
+    // Seven angles beside each other, the middle one upright. The rows are a set, an unset, and a pale set pin.
+    private const string PinsPath = "icons/pins.png";
+    private const int PinAngles = (2 * PinWiggle.LargestStep) + 1;
+    private const int PinRows = 3;
+    private const float PinSize = 20;
+
+    // Six steps from closed to wide open beside each other: dark in the upper row. The pale lower row is unused.
+    private const string EyesPath = "icons/eyes.png";
+    private const int EyeSteps = 6;
+    private const int EyeStepsUntilOpen = 4;
     private const string HeadingFontPath = "assets/fonts/Almendra-Bold.ttf";
     private const string TextFontPath = "assets/fonts/Fondamento-Regular.ttf";
     private const string AdditionalFontCharacters = "Œœ–—‘’‚“”„…€";
@@ -37,8 +46,9 @@ internal sealed class ParchmentStyle : IDisposable
 
     private readonly UiImage? picture;
     private readonly UiImage? checkMark;
-    private readonly UiImage? pin;
-    private readonly UiImage? pinOutline;
+    private readonly UiImage? pins;
+    private readonly UiImage? eyes;
+    private readonly PinWiggle pinWiggle = new();
     private readonly UiFontFile? headingFont;
     private readonly UiFontFile? textFont;
 
@@ -47,8 +57,8 @@ internal sealed class ParchmentStyle : IDisposable
     {
         picture = KilnUi.LoadImage(PicturePath);
         checkMark = KilnUi.LoadImage(CheckMarkPath);
-        pin = KilnUi.LoadImage(PinPath);
-        pinOutline = KilnUi.LoadImage(PinOutlinePath);
+        pins = KilnUi.LoadImage(PinsPath);
+        eyes = KilnUi.LoadImage(EyesPath);
         headingFont = KilnUi.LoadFont(HeadingFontPath);
         textFont = KilnUi.LoadFont(TextFontPath);
         Theme = KilnUi.Themes.Define("parchment", CreateThemeSpec());
@@ -67,8 +77,8 @@ internal sealed class ParchmentStyle : IDisposable
 
     public static Color Transparent => new(0, 0, 0, 0);
 
-    /// <summary>Gets whether the latest <see cref="Checkbox"/> or <see cref="PinButton"/> has the controller focus.</summary>
-    /// <remarks>Both draw a picture afterwards, so the caller cannot ask for the last item itself.</remarks>
+    /// <summary>Gets whether the latest <see cref="Checkbox"/>, <see cref="PinButton"/>, or <see cref="EyeButton"/> has the controller focus.</summary>
+    /// <remarks>All draw a picture afterwards, so the caller cannot ask for the last item itself.</remarks>
     public bool IsLastControlFocused { get; private set; }
 
     /// <summary>Gets the theme to use for the task window.</summary>
@@ -139,7 +149,7 @@ internal sealed class ParchmentStyle : IDisposable
         ui.SetCursor(start.X, start.Y + ((rowHeight - size) / 2));
         var box = ui.Cursor;
         var clicked = InkButton(ui, label, size, size);
-        IsLastControlFocused = ui.LastItem.Focused;
+        IsLastControlFocused = IsSelectedByController(ui.LastItem);
 
         if (clicked)
         {
@@ -183,21 +193,72 @@ internal sealed class ParchmentStyle : IDisposable
         return clicked;
     }
 
-    /// <summary>Draws a pin button: filled for a pinned task, an outline otherwise. Returns whether it was clicked.</summary>
-    public bool PinButton(UiDraw ui, string id, float width, float height, bool isPinned)
+    /// <summary>Reports whether the player selected a control with a controller.</summary>
+    /// <remarks>
+    /// A mouse click leaves the selection on the control too. It must not count, or the control would look pointed at
+    /// until the next click elsewhere.
+    /// </remarks>
+    public static bool IsSelectedByController(UiItem item)
+    {
+#pragma warning disable KILNX033 // Kiln marks its input facts as experimental; without them every selection counts.
+        var input = UiWidgets.Input;
+        return item.Focused && (!input.Live || input.Device == UiInputDevice.Gamepad);
+#pragma warning restore KILNX033
+    }
+
+    /// <summary>Draws a pin button for one entry. Returns whether it was clicked.</summary>
+    /// <remarks>Kiln cannot colour a picture, so every colour is a picture of its own.</remarks>
+    /// <param name="isPinned">Whether the entry is pinned.</param>
+    /// <param name="isSectionShown">Whether the HUD shows the entry's section. Otherwise a set pin is pale.</param>
+    /// <param name="isRowActive">
+    /// Whether the player points at the entry or selected it with a controller. An unset pin is visible only then.
+    /// </param>
+    public bool PinButton(UiDraw ui, string id, float width, float height, bool isPinned, bool isSectionShown, bool isRowActive)
     {
         var start = ui.Cursor;
-        var image = isPinned ? pin : pinOutline;
+        var isVisible = isPinned || isRowActive;
 
         // The letters keep the control usable if a picture could not be loaded.
-        var clicked = InkButton(ui, image is null ? $"{(isPinned ? "P" : "p")}{id}" : id, width, height);
-        IsLastControlFocused = ui.LastItem.Focused;
+        var clicked = InkButton(ui, pins is null && isVisible ? $"{(isPinned ? "P" : "p")}{id}" : id, width, height);
+        var item = ui.LastItem;
+        IsLastControlFocused = IsSelectedByController(item);
+        var angle = pinWiggle.GetStep(id, item.Hovered || IsLastControlFocused, clicked, Environment.TickCount64) + PinWiggle.LargestStep;
 
-        if (image is not null)
+        if (pins is not null && (isVisible || IsLastControlFocused))
         {
-            var size = 17 * ui.Scale;
+            var row = !isPinned ? 1 : isSectionShown ? 0 : 2;
+            var size = PinSize * ui.Scale;
             ui.SetCursor(start.X + ((width - size) / 2), start.Y + ((height - size) / 2));
-            ui.Image(image, size, size);
+            ui.ImagePart(
+                pins,
+                size,
+                size,
+                angle / (float)PinAngles,
+                row / (float)PinRows,
+                (angle + 1) / (float)PinAngles,
+                (row + 1) / (float)PinRows);
+        }
+
+        return clicked;
+    }
+
+    /// <summary>Draws an eye that is open while something is shown. Returns whether it was clicked.</summary>
+    /// <param name="motion">Moves this eye; each eye needs its own.</param>
+    public bool EyeButton(UiDraw ui, string id, float width, float height, bool isOpen, EyeMotion motion)
+    {
+        var start = ui.Cursor;
+        var clicked = InkButton(ui, eyes is null ? $"{(isOpen ? "o" : "-")}{id}" : id, width, height);
+        var item = ui.LastItem;
+        IsLastControlFocused = IsSelectedByController(item);
+        motion.Update(isOpen, item.Hovered || IsLastControlFocused, Environment.TickCount64);
+
+        if (eyes is not null)
+        {
+            // A grown eye reaches a little beyond its button, but its click area stays the same.
+            var size = 20 * motion.Size * ui.Scale;
+            var step = Math.Clamp((int)MathF.Round(motion.Openness * EyeStepsUntilOpen), 0, EyeSteps - 1);
+            ui.SetCursor(start.X + ((width - size) / 2), start.Y + ((height - size) / 2));
+            ui.ImagePart(eyes, size, size, step / (float)EyeSteps, 0, (step + 1) / (float)EyeSteps, 0.5f);
         }
 
         return clicked;
@@ -295,8 +356,8 @@ internal sealed class ParchmentStyle : IDisposable
         Theme.Dispose();
         picture?.Dispose();
         checkMark?.Dispose();
-        pin?.Dispose();
-        pinOutline?.Dispose();
+        pins?.Dispose();
+        eyes?.Dispose();
         headingFont?.Dispose();
         textFont?.Dispose();
     }

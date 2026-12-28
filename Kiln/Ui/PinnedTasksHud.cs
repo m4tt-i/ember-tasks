@@ -6,7 +6,7 @@ using KilnUi = Kiln.Ui;
 namespace EmberTasks.Kiln.Ui;
 
 /// <summary>
-/// Shows the open pinned tasks while playing.
+/// Shows the open pinned tasks while playing, and the recipes below them on the same sheet.
 /// </summary>
 /// <remarks>
 /// Kiln owns the position, size, and visibility chosen by the player on its own HUD page. This class only supplies the
@@ -46,6 +46,10 @@ internal sealed class PinnedTasksHud : IDisposable
     // Moves the rows and the headings. A heading has a list and no task.
     private readonly HudMotion<(PinnedTaskScope? Heading, Guid Task)> motion = new();
 
+    // Moves the recipes when the tasks above them change, and the lower edge of the sheet. Its only entry is the recipes.
+    private readonly HudMotion<int> dockMotion = new();
+    private readonly GameHudWatcher gameHud;
+    private readonly HudFade fade = new();
     private readonly HudCanvas canvas;
     private readonly PinnedTasksLayout exampleLayout;
     private IReadOnlyList<PinnedTask>? layoutTasks;
@@ -61,17 +65,20 @@ internal sealed class PinnedTasksHud : IDisposable
     /// <param name="tasksWindow">Supplies the pinned tasks and changes them.</param>
     /// <param name="recipesHud">Draws the noted recipes and shares the mouse pointer.</param>
     /// <param name="settings">Contains what the player wants to see.</param>
+    /// <param name="log">Writes to the mod's log.</param>
     public PinnedTasksHud(
         Func<string, string> text,
         LocalTasksWindow tasksWindow,
         RecipesHud recipesHud,
-        ClientSettings settings)
+        ClientSettings settings,
+        Action<string> log)
     {
         this.text = text ?? throw new ArgumentNullException(nameof(text));
         this.tasksWindow = tasksWindow ?? throw new ArgumentNullException(nameof(tasksWindow));
         this.recipesHud = recipesHud ?? throw new ArgumentNullException(nameof(recipesHud));
         this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
 
+        gameHud = new GameHudWatcher(log ?? throw new ArgumentNullException(nameof(log)), () => settings.LogsRuntimeDiagnostics);
         canvas = new HudCanvas(tasksWindow.Parchment, settings);
         exampleLayout = CreateExampleLayout();
 
@@ -79,9 +86,10 @@ internal sealed class PinnedTasksHud : IDisposable
         {
             Title = text("hud.title"),
             Width = PinnedTasksLayout.PanelWidth,
-            Height = PinnedTasksLayout.PanelHeight,
+            Height = HudDock.PanelHeight,
             Units = HudPanelUnits.Canvas1080,
             Anchor = HudAnchor.MiddleRight,
+            PivotY = HudDock.PivotY,
             OffsetX = -DistanceFromScreenEdge,
             PlayHudOnly = true
         });
@@ -99,16 +107,14 @@ internal sealed class PinnedTasksHud : IDisposable
         KilnUi.Frame += WriteTexts;
     }
 
-    private bool IsAnyPanelVisible => panel.IsVisible || recipesHud.IsVisible;
-
     /// <summary>
-    /// Shows the mouse pointer, so that pinned tasks can be ticked off. Does nothing when no panel is visible.
+    /// Shows the mouse pointer, so that pinned tasks can be ticked off. Does nothing when the panel is not visible.
     /// </summary>
     /// <remarks>Kiln takes the mouse and keyboard until <see cref="EndPointer"/>. A running character keeps running.</remarks>
     public void BeginPointer()
     {
         // The task window already shows the pointer and has its own checkboxes.
-        if (!IsAnyPanelVisible || tasksWindow.IsOpenOnScreen || pointerScreen.IsOpen)
+        if (!panel.IsVisible || tasksWindow.IsOpenOnScreen || pointerScreen.IsOpen)
         {
             return;
         }
@@ -129,18 +135,26 @@ internal sealed class PinnedTasksHud : IDisposable
         var isPointerShown = pointerScreen.IsOpen;
         canvas.Clear();
         tasksToLayOut = null;
-        DrawTasks(frame, isPointerShown);
-        recipesHud.Draw(frame, canvas, isPointerShown);
-    }
+        gameHud.Update(frame.Screen);
 
-    private void DrawTasks(RenderFrameEvent frame, bool isPointerShown)
-    {
+        if (frame.Screen.InGame)
+        {
+            fade.Update(gameHud.IsShown, Environment.TickCount64, settings.ShowsHudEffects);
+        }
+        else
+        {
+            fade.Reset();
+        }
+
         var tasks = settings.IsHudEnabled && frame.Screen.InGame ? tasksWindow.GetPinnedTasks(effects.WatchedIds) : [];
+        var hasRecipes = recipesHud.FindRecipes(frame.Screen) && settings.IsHudEnabled;
         ReportRefusedChange();
         UpdateRequestedStates(tasks, isPointerShown);
 
         // The panel stays visible beside the F8 window, so that pinning a task shows its effect at once.
-        panel.Visible = tasks.Count > 0 && !frame.MenuOpen && HudDrawing.IsPlaying(frame.Screen);
+        panel.Visible = (tasks.Count > 0 || hasRecipes)
+            && !frame.MenuOpen && HudDrawing.IsPlaying(frame.Screen) && fade.Opacity > 0;
+        canvas.Opacity = panel.IsArranging ? 1 : fade.Opacity;
 
         if (!frame.Screen.InGame)
         {
@@ -150,6 +164,12 @@ internal sealed class PinnedTasksHud : IDisposable
         if (tasks.Count == 0)
         {
             motion.Reset();
+            layout = null;
+
+            if (!hasRecipes)
+            {
+                dockMotion.Reset();
+            }
         }
 
         if (panel.IsArranging)
@@ -157,7 +177,7 @@ internal sealed class PinnedTasksHud : IDisposable
             // Examples show the player where the panel is, even when nothing is pinned.
             if (panel.Scale > 0)
             {
-                DrawContents(exampleLayout, frame, isPointerShown: false, isExample: true);
+                DrawExample(frame);
             }
 
             return;
@@ -166,17 +186,31 @@ internal sealed class PinnedTasksHud : IDisposable
         if (!panel.Visible || !panel.IsVisible)
         {
             layout = null;
+            recipesHud.Hide();
             return;
         }
 
+        UpdateTasks(tasks, isPointerShown);
+        recipesHud.Update(isPointerShown);
+        DrawSheet(frame, isPointerShown);
+    }
+
+    private void UpdateTasks(IReadOnlyList<PinnedTask> tasks, bool isPointerShown)
+    {
+        if (tasks.Count == 0)
+        {
+            return;
+        }
+
+        var tickCount = Environment.TickCount64;
         effects.Update(
             tasks.Select(task => (task.Id, !task.IsOpen)),
-            Environment.TickCount64,
+            tickCount,
             settings.ShowsHudEffects,
             keepsDone: isPointerShown);
 
         // The regular refresh also replaces a layout that was measured before Kiln had loaded the font.
-        if (layout is null || !ReferenceEquals(layoutTasks, tasks) || Environment.TickCount64 >= layoutExpiresAt)
+        if (layout is null || !ReferenceEquals(layoutTasks, tasks) || tickCount >= layoutExpiresAt)
         {
             tasksToLayOut = tasks;
         }
@@ -187,28 +221,73 @@ internal sealed class PinnedTasksHud : IDisposable
                 layout.Headings.Select(heading => (((PinnedTaskScope?)heading.Scope, Guid.Empty), heading.Top))
                     .Concat(layout.Rows.Select(row => (((PinnedTaskScope?)null, row.Task.Id), row.Top))),
                 layout.Height,
-                Environment.TickCount64,
+                tickCount,
                 settings.ShowsHudEffects);
-            DrawContents(layout, frame, isPointerShown);
         }
     }
 
-    /// <summary>Writes the texts of both panels, then prepares changed contents for the next frame.</summary>
-    private void WriteTexts(UiDraw ui)
+    /// <summary>Draws the common sheet, the tasks on it, and the recipes below them.</summary>
+    private void DrawSheet(RenderFrameEvent frame, bool isPointerShown)
     {
-        canvas.Flush(ui);
-        recipesHud.UpdateLayout(ui, canvas);
+        var dock = HudDock.Create(layout?.Height ?? 0, recipesHud.Height);
 
-        if (tasksToLayOut is not { } tasks)
+        // Nothing was measured yet. This takes one frame.
+        if (dock.Height <= 0)
         {
             return;
         }
 
-        const float titleWidth = PinnedTasksLayout.PanelWidth - (2 * PinnedTasksLayout.SidePadding) - MarksWidth;
-        layout = PinnedTasksLayout.Create(tasks, line => canvas.MeasureWidth(ui, line, TextSize) <= titleWidth);
-        layoutTasks = tasks;
-        layoutExpiresAt = Environment.TickCount64 + LayoutRefreshMilliseconds;
-        tasksToLayOut = null;
+        var tickCount = Environment.TickCount64;
+        dockMotion.Update([(0, dock.RecipesTop)], dock.Height, tickCount, settings.ShowsHudEffects);
+        area = HudDrawing.GetArea(panel);
+        var scale = area.Width / PinnedTasksLayout.PanelWidth;
+
+        // The sheet disappears together with its last entry.
+        var opacity = MathF.Min(
+            dockMotion.GetSheetOpacity(tickCount),
+            MathF.Max(
+                layout is null ? 0 : GetLeavingOpacity(layout.Rows, isPointerShown, tickCount),
+                recipesHud.GetLeavingOpacity(isPointerShown)));
+        canvas.DrawSheet(frame.Draw, area with { Height = dockMotion.Height * scale }, opacity);
+
+        if (layout is not null)
+        {
+            DrawTasks(layout, frame, isPointerShown);
+        }
+
+        var recipesTop = dockMotion.GetTop(0, dock.RecipesTop);
+        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (recipesTop * scale) }, isPointerShown);
+    }
+
+    private void DrawExample(RenderFrameEvent frame)
+    {
+        var dock = HudDock.Create(exampleLayout.Height, recipesHud.ExampleHeight);
+        area = HudDrawing.GetArea(panel);
+        var scale = area.Width / PinnedTasksLayout.PanelWidth;
+        canvas.DrawSheet(frame.Draw, area with { Height = dock.Height * scale }, 1);
+        DrawTasks(exampleLayout, frame, isPointerShown: false, isExample: true);
+        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (dock.RecipesTop * scale) }, isPointerShown: false, isExample: true);
+    }
+
+    private float GetLeavingOpacity(IEnumerable<PinnedTaskRow> rows, bool isPointerShown, long tickCount) => isPointerShown
+        ? 1
+        : rows.Select(row => effects.GetOpacity(row.Task.Id, !row.Task.IsOpen, tickCount)).DefaultIfEmpty(1).Max();
+
+    /// <summary>Writes the texts of the tasks and recipes, then prepares changed contents for the next frame.</summary>
+    private void WriteTexts(UiDraw ui)
+    {
+        canvas.Flush(ui);
+
+        if (tasksToLayOut is { } tasks)
+        {
+            const float titleWidth = PinnedTasksLayout.PanelWidth - (2 * PinnedTasksLayout.SidePadding) - MarksWidth;
+            layout = PinnedTasksLayout.Create(tasks, line => canvas.MeasureWidth(ui, line, TextSize) <= titleWidth);
+            layoutTasks = tasks;
+            layoutExpiresAt = Environment.TickCount64 + LayoutRefreshMilliseconds;
+            tasksToLayOut = null;
+        }
+
+        recipesHud.UpdateLayout(ui, canvas, HudDock.GetRecipeSpace(layout?.Height ?? 0));
     }
 
     /// <inheritdoc />
@@ -227,7 +306,7 @@ internal sealed class PinnedTasksHud : IDisposable
         // stay blocked after the player returns.
         var hasPointer = ui.Pointer is not null;
 
-        if (!IsAnyPanelVisible || (pointerWasSeen && !hasPointer))
+        if (!panel.IsVisible || (pointerWasSeen && !hasPointer))
         {
             ui.CloseScreen();
             return;
@@ -355,15 +434,13 @@ internal sealed class PinnedTasksHud : IDisposable
         return PinnedTasksLayout.Create(examples, _ => true);
     }
 
-    private void DrawContents(PinnedTasksLayout contents, RenderFrameEvent frame, bool isPointerShown, bool isExample = false)
+    private void DrawTasks(PinnedTasksLayout contents, RenderFrameEvent frame, bool isPointerShown, bool isExample = false)
     {
-        area = HudDrawing.GetArea(panel);
         var draw = frame.Draw;
         var scale = area.Width / PinnedTasksLayout.PanelWidth;
         var tickCount = Environment.TickCount64;
         var left = area.X + (PinnedTasksLayout.SidePadding * scale);
         var titleLeft = left + (MarksWidth * scale);
-        var sheet = area with { Height = (isExample ? contents.Height : motion.Height) * scale };
 
         float GetTop((PinnedTaskScope?, Guid) id, float top) => isExample ? top : motion.GetTop(id, top);
 
@@ -372,22 +449,18 @@ internal sealed class PinnedTasksHud : IDisposable
             : motion.GetOpacity((null, row.Task.Id), tickCount)
                 * (isPointerShown ? 1 : effects.GetOpacity(row.Task.Id, !row.Task.IsOpen, tickCount));
 
-        // A heading, and in the end the sheet, disappears together with its last task.
-        var sheetOpacity = isExample ? 1 : MathF.Min(motion.GetSheetOpacity(tickCount), LeavingOpacity(contents.Rows));
-
-        float LeavingOpacity(IEnumerable<PinnedTaskRow> rows) => isPointerShown || isExample
-            ? 1
-            : rows.Select(row => effects.GetOpacity(row.Task.Id, !row.Task.IsOpen, tickCount)).DefaultIfEmpty(1).Max();
-
         var y = area.Y + (PinnedTasksLayout.Padding * scale);
-        canvas.DrawSheet(draw, sheet, sheetOpacity);
 
         foreach (var heading in contents.Headings)
         {
             var id = ((PinnedTaskScope?)heading.Scope, Guid.Empty);
-            var headingOpacity = MathF.Min(
-                isExample ? 1 : motion.GetOpacity(id, tickCount),
-                LeavingOpacity(contents.Rows.Where(row => row.Task.Scope == heading.Scope)));
+
+            // A heading disappears together with its last task.
+            var headingOpacity = isExample
+                ? 1
+                : MathF.Min(
+                    motion.GetOpacity(id, tickCount),
+                    GetLeavingOpacity(contents.Rows.Where(row => row.Task.Scope == heading.Scope), isPointerShown, tickCount));
             canvas.Write(
                 left,
                 area.Y + (GetTop(id, heading.Top) * scale),
@@ -406,19 +479,19 @@ internal sealed class PinnedTasksHud : IDisposable
 
             if (effects.GetGlowProgress(row.Task.Id, tickCount) is { } progress)
             {
-                HudDrawing.DrawRowGlow(progress, sheet, y, row.Height, scale, draw);
+                HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.Opacity, draw);
             }
 
             // While the pointer is shown, and for a completed task, a checkbox in the priority's colour replaces the marks.
             if (!isOpen || (isPointerShown && row.Task.CanComplete))
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale);
-                DrawCheckbox(HudDrawing.Fade(LocalTasksWindow.PriorityColor(row.Task.Priority), opacity), !isOpen, left, boxTop, scale, draw);
+                DrawCheckbox(HudDrawing.Fade(LocalTasksWindow.PriorityColor(row.Task.Priority), opacity * canvas.Opacity), !isOpen, left, boxTop, scale, draw);
             }
             else
             {
                 var marksTop = y + (((PinnedTasksLayout.LineHeight - MarkSize) / 2) * scale);
-                DrawMarks(row.Task.Priority, left, marksTop, scale, draw, opacity);
+                DrawMarks(row.Task.Priority, left, marksTop, scale, draw, opacity * canvas.Opacity);
             }
 
             foreach (var line in row.Lines)

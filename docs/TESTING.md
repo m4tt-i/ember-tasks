@@ -1,6 +1,104 @@
 # Testing
 
+## Open in-game tests
+
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-28 (0.8.15). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+
+Package: `bin/Release/ember-tasks-0.8.15.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
+
+### A. Alone: new in 0.8.12 to 0.8.15
+
+Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: A5 to A8, A10.
+
+- [ ] **A1** After entering an own world and a server, the HUD fades in together with the game's HUD, not before. (Better with 0.8.14 according to the owner; not yet clear whether it is perfect.) After about a minute at the latest it appears anyway.
+- [ ] **A11** With many noted recipes, the upper ones show several missing ingredients instead of one each, and the sheet covers nothing important.
+- [ ] **A12** When the last ingredient arrives, the recipe flashes white beyond the sheet, a sound plays once, and the recipe leaves the HUD. It is still in F8, and returns when an ingredient is used up.
+- [ ] **A21** Ticking off a task or a recipe, on the HUD or in F8, flashes white too, without a sound. (New in 0.8.14.)
+- [ ] **A13** Recipes that are already ready when a world is entered cause neither a flash nor a sound.
+- [ ] **A14** An eye moves again each time it is pointed at, also directly after it was clicked and left. An open eye is as dark as a closed one and grows clearly instead of blinking.
+- [ ] **A15** After setting and unsetting a pin, it disappears as soon as the pointer leaves the row, without another click.
+- [ ] **A16** With a controller, the selected eye, pin, and row still react, and Y ticks the selected task.
+
+- [ ] **A17** The recipes stand directly below the tasks on one sheet without a gap or a visible seam, move up smoothly when a task disappears, and use the sheet alone when no task is pinned.
+- [ ] **A18** The HUD is where the task panel was before, also when it had been moved, and `Kiln menu > HUD` offers one Ember Tasks panel that moves both parts.
+- [ ] **A19** With the pointer key held, clicks still tick off the right task and the right recipe.
+
+### B. Alone: older points
+
+- [ ] **B1** Outside a base that belongs to the player, and with no base chosen, `Share` shows a message asking to go to a base or to choose one. With a chosen base, sharing works from anywhere.
+- [ ] **B2** The server settings take effect: `allowBaseChestCounting` off stops chest counting, and `allowChoosingBases` off removes the choice of bases. While connected they are read-only; change them in the launcher or in the file ([known issues](KNOWN_ISSUES.md)), or in an own world.
+- [ ] **B3** More than 100 server tasks are all shown in F8. With about 250, also check whether `Kiln menu > Server > Ember Tasks` still opens.
+- [ ] **B4** A short press on Y on a controller ticks or reopens the selected task; holding it for about half a second closes F8 without changing a task; it does nothing on a heading.
+- [ ] **B5** LS held, then RS opens F8 in building mode too, and for a player who had changed the F8 key before.
+- [ ] **B6** F8 opens at the same large size every time, also after more than five times.
+- [ ] **B7** The HUD can be moved, resized, and hidden with `Kiln menu > HUD`, with example tasks while arranging.
+- [ ] **B8** On a server, `/todo add`, `list`, `done`, and `delete` work, answer in English, and an open F8 window follows the changes.
+- [ ] **B9** On a server with 0.8.7 or older, `Share` does not appear and everything else works.
+
+### C. With a second player on the server
+
+- [ ] **C1** The second player sees a shared recipe within a few seconds, with the same counts, also far from the base.
+- [ ] **C2** As a normal player they can tick it off, but not change the crafts or bases of another's recipe, nor remove it.
+- [ ] **C3** Hiding it on the HUD, by the eye of the section or the pin of the recipe, applies only to that player.
+- [ ] **C4** With `allowPlayersToShareRecipes` off, a normal player sees no `Share`.
+- [ ] **C5** A guest without the right to open chests sees only their own items counted.
+- [ ] **C6** Neither player sees the other's personal server tasks.
+- [ ] **C7** A change to a shared task appears for the other without reopening F8.
+- [ ] **C8** A normal player can complete and reopen shared tasks, but not create, edit, reprioritise, or delete them, in F8 and with `/todo shared`.
+- [ ] **C9** When both tick the same task at almost the same time, the refused player sees a message with the reason.
+- [ ] **C10** When one renames a shared task and the other changes its priority, both changes survive.
+- [ ] **C11** After reconnecting, a player sees the current tasks and the right controls.
+- [ ] **C12** A player without Ember Tasks, and one without Kiln, can join and use `/todo`. The result decides whether `/todo` stays; only then may the Nexus description mention it.
+- [ ] **C13** The server's step time stays low with several players in their bases and shared recipes (server log).
+
+### D. Only possible with Kiln 1.0
+
+- [ ] **D1** The in-game settings page shows the names and descriptions of both groups of settings in the game's language, long ones fit, and Kiln's log names no keys that match nothing.
+- [ ] **D2** All settings from before the update are kept.
+
+## Version 0.8.15 scope
+
+In development. On 2026-12-28, the local Release build, packaging, and tests succeeded: 196 passed, 0 failed, 1 skipped. The tests cover the folding, not the drawing.
+
+**Result on 2026-12-28 (owner):** Confirmed: ready recipes are green and folded up in F8 (A22), raising the crafts opens them and brings them back to the HUD, and the HUD fades around a teleport (A2).
+
+## Version 0.8.14 scope
+
+In development. On 2026-12-28, the local Release build, packaging, and tests succeeded: 193 passed, 0 failed, 1 skipped. The tests cover the decision and its time limit, not what Kiln reports on loading screens. Open: [A1 and A21](#open-in-game-tests).
+
+**Result on 2026-12-28 (owner):** The HUD disappears during a teleport, and the start works better. It should fade instead of vanishing at once; this was added afterwards, still as 0.8.14. Recipes were still missing from the HUD on the server (A20). The client log shows why: of 4 noted recipes, 2 had an open eye, and these 2 and all 3 open shared ones counted as ready, so they had left the HUD as designed since 0.8.12. In the own world, recipes that became ready left the HUD about 2.8 seconds later, as intended. The owner confirmed that this explains it, so A20 is closed.
+
+## Version 0.8.13 scope
+
+In development. On 2026-12-28, the local Release build, packaging, and tests succeeded: 188 passed, 0 failed, 1 skipped. New tests cover the common placement, not the drawing. Open: [A17 to A19](#open-in-game-tests).
+
+**Result on 2026-12-28 (owner):** A1 and A2 failed again: the HUD is the first thing to be seen, and it stays during a teleport. On the server no recipes are on the HUD, although everything is switched on; in an own world they are. "The animation" did not change; the owner had ticked entries off, which still caused the golden light as designed. 0.8.14 uses the white flash there too. The server log shows 0.8.13 running without faults. The cause of the missing recipes is not known: a check of the layout with up to 60 recipes found no error. One possible explanation is that all recipes there are ready and therefore left the HUD as intended. The client's Kiln log came later the same day: 0.8.13 ran without faults. The game's HUD parts counted as drawn 0.05 to 1.2 seconds after entering, and nothing changed during the time of the teleport. On the server, at least one open recipe was noted and no chests were counted during the whole visit (`OutsideBase`), so only recipes whose ingredients were all carried could have been ready.
+
+## Version 0.8.12 scope
+
+In development. On 2026-12-28, the local Release build, packaging, and tests succeeded: 181 passed, 0 failed, 1 skipped. The tests cover the layout, the eye's movement, and the timing, not the drawing, the sound, or what Kiln reports on loading screens. Open: [A1, A2, and A11 to A16](#open-in-game-tests).
+
+## Version 0.8.11 scope
+
+**Result on 2026-12-28 (owner):** Confirmed: the HUD never vanishes by itself (A3), returning to the last visited base (A4), and the wiggling pin (A9). The light of ready recipes works. Problems: the HUD is still the first thing to be seen after entering a world (A1) and stays on the black screen of a teleport (A2); with many recipes, each shows only one missing ingredient (A5); a ready recipe stays on the HUD (A6); an eye stops moving after a click until another one is clicked, and the open one should be dark and grow instead of blinking (A7, A8); an unset pin stays visible until the next click (A10). All were changed in 0.8.12. The last two had one cause: a mouse click leaves the selection on the control, which counted as pointing at it.
+
+**Owner on 2026-12-28 (0.8.9 or earlier):** During the loading screen after a teleport to another Flame Altar, only the HUD of Ember Tasks stayed visible; at the start of the game it is the first thing to be seen. 0.8.10 corrected only the first. On the same day, the local Release build, packaging, and tests of the correction succeeded: 180 passed, 0 failed, 1 skipped. The tests cover the decision, not what Kiln reports during a teleport; that the game stops drawing its HUD parts then is an assumption.
+
+## Version 0.8.9 scope
+
+In development. It contains the corrections after the owner's test of 0.8.8 and the new look of F8; the number was raised so that the Kiln Launcher recognises the build as newer. On 2026-12-28, the local Release build, packaging, and tests succeeded: 176 passed, 0 failed, 1 skipped. New tests cover the HUD layout, the delayed light, and the timing of the eye and pin movements, not their drawing. Nothing of it has been seen in the game yet. Results: [0.8.11](#version-0811-scope).
+
+## Version 0.8.8 scope
+
+In development. On 2026-12-28, the local Release build, packaging, and tests succeeded: 168 passed, 0 failed, 1 skipped. New tests check that every setting has a name and description in all languages and that the English description equals the setting's `[Comment]`. Others cover the limits, rights, storage, message size, and HUD order of shared recipes. TestKit has no bases or recipes, so sharing itself, counting, the channel, and the display are untested.
+
+**Result on 2026-12-28 (owner):** The server (Kiln 0.2.0-dev.33.30) loaded 0.8.8 without errors. Confirmed: counting ordinary and Magic chests, unchanged sums after moving items, counts outside and in another base, `countBaseChests`, listing and summing several bases also after a restart, sharing with counts of chests only, and shared recipes after a server restart. Also confirmed from earlier versions: holding `-` and `+`, recipes after a restart, the message at a seed bed, `showRecipes`, readability, `showHudEffects`, the filters, all languages and switching them, local tasks after leaving a server, the update through Kilnwarden, and the launcher's update check. Problems: server settings could not be changed while connected (by design of Kiln, see [known issues](KNOWN_ISSUES.md)); returning to the last visited base outside a base counted nothing; shared recipes were on the HUD only when ready; ready recipes did not light up. The last three were changed in 0.8.9. The missing light was not reproduced; that it ended behind the closing menu is an assumption.
+
+Still open: [B1, B2, B9, C1 to C5, C13, and D](#open-in-game-tests). The translated settings cannot be seen before Kiln 1.0.
+
 ## Version 0.8.7 scope
+
+**Result on 2026-12-28 (owner):** All four languages are shown correctly, without overlaps.
 
 On 2026-12-28, the local Release build, packaging, and tests succeeded: 156 passed, 0 failed, 1 skipped. The [GitHub build](https://github.com/m4tt-i/ember-tasks/actions/runs/52230821315) succeeded too. New tests check that every translation has all keys and placeholders, uses only characters of the bundled fonts, and is chosen for the game's language tag. The width of the headings and the footer was estimated with the bundled fonts. Not yet seen in the game. Check that, with the game set to French, Spanish, Italian, or Portuguese:
 
@@ -9,6 +107,8 @@ On 2026-12-28, the local Release build, packaging, and tests succeeded: 156 pass
 - `/todo` stays English.
 
 ## Version 0.8.6 scope
+
+**Result on 2026-12-28 (owner, with 0.8.8):** Counting, moving items, changing bases, and `countBaseChests` work. Still open: [B2, C5, and C13](#open-in-game-tests).
 
 **Result on 2026-12-27 (server log):** The dedicated server (Kiln 0.2.0-dev.33.30) replaced 0.8.4 with 0.8.6 while running and loaded it again after a restart, without errors or faults. All four channels opened, and one Kiln client played for about nine minutes. No chest-counting error was logged and network handling took at most 2.2 ms per step during play after the join, but the server log does not show whether chests were counted.
 
@@ -257,7 +357,7 @@ The probe is an internal verification package and must not be distributed to pla
 
 ### In-game test checklist
 
-**Status: a first dedicated-server test of 0.5.1 is summarized above; the individual items are still open.** Tick an item only after observing it in the running game. For every failure, note the step, time, and relevant `ember-tasks` log lines, with personal data removed.
+**Status: a first dedicated-server test of 0.5.1 is summarized above; the individual items were not recorded.** What still matters is in [Open in-game tests](#open-in-game-tests); this full list is for a complete run, for example before 1.0. Tick an item only after observing it in the running game. For every failure, note the step, time, and relevant `ember-tasks` log lines, with personal data removed.
 
 #### Preparation
 

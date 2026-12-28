@@ -1,5 +1,6 @@
 using EmberTasks.Core.Crafting;
 using EmberTasks.Kiln.Crafting;
+using EmberTasks.Kiln.Networking;
 using EmberTasks.Kiln.Runtime;
 using Kiln;
 using KilnUi = Kiln.Ui;
@@ -7,103 +8,115 @@ using KilnUi = Kiln.Ui;
 namespace EmberTasks.Kiln.Ui;
 
 /// <summary>
-/// Shows the noted recipes and their missing ingredients in a panel of their own, in the style of the pinned tasks.
+/// Shows the noted and shared recipes and their missing ingredients below the pinned tasks.
 /// </summary>
-/// <remarks><see cref="PinnedTasksHud"/> owns the mouse pointer and offers this panel's click areas with its own.</remarks>
-internal sealed class RecipesHud : IDisposable
+/// <remarks><see cref="PinnedTasksHud"/> owns the panel, the sheet, and the mouse pointer, and calls this class for its part.</remarks>
+internal sealed class RecipesHud
 {
     private const float IngredientTextSize = 15;
     private const float SmallCraftsTextSize = 13;
-
-    // Below the tallest pinned-task panel at the same screen edge.
-    private const float DefaultOffsetY = (PinnedTasksLayout.PanelHeight / 2) + (RecipesLayout.PanelHeight / 2) + 12;
     private const long NameRefreshMilliseconds = 1000;
 
     private readonly Func<string, string> text;
     private readonly RecipeNotes recipes;
+    private readonly SharedRecipes sharedRecipes;
     private readonly ClientSettings settings;
-    private readonly HudPanel panel;
 
-    // One marks recipes whose ingredients are complete, the other also keeps ticked-off recipes for a moment.
-    private readonly CompletionEffects<uint> readyEffects = new();
-    private readonly CompletionEffects<uint> completionEffects = new();
-    private readonly HudMotion<uint> motion = new();
-    private (object? Items, object? Stock, object? WatchedIds) layoutSource;
+    // Both keep a recipe for a moment that then leaves the HUD: one that is ready, or one that was ticked off.
+    private readonly CompletionEffects<Guid> readyEffects = new();
+    private readonly CompletionEffects<Guid> completionEffects = new();
+    private HashSet<Guid> flashingIds = [];
+    private readonly HudMotion<Guid> motion = new();
+    private (object? Items, object? Stock, object? WatchedIds, object? ReadyIds) layoutSource;
+    private (object? Noted, object? Shared, object? HiddenIds, object? Sections, bool IsEnabled) entriesSource;
+    private IReadOnlyList<Entry> entries = [];
+
+    // Set when a shared recipe was ticked off here, because the reason for a refusal is otherwise shown only in F8.
+    private volatile bool reportsSharedRefusal;
     private long layoutExpiresAt;
     private RecipesLayout? layout;
 
     // The recipes that must be laid out again. The mod's fonts can only be measured while texts are written.
     private IReadOnlyList<RecipeHudItem>? itemsToLayOut;
+    private IReadOnlyList<RecipeHudItem> laidOutItems = [];
+    private float laidOutSpace;
+    private List<Entry> shownNow = [];
     private readonly RecipesLayout exampleLayout;
     private HudArea area;
 
-    /// <summary>Registers the panel. Must be called while the client mod loads.</summary>
-    public RecipesHud(Func<string, string> text, RecipeNotes recipes, ClientSettings settings)
+    // Changes of the stock and the layout must not fill the log in a long session.
+    private const int MaximumLogEntries = 60;
+    private readonly Action<string> log;
+    private string? lastLogged;
+    private int logEntryCount;
+
+    /// <summary>Prepares the recipes' part of the HUD.</summary>
+    public RecipesHud(Func<string, string> text, RecipeNotes recipes, SharedRecipes sharedRecipes, ClientSettings settings, Action<string> log)
     {
         this.text = text ?? throw new ArgumentNullException(nameof(text));
         this.recipes = recipes ?? throw new ArgumentNullException(nameof(recipes));
+        this.sharedRecipes = sharedRecipes ?? throw new ArgumentNullException(nameof(sharedRecipes));
         this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        this.log = log ?? throw new ArgumentNullException(nameof(log));
 
         exampleLayout = CreateExampleLayout();
-        panel = Hud.Panel("noted-recipes", new HudPanelOptions
-        {
-            Title = text("recipes.title"),
-            Width = PinnedTasksLayout.PanelWidth,
-            Height = RecipesLayout.PanelHeight,
-            Units = HudPanelUnits.Canvas1080,
-            Anchor = HudAnchor.MiddleRight,
-            OffsetX = -PinnedTasksHud.DistanceFromScreenEdge,
-            OffsetY = DefaultOffsetY,
-            PlayHudOnly = true
-        });
     }
 
-    /// <summary>Gets whether the panel is shown now.</summary>
-    public bool IsVisible => panel.IsVisible;
+    /// <summary>Gets the height of the recipes, or 0 while there are none.</summary>
+    public float Height => layout?.Height ?? 0;
 
-    /// <summary>Draws the panel for one frame.</summary>
-    /// <param name="frame">The current frame.</param>
-    /// <param name="canvas">Draws the sheet and collects the texts.</param>
-    /// <param name="isPointerShown">Whether recipes can be ticked off now.</param>
-    public void Draw(RenderFrameEvent frame, HudCanvas canvas, bool isPointerShown)
+    /// <summary>Gets the height of the example shown while the player arranges the HUD.</summary>
+    public float ExampleHeight => exampleLayout.Height;
+
+    /// <summary>Finds the recipes that belong on the HUD now. Returns whether there are any.</summary>
+    public bool FindRecipes(GameScreen screen)
     {
         itemsToLayOut = null;
-        var items = recipes.Items;
+        ReportSharedRefusal();
+        var stock = recipes.Stock;
         var watched = completionEffects.WatchedIds;
-        var isShown = settings.IsHudEnabled && settings.HudSections.Contains(HudSection.Recipes) && recipes.IsEnabled
-            && HudDrawing.IsPlaying(frame.Screen) && !frame.MenuOpen
-            && items.Any(item => IsShown(item, watched));
-        panel.Visible = isShown;
+        var readyWatched = readyEffects.WatchedIds;
 
-        if (!frame.Screen.InGame)
+        // A recipe leaves the HUD when nothing is missing any more, and returns when something is missing again.
+        shownNow = GetEntries()
+            .Where(item => item.IsCompleted
+                ? watched.Contains(item.Id)
+                : !IsReady(item, stock) || readyWatched.Contains(item.Id))
+            .ToList();
+
+        LogState(screen, stock);
+
+        if (!screen.InGame)
         {
             readyEffects.Reset();
             completionEffects.Reset();
-            motion.Reset();
         }
-        else if (!items.Any(item => IsShown(item, watched)))
+
+        if (!screen.InGame || shownNow.Count == 0)
         {
             motion.Reset();
-        }
-
-        if (panel.IsArranging)
-        {
-            // An example shows the player where the panel is, even when no recipe is noted.
-            if (panel.Scale > 0)
-            {
-                DrawContents(exampleLayout, frame, canvas, isPointerShown: false, isExample: true);
-            }
-
-            return;
-        }
-
-        if (!isShown || !panel.IsVisible)
-        {
             layout = null;
+        }
+
+        return shownNow.Count > 0;
+    }
+
+    /// <summary>Forgets the layout while the HUD is not shown.</summary>
+    public void Hide() => layout = null;
+
+    /// <summary>Updates the effects and movements of the recipes found before. Call it only while the HUD is shown.</summary>
+    /// <param name="isPointerShown">Whether recipes can be ticked off now.</param>
+    public void Update(bool isPointerShown)
+    {
+        if (shownNow.Count == 0)
+        {
             return;
         }
 
+        var items = entries;
         var stock = recipes.Stock;
+        var watched = completionEffects.WatchedIds;
+        var readyWatched = readyEffects.WatchedIds;
         var tickCount = Environment.TickCount64;
 
         // The names are looked up again now and then, because Kiln answers in English until the game's texts are loaded.
@@ -111,28 +124,27 @@ internal sealed class RecipesHud : IDisposable
             || tickCount >= layoutExpiresAt
             || !ReferenceEquals(layoutSource.Items, items)
             || !ReferenceEquals(layoutSource.Stock, stock)
-            || !ReferenceEquals(layoutSource.WatchedIds, watched))
+            || !ReferenceEquals(layoutSource.WatchedIds, watched)
+            || !ReferenceEquals(layoutSource.ReadyIds, readyWatched))
         {
-            layoutSource = (items, stock, watched);
+            layoutSource = (items, stock, watched, readyWatched);
             layoutExpiresAt = tickCount + NameRefreshMilliseconds;
-            itemsToLayOut = items.Where(item => IsShown(item, watched)).Select(item => CreateItem(item, stock)).ToList();
+            itemsToLayOut = shownNow.Select(item => CreateItem(item, stock)).ToList();
         }
 
-        var shownNow = items.Where(item => IsShown(item, watched)).ToList();
         completionEffects.Update(
-            shownNow.Select(item => (item.Recipe.Id, item.IsCompleted)),
+            shownNow.Select(item => (item.Id, item.IsCompleted)),
             tickCount,
             settings.ShowsHudEffects,
             keepsDone: isPointerShown);
 
-        if (stock is not null)
-        {
-            readyEffects.Update(
-                shownNow.Select(item => (item.Recipe.Id, IsReady(item, stock))),
-                tickCount,
-                settings.ShowsHudEffects,
-                keepsDone: true);
-        }
+        // An unknown stock is left out, so that a recipe does not light up only because its stock became known.
+        readyEffects.Update(
+            shownNow.Where(item => IsStockKnown(item, stock)).Select(item => (item.Id, IsReady(item, stock))),
+            tickCount,
+            settings.ShowsHudEffects,
+            keepsDone: isPointerShown);
+        PlayReadySound(shownNow, tickCount);
 
         if (layout is not null)
         {
@@ -141,31 +153,60 @@ internal sealed class RecipesHud : IDisposable
                 layout.Height,
                 tickCount,
                 settings.ShowsHudEffects);
-            DrawContents(layout, frame, canvas, isPointerShown);
         }
     }
 
-    /// <summary>Prepares changed recipes for the next frame.</summary>
-    public void UpdateLayout(UiDraw ui, HudCanvas canvas)
+    /// <summary>Draws the recipes, or an example of them, on the common sheet.</summary>
+    /// <param name="frame">The current frame.</param>
+    /// <param name="canvas">Collects the texts.</param>
+    /// <param name="place">Where the recipes begin, and the width of the sheet.</param>
+    /// <param name="isPointerShown">Whether recipes can be ticked off now.</param>
+    /// <param name="isExample">Whether the example is drawn.</param>
+    public void Draw(RenderFrameEvent frame, HudCanvas canvas, HudArea place, bool isPointerShown, bool isExample = false)
     {
-        if (itemsToLayOut is { } items)
+        if ((isExample ? exampleLayout : layout) is { } contents)
         {
-            layout = CreateLayout(items, (line, size) => canvas.MeasureWidth(ui, line, size));
-            itemsToLayOut = null;
+            area = place;
+            DrawContents(contents, frame, canvas, isPointerShown, isExample);
         }
+    }
+
+    /// <summary>Returns how opaque the most visible recipe is, so that the sheet can disappear with the last one.</summary>
+    public float GetLeavingOpacity(bool isPointerShown) => layout is { } shown
+        ? shown.Rows.Select(row => GetLeavingOpacity(row.Item, isPointerShown, Environment.TickCount64)).DefaultIfEmpty(1).Max()
+        : 0;
+
+    private float GetLeavingOpacity(RecipeHudItem item, bool isPointerShown, long tickCount) =>
+        isPointerShown ? 1
+        : !item.IsOpen ? completionEffects.GetOpacity(item.Id, isDone: true, tickCount)
+        : readyEffects.GetOpacity(item.Id, item.IsReady, tickCount);
+
+    /// <summary>Prepares changed recipes for the next frame.</summary>
+    /// <param name="space">The height that the tasks leave for the recipes.</param>
+    public void UpdateLayout(UiDraw ui, HudCanvas canvas, float space)
+    {
+        if (itemsToLayOut is null && (layout is null || space == laidOutSpace))
+        {
+            return;
+        }
+
+        laidOutItems = itemsToLayOut ?? laidOutItems;
+        laidOutSpace = space;
+        layout = CreateLayout(laidOutItems, (line, size) => canvas.MeasureWidth(ui, line, size), space);
+        itemsToLayOut = null;
     }
 
     /// <summary>Provides one invisible click area for each shown recipe on the pointer screen.</summary>
     public void DrawPointerAreas(UiDraw ui)
     {
-        if (!panel.IsVisible || layout is not { } shown)
+        if (layout is not { } shown)
         {
             return;
         }
 
         var scale = area.Width / PinnedTasksLayout.PanelWidth;
 
-        foreach (var row in shown.Rows)
+        foreach (var row in shown.Rows.Where(row => row.Item.CanComplete))
         {
             ui.SetCursor(area.X, area.Y + ((motion.GetTop(row.Item.Id, row.Top) - (PinnedTasksLayout.RowGap / 2)) * scale));
 
@@ -174,27 +215,117 @@ internal sealed class RecipesHud : IDisposable
                 PinnedTasksLayout.PanelWidth * scale,
                 (row.Height + PinnedTasksLayout.RowGap) * scale))
             {
-                SetCompleted(row.Item.Id, row.Item.IsOpen);
+                SetCompleted(row.Item);
             }
         }
     }
 
-    /// <inheritdoc />
-    public void Dispose()
+    /// <summary>Contains either a noted or a shared recipe that belongs on the HUD.</summary>
+    private readonly record struct Entry(Guid Id, bool IsCompleted, NotedRecipe? Noted, SharedRecipeEntry? Shared);
+
+    /// <summary>Returns the recipes of the shown sections. The same list is returned until something changes.</summary>
+    private IReadOnlyList<Entry> GetEntries()
     {
-        panel.Dispose();
+        var shared = sharedRecipes.View;
+        var source = (recipes.Items, shared, sharedRecipes.HiddenIds, settings.HudSections, recipes.IsEnabled);
+
+        if (ReferenceEquals(entriesSource.Noted, source.Items)
+            && ReferenceEquals(entriesSource.Shared, shared)
+            && ReferenceEquals(entriesSource.HiddenIds, source.HiddenIds)
+            && ReferenceEquals(entriesSource.Sections, source.HudSections)
+            && entriesSource.IsEnabled == source.IsEnabled)
+        {
+            return entries;
+        }
+
+        var noted = source.IsEnabled && source.HudSections.Contains(HudSection.Recipes)
+            ? source.Items.Where(item => item.IsOnHud)
+                .Select(item => new Entry(LocalTasksWindow.CreateRowId(item.Recipe.Id), item.IsCompleted, item, null))
+            : [];
+        var others = source.IsEnabled && source.HudSections.Contains(HudSection.SharedRecipes)
+            ? shared.Recipes.Where(item => sharedRecipes.IsOnHud(item.Id))
+                .Select(item => new Entry(item.Id, item.IsCompleted, null, item))
+            : [];
+        entries = [.. noted, .. others];
+        entriesSource = source;
+        return entries;
     }
 
-    private static bool IsShown(NotedRecipe item, IReadOnlySet<uint> watchedIds) =>
-        item.IsOnHud && (!item.IsCompleted || watchedIds.Contains(item.Recipe.Id));
-
-    private static bool IsReady(NotedRecipe item, IReadOnlyDictionary<uint, int> stock) =>
-        item.Recipe.Materials.All(material => MaterialNeed.Create(material, item.Crafts, stock).IsEnough);
-
-    private void SetCompleted(uint recipeId, bool isCompleted)
+    /// <summary>Plays the game's own notice sound once for every recipe that starts to flash.</summary>
+    private void PlayReadySound(IReadOnlyList<Entry> shownNow, long tickCount)
     {
+        var flashing = shownNow.Where(item => readyEffects.GetGlowProgress(item.Id, tickCount) is not null).Select(item => item.Id).ToHashSet();
+
+        if (flashing.Any(id => !flashingIds.Contains(id)))
+        {
+#pragma warning disable KILNX033 // Experimental in Kiln. It only answers false when the sound is missing or switched off.
+            _ = UiGameLook.PlaySound(UiSound.Notice);
+#pragma warning restore KILNX033
+        }
+
+        flashingIds = flashing;
+    }
+
+    /// <summary>Writes every change of the numbers that decide what is shown, while runtime diagnostics are on.</summary>
+    /// <remarks>It names no recipes, so that a log can be shared.</remarks>
+    private void LogState(GameScreen screen, IReadOnlyDictionary<uint, int>? stock)
+    {
+        if (!settings.LogsRuntimeDiagnostics || !screen.InGame || logEntryCount >= MaximumLogEntries)
+        {
+            return;
+        }
+
+        var noted = recipes.Items;
+        var shared = sharedRecipes.View.Recipes;
+        var state = $"recipes {(recipes.IsEnabled ? "on" : "off")}, "
+            + $"noted section {(settings.HudSections.Contains(HudSection.Recipes) ? "on" : "off")}, "
+            + $"noted {noted.Count} (open {noted.Count(item => !item.IsCompleted)}, open with eye {noted.Count(item => !item.IsCompleted && item.IsOnHud)}), "
+            + $"shared section {(settings.HudSections.Contains(HudSection.SharedRecipes) ? "on" : "off")}, "
+            + $"shared {shared.Count()} (open {shared.Count(item => !item.IsCompleted)}, open with eye {shared.Count(item => !item.IsCompleted && sharedRecipes.IsOnHud(item.Id))}), "
+            + $"ready {entries.Count(item => !item.IsCompleted && IsReady(item, stock))}, "
+            + $"stock {(stock is null ? "unknown" : "known")}, chests {(recipes.CountsChests ? "counted" : "not counted")}, "
+            + $"for the HUD {shownNow.Count}, laid out {layout?.Rows.Count.ToString() ?? "nothing"}";
+
+        if (state != lastLogged)
+        {
+            lastLogged = state;
+            logEntryCount++;
+            log($"Recipes on the HUD: {state}.");
+        }
+    }
+
+    private static bool IsStockKnown(Entry item, IReadOnlyDictionary<uint, int>? stock) =>
+        item.Shared is { } shared ? shared.Materials.Any(material => material.Available is not null) : stock is not null;
+
+    private static bool IsReady(Entry item, IReadOnlyDictionary<uint, int>? stock) => item.Shared is { } shared
+        ? shared.Materials.Any() && shared.Materials.All(material => material.GetNeed(shared.Crafts).IsEnough)
+        : item.Noted!.Recipe.Materials.Any() && item.Noted.Recipe.Materials.All(material => MaterialNeed.Create(material, item.Noted.Crafts, stock).IsEnough);
+
+    private void ReportSharedRefusal()
+    {
+        if (reportsSharedRefusal && sharedRecipes.LastError is { } error)
+        {
+            reportsSharedRefusal = false;
+            Hud.Toast(error, ToastKind.Warning);
+        }
+    }
+
+    private void SetCompleted(RecipeHudItem item)
+    {
+        var isCompleted = item.IsOpen;
+
         Client.Post(() =>
         {
+            if (item.IsShared)
+            {
+                sharedRecipes.Change(new(isCompleted ? SharedRecipeAction.Complete : SharedRecipeAction.Reopen, item.Id));
+                reportsSharedRefusal = true;
+                return;
+            }
+
+            // The row's identifier was made from the recipe's, see LocalTasksWindow.CreateRowId.
+            var recipeId = BitConverter.ToUInt32(item.Id.ToByteArray());
+
             if (recipes.Apply(store => store.SetCompleted(recipeId, isCompleted)).TextKey is { } error)
             {
                 Hud.Toast(text(error), ToastKind.Warning);
@@ -202,34 +333,43 @@ internal sealed class RecipesHud : IDisposable
         });
     }
 
-    private RecipeHudItem CreateItem(NotedRecipe item, IReadOnlyDictionary<uint, int>? stock) => new(
-        item.Recipe.Id,
-        recipes.GetName(item),
-        item.Crafts,
-        !item.IsCompleted,
-        [.. item.Recipe.Materials.Select(material =>
-        {
-            var need = MaterialNeed.Create(material, item.Crafts, stock);
-            return new RecipeHudLine(recipes.GetMaterialName(material), need.Text, need.IsEnough, material.IsCountable ? material.Options[0].ItemId : 0);
-        })]);
+    private RecipeHudItem CreateItem(Entry entry, IReadOnlyDictionary<uint, int>? stock) => entry.Shared is { } shared
+        ? new RecipeHudItem(
+            entry.Id,
+            recipes.GetName(shared.RecipeId),
+            shared.Crafts,
+            !shared.IsCompleted,
+            [.. shared.Materials.Select(material => CreateLine(material.ToRecipeMaterial(), material.GetNeed(shared.Crafts)))],
+            IsShared: true,
+            sharedRecipes.View.CanComplete)
+        : new RecipeHudItem(
+            entry.Id,
+            recipes.GetName(entry.Noted!.Recipe.Id),
+            entry.Noted.Crafts,
+            !entry.IsCompleted,
+            [.. entry.Noted.Recipe.Materials.Select(material => CreateLine(material, MaterialNeed.Create(material, entry.Noted.Crafts, stock)))]);
 
-    private static RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, float> measure) =>
+    private RecipeHudLine CreateLine(RecipeMaterial material, MaterialNeed need) =>
+        new(recipes.GetMaterialName(material), need.Text, need.IsEnough, material.IsCountable ? material.Options[0].ItemId : 0);
+
+    private static RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, float> measure, float space) =>
         RecipesLayout.Create(
             items,
             line => measure(line, PinnedTasksHud.TextSize),
             line => measure(line, IngredientTextSize),
-            PinnedTasksLayout.PanelWidth - (2 * PinnedTasksLayout.SidePadding) - PinnedTasksHud.MarksWidth);
+            PinnedTasksLayout.PanelWidth - (2 * PinnedTasksLayout.SidePadding) - PinnedTasksHud.MarksWidth,
+            space);
 
     private RecipesLayout CreateExampleLayout()
     {
-        RecipeHudItem example = new(0, text("recipes.exampleName"), 2, true,
+        RecipeHudItem example = new(Guid.Empty, text("recipes.exampleName"), 2, true,
         [
             new(text("recipes.exampleFirst"), "20 / 16", true),
             new(text("recipes.exampleSecond"), "2 / 8", false)
         ]);
 
         // The examples are short enough for one line, so they need no measuring.
-        return CreateLayout([example], (_, _) => 0);
+        return CreateLayout([example], (_, _) => 0, RecipesLayout.SmallestSpace);
     }
 
     private void DrawContents(
@@ -237,32 +377,28 @@ internal sealed class RecipesHud : IDisposable
         RenderFrameEvent frame,
         HudCanvas canvas,
         bool isPointerShown,
-        bool isExample = false)
+        bool isExample)
     {
-        area = HudDrawing.GetArea(panel);
         var draw = frame.Draw;
         var height = isExample ? contents.Height : motion.Height;
         var scale = area.Width / PinnedTasksLayout.PanelWidth;
-        var sheet = area with { Height = height * scale };
 
         var tickCount = Environment.TickCount64;
         var left = area.X + (PinnedTasksLayout.SidePadding * scale);
         var textLeft = left + (PinnedTasksHud.MarksWidth * scale);
         var right = area.X + ((PinnedTasksLayout.PanelWidth - PinnedTasksLayout.SidePadding) * scale);
 
-        float LeavingOpacity(RecipeHudItem item) =>
-            isPointerShown || isExample ? 1 : completionEffects.GetOpacity(item.Id, !item.IsOpen, tickCount);
+        float LeavingOpacity(RecipeHudItem item) => isExample ? 1 : GetLeavingOpacity(item, isPointerShown, tickCount);
 
-        // The sheet disappears together with its last recipe.
-        var sheetOpacity = isExample
+        // The heading appears with the first recipe and disappears with the last one.
+        var headingOpacity = isExample
             ? 1
-            : MathF.Min(motion.GetSheetOpacity(tickCount), contents.Rows.Select(row => LeavingOpacity(row.Item)).DefaultIfEmpty(1).Max());
-        canvas.DrawSheet(draw, sheet, sheetOpacity);
+            : MathF.Min(motion.GetSheetOpacity(tickCount), GetLeavingOpacity(isPointerShown));
         canvas.Write(
             left,
             area.Y + (PinnedTasksLayout.Padding * scale),
-            text(recipes.TitleKey),
-            HudDrawing.Fade(ParchmentStyle.FadedInk, sheetOpacity),
+            text(contents.Rows.Count > 0 && contents.Rows[0].Item.IsShared ? "recipes.sharedTitle" : recipes.TitleKey),
+            HudDrawing.Fade(ParchmentStyle.FadedInk, headingOpacity),
             PinnedTasksHud.HeadingTextSize * scale,
             isHeading: true);
 
@@ -272,16 +408,31 @@ internal sealed class RecipesHud : IDisposable
             var y = area.Y + ((isExample ? row.Top : motion.GetTop(item.Id, row.Top)) * scale);
             var opacity = LeavingOpacity(item) * (isExample ? 1 : motion.GetOpacity(item.Id, tickCount));
 
-            if ((completionEffects.GetGlowProgress(item.Id, tickCount) ?? readyEffects.GetGlowProgress(item.Id, tickCount)) is { } progress)
+            if (row.HasHeading)
             {
-                HudDrawing.DrawRowGlow(progress, sheet, y, row.Height, scale, draw);
+                canvas.Write(
+                    left,
+                    y - (PinnedTasksLayout.ScopeHeadingHeight * scale),
+                    text("recipes.sharedTitle"),
+                    HudDrawing.Fade(ParchmentStyle.FadedInk, opacity),
+                    PinnedTasksHud.HeadingTextSize * scale,
+                    isHeading: true);
+            }
+
+            if (item.IsOpen && readyEffects.GetGlowProgress(item.Id, tickCount) is { } readyProgress)
+            {
+                HudDrawing.DrawFlash(readyProgress, area, y, row.Height, scale, canvas.Opacity, draw);
+            }
+            else if (completionEffects.GetGlowProgress(item.Id, tickCount) is { } progress)
+            {
+                HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.Opacity, draw);
             }
 
             // While the pointer is shown, and for a completed recipe, a checkbox replaces the number of crafts.
-            if (isPointerShown || !item.IsOpen)
+            if ((isPointerShown && item.CanComplete) || !item.IsOpen)
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - PinnedTasksHud.CheckboxSize) / 2) * scale);
-                PinnedTasksHud.DrawCheckbox(HudDrawing.Fade(ParchmentStyle.FadedInk, opacity), !item.IsOpen, left, boxTop, scale, draw);
+                PinnedTasksHud.DrawCheckbox(HudDrawing.Fade(ParchmentStyle.FadedInk, opacity * canvas.Opacity), !item.IsOpen, left, boxTop, scale, draw);
             }
             else
             {
@@ -296,6 +447,18 @@ internal sealed class RecipesHud : IDisposable
                 : ParchmentStyle.Ink,
                 opacity);
             canvas.Write(textLeft, y, row.Title, titleColor, PinnedTasksHud.TextSize * scale, isStruck: !item.IsOpen);
+
+            if (row.HiddenLineCount > 0 && item.IsOpen)
+            {
+                canvas.Write(
+                    right,
+                    y,
+                    $"+{row.HiddenLineCount}",
+                    HudDrawing.Fade(ParchmentStyle.FadedInk, opacity),
+                    IngredientTextSize * scale,
+                    isRightAligned: true);
+            }
+
             y += PinnedTasksLayout.LineHeight * scale;
 
             foreach (var line in row.Lines)
@@ -308,7 +471,7 @@ internal sealed class RecipesHud : IDisposable
 
                 if (line.ItemId != 0 && KilnUi.ItemImage(new ItemId(line.ItemId)) is { } icon)
                 {
-                    draw.ImageTrimmed(icon, textLeft, y, textLeft + iconSize, y + iconSize, HudDrawing.Fade(new Color(255, 255, 255), opacity));
+                    draw.ImageTrimmed(icon, textLeft, y, textLeft + iconSize, y + iconSize, HudDrawing.Fade(new Color(255, 255, 255), opacity * canvas.Opacity));
                 }
 
                 canvas.Write(textLeft + iconSize + (RecipesLayout.IconGap * scale), y, line.Name, color, size);

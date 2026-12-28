@@ -73,6 +73,20 @@ public sealed class CompletionEffectsTests
     public void The_brightness_stays_in_range(float progress) =>
         Assert.InRange(CompletionEffects<int>.GetBrightness(progress), 0, 1);
 
+    [Fact]
+    public void A_change_behind_a_menu_lights_up_only_after_a_moment()
+    {
+        var effects = new CompletionEffects<int>();
+        const long opened = 100_000;
+        const long closed = opened + 5000;
+        Update(effects, opened, (1, false));
+        Update(effects, closed, (1, true));
+
+        Assert.Null(effects.GetGlowProgress(1, closed));
+        Assert.Equal(0, effects.GetGlowProgress(1, closed + CompletionEffects<int>.DelayAfterPauseMilliseconds));
+        Assert.Equal(1, effects.GetOpacity(1, isDone: true, closed));
+    }
+
     private static void Update(CompletionEffects<int> effects, long time, params (int, bool)[] entries) =>
         effects.Update(entries, time, isEnabled: true, keepsDone: false);
 }

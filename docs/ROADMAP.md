@@ -8,12 +8,14 @@ The task model, local and world-/player-bound persistence, `/todo`, a UI with in
 
 ## Priorities and open decisions
 
-The owner approved this order on 2026-12-26. Ember Tasks stays a fast and simple task list.
+The owner approved this order on 2026-12-26 and the steps from 0.8.10 on 2026-12-28. Ember Tasks stays a fast and simple task list.
 
 | Version | Content |
 | --- | --- |
-| 0.7.x | Confirm 0.7.5 and the German translation (0.7.6) in the game; text entry with a controller; tests with at least two players, covering privacy, permissions, and reconnecting |
-| 0.8 | Collection tasks with automatic progress in the window and on the HUD, starting with the player's own inventory ([concept](FUTURE_IDEAS.md)) |
+| 0.8.15 | Corrections from the owner's tests and the remaining design points of the F8 window; confirm the shared recipes, the counted bases, and the tidier window in the game, then publish after the owner's approval |
+| 0.8, next | Count only certain places, such as the harvest chests: an administrator stands there and sets a name and a radius; first for the owner's server |
+| 0.8, last | Collection tasks with automatic progress in the window and on the HUD, independent of a recipe ([concept](FUTURE_IDEAS.md)). Counting the bag and chests exists since 0.8.7 |
+| Before 0.9 | Tests with at least two players, covering privacy, permissions, and reconnecting, because taking on tasks builds on them; text entry with a controller |
 | 0.9 | One level of subtasks, recurring tasks, taking on a shared task |
 | 0.10 | Map markers for tasks, boss and crafting objectives |
 | 1.0 | Tested, stable, with an installation guide |

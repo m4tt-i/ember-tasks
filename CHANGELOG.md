@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.8.15 - Unreleased
+
+Versions 0.8.8 to 0.8.14 existed only as local test builds and were never published. Their changes are part of this version.
+
+### Added
+
+- Shared recipes: `Share` beside a noted recipe in F8 offers it to everyone in the world. All players see the same ingredients with what the chests of its bases hold; what players carry is not counted. The recipe lights up when everything is there.
+- `Counted chests` in F8 lets the player choose up to eight bases whose chests count for the noted recipes, also from far away. Without a choice, the current or last visited base counts as before. A shared recipe starts with this choice, and whoever may change it can choose other bases. Bases appear with the name of their Flame Altar.
+- The server setting `allowChoosingBases` (on by default) turns the choice of bases off.
+- Whoever shared a recipe, and players who manage shared tasks, can change the number of crafts and remove it. Everyone who may complete shared tasks can tick it off.
+- The server setting `allowPlayersToShareRecipes` (on by default) lets every player share; turned off, only players who manage shared tasks can. The client setting `showSharedRecipesOnHud` and a pin per recipe control the HUD.
+- The optional channel `ember-tasks:shared-recipes` (v1). A client sends only the recipe's identifier and the number of crafts; the server reads the ingredients itself and checks the bases. It also lists the bases for players who may open chests. `ember-tasks:base-stock` stays at v1 with an optional list of bases. At most 50 recipes per world and 20 per player.
+
+### Changed
+
+- The recipes stand directly below the pinned tasks on the same sheet of the HUD and move up when tasks disappear. There is one panel to move, scale, or hide in `Kiln menu > HUD` instead of two; it keeps the place of the task panel, and the former place of the recipe panel is no longer used.
+- An eye directly behind each heading in F8 replaces the pin that showed or hid the section on the HUD: open while the section is shown, closed while it is hidden. Under the mouse pointer or a controller's selection, an open eye grows and opens wide, and a closed one peeks. A pin wiggles when it is pointed at or clicked. The pins of a hidden section are pale, and an unset pin appears only in the row under the mouse pointer or selected with a controller.
+- When the recipes do not all fit on the HUD, complete ingredients are left out first, then missing ones beyond a limit; `+2` beside the name counts those. Space that is left shows further ingredients of the upper recipes, and recipes have more space (340 to 460 instead of 268 units). Before, a whole recipe was left out, so that a shared recipe below long ones of the player appeared only once it was ready.
+
+- Ticking off a task or a recipe causes the same white flash as a ready recipe, without the sound, instead of the golden light of before.
+- A recipe whose ingredients are complete flashes white beyond the edge of the sheet, plays the game's own notice sound, and then leaves the HUD. In F8 its name turns green and it folds up; a click shows the ingredients. It returns to the HUD and opens again when something is missing. It is not ticked off by itself. `showHudEffects` turns the flash and the sound off.
+
+### Fixed
+
+- The HUD is meant to disappear while the game hides its own, for example on the loading screen after a teleport, and to wait for it in a new world. The mod asks Kiln whether the game draws its vitals, hotbar, or compass (`Ui.GameHud`), whether it shows a screen without any interface, whether the player's character exists, and whether the game calls the player ready for gameplay; where Kiln cannot tell, the HUD is shown, at the latest after one minute. The first three checks failed in the game; the last one, added in 0.8.14, works. The HUD fades out and in instead of vanishing and reappearing at once, unless `showHudEffects` is off. With `enableRuntimeDiagnostics`, changes are written to the log, and so are the numbers that decide which recipes are on the HUD.
+- The light of a completed task or a ready recipe waits a moment when the change happened behind a menu, such as an open chest. It could be over before the HUD was visible again.
+- Going back from chosen bases to the current or last visited one while outside a base counts the last visited one again. The client remembers it until the world is left.
+
 ## 0.8.7 - 2026-12-28
 
 Versions 0.8.3 to 0.8.6 existed only as local test builds and were never published. Their changes are part of this version.

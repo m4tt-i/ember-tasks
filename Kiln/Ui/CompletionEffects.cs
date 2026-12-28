@@ -16,11 +16,17 @@ internal sealed class CompletionEffects<TKey>
     /// <summary>How long a completed entry stays before it is removed, including its fade-out.</summary>
     public const long StayMilliseconds = 2800;
 
+    /// <summary>How long the light waits when the change happened behind a menu, so that it is not missed.</summary>
+    public const long DelayAfterPauseMilliseconds = 700;
+
+    // Without an update for this long, the entries were hidden, for example by an open chest.
+    private const long PauseMilliseconds = 400;
     private const long RiseMilliseconds = 120;
     private const long FadeMilliseconds = 500;
 
     private readonly Dictionary<TKey, long> startTimes = [];
     private Dictionary<TKey, bool> knownStates = [];
+    private long updatedAt;
 
     /// <summary>
     /// Gets the entries that must still be supplied when they are done: the open ones, so that a change can be noticed,
@@ -37,6 +43,8 @@ internal sealed class CompletionEffects<TKey>
     {
         var states = new Dictionary<TKey, bool>();
         var watched = new HashSet<TKey>();
+        var startTime = tickCount - updatedAt > PauseMilliseconds ? tickCount + DelayAfterPauseMilliseconds : tickCount;
+        updatedAt = tickCount;
 
         foreach (var (id, isDone) in entries)
         {
@@ -48,7 +56,7 @@ internal sealed class CompletionEffects<TKey>
             }
             else if (isEnabled && knownStates.TryGetValue(id, out var wasDone) && !wasDone)
             {
-                startTimes[id] = tickCount;
+                startTimes[id] = startTime;
             }
 
             if (!isDone || keepsDone || IsStaying(id, tickCount))
@@ -84,7 +92,7 @@ internal sealed class CompletionEffects<TKey>
 
     /// <summary>Returns the progress of the light from 0 to 1, or null when an entry does not light up.</summary>
     public float? GetGlowProgress(TKey id, long tickCount) =>
-        startTimes.TryGetValue(id, out var start) && tickCount - start < GlowMilliseconds
+        startTimes.TryGetValue(id, out var start) && tickCount >= start && tickCount - start < GlowMilliseconds
             ? Math.Clamp((tickCount - start) / (float)GlowMilliseconds, 0, 1)
             : null;
 

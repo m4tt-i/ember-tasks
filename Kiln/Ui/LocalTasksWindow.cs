@@ -22,6 +22,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private const float PriorityControlWidth = 40;
     private const float DeleteControlWidth = 26;
     private const float PinControlWidth = 26;
+    private const float SectionEyeWidth = 30;
     private const float CreateControlWidth = 28;
     private const float TextSize = 19;
     private const float HeadingTextSize = 23;
@@ -48,6 +49,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private readonly ParchmentStyle parchment;
     private readonly ClientSettings settings;
     private readonly RecipeNotes recipes;
+    private readonly SharedRecipes sharedRecipes;
+    private readonly BaseChoice baseChoice;
     private readonly TaskListFilter filter = new();
     private readonly string versionNote;
     private readonly UiWindow window;
@@ -85,6 +88,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private readonly ControllerCombination closeCombination = new();
     private bool isRowFocused;
     private UiItem headingItem;
+    private readonly Dictionary<HudSection, EyeMotion> eyeMotions = Enum.GetValues<HudSection>().ToDictionary(section => section, _ => new EyeMotion());
     private volatile bool restartFilter;
     private Action? toggleFocusedTask;
     private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, object HudPriorities, object HudSections, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
@@ -104,6 +108,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
         Action<Action> postToServer,
         ClientSettings settings,
         RecipeNotes recipes,
+        SharedRecipes sharedRecipes,
+        BaseChoice baseChoice,
         string version)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dataDirectory);
@@ -115,6 +121,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
         this.postToServer = postToServer ?? throw new ArgumentNullException(nameof(postToServer));
         this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
         this.recipes = recipes ?? throw new ArgumentNullException(nameof(recipes));
+        this.sharedRecipes = sharedRecipes ?? throw new ArgumentNullException(nameof(sharedRecipes));
+        this.baseChoice = baseChoice ?? throw new ArgumentNullException(nameof(baseChoice));
 
         persistence = new TaskPersistenceCoordinator(taskManager, categoryCatalog, new LocalTaskStorage(dataDirectory));
         loadResult = persistence.Load();
@@ -298,6 +306,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             restartFilter = false;
             filter.Restart();
             recipeFilter.Restart();
+            sharedRecipes.ClearLastError();
         }
 
         // Font sizes only follow the display scale, so the window's own size factor is applied here.
@@ -469,7 +478,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             CancelInlineTaskCreation();
         }
 
-        DrawActionError(ui, actionError);
+        DrawActionError(ui, actionError ?? sharedRecipes.LastError);
         DrawBorderlessTaskList(ui, "task-list", DrawTaskLists);
     }
 
@@ -536,9 +545,12 @@ internal sealed partial class LocalTasksWindow : IDisposable
         {
             var note = $"{hiddenCount} {Text("list.hidden")}";
             var size = ui.MeasureText(note);
-            var availableWidth = sectionStart.AvailWidth - ((RowControlsWidth + 6) * ui.Scale);
+            var availableWidth = sectionStart.AvailWidth - ((CreateControlWidth + 6) * ui.Scale);
+            var offset = getHudHint is null
+                ? headingItem.Width
+                : GetSectionEyeOffset(ui, sectionStart) + ((SectionEyeWidth + 4) * ui.Scale);
 
-            if (headingItem.Width + size.Width > availableWidth)
+            if (offset + size.Width > availableWidth)
             {
                 // Some languages have long headings. The number alone still shows that something is hidden.
                 note = $"({hiddenCount})";
@@ -547,7 +559,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
             var largestX = availableWidth - size.Width;
             ui.SetCursor(
-                sectionStart.X + MathF.Max(0, MathF.Min(headingItem.Width, largestX)),
+                sectionStart.X + MathF.Max(0, MathF.Min(offset, largestX)),
                 sectionStart.Y + ((headingItem.Height - size.Height) * 0.7f));
             ui.TextDisabled(note);
         }
@@ -556,9 +568,9 @@ internal sealed partial class LocalTasksWindow : IDisposable
     }
 
     /// <summary>
-    /// Draws the pin beside a section heading. It shows or hides the section on the HUD without changing its entries' pins.
+    /// Draws the eye behind a section heading. It shows or hides the section on the HUD without changing its entries' pins.
     /// </summary>
-    private void DrawSectionPin(UiDraw ui, UiCursor sectionStart, HudSection section)
+    private void DrawSectionEye(UiDraw ui, UiCursor sectionStart, HudSection section)
     {
         if (getHudHint is null)
         {
@@ -567,16 +579,21 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
         var nextItem = ui.Cursor;
         var isShown = settings.HudSections.Contains(section);
-        PlaceRowControl(ui, sectionStart, RowControlsWidth);
-        DrawHudPin(
-            ui,
-            $"section-{section}",
-            isShown,
-            () => settings.ToggleHudSection(section),
-            isShown ? "button.hideSection" : "button.showSection",
-            headingItem.Height);
+        ui.SetCursor(sectionStart.X + GetSectionEyeOffset(ui, sectionStart), sectionStart.Y);
+
+        if (parchment.EyeButton(ui, $"##eye-{section}", SectionEyeWidth * ui.Scale, headingItem.Height, isShown, eyeMotions[section]))
+        {
+            settings.ToggleHudSection(section);
+        }
+
+        ParchmentStyle.Tooltip(ui, Text(isShown ? "button.hideSection" : "button.showSection"));
         ui.SetCursor(nextItem.X, nextItem.Y);
     }
+
+    /// <summary>Returns where the eye begins: behind the heading, but never over the create control.</summary>
+    private float GetSectionEyeOffset(UiDraw ui, UiCursor sectionStart) => MathF.Max(0, MathF.Min(
+        headingItem.Width,
+        sectionStart.AvailWidth - ((SectionEyeWidth + CreateControlWidth) * ui.Scale)));
 
     private static bool DrawCreateControl(UiDraw ui, string id, float sectionStartX, float sectionWidth)
     {
@@ -605,7 +622,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
         ui.Separator();
 
         // A local error means that nothing was sent. Otherwise the server's own refusal is the relevant message.
-        DrawActionError(ui, actionError ?? serverTaskActions.LastError);
+        DrawActionError(ui, actionError ?? serverTaskActions.LastError ?? sharedRecipes.LastError);
         DrawBorderlessTaskList(ui, "server-task-list", DrawServerTaskLists);
     }
 
@@ -625,7 +642,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             if (ui.BeginChild(id, 0, MathF.Max(1, ui.Cursor.AvailHeight - (LegendHeight * ui.Scale))))
             {
                 drawContents(ui);
-                DrawRecipeSection(ui);
+                DrawRecipeSections(ui);
 
                 // The last row ends by moving the cursor. Dear ImGui needs an element after that to measure the list.
                 ui.Spacing();
@@ -845,7 +862,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             ParchmentStyle.Tooltip(ui, Text("button.new"));
         }
 
-        DrawSectionPin(ui, sectionStart, isShared ? HudSection.World : HudSection.Personal);
+        DrawSectionEye(ui, sectionStart, isShared ? HudSection.World : HudSection.Personal);
         DrawHiddenCount(ui, sectionStart, allTaskCount - tasks.Count);
 
         if (!isOpen)
@@ -897,7 +914,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
                 RowControlsWidth * ui.Scale);
 
             var rowEndY = ui.Cursor.Y;
-            DrawPinControl(ui, titleStart, task.Id, isCompleted);
+            DrawPinControl(ui, titleStart, task.Id, isCompleted, isShared ? HudSection.World : HudSection.Personal, interaction.IsRowHovered);
             ui.SetCursor(rowStartX, rowEndY);
 
             if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
@@ -964,7 +981,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
         ParchmentStyle.Tooltip(ui, Text("button.new"));
 
-        DrawSectionPin(ui, sectionStart, isWorld ? HudSection.World : HudSection.Personal);
+        DrawSectionEye(ui, sectionStart, isWorld ? HudSection.World : HudSection.Personal);
         DrawHiddenCount(ui, sectionStart, allTaskCount - tasks.Count);
 
         if (isOpen)
@@ -1009,7 +1026,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
                         RowControlsWidth * ui.Scale);
 
                     var rowEndY = ui.Cursor.Y;
-                    DrawPinControl(ui, titleStart, task.Id.Value, isCompleted);
+                    DrawPinControl(ui, titleStart, task.Id.Value, isCompleted, isWorld ? HudSection.World : HudSection.Personal, interaction.IsRowHovered);
                     ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - ((PriorityControlWidth + DeleteControlWidth) * ui.Scale)), titleStart.Y);
                     DrawPriorityCycleControl(ui, $"local-{task.Id}", task.Priority, () => QueueLocalPriorityChange(task, isWorld));
                     ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
@@ -1547,7 +1564,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
         float rowStartX,
         bool isSelected,
         bool isCompleted,
-        float reservedEndWidth)
+        float reservedEndWidth,
+        Color? openInk = null)
     {
         var cursor = ui.Cursor;
         var horizontalPadding = 4 * ui.Scale;
@@ -1561,7 +1579,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
         var displayedTitle = string.Join("\n", displayedTitleLines);
         var wrappedTitleSize = ui.MeasureText(displayedTitle);
         var rowHeight = MathF.Max(cursor.LineHeight, wrappedTitleSize.Height + (verticalPadding * 2));
-        var titleColor = isCompleted ? ParchmentStyle.FadedInk : ParchmentStyle.Ink;
+        var titleColor = isCompleted ? ParchmentStyle.FadedInk : openInk ?? ParchmentStyle.Ink;
         var wasSelected = ui.Selectable(
             id,
             isSelected,
@@ -1570,7 +1588,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             UiSelectableFlags.AllowOverlap | UiSelectableFlags.AllowDoubleClick);
 
         var selectableItem = ui.LastItem;
-        isRowFocused |= selectableItem.Focused;
+        isRowFocused |= ParchmentStyle.IsSelectedByController(selectableItem);
         var isRowHovered = ui.Pointer is { } pointer
             && pointer.X >= selectableItem.MinX
             && pointer.X < selectableItem.MaxX + reservedEndWidth
@@ -1613,7 +1631,13 @@ internal sealed partial class LocalTasksWindow : IDisposable
     /// <summary>
     /// Draws the pin control. It needs no server permission because a pin only changes this player's own display.
     /// </summary>
-    private void DrawPinControl(UiDraw ui, UiCursor titleStart, Guid taskId, bool isCompleted)
+    private void DrawPinControl(
+        UiDraw ui,
+        UiCursor titleStart,
+        Guid taskId,
+        bool isCompleted,
+        HudSection section,
+        bool isRowHovered)
     {
         // Completed tasks are not shown on the HUD. Their pin is kept in case they are reopened.
         if (isCompleted)
@@ -1622,29 +1646,31 @@ internal sealed partial class LocalTasksWindow : IDisposable
         }
 
         PlaceRowControl(ui, titleStart, RowControlsWidth);
-        DrawHudPin(ui, taskId.ToString(), pins.IsPinned(taskId), () => Client.Post(() => TogglePin(taskId)));
+        DrawHudPin(ui, taskId.ToString(), pins.IsPinned(taskId), section, isRowHovered, () => Client.Post(() => TogglePin(taskId)));
     }
 
     private void DrawHudPin(
         UiDraw ui,
         string id,
         bool isPinned,
-        Action toggle,
-        string? hintKey = null,
-        float height = 0)
+        HudSection section,
+        bool isRowHovered,
+        Action toggle)
     {
         if (parchment.PinButton(
             ui,
             $"##pin-{id}",
             PinControlWidth * ui.Scale,
-            height > 0 ? height : ui.Cursor.FontSize + (8 * ui.Scale),
-            isPinned))
+            ui.Cursor.FontSize + (8 * ui.Scale),
+            isPinned,
+            settings.HudSections.Contains(section),
+            isRowHovered || isRowFocused))
         {
             toggle();
         }
 
         isRowFocused |= parchment.IsLastControlFocused;
-        ParchmentStyle.Tooltip(ui, Text(hintKey ?? (isPinned ? "button.unpin" : "button.pin")));
+        ParchmentStyle.Tooltip(ui, Text(isPinned ? "button.unpin" : "button.pin"));
     }
 
     private void TogglePin(Guid taskId)
@@ -1673,7 +1699,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
         // Drawn marks do not depend on whether the game's font contains a suitable symbol.
         var control = ui.LastItem;
-        isRowFocused |= control.Focused;
+        isRowFocused |= ParchmentStyle.IsSelectedByController(control);
         DrawPriorityMarks(
             ui,
             control.MinX + ((control.Width - PriorityMarksWidth(ui)) / 2),
@@ -1727,7 +1753,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
                 ui.Cursor.FontSize + (8 * ui.Scale));
         }
 
-        isRowFocused |= ui.LastItem.Focused;
+        isRowFocused |= ParchmentStyle.IsSelectedByController(ui.LastItem);
         ParchmentStyle.Tooltip(ui, Text("button.delete"));
 
         if (!clicked)

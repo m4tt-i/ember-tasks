@@ -18,4 +18,16 @@ public sealed class EmberTasksServerConfiguration
     /// </summary>
     [Comment("Lets players count the chests of the base they stand in for their noted recipes. Only players who may open chests get an answer.")]
     public bool AllowBaseChestCounting { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether players may choose the bases whose chests count, also while they are somewhere else.
+    /// </summary>
+    [Comment("Lets players choose the bases whose chests count, also from far away. If this is off, only the base they stand in counts.")]
+    public bool AllowChoosingBases { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether every player may share recipes, instead of only players who manage shared tasks.
+    /// </summary>
+    [Comment("Lets every player share recipes with everyone. Turn this off so that only administrators can.")]
+    public bool AllowPlayersToShareRecipes { get; set; } = true;
 }

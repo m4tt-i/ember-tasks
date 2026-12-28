@@ -36,7 +36,23 @@
     "exampleName": "Paliçada de madeira",
     "exampleFirst": "Toras de madeira",
     "exampleSecond": "Barbante",
-    "chooseAtStation": "Primeiro escolha o que esta estação deve produzir."
+    "chooseAtStation": "Primeiro escolha o que esta estação deve produzir.",
+    "share": "Compartilhar",
+    "shareHint": "Todos veem esta receita e o que há para ela nos baús das bases contadas.",
+    "sharedTitle": "Receitas compartilhadas",
+    "alreadyShared": "Esta receita já está compartilhada nesta base.",
+    "sharedLimit": "Há receitas compartilhadas demais. Remova algumas primeiro.",
+    "sharedMissing": "Esta receita compartilhada não existe mais.",
+    "mayNotShare": "Você não pode compartilhar receitas aqui.",
+    "shareInBase": "Vá até uma base ou escolha uma em «Baús contados»."
+  },
+  "bases": {
+    "counted": "Baús contados:",
+    "hint": "Escolha as bases cujos baús contam. Dê um nome a um altar da chama para reconhecer a base dele.",
+    "automatic": "base atual ou última visitada",
+    "none": "nenhuma",
+    "unnamed": "Base",
+    "here": "aqui"
   },
   "key": {
     "noteRecipe": "Anotar a receita selecionada",
@@ -149,5 +165,75 @@
     "created": "Tarefa criada.",
     "enterTitle": "Digite um título para a tarefa.",
     "selectValid": "Selecione uma tarefa válida."
+  },
+  "config": {
+    "enableRuntimeDiagnostics": {
+      "name": "Linhas extras no log",
+      "description": "Escreve no log do Kiln linhas extras sobre mudanças de mundo e de servidor. Útil para relatar um problema."
+    },
+    "showPinnedTasksHud": {
+      "name": "Mostrar o HUD",
+      "description": "Mostra na tela suas tarefas fixadas e receitas anotadas enquanto você joga."
+    },
+    "showLowPriorityOnHud": {
+      "name": "Prioridade baixa no HUD",
+      "description": "Mostra na tela as tarefas fixadas de prioridade baixa."
+    },
+    "showNormalPriorityOnHud": {
+      "name": "Prioridade normal no HUD",
+      "description": "Mostra na tela as tarefas fixadas de prioridade normal."
+    },
+    "showHighPriorityOnHud": {
+      "name": "Prioridade alta no HUD",
+      "description": "Mostra na tela as tarefas fixadas de prioridade alta."
+    },
+    "showOpenTasksOnly": {
+      "name": "Ocultar tarefas concluídas",
+      "description": "Oculta as tarefas concluídas na janela F8."
+    },
+    "showRecipes": {
+      "name": "Receitas",
+      "description": "Permite anotar receitas com F nos menus de criação. Desative para ocultar as receitas em todos os lugares e devolver o F ao jogo."
+    },
+    "countBaseChests": {
+      "name": "Contar os baús da base",
+      "description": "Conta os baús da sua base atual, ou da última visitada, para suas receitas anotadas. Em um servidor, isso só funciona se ele também tiver o Ember Tasks."
+    },
+    "showPersonalTasksOnHud": {
+      "name": "Tarefas pessoais no HUD",
+      "description": "Mostra na tela suas tarefas pessoais fixadas."
+    },
+    "showWorldTasksOnHud": {
+      "name": "Tarefas do mundo e compartilhadas no HUD",
+      "description": "Mostra na tela as tarefas do mundo fixadas ou as tarefas compartilhadas de um servidor."
+    },
+    "showRecipesOnHud": {
+      "name": "Receitas no HUD",
+      "description": "Mostra na tela as receitas anotadas. Elas continuam na janela F8."
+    },
+    "showHudEffects": {
+      "name": "Efeitos do HUD",
+      "description": "Ilumina na tela as tarefas concluídas e as receitas prontas, toca um som para as receitas prontas e faz as entradas aparecerem e deslizarem suavemente."
+    },
+    "hudParchmentOpacity": {
+      "name": "Opacidade do pergaminho do HUD",
+      "description": "Opacidade do pergaminho na tela, em porcentagem. Valores mais baixos deixam ver melhor o mundo atrás dele."
+    },
+    "allowBaseChestCounting": {
+      "name": "Permitir contar os baús",
+      "description": "Permite que os jogadores contem os baús da base em que estão para suas receitas anotadas. Só recebe resposta quem pode abrir baús."
+    },
+    "showSharedRecipesOnHud": {
+      "name": "Receitas compartilhadas no HUD",
+      "description": "Mostra na tela as receitas compartilhadas. Elas continuam na janela F8."
+    },
+    "allowPlayersToShareRecipes": {
+      "name": "Todos podem compartilhar receitas",
+      "description": "Permite que cada jogador compartilhe receitas com todos. Desative para que só os administradores possam."
+    },
+    "allowChoosingBases": {
+      "name": "Jogadores podem escolher bases",
+      "description": "Permite que os jogadores escolham as bases cujos baús contam, mesmo de longe. Se estiver desativado, só conta a base em que estão."
+    }
   }
 }

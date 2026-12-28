@@ -12,7 +12,7 @@ namespace EmberTasks.Kiln.Crafting;
 /// <remarks>
 /// The note key is by default the game's own pin key. While it notes a recipe, the game does not receive it, so that the
 /// game's own pinned-recipe display stays away; the game's button still pins. Everywhere else the key reaches the game.
-/// Recipes stay on this computer. Counting chests sends a server only the identifiers of the needed items. Those noted on a server form a list of their own.
+/// Recipes stay on this computer unless the player shares one (<see cref="SharedRecipes"/>). Counting chests sends a server only the identifiers of the needed items. Those noted on a server form a list of their own.
 /// </remarks>
 internal sealed class RecipeNotes : IDisposable
 {
@@ -74,10 +74,10 @@ internal sealed class RecipeNotes : IDisposable
     public string KeyName => noteBinding.KeyboardKey.ToString();
 
     /// <summary>Returns the number of crafts and the name. Must not be kept, see <see cref="RecipeReader.GetRecipeName"/>.</summary>
-    public string GetTitle(NotedRecipe item) => $"{item.Crafts} x {GetName(item)}";
+    public string GetTitle(uint recipeId, int crafts) => $"{crafts} x {GetName(recipeId)}";
 
     /// <inheritdoc cref="RecipeReader.GetRecipeName" />
-    public string GetName(NotedRecipe item) => reader.GetRecipeName(item.Recipe.Id);
+    public string GetName(uint recipeId) => reader.GetRecipeName(recipeId);
 
     /// <inheritdoc cref="RecipeReader.GetMaterialName" />
     public string GetMaterialName(RecipeMaterial material) => reader.GetMaterialName(material);
@@ -291,6 +291,6 @@ internal sealed class RecipeNotes : IDisposable
 
         nextStockReadAt = 0;
         baseStock.RefreshSoon();
-        Hud.Toast($"{text("recipes.noted")} {GetTitle(noted)}", ToastKind.Success, 2.5);
+        Hud.Toast($"{text("recipes.noted")} {GetTitle(noted.Recipe.Id, noted.Crafts)}", ToastKind.Success, 2.5);
     }
 }

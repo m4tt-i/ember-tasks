@@ -74,9 +74,15 @@ public sealed class EmberTasksClientConfiguration
     public bool ShowRecipesOnHud { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets whether recipes shared by the players of a world are shown on the HUD.
+    /// </summary>
+    [Comment("Shows shared recipes on the screen. They stay in the F8 window.")]
+    public bool ShowSharedRecipesOnHud { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets whether entries on the HUD light up when they are done, fade in, and glide to their places.
     /// </summary>
-    [Comment("Lights up completed tasks and ready recipes on the screen, and lets entries fade in and glide to their places.")]
+    [Comment("Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places.")]
     public bool ShowHudEffects { get; set; } = true;
 
     /// <summary>

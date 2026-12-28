@@ -1,7 +1,9 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using EmberTasks.Configuration;
 using EmberTasks.Kiln.Ui;
+using Kiln;
 using Kiln.TestKit;
 using Xunit;
 
@@ -34,6 +36,25 @@ public sealed class TranslationTests
     [MemberData(nameof(Translations))]
     public void The_parchment_fonts_contain_every_character_of_a_translation(string fileName) =>
         Assert.All(Read(fileName), entry => Assert.True(ParchmentStyle.IsCoveredByBundledFonts(entry.Value), entry.Key));
+
+    [Fact]
+    public void Every_setting_has_a_name_and_the_description_of_its_comment()
+    {
+        // Kiln 1.0 reads these keys for its settings page. A renamed setting would silently lose its translations.
+        // The keys name no configuration file, so a setting that exists in both files must have the same meaning.
+        var expected = new Dictionary<string, string>();
+
+        foreach (var property in typeof(EmberTasksClientConfiguration).GetProperties().Concat(typeof(EmberTasksServerConfiguration).GetProperties()))
+        {
+            var key = $"config.{JsonNamingPolicy.CamelCase.ConvertName(property.Name)}";
+            var comment = property.GetCustomAttribute<CommentAttribute>()!.Text;
+            Assert.True(expected.TryAdd(key, comment) || expected[key] == comment, key);
+        }
+
+        var english = Read("en.json").Where(entry => entry.Key.StartsWith("config.", StringComparison.Ordinal)).ToDictionary();
+        Assert.Equal(expected.Keys.SelectMany(key => new[] { key + ".name", key + ".description" }).Order(), english.Keys.Order());
+        Assert.All(expected, setting => Assert.Equal(setting.Value, english[setting.Key + ".description"]));
+    }
 
     [Theory]
     [InlineData("fr-fr", "Tâche créée.")]

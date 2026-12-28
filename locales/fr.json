@@ -36,7 +36,23 @@
     "exampleName": "Palissade en bois",
     "exampleFirst": "Bûches",
     "exampleSecond": "Ficelle",
-    "chooseAtStation": "Choisis d'abord ce que cet atelier doit produire."
+    "chooseAtStation": "Choisis d'abord ce que cet atelier doit produire.",
+    "share": "Partager",
+    "shareHint": "Tout le monde voit cette recette et ce que contiennent les coffres des bases comptées.",
+    "sharedTitle": "Recettes communes",
+    "alreadyShared": "Cette recette est déjà partagée dans cette base.",
+    "sharedLimit": "Trop de recettes sont partagées. Retires-en d'abord quelques-unes.",
+    "sharedMissing": "Cette recette commune n'existe plus.",
+    "mayNotShare": "Tu n'as pas le droit de partager des recettes ici.",
+    "shareInBase": "Va dans une base ou choisis-en une sous « Coffres comptés »."
+  },
+  "bases": {
+    "counted": "Coffres comptés :",
+    "hint": "Choisis les bases dont les coffres comptent. Donne un nom à un autel de la flamme pour reconnaître sa base.",
+    "automatic": "base actuelle ou dernière visitée",
+    "none": "aucune",
+    "unnamed": "Base",
+    "here": "ici"
   },
   "key": {
     "noteRecipe": "Noter la recette sélectionnée",
@@ -149,5 +165,75 @@
     "created": "Tâche créée.",
     "enterTitle": "Saisis le titre de la tâche.",
     "selectValid": "Choisis une tâche valide."
+  },
+  "config": {
+    "enableRuntimeDiagnostics": {
+      "name": "Lignes de journal supplémentaires",
+      "description": "Écrit des lignes supplémentaires sur les changements de monde et de serveur dans le journal de Kiln. Utile pour signaler un problème."
+    },
+    "showPinnedTasksHud": {
+      "name": "Afficher le HUD",
+      "description": "Affiche tes tâches épinglées et tes recettes notées à l'écran pendant que tu joues."
+    },
+    "showLowPriorityOnHud": {
+      "name": "Priorité basse dans le HUD",
+      "description": "Affiche à l'écran les tâches épinglées de priorité basse."
+    },
+    "showNormalPriorityOnHud": {
+      "name": "Priorité normale dans le HUD",
+      "description": "Affiche à l'écran les tâches épinglées de priorité normale."
+    },
+    "showHighPriorityOnHud": {
+      "name": "Priorité haute dans le HUD",
+      "description": "Affiche à l'écran les tâches épinglées de priorité haute."
+    },
+    "showOpenTasksOnly": {
+      "name": "Masquer les tâches terminées",
+      "description": "Masque les tâches terminées dans la fenêtre F8."
+    },
+    "showRecipes": {
+      "name": "Recettes",
+      "description": "Permet de noter des recettes avec F dans les menus d'artisanat. Désactive cette option pour masquer les recettes partout et rendre F au jeu."
+    },
+    "countBaseChests": {
+      "name": "Compter les coffres de la base",
+      "description": "Compte les coffres de ta base actuelle, ou de la dernière visitée, pour tes recettes notées. Sur un serveur, cela ne fonctionne que si Ember Tasks y est aussi installé."
+    },
+    "showPersonalTasksOnHud": {
+      "name": "Tâches personnelles dans le HUD",
+      "description": "Affiche à l'écran tes tâches personnelles épinglées."
+    },
+    "showWorldTasksOnHud": {
+      "name": "Tâches du monde et communes dans le HUD",
+      "description": "Affiche à l'écran les tâches du monde épinglées ou les tâches communes d'un serveur."
+    },
+    "showRecipesOnHud": {
+      "name": "Recettes dans le HUD",
+      "description": "Affiche à l'écran les recettes notées. Elles restent dans la fenêtre F8."
+    },
+    "showHudEffects": {
+      "name": "Effets du HUD",
+      "description": "Illumine à l'écran les tâches terminées et les recettes prêtes, joue un son pour les recettes prêtes, et fait apparaître et glisser les entrées en douceur."
+    },
+    "hudParchmentOpacity": {
+      "name": "Opacité du parchemin du HUD",
+      "description": "Opacité du parchemin à l'écran, en pourcentage. Une valeur plus basse laisse mieux voir le monde derrière."
+    },
+    "allowBaseChestCounting": {
+      "name": "Autoriser le comptage des coffres",
+      "description": "Permet aux joueurs de compter les coffres de la base où ils se trouvent pour leurs recettes notées. Seuls ceux qui ont le droit d'ouvrir les coffres reçoivent une réponse."
+    },
+    "showSharedRecipesOnHud": {
+      "name": "Recettes communes dans le HUD",
+      "description": "Affiche à l'écran les recettes communes. Elles restent dans la fenêtre F8."
+    },
+    "allowPlayersToShareRecipes": {
+      "name": "Tout le monde peut partager des recettes",
+      "description": "Permet à chaque joueur de partager des recettes avec tous. Désactive cette option pour réserver le partage aux administrateurs."
+    },
+    "allowChoosingBases": {
+      "name": "Les joueurs peuvent choisir des bases",
+      "description": "Permet aux joueurs de choisir les bases dont les coffres comptent, même de loin. Si cette option est désactivée, seule la base où ils se trouvent compte."
+    }
   }
 }

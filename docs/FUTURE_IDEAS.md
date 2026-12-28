@@ -81,3 +81,37 @@ should remain in the F8 window.
 Before implementation, verify the current Kiln inventory, base-storage, item-display-name, and client/server capability
 APIs against the target Kiln runtime. Begin with a small player-inventory prototype, measure its cost in a real game, and
 add dedicated-server and multiplayer tests before supporting shared or base-wide progress.
+
+## Recognising Farm Work
+
+Owner's idea of 2026-12-28 for the recurring tasks of 0.9: a task such as `Water the fields` ticks itself off once it is
+done. A first look at the Kiln documentation (mod API 0.2.81), nothing tried:
+
+- No API was found that says whether a crop or its soil is watered, or that reports watering.
+- `Items.Fuel.Read` gives the water in a watering can. A falling level near planted crops could be a hint, but it does not
+  tell what the water hit, so it must not tick off a task on its own.
+- `Crops.All` and `CropStageEvent` (mod API 0.2.50, server or hosted world only) list planted crops and report each new
+  growth stage, including the last, usually ripe one. A task `Harvest the fields` could therefore reappear when crops of an
+  area are ripe. Named areas, the next step of 0.8, would say which field is meant.
+- Recognising watering itself needs a feature request to the Kiln team.
+
+## Recipe Priorities and Reserved Ingredients
+
+Owner's idea of 2026-12-28, nothing implemented:
+
+- Priorities for noted recipes, as for tasks. The more important recipe would stand higher on the HUD and show more of its
+  ingredients.
+- Reserving by calculation: when several recipes need the same item, the stock would count for the more important one first.
+  Today every recipe counts the full stock, so two recipes can both look ready although it is enough for only one.
+- A warning before reserved items are used for something else would intervene in the game's crafting. That goes beyond a
+  task list and would rather be a mod of its own. Whether Kiln offers a suitable event has not been examined in depth.
+
+## A HUD That Appears When It Is Needed
+
+Owner's idea of 2026-12-28, nothing implemented. The HUD can disturb when it grows large. A key that shows and hides it
+exists already (`ember-tasks.toggle-hud`), but has no key by default. Proposal for a setting with two modes:
+
+- `Always`, as today.
+- `Automatic`: the HUD stays hidden and fades in for some seconds when it has something to say: an item of a noted recipe
+  was picked up, a recipe became ready, a task changed, or a chest or crafting menu was closed. The pointer key would show
+  it as long as it is held.
