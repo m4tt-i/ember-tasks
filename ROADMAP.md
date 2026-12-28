@@ -683,7 +683,7 @@ The initial Community Library surface is intentionally too small to let another 
 | Count the chests of the current or last visited base for noted recipes | Complete in implementation; not yet confirmed in the game |
 | Settings for the player and the server | Complete in implementation; not yet confirmed in the game |
 
-## Version 0.8.7 - More Languages
+## Version 0.8.7 - More Languages (published on 2026-12-28)
 
 | Item | Status |
 | --- | --- |

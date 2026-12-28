@@ -2,7 +2,7 @@
 
 ## Version 0.8.7 scope
 
-On 2026-12-28, the local Release build, packaging, and tests succeeded: 156 passed, 0 failed, 1 skipped. New tests check that every translation has all keys and placeholders, uses only characters of the bundled fonts, and is chosen for the game's language tag. The width of the headings and the footer was estimated with the bundled fonts. Not yet seen in the game. Check that, with the game set to French, Spanish, Italian, or Portuguese:
+On 2026-12-28, the local Release build, packaging, and tests succeeded: 156 passed, 0 failed, 1 skipped. The [GitHub build](https://github.com/m4tt-i/ember-tasks/actions/runs/52230821315) succeeded too. New tests check that every translation has all keys and placeholders, uses only characters of the bundled fonts, and is chosen for the game's language tag. The width of the headings and the footer was estimated with the bundled fonts. Not yet seen in the game. Check that, with the game set to French, Spanish, Italian, or Portuguese:
 
 - F8, the HUD, the key names, and the server window appear in that language;
 - the footer and the headings with their pins do not overlap, also with hidden tasks on a server;
