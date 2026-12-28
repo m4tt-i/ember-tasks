@@ -50,9 +50,14 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 - [ ] **C12** A player without Ember Tasks, and one without Kiln, can join and use `/todo`. The result decides whether `/todo` stays; only then may the Nexus description mention it.
 - [ ] **C13** The server's step time stays low with several players in their bases and shared recipes (server log).
 
-### D. Only possible with Kiln 1.0
+### D. Translated settings (Kiln 0.2.0-dev.33.42 or later)
+
+Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.16 already contains them, so only Kiln needs the update.
+
+**Result on 2026-12-28 (owner's screenshots):** The in-game settings page shows the names and descriptions of the client settings in German and French, and the visible texts fit. The server settings, Kiln's log, the other languages, and the launcher are not checked. The heading reads `Ember Tasks Client Client`, because the locale files do not name the configuration files yet.
 
 - [ ] **D1** The in-game settings page shows the names and descriptions of both groups of settings in the game's language, long ones fit, and Kiln's log names no keys that match nothing.
+- [ ] **D3** The launcher's Configs window shows the same texts in the launcher's language.
 - [ ] **D2** All settings from before the update are kept.
 
 ## Version 0.8.16 scope
@@ -97,7 +102,7 @@ In development. On 2026-12-28, the local Release build, packaging, and tests suc
 
 **Result on 2026-12-28 (owner):** The server (Kiln 0.2.0-dev.33.30) loaded 0.8.8 without errors. Confirmed: counting ordinary and Magic chests, unchanged sums after moving items, counts outside and in another base, `countBaseChests`, listing and summing several bases also after a restart, sharing with counts of chests only, and shared recipes after a server restart. Also confirmed from earlier versions: holding `-` and `+`, recipes after a restart, the message at a seed bed, `showRecipes`, readability, `showHudEffects`, the filters, all languages and switching them, local tasks after leaving a server, the update through Kilnwarden, and the launcher's update check. Problems: server settings could not be changed while connected (by design of Kiln, see [known issues](KNOWN_ISSUES.md)); returning to the last visited base outside a base counted nothing; shared recipes were on the HUD only when ready; ready recipes did not light up. The last three were changed in 0.8.9. The missing light was not reproduced; that it ended behind the closing menu is an assumption.
 
-Still open: [B1, B2, B9, C1 to C5, C13, and D](#open-in-game-tests). The translated settings cannot be seen before Kiln 1.0.
+Still open: [B1, B2, B9, C1 to C5, C13, and D](#open-in-game-tests). The translated settings need Kiln 0.2.0-dev.33.42 or later.
 
 ## Version 0.8.7 scope
 

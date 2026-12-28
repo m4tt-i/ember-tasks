@@ -40,7 +40,7 @@ public sealed class TranslationTests
     [Fact]
     public void Every_setting_has_a_name_and_the_description_of_its_comment()
     {
-        // Kiln 1.0 reads these keys for its settings page. A renamed setting would silently lose its translations.
+        // Kiln 0.2.0-dev.33.42 and later read these keys for the settings page. A renamed setting would silently lose its translations.
         // The keys name no configuration file, so a setting that exists in both files must have the same meaning.
         var expected = new Dictionary<string, string>();
 

@@ -694,7 +694,7 @@ The initial Community Library surface is intentionally too small to let another 
 
 | Item | Status |
 | --- | --- |
-| Translate the names and descriptions of all settings | Texts and tests complete; visible only with Kiln 1.0, so not yet seen in the game |
+| Translate the names and descriptions of all settings | Texts and tests complete; visible from Kiln 0.2.0-dev.33.42 on; German and French seen in the game by the owner |
 | Share recipes as shared tasks: all players by default, limited by a server setting | Sharing and counting confirmed by the owner alone on a server; a second player and the server setting are untested |
 | Choose which bases count, for the player's own and for shared recipes, with a server setting | Confirmed by the owner; the server setting is untested |
 | Eyes instead of pins at the headings of F8, pins only where needed, small movements | Seen by the owner; corrections of 0.8.12 not yet seen in the game |
@@ -709,5 +709,5 @@ The order of the versions is in the [roadmap overview](docs/ROADMAP.md).
 
 | Version | Item |
 | --- | --- |
-| Kiln 1.0 | Check the translated settings in the game |
+| Now, with Kiln 0.2.0-dev.33.42 | Finish checking the translated settings, including the launcher ([D1 to D3](docs/TESTING.md#open-in-game-tests)) |
 | 0.8, next | Count only certain places, such as the harvest chests, in one or several bases (owner's idea, first for the owner's server). Chests have a position, so an area can select them; whether zones made in Kilnwarden can be read through `Gameplay.Zones` is not confirmed. Areas of our own are the alternative |
