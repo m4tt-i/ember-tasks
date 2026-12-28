@@ -17,6 +17,7 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 - Fixed: A recipe that becomes ready while a chest is open now lights up after you close it.
 - Fixed: Your tasks and recipes no longer show up on the loading screen when you teleport or start playing.
 - Fixed: The F8 window now opens in the middle of your screen after starting the game. You can still move it.
+- Please note: I have only tested Ember Tasks on my own so far, never with several players at the same time. If you play together, I would love to hear how it works for you!
 - Your existing tasks and recipes are kept.
 
 ## 0.8.7

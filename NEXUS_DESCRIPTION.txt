@@ -13,6 +13,7 @@ Write down what you want to do next, note the recipes you want to craft, and see
 [*][b]Parchment task window:[/b] Press [b]F8[/b] to add, rename, tick off, and delete tasks.
 [*][b]Tasks on your screen:[/b] Pin a task to see it while playing. You can move, resize, or hide the list.
 [*][b]Recipes:[/b] Note any number of recipes from the crafting menus. Ember Tasks lists the ingredients and counts what you carry and what is in the chests of your base.
+[*][b]Shared recipes:[/b] Share a recipe with everyone in your world and gather for it together.
 [*][b]Three priorities:[/b] [color=#5fa8d3]Low[/color], [color=#e0b25c]Normal[/color], and [color=#e06c5a]High[/color].
 [*][b]Filters:[/b] Show only the priorities you choose, or only open tasks.
 [*][b]Shared tasks:[/b] Plan building projects and group goals on your server.
@@ -37,7 +38,7 @@ Write down what you want to do next, note the recipes you want to craft, and see
 [*][b]Double-click a title:[/b] Rename the task
 [*][b]Click the marks at the end of a row:[/b] Change the priority
 [*][b]Click the pin:[/b] Show the task on your screen
-[*][b]Click the pin next to a heading:[/b] Show or hide the whole section on your screen
+[*][b]Click the eye next to a heading:[/b] Show or hide the whole section on your screen
 [*][b]Click the x:[/b] Delete the task right away, without asking
 [*][b]Hold the key left of 1:[/b] Get a mouse pointer to tick off tasks and recipes while playing
 [*][b]F in a crafting menu:[/b] Note the selected recipe. Press it again to craft it more often.
@@ -59,10 +60,13 @@ You can change the keys in Kiln's key bindings.
 [*]Select a recipe in a crafting menu and press [b]F[/b]. It stays noted until you remove it, even after a restart.
 [*]In the F8 window, change how often you want to craft it with [b]-[/b] and [b]+[/b], and tick it off when you are done.
 [*]Ingredients turn green when you have enough. Your inventory and the chests of your base are counted. On a server, chests are counted only if the server also has the mod.
+[*]When you have everything, the recipe flashes and leaves your screen. In the F8 window, its name turns green.
+[*]Click [b]Share[/b] to show a recipe to everyone in your world. A shared recipe counts what is in the chests of your base, not what players carry. On a server, this works only if the server also has the mod.
+[*]Under [b]Counted chests[/b], choose which bases count.
 [*]At seed beds, smelters, and similar stations, F notes the recipe that is currently active there.
 [*]F does not pin the recipe in the game itself. The game's own [b]Pin[/b] button still does. If you prefer the old F, turn recipes off in the mod's Kiln settings.
 [*]Each server has its own recipe list, separate from your own worlds.
-[*]Noted recipes are stored only on your PC. To count chests, a server is only asked about the items you need.
+[*]Noted recipes are stored only on your PC, unless you share them. To count chests, a server is only asked about the items you need.
 [/list]
 
 [line]
@@ -114,15 +118,14 @@ Use the same Ember Tasks version on your PC and on the server.
 [list]
 [*]Ember Tasks works in single-player, in worlds you host, and on servers without the mod. There you use your own tasks.
 [*]The mod is designed to be optional for players who join a server that runs it. Without it, they do not have the F8 window.
-[*]Counting chests is new. Please report wrong numbers, especially on servers with several players.
-[*]This is an [b]early version[/b]. Larger groups, and groups where only some players have the mod, still need more testing. Reports are very welcome.
+[*][b]Not yet tested with several players:[/b] So far, I have only tested Ember Tasks on my own, in my own worlds and on my server. If you play together with others, I would love to hear how it works for you, good or bad. Just leave a comment here!
+[*]This is an [b]early version[/b]. Sharing recipes and counting chests are new, so please report wrong numbers.
 [/list]
 
 [line]
 [color=#e0b25c][size=5][b]Planned[/b][/size][/color]
 
 [list]
-[*]Sharing recipes with your group
 [*]Better controller support
 [*]Collection tasks that count your progress
 [*]Subtasks, recurring tasks, and taking on shared tasks
