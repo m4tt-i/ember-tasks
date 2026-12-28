@@ -23,6 +23,7 @@
   },
   "recipes": {
     "title": "Recipes",
+    "serverTitle": "Server Recipes",
     "empty": "To note a recipe, select it in a crafting menu and press:",
     "noted": "Noted:",
     "unreadable": "This recipe cannot be read here.",
@@ -31,6 +32,7 @@
     "unknownItem": "Unknown item",
     "anyItem": "Any suitable item",
     "orSimilar": "or similar",
+    "withChests": "Counts include the chests of the base you are in or visited last.",
     "exampleName": "Wooden Palisade",
     "exampleFirst": "Wood Logs",
     "exampleSecond": "String",

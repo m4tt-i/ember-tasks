@@ -1,4 +1,5 @@
 using EmberTasks.Configuration;
+using Kiln;
 using Xunit;
 
 namespace EmberTasks.Tests;
@@ -11,6 +12,15 @@ public sealed class ConfigurationTests
         var configuration = new EmberTasksClientConfiguration();
 
         Assert.True(configuration.EnableRuntimeDiagnostics);
+    }
+
+    [Theory]
+    [InlineData(typeof(EmberTasksClientConfiguration))]
+    [InlineData(typeof(EmberTasksServerConfiguration))]
+    public void Every_setting_is_explained_to_the_player(Type configuration)
+    {
+        Assert.All(configuration.GetProperties(), property =>
+            Assert.NotEmpty(property.GetCustomAttributes(typeof(CommentAttribute), false)));
     }
 
     [Fact]

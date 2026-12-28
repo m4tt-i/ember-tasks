@@ -1,5 +1,51 @@
 # Testing
 
+## Version 0.8.7 scope
+
+On 2026-12-28, the local Release build, packaging, and tests succeeded: 156 passed, 0 failed, 1 skipped. New tests check that every translation has all keys and placeholders, uses only characters of the bundled fonts, and is chosen for the game's language tag. The width of the headings and the footer was estimated with the bundled fonts. Not yet seen in the game. Check that, with the game set to French, Spanish, Italian, or Portuguese:
+
+- F8, the HUD, the key names, and the server window appear in that language;
+- the footer and the headings with their pins do not overlap, also with hidden tasks on a server;
+- `/todo` stays English.
+
+## Version 0.8.6 scope
+
+**Result on 2026-12-27 (server log):** The dedicated server (Kiln 0.2.0-dev.33.30) replaced 0.8.4 with 0.8.6 while running and loaded it again after a restart, without errors or faults. All four channels opened, and one Kiln client played for about nine minutes. No chest-counting error was logged and network handling took at most 2.2 ms per step during play after the join, but the server log does not show whether chests were counted.
+
+On 2026-12-27, the local Release build, packaging, and tests succeeded: 141 passed, 0 failed, 1 skipped. New tests cover adding and selecting counts and the message size. TestKit has no bases, so finding and reading chests, the permission check, and the channel are untested. Check that:
+
+- in an own world, a noted recipe counts ordinary and Magic chests of the base; F8 then says that chests are included, and the client's Kiln log contains `Recipes: chests of the base: Counted`;
+- on a server with 0.8.6 the same works, also with a second player;
+- moving items between the bag and a chest leaves the sum the same after about one second;
+- the numbers stay when the player leaves the base, and change to those of another base when the player enters it;
+- a player without the right to open chests, for example a guest, sees only their own items;
+- `countBaseChests` and `allowBaseChestCounting` switch it off;
+- on a server with 0.8.4 or older, only the player's own items count and nothing else changes;
+- the server's step time does not rise noticeably with several players in their bases.
+
+## Version 0.8.5 scope
+
+**Result on 2026-12-27 (owner):** Everything seems to work. Individual points were not reported.
+
+On 2026-12-27, the local Release build, packaging, and tests succeeded: 137 passed, 0 failed, 1 skipped. New tests cover the timing of the HUD movement and the separate recipe files, not the drawing or reading recipes on a server. Check that:
+
+- on a server, `F` notes a recipe with plain ingredients and one with an ingredient such as "any wood"; the client's Kiln log then contains a line starting with `Recipes: recipe` that names the source;
+- F8 and the HUD show `Server Recipes` there, without the recipes of the player's own worlds, and the earlier list is back in an own world;
+- the server list is still there after a restart of the game;
+- both HUD panels have the earlier size, the text is readable by day, by night, and in the Shroud, and everything stays inside the torn edges;
+- a newly pinned task or noted recipe fades in, and the first one together with its sheet;
+- after a completed entry has faded out, the entries below glide up and the sheet shrinks without a jump or a flash;
+- ticking off with the pointer key hits the right row, also right after a movement;
+- turning off `showHudEffects` makes all changes immediate;
+- the opacity slider changes the HUD at once;
+- a later update through Kilnwarden is accepted.
+
+## Version 0.8.4 result
+
+**Server log on 2026-12-27:** After the update from 0.5.1 through the Kiln Launcher and a restart, the owner's dedicated server (Kiln 0.2.0-dev.33.30) loaded 0.8.4 without errors or faults, and its three network channels opened. Kilnwarden had refused the same update.
+
+**Owner on 2026-12-27:** Task actions worked on the server. Noting a recipe there failed with the message that it cannot be read, and recipes of the local world were shown on the server. The larger HUD was too large.
+
 ## Version 0.8.2 scope
 
 On 2026-12-27, the local Release build, packaging, and tests succeeded: 131 passed, 0 failed, 1 skipped. The [publishing run](https://github.com/m4tt-i/ember-tasks/actions/runs/52164138467) succeeded as well. The packaged `kiln.mod.json` contains the `updates` entry. The game was not tested, because no game code changed. Check that:
@@ -254,10 +300,6 @@ The probe is an internal verification package and must not be distributed to pla
 - [ ] After reconnecting, a player sees the current server tasks and correct controls.
 - [ ] A player without the Ember Tasks client mod can join and use `/todo`.
 
-#### D. Community Library probe (optional)
-
-- [ ] Complete the steps under [Real-server verification](#real-server-verification), including the `flags=1` log line and the restart without the probe.
-
 #### Result record
 
 | Part | Date | Game version | Kiln version (client / server) | Result | Notes |
@@ -265,7 +307,6 @@ The probe is an internal verification package and must not be distributed to pla
 | A | | | | Not performed | |
 | B | | | | Not performed | |
 | C | | | | Not performed | |
-| D | | | | Not performed | |
 
 ## Version 0.4.23 scope
 

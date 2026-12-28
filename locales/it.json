@@ -1,0 +1,153 @@
+{
+  "window": {
+    "title": "Ember Tasks"
+  },
+  "filter": {
+    "priorityHint": "Fai clic per mostrare solo le priorità scelte. Fai di nuovo clic per toglierne una.",
+    "openOnly": "Da fare",
+    "openOnlyHint": "Nascondi le attività completate."
+  },
+  "hud": {
+    "title": "Attività fissate",
+    "personal": "Attività personali",
+    "world": "Attività del mondo",
+    "shared": "Attività condivise",
+    "switch": "HUD",
+    "switchHint": "Mostra o nascondi le attività e le ricette fissate nell'HUD.",
+    "pointerHint": "Per spuntarle mentre giochi, tieni premuto:",
+    "defaultPointerKey": "il tasto a sinistra dell'1",
+    "more": "in più",
+    "exampleHigh": "Migliorare l'altare della fiamma",
+    "exampleNormal": "Raccogliere resina",
+    "exampleLow": "Decorare la sala grande"
+  },
+  "recipes": {
+    "title": "Ricette",
+    "serverTitle": "Ricette del server",
+    "empty": "Per annotare una ricetta, selezionala in un menu di creazione e premi:",
+    "noted": "Annotato:",
+    "unreadable": "Qui non è possibile leggere questa ricetta.",
+    "fewer": "Crea una volta in meno",
+    "more": "Crea una volta in più",
+    "unknownItem": "Oggetto sconosciuto",
+    "anyItem": "Qualsiasi oggetto adatto",
+    "orSimilar": "o simile",
+    "withChests": "Sono contati anche i forzieri della base attuale o dell'ultima visitata.",
+    "exampleName": "Palizzata di legno",
+    "exampleFirst": "Tronchi di legno",
+    "exampleSecond": "Spago",
+    "chooseAtStation": "Scegli prima cosa deve produrre questa postazione."
+  },
+  "key": {
+    "noteRecipe": "Annota la ricetta selezionata",
+    "openTasks": "Apri Ember Tasks",
+    "toggleHud": "Mostra o nascondi l'HUD di Ember Tasks",
+    "hudPointer": "Spunta nell'HUD con il mouse (tieni premuto)",
+    "category": "Ember Tasks"
+  },
+  "storage": {
+    "unavailable": "Non è stato possibile caricare in sicurezza le attività locali. Non sono state modificate."
+  },
+  "list": {
+    "empty": "Nessuna attività in questa sezione.",
+    "allHidden": "Il filtro nasconde tutte le attività di questa sezione.",
+    "hidden": "nascosta/e",
+    "personalTasks": "Attività personali",
+    "worldTasks": "Attività del mondo",
+    "serverPersonalTasks": "Attività personali del server",
+    "sharedServerTasks": "Attività condivise del server"
+  },
+  "editor": {
+    "titleTooLong": "Questo titolo è troppo lungo. Accorcialo per salvarlo. Caratteri:",
+    "inlineTitleHint": "Scrivi un'attività e premi Invio.",
+    "inlineEditHint": "Premi Invio o fai clic altrove per salvare, Esc per annullare.",
+    "priorityCycleHint": "Fai clic per cambiare la priorità. Attuale:"
+  },
+  "button": {
+    "delete": "Elimina",
+    "pin": "Mostra nell'HUD",
+    "unpin": "Rimuovi dall'HUD",
+    "new": "Nuova attività",
+    "close": "Chiudi",
+    "showSection": "Mostra nell'HUD gli elementi fissati di questa sezione",
+    "hideSection": "Nascondi questa sezione nell'HUD"
+  },
+  "error": {
+    "storagefailed": "Non è stato possibile salvare la modifica. Resta valido l'ultimo stato salvato.",
+    "taskmissing": "Questa attività non esiste più.",
+    "invalidtitle": "Il titolo di un'attività deve avere da 1 a 60 caratteri.",
+    "invaliddetails": "L'attività contiene un valore non valido.",
+    "statechanged": "Questa attività è già stata completata o riaperta.",
+    "limitreached": "Hai raggiunto il numero massimo di attività. Eliminane prima qualcuna.",
+    "actionfailed": "Non è stato possibile modificare l'attività del server."
+  },
+  "server": {
+    "connected": "Connesso a un server Ember Tasks",
+    "loading": "Caricamento delle attività del server...",
+    "unavailable": "Questo server non fornisce elenchi di attività.",
+    "noTasksAvailable": "Su questo server non hai elenchi di attività disponibili.",
+    "actionsUnavailable": "Le attività di questo server non si possono modificare qui."
+  },
+  "category": {
+    "building": "Costruzione",
+    "crafting": "Creazione",
+    "gathering": "Raccolta",
+    "farming": "Agricoltura",
+    "exploration": "Esplorazione",
+    "combat": "Combattimento",
+    "trading": "Commercio",
+    "logistics": "Logistica",
+    "other": "Altro"
+  },
+  "priority": {
+    "low": "Bassa",
+    "normal": "Normale",
+    "high": "Alta"
+  },
+  "status": {
+    "open": "Da fare",
+    "inprogress": "In corso",
+    "completed": "Completata",
+    "cancelled": "Annullata",
+    "archived": "Archiviata"
+  },
+  "refusal": {
+    "unsupported": "Questa azione non è supportata.",
+    "noSharedAccess": "Non puoi accedere alle attività condivise del server.",
+    "noSharedComplete": "Non puoi completare le attività condivise del server.",
+    "noSharedManage": "Non puoi gestire le attività condivise del server.",
+    "noPersonal": "Non puoi gestire attività personali su questo server.",
+    "notAuthenticated": "Le attività personali richiedono un giocatore autenticato.",
+    "personalUnavailable": "Le attività personali del server al momento non sono disponibili."
+  },
+  "serverWindow": {
+    "sharedUnavailable": "Le attività condivise saranno disponibili quando il mondo sarà caricato.",
+    "mayComplete": "Puoi completare le attività condivise, ma solo gli amministratori del server possono crearle o eliminarle.",
+    "mayView": "Puoi vedere le attività condivise, ma non modificarle.",
+    "columnStatus": "Stato",
+    "columnTitle": "Titolo",
+    "columnCategory": "Categoria",
+    "columnPriority": "Priorità",
+    "personalEmpty": "Non ci sono ancora attività personali.",
+    "sharedEmpty": "Non ci sono ancora attività condivise.",
+    "personalNewTitle": "Titolo della nuova attività personale",
+    "sharedNewTitle": "Titolo della nuova attività condivisa",
+    "titleHint": "Inserisci il titolo di un'attività",
+    "personalAdd": "Aggiungi attività personale",
+    "sharedAdd": "Aggiungi attività condivisa",
+    "personalSelect": "Seleziona attività personale",
+    "sharedSelect": "Seleziona attività condivisa",
+    "complete": "Completa l'attività selezionata",
+    "reopen": "Riapri l'attività selezionata",
+    "delete": "Elimina l'attività selezionata",
+    "deleteConfirm": "Eliminare definitivamente questa attività?",
+    "selectionLimit": "Qui si possono selezionare solo le prime {0} attività. Usa /todo per le altre.",
+    "noAccess": "Non puoi usare questa finestra del server.",
+    "unknownAction": "Questa azione non è disponibile nella finestra del server.",
+    "personalUpdated": "Attività personale aggiornata.",
+    "sharedUpdated": "Attività condivisa aggiornata.",
+    "created": "Attività creata.",
+    "enterTitle": "Inserisci un titolo per l'attività.",
+    "selectValid": "Seleziona un'attività valida."
+  }
+}

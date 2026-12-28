@@ -95,11 +95,14 @@ internal sealed class CompletionEffects<TKey>
         return progress < rise ? progress / rise : (1 - progress) / (1 - rise);
     }
 
-    /// <summary>Returns how opaque a completed entry is, from 1 down to 0 at the end of its stay.</summary>
-    public float GetOpacity(TKey id, long tickCount) =>
+    /// <summary>
+    /// Returns how opaque an entry is. A completed one goes from 1 down to 0 at the end of its stay, and remains
+    /// invisible until it is no longer supplied.
+    /// </summary>
+    public float GetOpacity(TKey id, bool isDone, long tickCount) =>
         startTimes.TryGetValue(id, out var start)
             ? Math.Clamp((StayMilliseconds - (tickCount - start)) / (float)FadeMilliseconds, 0, 1)
-            : 1;
+            : isDone && !WatchedIds.Contains(id) ? 0 : 1;
 
     private bool IsStaying(TKey id, long tickCount) =>
         startTimes.TryGetValue(id, out var start) && tickCount - start < StayMilliseconds;

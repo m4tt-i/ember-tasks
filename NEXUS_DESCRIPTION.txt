@@ -12,11 +12,11 @@ Write down what you want to do next, note the recipes you want to craft, and see
 [list]
 [*][b]Parchment task window:[/b] Press [b]F8[/b] to add, rename, tick off, and delete tasks.
 [*][b]Tasks on your screen:[/b] Pin a task to see it while playing. You can move, resize, or hide the list.
-[*][b]Recipes:[/b] Note any number of recipes from the crafting menus. Ember Tasks lists the ingredients and counts what you carry.
+[*][b]Recipes:[/b] Note any number of recipes from the crafting menus. Ember Tasks lists the ingredients and counts what you carry and what is in the chests of your base.
 [*][b]Three priorities:[/b] [color=#5fa8d3]Low[/color], [color=#e0b25c]Normal[/color], and [color=#e06c5a]High[/color].
 [*][b]Filters:[/b] Show only the priorities you choose, or only open tasks.
 [*][b]Shared tasks:[/b] Plan building projects and group goals on your server.
-[*][b]English and German:[/b] The mod follows the language of your game.
+[*][b]Six languages:[/b] English, German, French, Spanish, Italian and Brazilian Portuguese. The mod follows the language of your game. The translations were made with AI, so corrections are welcome.
 [*][b]Controller support:[/b] First version, still being improved.
 [*][b]Chat commands:[/b] Manage server tasks with [b]/todo[/b].
 [/list]
@@ -58,10 +58,11 @@ You can change the keys in Kiln's key bindings.
 [list]
 [*]Select a recipe in a crafting menu and press [b]F[/b]. It stays noted until you remove it, even after a restart.
 [*]In the F8 window, change how often you want to craft it with [b]-[/b] and [b]+[/b], and tick it off when you are done.
-[*]Ingredients turn green when you carry enough. Only your own inventory is counted, not chests.
+[*]Ingredients turn green when you have enough. Your inventory and the chests of your base are counted. On a server, chests are counted only if the server also has the mod.
 [*]At seed beds, smelters, and similar stations, F notes the recipe that is currently active there.
 [*]F does not pin the recipe in the game itself. The game's own [b]Pin[/b] button still does. If you prefer the old F, turn recipes off in the mod's Kiln settings.
-[*]Noted recipes are stored only on your PC.
+[*]Each server has its own recipe list, separate from your own worlds.
+[*]Noted recipes are stored only on your PC. To count chests, a server is only asked about the items you need.
 [/list]
 
 [line]
@@ -93,7 +94,7 @@ While you are on a server with Ember Tasks, the window shows the server's lists.
 [list=1]
 [*]Install Kiln on the server. See the [url=https://frostdev.io/kiln/wiki/dedicated-servers]dedicated server guide[/url].
 [*]Unpack the Ember Tasks ZIP file and copy the [b].kiln[/b] file into the folder [b]kiln/mods[/b]. Do not unpack the .kiln file itself.
-[*]When updating, remove the old Ember Tasks file first.
+[*]When updating, remove the old Ember Tasks file first. Coming from version 0.5.0 to 0.8.2, stop the server before you do this.
 [*]Restart the server.
 [/list]
 
@@ -113,7 +114,7 @@ Use the same Ember Tasks version on your PC and on the server.
 [list]
 [*]Ember Tasks works in single-player, in worlds you host, and on servers without the mod. There you use your own tasks.
 [*]The mod is designed to be optional for players who join a server that runs it. Without it, they do not have the F8 window.
-[*]Recipes are new and were tested in self-hosted worlds so far. Please report problems on servers.
+[*]Counting chests is new. Please report wrong numbers, especially on servers with several players.
 [*]This is an [b]early version[/b]. Larger groups, and groups where only some players have the mod, still need more testing. Reports are very welcome.
 [/list]
 
@@ -121,8 +122,9 @@ Use the same Ember Tasks version on your PC and on the server.
 [color=#e0b25c][size=5][b]Planned[/b][/size][/color]
 
 [list]
-[*]More languages and better controller support
-[*]Counting ingredients in chests, and collection tasks that count your progress
+[*]Sharing recipes with your group
+[*]Better controller support
+[*]Collection tasks that count your progress
 [*]Subtasks, recurring tasks, and taking on shared tasks
 [*]Map markers, and goals for bosses and crafting
 [/list]

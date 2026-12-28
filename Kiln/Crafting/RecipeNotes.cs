@@ -12,7 +12,7 @@ namespace EmberTasks.Kiln.Crafting;
 /// <remarks>
 /// The note key is by default the game's own pin key. While it notes a recipe, the game does not receive it, so that the
 /// game's own pinned-recipe display stays away; the game's button still pins. Everywhere else the key reaches the game.
-/// Recipes stay on this computer and are never sent to a server.
+/// Recipes stay on this computer. Counting chests sends a server only the identifiers of the needed items. Those noted on a server form a list of their own.
 /// </remarks>
 internal sealed class RecipeNotes : IDisposable
 {
@@ -22,7 +22,12 @@ internal sealed class RecipeNotes : IDisposable
     private readonly Func<string, string> text;
     private readonly ClientSettings settings;
     private readonly RecipeReader reader;
-    private readonly NotedRecipeStore store;
+    private readonly BaseStock baseStock;
+    private readonly string dataDirectory;
+    private volatile NotedRecipeStore store;
+
+    // Null in the player's own worlds, and empty on a server that sent no identifier.
+    private volatile string? serverId;
     private KeyBinding noteBinding;
     private uint worldSession;
     private long nextStockReadAt;
@@ -33,13 +38,16 @@ internal sealed class RecipeNotes : IDisposable
 
     // Written on the main thread and read on the render thread; replaced as a whole and only when something changed.
     private volatile IReadOnlyDictionary<uint, int>? stock;
+    private IReadOnlyDictionary<uint, int>? carried;
 
     /// <summary>Loads the noted recipes and registers the key. Must be called while the client mod loads.</summary>
-    public RecipeNotes(string dataDirectory, Func<string, string> text, ClientSettings settings, RecipeReader reader)
+    public RecipeNotes(string dataDirectory, Func<string, string> text, ClientSettings settings, RecipeReader reader, BaseStock baseStock)
     {
         this.text = text ?? throw new ArgumentNullException(nameof(text));
         this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
         this.reader = reader ?? throw new ArgumentNullException(nameof(reader));
+        this.baseStock = baseStock ?? throw new ArgumentNullException(nameof(baseStock));
+        this.dataDirectory = dataDirectory ?? throw new ArgumentNullException(nameof(dataDirectory));
         store = new NotedRecipeStore(dataDirectory);
         noteBinding = RegisterNoteKey();
     }
@@ -47,11 +55,20 @@ internal sealed class RecipeNotes : IDisposable
     /// <summary>Gets whether the player wants to use recipes.</summary>
     public bool IsEnabled => settings.ShowsRecipes;
 
-    /// <summary>Gets the noted recipes. Every change publishes a new list.</summary>
+    /// <summary>Gets the text key of the heading above the recipes.</summary>
+    public string TitleKey => serverId is null ? "recipes.title" : "recipes.serverTitle";
+
+    /// <summary>Gets the noted recipes of the current place. Every change publishes a new list.</summary>
     public IReadOnlyList<NotedRecipe> Items => store.Items;
 
-    /// <summary>Gets how many of each item the player carries, or null when that is unknown.</summary>
+    /// <summary>
+    /// Gets how many of each item the player carries, together with the chests of the base if they are counted. Null
+    /// when the player's own items are unknown.
+    /// </summary>
     public IReadOnlyDictionary<uint, int>? Stock => stock;
+
+    /// <summary>Gets whether <see cref="Stock"/> contains chests.</summary>
+    public bool CountsChests => baseStock.Counts is not null;
 
     /// <summary>Gets the name of the key that notes a recipe.</summary>
     public string KeyName => noteBinding.KeyboardKey.ToString();
@@ -94,8 +111,12 @@ internal sealed class RecipeNotes : IDisposable
             worldSession = Client.ClientWorldSession;
             pendingRecipeId = 0;
             stock = null;
+            carried = null;
+            baseStock.Reset();
             reader.Reset();
         }
+
+        SelectStore();
 
         if (!IsEnabled || !Client.InGame)
         {
@@ -124,6 +145,23 @@ internal sealed class RecipeNotes : IDisposable
         noteBinding.Dispose();
     }
 
+    /// <summary>Uses the list of the server the player joined, or the one of the player's own worlds.</summary>
+    private void SelectStore()
+    {
+        var current = !Client.IsRemote ? null
+            : Capabilities.Is("kiln.net") ? Network.ServerAdvert?.ServerId ?? string.Empty
+            : string.Empty;
+
+        if (current == serverId)
+        {
+            return;
+        }
+
+        pendingRecipeId = 0;
+        store = new NotedRecipeStore(dataDirectory, current);
+        serverId = current;
+    }
+
     private void RefreshStock()
     {
         var tickCount = Environment.TickCount64;
@@ -134,13 +172,26 @@ internal sealed class RecipeNotes : IDisposable
         }
 
         nextStockReadAt = tickCount + StockIntervalMilliseconds;
-        var current = reader.ReadStock();
-        var previous = stock;
+        var carriedNow = reader.ReadStock();
 
-        if (current is null
-            || previous is null
-            || current.Count != previous.Count
-            || current.Any(entry => previous.GetValueOrDefault(entry.Key) != entry.Value))
+        if (settings.CountsBaseChests)
+        {
+            if (!ItemStock.AreSame(carried, carriedNow))
+            {
+                baseStock.RefreshSoon();
+            }
+
+            baseStock.Update(Items);
+        }
+        else if (baseStock.Counts is not null)
+        {
+            baseStock.Reset();
+        }
+
+        carried = carriedNow;
+        var current = ItemStock.Combine(carriedNow, baseStock.Counts);
+
+        if (!ItemStock.AreSame(stock, current))
         {
             stock = current;
         }
@@ -198,12 +249,20 @@ internal sealed class RecipeNotes : IDisposable
         }
 
         var result = reader.Get(recipeId);
+        var failedBefore = result is { Recipe: null };
+
+        if (failedBefore)
+        {
+            // The game may not have been ready when the recipe was selected.
+            reader.Forget(recipeId);
+            result = reader.Get(recipeId);
+        }
 
         if (result is null)
         {
             pendingCrafts = pendingRecipeId == recipeId ? pendingCrafts + 1 : 1;
             pendingRecipeId = recipeId;
-            noteBinding.Consume = !screen.IsFactory;
+            noteBinding.Consume = !screen.IsFactory && !failedBefore;
             return;
         }
 
@@ -231,6 +290,7 @@ internal sealed class RecipeNotes : IDisposable
         }
 
         nextStockReadAt = 0;
+        baseStock.RefreshSoon();
         Hud.Toast($"{text("recipes.noted")} {GetTitle(noted)}", ToastKind.Success, 2.5);
     }
 }

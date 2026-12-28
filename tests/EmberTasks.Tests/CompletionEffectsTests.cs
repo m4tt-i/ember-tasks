@@ -20,10 +20,12 @@ public sealed class CompletionEffectsTests
 
         Update(effects, 10 + Stay - 1, (1, true), (2, false));
         Assert.Contains(1, effects.WatchedIds);
-        Assert.InRange(effects.GetOpacity(1, 10 + Stay - 1), 0, 0.01f);
+        Assert.InRange(effects.GetOpacity(1, isDone: true, 10 + Stay - 1), 0, 0.01f);
 
         Update(effects, 10 + Stay, (1, true), (2, false));
         Assert.Equal([2], effects.WatchedIds);
+        Assert.Equal(0, effects.GetOpacity(1, isDone: true, 10 + Stay));
+        Assert.Equal(1, effects.GetOpacity(2, isDone: false, 10 + Stay));
     }
 
     [Fact]

@@ -2,7 +2,6 @@ using EmberTasks.Configuration;
 using EmberTasks.Core.Runtime;
 using EmberTasks.Kiln.Commands;
 using EmberTasks.Kiln.Crafting;
-using EmberTasks.Kiln.Integration;
 using EmberTasks.Kiln.Networking;
 using EmberTasks.Kiln.Runtime;
 using EmberTasks.Kiln.Storage;
@@ -22,10 +21,11 @@ public sealed class EmberTasksMod : Mod
     private readonly WorldTaskService worldTasks = new();
     private readonly PersonalServerTaskService personalServerTasks = new();
     private TodoCommands? todoCommands;
-    private EmberTasksCommunityLibrary? communityLibrary;
     private ServerCapabilityNetwork? serverCapabilityNetwork;
     private ServerTaskSnapshotNetwork? serverTaskSnapshotNetwork;
     private ServerTaskActionNetwork? serverTaskActionNetwork;
+    private BaseStockReader? baseStockReader;
+    private BaseStockNetwork? baseStockNetwork;
     private ServerTasksWindow? serverTasksWindow;
     private LocalTasksWindow? localTasksWindow;
     private PinnedTasksHud? pinnedTasksHud;
@@ -45,8 +45,6 @@ public sealed class EmberTasksMod : Mod
         clientConfiguration = Config.Register<EmberTasksClientConfiguration>(ConfigKind.Client, "ember-tasks-client");
         serverConfiguration = Config.Register<EmberTasksServerConfiguration>(ConfigKind.Server, "ember-tasks-server");
         LogRuntimeIfChanged();
-        communityLibrary = new EmberTasksCommunityLibrary(Context.Libraries);
-        communityLibrary.Register();
         var playerTexts = new PlayerTexts((language, key, values) => TextIn(language, key, values));
         todoCommands = new TodoCommands(worldTasks, personalServerTasks);
         todoCommands.Register();
@@ -57,6 +55,9 @@ public sealed class EmberTasksMod : Mod
         serverTaskSnapshotNetwork.Register();
         serverTaskActionNetwork = new ServerTaskActionNetwork(worldTasks, personalServerTasks, serverTaskSnapshotNetwork, playerTexts, Log.Info);
         serverTaskActionNetwork.Register();
+        baseStockReader = new BaseStockReader(() => serverConfiguration.Value.AllowBaseChestCounting, Log.Info);
+        baseStockNetwork = new BaseStockNetwork(baseStockReader);
+        baseStockNetwork.Register();
         serverTasksWindow = new ServerTasksWindow(worldTasks, personalServerTasks, playerTexts);
         serverTasksWindow.Register();
 
@@ -89,9 +90,10 @@ public sealed class EmberTasksMod : Mod
         localTasksWindow = null;
         recipeNotes?.Dispose();
         recipeNotes = null;
-        communityLibrary = null;
         todoCommands?.Dispose();
         todoCommands = null;
+        baseStockNetwork?.Dispose();
+        baseStockNetwork = null;
         serverTaskActionNetwork?.Dispose();
         serverTaskActionNetwork = null;
         if (serverTaskSnapshotNetwork is not null)
@@ -185,7 +187,8 @@ public sealed class EmberTasksMod : Mod
             Context.DataDirectory,
             key => Text(key),
             settings,
-            new RecipeReader(Context.Scheduler.Post, key => Text(key), Log.Info));
+            new RecipeReader(Context.Scheduler.Post, key => Text(key), Log.Info),
+            new BaseStock(baseStockReader!, baseStockNetwork!, Context.Scheduler.Post, Log.Info));
         localTasksWindow = new LocalTasksWindow(
             Context.DataDirectory,
             key => Text(key),

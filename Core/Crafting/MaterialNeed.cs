@@ -1,11 +1,11 @@
 namespace EmberTasks.Core.Crafting;
 
-/// <summary>Compares what an ingredient needs for all crafts with what the player carries.</summary>
-/// <param name="Available">The units the player carries, or null when that is unknown.</param>
+/// <summary>Compares what an ingredient needs for all crafts with what is available.</summary>
+/// <param name="Available">The units the player can use, or null when that is unknown.</param>
 /// <param name="Needed">The units needed for all crafts.</param>
 internal readonly record struct MaterialNeed(int? Available, int Needed)
 {
-    /// <summary>Gets whether the player carries enough.</summary>
+    /// <summary>Gets whether enough is available.</summary>
     public bool IsEnough => Available >= Needed;
 
     /// <summary>Gets the comparison as shown to the player, for example "13 / 8".</summary>

@@ -2,6 +2,19 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.7
+
+- IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.
+- New: French, Spanish, Italian and Brazilian Portuguese. These translations were made with AI, so corrections are very welcome.
+- New: Your noted recipes now count the chests of your base, too. The numbers stay when you leave the base, so you can see what is still missing while you gather. On a server this works once the server runs this version.
+- Changed: The tasks and recipes on your screen now look like the F8 window: see-through parchment with handwritten text.
+- New: Recipes you note on a server now have their own list, called Server Recipes. Recipes from your own worlds no longer show up there.
+- New: Pinned tasks fade in on your screen, and the others slide smoothly into place when one disappears.
+- Fixed: Noting recipes now works on servers too.
+- New: In the mod's Kiln settings, choose how see-through the parchment is. You can also turn off the counting of chests. Every setting now has a short explanation.
+- IMPORTANT: Server owners: Kilnwarden cannot replace versions 0.5.0 to 0.8.2. Update this one time with the Kiln Launcher, or stop the server and swap the file by hand.
+- Your existing tasks and recipes are kept.
+
 ## 0.8.2
 
 - IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.

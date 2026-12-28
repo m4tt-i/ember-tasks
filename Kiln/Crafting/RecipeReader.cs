@@ -8,8 +8,9 @@ namespace EmberTasks.Kiln.Crafting;
 /// Provides recipes, player-facing names, and the player's own stock on the game client.
 /// </summary>
 /// <remarks>
-/// While the player hosts the world, Kiln's recipe registry is used; it answers only on the world's own thread. After
-/// joining another world there is no such registry, so the game's loaded data is read instead.
+/// Kiln's recipe registry is used in every world. It answers only on the thread of the world it belongs to: the server
+/// world while hosting, and the client's own world after joining. If it fails, the game's loaded data is read instead.
+/// The items of an ingredient category come from Kiln only while hosting; otherwise the loaded data supplies them.
 /// The outcome of every recipe is logged once, because reading after joining was not confirmed in the game yet.
 /// </remarks>
 internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string, string> text, Action<string> log)
@@ -30,14 +31,7 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
 
         if (ReferenceEquals(result, pending))
         {
-            if (Client.IsHosting)
-            {
-                runOnWorldThread(() => ReadHosted(recipeId));
-            }
-            else
-            {
-                _ = Task.Run(() => results[recipeId] = Read(recipeId, "game data", () => GameRecipeData.ReadInputs(recipeId), GameRecipeData.ReadCategory));
-            }
+            runOnWorldThread(() => ReadOnWorldThread(recipeId));
         }
 
         return result.Recipe is null && result.Problem is null ? null : result;
@@ -63,6 +57,9 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
         var name = Items.DisplayName(new ItemId(material.Options[0].ItemId)) ?? text("recipes.unknownItem");
         return material.AcceptsSimilar ? $"{name} {text("recipes.orSimilar")}" : name;
     }
+
+    /// <summary>Reads one recipe again when it is needed next.</summary>
+    public void Forget(uint recipeId) => results.TryRemove(recipeId, out _);
 
     /// <summary>Reads every recipe again when it is needed next, for example in another world.</summary>
     public void Reset()
@@ -100,33 +97,32 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
         }
     }
 
-    private void ReadHosted(uint recipeId)
+    private void ReadOnWorldThread(uint recipeId)
     {
-        var fromWorld = Read(recipeId, "world", () => ReadWorldInputs(recipeId), ReadWorldCategory);
+        IReadOnlyList<GameRecipeData.Input>? inputs = null;
 
-        if (fromWorld.Recipe is not null)
+        try
         {
-            results[recipeId] = fromWorld;
+            inputs = ReadWorldInputs(recipeId);
+        }
+        catch (Exception exception)
+        {
+            log($"Recipes: recipe 0x{recipeId:x8} from the world could not be read: {exception.Message}");
+        }
+
+        if (inputs is not null && (Client.IsHosting || inputs.All(input => input.Category == 0)))
+        {
+            results[recipeId] = CreateResult(recipeId, "the world", () => inputs, ReadWorldCategory);
+            return;
         }
 
         // Reading the loaded data copies the whole recipe list, so it must not hold up the world.
-        _ = Task.Run(() =>
-        {
-            var fromGame = Read(recipeId, "game data", () => GameRecipeData.ReadInputs(recipeId), GameRecipeData.ReadCategory);
-
-            if (fromWorld.Recipe is null)
-            {
-                results[recipeId] = fromGame.Recipe is null ? fromWorld : fromGame;
-            }
-            else if (fromGame.Recipe is not null)
-            {
-                // Shows in one's own world already whether the way for joined players gives the same ingredients.
-                log($"Recipes: recipe 0x{recipeId:x8}: both ways {(IsSame(fromWorld.Recipe, fromGame.Recipe) ? "agree" : "differ")}.");
-            }
-        });
+        _ = Task.Run(() => results[recipeId] = inputs is null
+            ? CreateResult(recipeId, "game data", () => GameRecipeData.ReadInputs(recipeId), GameRecipeData.ReadCategory)
+            : CreateResult(recipeId, "the world, categories from game data", () => inputs, GameRecipeData.ReadCategory));
     }
 
-    private RecipeResult Read(
+    private RecipeResult CreateResult(
         uint recipeId,
         string source,
         Func<IReadOnlyList<GameRecipeData.Input>> readInputs,
@@ -165,19 +161,26 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
             : [];
     }
 
-    private static bool IsSame(RecipeDetails first, RecipeDetails second)
+    private RecipeMaterial ReadMaterial(GameRecipeData.Input input, Func<uint, IReadOnlyList<MaterialOption>> readCategory)
     {
-        return first.Materials.Count == second.Materials.Count
-            && first.Materials.Zip(second.Materials).All(pair =>
-                pair.First.AmountPerCraft == pair.Second.AmountPerCraft
-                && pair.First.Options.SequenceEqual(pair.Second.Options));
-    }
+        if (input.Category == 0)
+        {
+            return new RecipeMaterial(input.Count, [new MaterialOption(input.Item)]);
+        }
 
-    private static RecipeMaterial ReadMaterial(GameRecipeData.Input input, Func<uint, IReadOnlyList<MaterialOption>> readCategory)
-    {
-        return input.Category == 0
-            ? new RecipeMaterial(input.Count, [new MaterialOption(input.Item)])
-            : new RecipeMaterial(input.Count, readCategory(input.Category), AcceptsSimilar: true);
+        IReadOnlyList<MaterialOption> options = [];
+
+        try
+        {
+            options = readCategory(input.Category);
+        }
+        catch (Exception exception)
+        {
+            // The other ingredients are still useful, so the recipe is not refused.
+            log($"Recipes: category 0x{input.Category:x8} could not be read: {exception.Message}");
+        }
+
+        return new RecipeMaterial(input.Count, options, AcceptsSimilar: true);
     }
 
     private void LogInventoryProblem(string reason)

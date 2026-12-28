@@ -1,7 +1,7 @@
 {
   "id": "ember-tasks",
   "name": "Ember Tasks",
-  "version": "0.8.2",
+  "version": "0.8.7",
   "description": "A universal task management foundation for Enshrouded.",
   "authors": ["M4TT-i"],
   "license": "MIT",
@@ -17,23 +17,5 @@
     "provider": "github",
     "repository": "m4tt-i/ember-tasks",
     "asset": "ember-tasks-{version}.zip"
-  },
-  "libraries": {
-    "format": 1,
-    "binding": 1,
-    "provides": [
-      {
-        "name": "api.capabilities",
-        "version": "1.0.0",
-        "kind": "call",
-        "role": "authority",
-        "thread": "serverTick",
-        "scope": "world",
-        "effect": "query",
-        "input": "u32",
-        "output": "u32",
-        "units": "capabilityFlags"
-      }
-    ]
   }
 }

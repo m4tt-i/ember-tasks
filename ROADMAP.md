@@ -535,7 +535,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Keep details closed when `+` opens an editor | Complete in implementation; the editor docks existing details below itself but does not show hidden details |
 | Verify width, height, and detail visibility in a real client | Superseded; version 0.6.0 replaced this layout with the parchment window |
 
-## Version 0.5.0 - Community Library Foundation
+## Version 0.5.0 - Community Library Foundation (removed in 0.8.7)
 
 | Item | Status |
 | --- | --- |
@@ -545,7 +545,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Preserve task privacy and server authority | Complete; the contract exposes no tasks, identities, or mutations |
 | Build an independent internal consumer | Complete; `tests/EmberTasks.LibraryProbe` imports only the generated contract |
 | Verify provider and consumer package construction and binding | Complete; both packages build without warnings, their contract shapes match, and Kiln TestKit verifies the successful separate-mod call |
-| Verify the provider and probe in a real Kiln server | Pending; requires a separate local or dedicated server on Kiln 0.2.0-dev.33.27 or later |
+| Verify the provider and probe in a real Kiln server | Dropped with the removal in 0.8.7 |
 | Design task data and mutation contracts | Deferred; these require privacy, permission, and multiplayer synchronization decisions |
 
 The initial Community Library surface is intentionally too small to let another mod observe or change any task. It establishes a stable, versioned integration boundary before wider APIs are considered.
@@ -646,7 +646,7 @@ The initial Community Library surface is intentionally too small to let another 
 | Save noted recipes and raise the number of crafts with `F` | Complete in implementation; not yet confirmed in the game |
 | Show recipes, icons, and own stock in F8 and on the HUD | Works in the game according to the owner; improved in 0.8.1 |
 | Turn recipes off in the settings | Complete in implementation; not yet confirmed in the game |
-| Count chests | Planned for 0.8.3 |
+| Count chests | See version 0.8.6 |
 
 ## Version 0.8.1 - Recipe Improvements (published on 2026-12-27)
 
@@ -663,3 +663,35 @@ The initial Community Library surface is intentionally too small to let another 
 | --- | --- |
 | Name the GitHub repository for the launcher's update check | Complete; a notice can only be seen once a version after 0.8.2 is released |
 | Create the GitHub release in the publishing workflow | Complete |
+
+## Version 0.8.5 - Parchment HUD and Server Recipes (includes the local versions 0.8.3 and 0.8.4)
+
+| Item | Status |
+| --- | --- |
+| Show the HUD panels on translucent parchment with the fonts of the F8 window | Confirmed by the owner in the game (0.8.5) |
+| Remove the unused Community Library, which blocks updates through Kilnwarden | Complete in implementation; an update through Kilnwarden is untested |
+| Enlarge the HUD, and a little more with a controller | Dropped: the owner tried it in 0.8.4 and preferred the earlier size |
+| Setting for opacity, and an explanation for every setting | Confirmed by the owner in the game (0.8.5) |
+| Note recipes on a server | Failed in 0.8.4; confirmed by the owner in 0.8.5 |
+| Keep a separate recipe list for every server | Confirmed by the owner in the game (0.8.5) |
+| Fade in new HUD entries and let the others glide | Confirmed by the owner in the game (0.8.5) |
+
+## Version 0.8.6 - Chests of the Base
+
+| Item | Status |
+| --- | --- |
+| Count the chests of the current or last visited base for noted recipes | Complete in implementation; not yet confirmed in the game |
+| Settings for the player and the server | Complete in implementation; not yet confirmed in the game |
+
+## Version 0.8.7 - More Languages
+
+| Item | Status |
+| --- | --- |
+| French, Spanish, Italian, and Brazilian Portuguese | Complete in implementation; not checked by native speakers or in the game |
+| Polish, Turkish, and languages with other scripts | Not planned yet: the bundled fonts lack characters, so headings or the whole window would use the game's font |
+
+## Planned Next
+
+| Version | Item |
+| --- | --- |
+| 0.8.8 | Share recipes as shared tasks: all players by default, limited by a server setting |

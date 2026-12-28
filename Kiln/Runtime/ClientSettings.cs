@@ -29,6 +29,8 @@ internal sealed class ClientSettings
     private volatile bool showsOpenTasksOnly;
     private volatile bool showsRecipes;
     private volatile bool showsHudEffects;
+    private volatile bool countsBaseChests;
+    private volatile float hudSheetOpacity;
     private volatile IReadOnlySet<HudSection> hudSections = new HashSet<HudSection>();
     private volatile IReadOnlySet<TaskPriority> hudPriorities = new HashSet<TaskPriority>();
 
@@ -50,8 +52,14 @@ internal sealed class ClientSettings
     /// <summary>Gets whether recipes can be noted and are shown.</summary>
     public bool ShowsRecipes => showsRecipes;
 
-    /// <summary>Gets whether completed tasks and ready recipes light up on the HUD.</summary>
+    /// <summary>Gets whether the chests of the player's base count for noted recipes.</summary>
+    public bool CountsBaseChests => countsBaseChests;
+
+    /// <summary>Gets whether entries on the HUD light up when they are done, fade in, and glide.</summary>
     public bool ShowsHudEffects => showsHudEffects;
+
+    /// <summary>Gets how opaque the HUD's parchment is, from 0 to 1.</summary>
+    public float HudSheetOpacity => hudSheetOpacity;
 
     /// <summary>Gets the sections the HUD shows. Every change publishes a new set.</summary>
     public IReadOnlySet<HudSection> HudSections => hudSections;
@@ -101,7 +109,9 @@ internal sealed class ClientSettings
         isHudEnabled = values.ShowPinnedTasksHud;
         showsOpenTasksOnly = values.ShowOpenTasksOnly;
         showsRecipes = values.ShowRecipes;
+        countsBaseChests = values.CountBaseChests;
         showsHudEffects = values.ShowHudEffects;
+        hudSheetOpacity = values.HudParchmentOpacity / 100f;
 
         var sections = new HashSet<HudSection>();
 

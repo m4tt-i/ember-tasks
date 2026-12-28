@@ -10,7 +10,6 @@ internal sealed partial class LocalTasksWindow
 {
     private const float IngredientTextSize = 16;
     private const float IngredientIconSize = 22;
-    private static readonly Color EnoughColor = new(46, 96, 40);
 
     // Recipes have no priority, so only "open only" applies to them.
     private readonly TaskListFilter recipeFilter = new();
@@ -38,7 +37,7 @@ internal sealed partial class LocalTasksWindow
 
         ui.Spacing();
         var sectionStart = ui.Cursor;
-        var isOpen = DrawSectionHeading(ui, $"{Text("recipes.title")}##recipes");
+        var isOpen = DrawSectionHeading(ui, $"{Text(recipes.TitleKey)}##recipes");
         DrawSectionPin(ui, sectionStart, HudSection.Recipes);
         DrawHiddenCount(ui, sectionStart, allItems.Count - items.Count);
 
@@ -64,6 +63,14 @@ internal sealed partial class LocalTasksWindow
         foreach (var item in items)
         {
             DrawRecipe(ui, item);
+        }
+
+        if (recipes.CountsChests && items.Any(item => !item.IsCompleted))
+        {
+            using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.FadedInk))
+            {
+                ui.TextWrapped(Text("recipes.withChests"));
+            }
         }
 
         ui.TreePop();
@@ -126,7 +133,7 @@ internal sealed partial class LocalTasksWindow
         }
     }
 
-    /// <summary>Lists what the recipe needs, with the player's own stock before the slash.</summary>
+    /// <summary>Lists what the recipe needs, with the available stock before the slash.</summary>
     private void DrawIngredients(UiDraw ui, NotedRecipe item, UiCursor titleStart, float rowStartX)
     {
         var nameX = titleStart.X + (14 * ui.Scale);
@@ -139,7 +146,7 @@ internal sealed partial class LocalTasksWindow
                 var need = MaterialNeed.Create(material, item.Crafts, recipes.Stock);
                 var y = ui.Cursor.Y;
                 var name = recipes.GetMaterialName(material);
-                var color = need.IsEnough ? EnoughColor : ParchmentStyle.Ink;
+                var color = need.IsEnough ? ParchmentStyle.EnoughInk : ParchmentStyle.Ink;
                 float height;
                 var iconSize = IngredientIconSize * ui.Scale;
 

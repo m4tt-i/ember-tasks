@@ -23,6 +23,7 @@
   },
   "recipes": {
     "title": "Rezepte",
+    "serverTitle": "Server-Rezepte",
     "empty": "Um ein Rezept zu merken, wähle es in einem Handwerksmenü aus und drücke:",
     "noted": "Gemerkt:",
     "unreadable": "Dieses Rezept lässt sich hier nicht lesen.",
@@ -31,6 +32,7 @@
     "unknownItem": "Unbekannter Gegenstand",
     "anyItem": "Ein passender Gegenstand",
     "orSimilar": "oder Ähnliches",
+    "withChests": "Die Truhen deiner aktuellen oder zuletzt besuchten Basis sind mitgezählt.",
     "exampleName": "Hölzerne Palisade",
     "exampleFirst": "Holzscheite",
     "exampleSecond": "Garn",

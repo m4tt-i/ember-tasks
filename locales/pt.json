@@ -1,0 +1,153 @@
+{
+  "window": {
+    "title": "Ember Tasks"
+  },
+  "filter": {
+    "priorityHint": "Clique para mostrar só as prioridades escolhidas. Clique de novo para remover uma.",
+    "openOnly": "Pendentes",
+    "openOnlyHint": "Ocultar as tarefas concluídas."
+  },
+  "hud": {
+    "title": "Tarefas fixadas",
+    "personal": "Tarefas pessoais",
+    "world": "Tarefas do mundo",
+    "shared": "Tarefas compartilhadas",
+    "switch": "HUD",
+    "switchHint": "Mostrar ou ocultar as tarefas e receitas fixadas no HUD.",
+    "pointerHint": "Para marcá-las enquanto joga, segure:",
+    "defaultPointerKey": "a tecla à esquerda do 1",
+    "more": "a mais",
+    "exampleHigh": "Melhorar o altar da chama",
+    "exampleNormal": "Coletar resina",
+    "exampleLow": "Decorar o grande salão"
+  },
+  "recipes": {
+    "title": "Receitas",
+    "serverTitle": "Receitas do servidor",
+    "empty": "Para anotar uma receita, selecione-a em um menu de criação e pressione:",
+    "noted": "Anotado:",
+    "unreadable": "Não é possível ler esta receita aqui.",
+    "fewer": "Fabricar uma vez a menos",
+    "more": "Fabricar mais uma vez",
+    "unknownItem": "Item desconhecido",
+    "anyItem": "Qualquer item adequado",
+    "orSimilar": "ou similar",
+    "withChests": "Os baús da sua base atual, ou da última visitada, também são contados.",
+    "exampleName": "Paliçada de madeira",
+    "exampleFirst": "Toras de madeira",
+    "exampleSecond": "Barbante",
+    "chooseAtStation": "Primeiro escolha o que esta estação deve produzir."
+  },
+  "key": {
+    "noteRecipe": "Anotar a receita selecionada",
+    "openTasks": "Abrir Ember Tasks",
+    "toggleHud": "Mostrar ou ocultar o HUD do Ember Tasks",
+    "hudPointer": "Marcar no HUD com o mouse (segurar)",
+    "category": "Ember Tasks"
+  },
+  "storage": {
+    "unavailable": "Não foi possível carregar as tarefas locais com segurança. Elas não foram alteradas."
+  },
+  "list": {
+    "empty": "Nenhuma tarefa nesta seção.",
+    "allHidden": "O filtro oculta todas as tarefas desta seção.",
+    "hidden": "oculta(s)",
+    "personalTasks": "Tarefas pessoais",
+    "worldTasks": "Tarefas do mundo",
+    "serverPersonalTasks": "Tarefas pessoais do servidor",
+    "sharedServerTasks": "Compartilhadas no servidor"
+  },
+  "editor": {
+    "titleTooLong": "Este título é longo demais. Encurte-o para salvar. Caracteres:",
+    "inlineTitleHint": "Digite uma tarefa e pressione Enter.",
+    "inlineEditHint": "Pressione Enter ou clique fora para salvar, ou Esc para cancelar.",
+    "priorityCycleHint": "Clique para mudar a prioridade. Atual:"
+  },
+  "button": {
+    "delete": "Excluir",
+    "pin": "Mostrar no HUD",
+    "unpin": "Remover do HUD",
+    "new": "Nova tarefa",
+    "close": "Fechar",
+    "showSection": "Mostrar no HUD os itens fixados desta seção",
+    "hideSection": "Ocultar esta seção no HUD"
+  },
+  "error": {
+    "storagefailed": "Não foi possível salvar a alteração. O último estado salvo continua em uso.",
+    "taskmissing": "Esta tarefa não existe mais.",
+    "invalidtitle": "O título de uma tarefa precisa ter de 1 a 60 caracteres.",
+    "invaliddetails": "A tarefa contém um valor inválido.",
+    "statechanged": "Esta tarefa já foi concluída ou reaberta.",
+    "limitreached": "Você atingiu o limite de tarefas. Exclua algumas primeiro.",
+    "actionfailed": "Não foi possível alterar a tarefa do servidor."
+  },
+  "server": {
+    "connected": "Conectado a um servidor Ember Tasks",
+    "loading": "Carregando as tarefas do servidor...",
+    "unavailable": "Este servidor não oferece listas de tarefas.",
+    "noTasksAvailable": "Nenhuma lista de tarefas está disponível para você neste servidor.",
+    "actionsUnavailable": "As tarefas deste servidor não podem ser alteradas aqui."
+  },
+  "category": {
+    "building": "Construção",
+    "crafting": "Criação",
+    "gathering": "Coleta",
+    "farming": "Agricultura",
+    "exploration": "Exploração",
+    "combat": "Combate",
+    "trading": "Comércio",
+    "logistics": "Logística",
+    "other": "Outros"
+  },
+  "priority": {
+    "low": "Baixa",
+    "normal": "Normal",
+    "high": "Alta"
+  },
+  "status": {
+    "open": "Pendente",
+    "inprogress": "Em andamento",
+    "completed": "Concluída",
+    "cancelled": "Cancelada",
+    "archived": "Arquivada"
+  },
+  "refusal": {
+    "unsupported": "Esta ação não é compatível.",
+    "noSharedAccess": "Você não pode acessar as tarefas compartilhadas do servidor.",
+    "noSharedComplete": "Você não pode concluir as tarefas compartilhadas do servidor.",
+    "noSharedManage": "Você não pode gerenciar as tarefas compartilhadas do servidor.",
+    "noPersonal": "Você não pode gerenciar tarefas pessoais neste servidor.",
+    "notAuthenticated": "As tarefas pessoais exigem um jogador autenticado.",
+    "personalUnavailable": "As tarefas pessoais do servidor não estão disponíveis no momento."
+  },
+  "serverWindow": {
+    "sharedUnavailable": "As tarefas compartilhadas estarão disponíveis quando o mundo terminar de carregar.",
+    "mayComplete": "Você pode concluir tarefas compartilhadas, mas só os administradores do servidor podem criá-las ou excluí-las.",
+    "mayView": "Você pode ver as tarefas compartilhadas, mas não alterá-las.",
+    "columnStatus": "Status",
+    "columnTitle": "Título",
+    "columnCategory": "Categoria",
+    "columnPriority": "Prioridade",
+    "personalEmpty": "Ainda não há tarefas pessoais.",
+    "sharedEmpty": "Ainda não há tarefas compartilhadas.",
+    "personalNewTitle": "Título da nova tarefa pessoal",
+    "sharedNewTitle": "Título da nova tarefa compartilhada",
+    "titleHint": "Digite o título de uma tarefa",
+    "personalAdd": "Adicionar tarefa pessoal",
+    "sharedAdd": "Adicionar tarefa compartilhada",
+    "personalSelect": "Selecionar tarefa pessoal",
+    "sharedSelect": "Selecionar tarefa compartilhada",
+    "complete": "Concluir a tarefa selecionada",
+    "reopen": "Reabrir a tarefa selecionada",
+    "delete": "Excluir a tarefa selecionada",
+    "deleteConfirm": "Excluir esta tarefa permanentemente?",
+    "selectionLimit": "Aqui só é possível selecionar as primeiras {0} tarefas. Use /todo para as outras.",
+    "noAccess": "Você não pode usar esta janela do servidor.",
+    "unknownAction": "Esta ação não está disponível na janela do servidor.",
+    "personalUpdated": "Tarefa pessoal atualizada.",
+    "sharedUpdated": "Tarefa compartilhada atualizada.",
+    "created": "Tarefa criada.",
+    "enterTitle": "Digite um título para a tarefa.",
+    "selectValid": "Selecione uma tarefa válida."
+  }
+}

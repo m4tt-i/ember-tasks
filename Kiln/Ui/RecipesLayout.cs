@@ -18,7 +18,7 @@ internal sealed record RecipeHudRow(RecipeHudItem Item, string Title, IReadOnlyL
 /// </summary>
 internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int HiddenRecipeCount, float Height)
 {
-    public const float PanelHeight = 260;
+    public const float PanelHeight = 268;
     public const float IngredientLineHeight = 20;
     public const float IconSize = 18;
     public const float IconGap = 5;

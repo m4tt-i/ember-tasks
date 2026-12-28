@@ -1,5 +1,7 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using EmberTasks.Kiln.Ui;
 using Kiln.TestKit;
 using Xunit;
 
@@ -26,6 +28,29 @@ public sealed class TranslationTests
             Assert.False(string.IsNullOrWhiteSpace(text), key);
             Assert.Equal(Placeholders(english[key]), Placeholders(text));
         }
+    }
+
+    [Theory]
+    [MemberData(nameof(Translations))]
+    public void The_parchment_fonts_contain_every_character_of_a_translation(string fileName) =>
+        Assert.All(Read(fileName), entry => Assert.True(ParchmentStyle.IsCoveredByBundledFonts(entry.Value), entry.Key));
+
+    [Theory]
+    [InlineData("fr-fr", "Tâche créée.")]
+    [InlineData("es-es", "Tarea creada.")]
+    [InlineData("es-419", "Tarea creada.")]
+    [InlineData("it-it", "Attività creata.")]
+    [InlineData("pt-br", "Tarefa criada.")]
+    [InlineData("pl-pl", "Task created.")]
+    public void The_language_of_the_game_selects_the_translation(string language, string expected)
+    {
+        using var kiln = new KilnHarness();
+        var mod = kiln.Load<EmberTasks.EmberTasksMod>();
+        kiln.Step();
+
+        // The harness loads its own copy of the mod, and a mod reads its texts through a protected method.
+        var textIn = mod.Instance!.GetType().GetMethod("TextIn", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!;
+        Assert.Equal(expected, kiln.Run(() => textIn.Invoke(mod.Instance, [language, "serverWindow.created", Array.Empty<object?>()])));
     }
 
     [Fact]

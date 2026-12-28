@@ -1,0 +1,153 @@
+{
+  "window": {
+    "title": "Ember Tasks"
+  },
+  "filter": {
+    "priorityHint": "Clique pour n'afficher que les priorités choisies. Clique à nouveau pour en retirer une.",
+    "openOnly": "À faire",
+    "openOnlyHint": "Masquer les tâches terminées."
+  },
+  "hud": {
+    "title": "Tâches épinglées",
+    "personal": "Tâches personnelles",
+    "world": "Tâches du monde",
+    "shared": "Tâches communes",
+    "switch": "HUD",
+    "switchHint": "Afficher ou masquer les tâches et recettes épinglées dans le HUD.",
+    "pointerHint": "Pour les cocher en jouant, maintiens :",
+    "defaultPointerKey": "la touche à gauche du 1",
+    "more": "de plus",
+    "exampleHigh": "Améliorer l'autel de la flamme",
+    "exampleNormal": "Récolter de la résine",
+    "exampleLow": "Décorer la grande salle"
+  },
+  "recipes": {
+    "title": "Recettes",
+    "serverTitle": "Recettes du serveur",
+    "empty": "Pour noter une recette, sélectionne-la dans un menu d'artisanat et appuie sur :",
+    "noted": "Noté :",
+    "unreadable": "Impossible de lire cette recette ici.",
+    "fewer": "Fabriquer une fois de moins",
+    "more": "Fabriquer une fois de plus",
+    "unknownItem": "Objet inconnu",
+    "anyItem": "N'importe quel objet adapté",
+    "orSimilar": "ou similaire",
+    "withChests": "Les coffres de ta base actuelle, ou de la dernière visitée, sont comptés.",
+    "exampleName": "Palissade en bois",
+    "exampleFirst": "Bûches",
+    "exampleSecond": "Ficelle",
+    "chooseAtStation": "Choisis d'abord ce que cet atelier doit produire."
+  },
+  "key": {
+    "noteRecipe": "Noter la recette sélectionnée",
+    "openTasks": "Ouvrir Ember Tasks",
+    "toggleHud": "Afficher ou masquer le HUD d'Ember Tasks",
+    "hudPointer": "Cocher dans le HUD avec la souris (maintenir)",
+    "category": "Ember Tasks"
+  },
+  "storage": {
+    "unavailable": "Les tâches locales n'ont pas pu être chargées en toute sécurité. Elles n'ont pas été modifiées."
+  },
+  "list": {
+    "empty": "Aucune tâche dans cette section.",
+    "allHidden": "Le filtre masque toutes les tâches de cette section.",
+    "hidden": "masquée(s)",
+    "personalTasks": "Tâches personnelles",
+    "worldTasks": "Tâches du monde",
+    "serverPersonalTasks": "Tâches personnelles du serveur",
+    "sharedServerTasks": "Tâches communes du serveur"
+  },
+  "editor": {
+    "titleTooLong": "Ce titre est trop long. Raccourcis-le pour l'enregistrer. Caractères :",
+    "inlineTitleHint": "Écris une tâche et appuie sur Entrée.",
+    "inlineEditHint": "Entrée ou un clic ailleurs pour enregistrer, Échap pour annuler.",
+    "priorityCycleHint": "Clique pour changer la priorité. Actuelle :"
+  },
+  "button": {
+    "delete": "Supprimer",
+    "pin": "Afficher dans le HUD",
+    "unpin": "Retirer du HUD",
+    "new": "Nouvelle tâche",
+    "close": "Fermer",
+    "showSection": "Afficher dans le HUD les éléments épinglés de cette section",
+    "hideSection": "Masquer cette section dans le HUD"
+  },
+  "error": {
+    "storagefailed": "La modification n'a pas pu être enregistrée. Le dernier état enregistré reste utilisé.",
+    "taskmissing": "Cette tâche n'existe plus.",
+    "invalidtitle": "Le titre d'une tâche doit avoir de 1 à 60 caractères.",
+    "invaliddetails": "La tâche contient une valeur non valide.",
+    "statechanged": "Cette tâche a déjà été terminée ou rouverte.",
+    "limitreached": "Tu as atteint le nombre maximal de tâches. Supprimes-en d'abord quelques-unes.",
+    "actionfailed": "La tâche du serveur n'a pas pu être modifiée."
+  },
+  "server": {
+    "connected": "Connecté à un serveur Ember Tasks",
+    "loading": "Chargement des tâches du serveur...",
+    "unavailable": "Ce serveur ne fournit pas de listes de tâches.",
+    "noTasksAvailable": "Aucune liste de tâches ne t'est accessible sur ce serveur.",
+    "actionsUnavailable": "Les tâches de ce serveur ne peuvent pas être modifiées ici."
+  },
+  "category": {
+    "building": "Construction",
+    "crafting": "Artisanat",
+    "gathering": "Récolte",
+    "farming": "Agriculture",
+    "exploration": "Exploration",
+    "combat": "Combat",
+    "trading": "Commerce",
+    "logistics": "Logistique",
+    "other": "Autre"
+  },
+  "priority": {
+    "low": "Basse",
+    "normal": "Normale",
+    "high": "Haute"
+  },
+  "status": {
+    "open": "À faire",
+    "inprogress": "En cours",
+    "completed": "Terminée",
+    "cancelled": "Annulée",
+    "archived": "Archivée"
+  },
+  "refusal": {
+    "unsupported": "Cette action n'est pas prise en charge.",
+    "noSharedAccess": "Tu n'as pas accès aux tâches communes du serveur.",
+    "noSharedComplete": "Tu ne peux pas terminer les tâches communes du serveur.",
+    "noSharedManage": "Tu ne peux pas gérer les tâches communes du serveur.",
+    "noPersonal": "Tu ne peux pas gérer de tâches personnelles sur ce serveur.",
+    "notAuthenticated": "Les tâches personnelles nécessitent un joueur authentifié.",
+    "personalUnavailable": "Les tâches personnelles du serveur sont actuellement indisponibles."
+  },
+  "serverWindow": {
+    "sharedUnavailable": "Les tâches communes seront disponibles une fois le monde chargé.",
+    "mayComplete": "Tu peux terminer les tâches communes, mais seuls les administrateurs du serveur peuvent en créer ou en supprimer.",
+    "mayView": "Tu peux voir les tâches communes, mais pas les modifier.",
+    "columnStatus": "Statut",
+    "columnTitle": "Titre",
+    "columnCategory": "Catégorie",
+    "columnPriority": "Priorité",
+    "personalEmpty": "Il n'y a pas encore de tâche personnelle.",
+    "sharedEmpty": "Il n'y a pas encore de tâche commune.",
+    "personalNewTitle": "Titre de la nouvelle tâche personnelle",
+    "sharedNewTitle": "Titre de la nouvelle tâche commune",
+    "titleHint": "Saisis le titre d'une tâche",
+    "personalAdd": "Ajouter une tâche personnelle",
+    "sharedAdd": "Ajouter une tâche commune",
+    "personalSelect": "Choisir une tâche personnelle",
+    "sharedSelect": "Choisir une tâche commune",
+    "complete": "Terminer la tâche choisie",
+    "reopen": "Rouvrir la tâche choisie",
+    "delete": "Supprimer la tâche choisie",
+    "deleteConfirm": "Supprimer définitivement cette tâche ?",
+    "selectionLimit": "Seules les {0} premières tâches peuvent être choisies ici. Utilise /todo pour les autres.",
+    "noAccess": "Tu ne peux pas utiliser cette fenêtre du serveur.",
+    "unknownAction": "Cette action n'est pas disponible dans la fenêtre du serveur.",
+    "personalUpdated": "Tâche personnelle modifiée.",
+    "sharedUpdated": "Tâche commune modifiée.",
+    "created": "Tâche créée.",
+    "enterTitle": "Saisis le titre de la tâche.",
+    "selectValid": "Choisis une tâche valide."
+  }
+}

@@ -24,6 +24,5 @@
   <ItemGroup>
     <!-- The mod under test: its assembly, and (Kiln.TestKit's targets) its kiln.mod.json and files. -->
     <ProjectReference Include="../../EmberTasks.csproj" />
-    <ProjectReference Include="../EmberTasks.LibraryProbe/EmberTasks.LibraryProbe.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 </Project>

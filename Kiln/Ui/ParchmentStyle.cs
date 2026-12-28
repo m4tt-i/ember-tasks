@@ -30,8 +30,10 @@ internal sealed class ParchmentStyle : IDisposable
     private const string PinOutlinePath = "icons/pin-outline.png";
     private const string HeadingFontPath = "assets/fonts/Almendra-Bold.ttf";
     private const string TextFontPath = "assets/fonts/Fondamento-Regular.ttf";
-    private const string AdditionalFontCharacters = "–—‘’‚“”„…€";
+    private const string AdditionalFontCharacters = "Œœ–—‘’‚“”„…€";
     private const float SmallestContentShare = 0.8f;
+
+    private static readonly Color PlainSheetColor = new(228, 196, 143);
 
     private readonly UiImage? picture;
     private readonly UiImage? checkMark;
@@ -57,6 +59,9 @@ internal sealed class ParchmentStyle : IDisposable
     public static Color FadedInk => new(104, 70, 40);
 
     public static Color ErrorInk => new(150, 28, 16);
+
+    /// <summary>Gets the ink for something that is there in a sufficient amount.</summary>
+    public static Color EnoughInk => new(46, 96, 40);
 
     public static Color FaintInk => new(104, 70, 40, 150);
 
@@ -211,7 +216,7 @@ internal sealed class ParchmentStyle : IDisposable
         }
         else
         {
-            ui.DrawRect(UiLayer.Window, x, y, x + width, y + height, new Color(228, 196, 143), 8 * ui.Scale);
+            ui.DrawRect(UiLayer.Window, x, y, x + width, y + height, PlainSheetColor, 8 * ui.Scale);
         }
 
         var horizontalUnit = width / WindowWidth;
@@ -229,6 +234,30 @@ internal sealed class ParchmentStyle : IDisposable
         }
 
         ui.EndChild();
+    }
+
+    /// <summary>Draws a translucent sheet of any height on the HUD.</summary>
+    /// <remarks>
+    /// The upper half shows the top of the picture and the lower half its bottom, both in their natural proportions.
+    /// Stretching the whole picture would squash its torn edges.
+    /// </remarks>
+    public void DrawHudSheet(RenderDraw draw, HudArea area, float opacity)
+    {
+        var right = area.X + area.Width;
+        var bottom = area.Y + area.Height;
+
+        if (picture is null)
+        {
+            draw.FillRect(area.X, area.Y, right, bottom, HudDrawing.Fade(PlainSheetColor, opacity), 6);
+            return;
+        }
+
+        // A whole pixel keeps the two halves from overlapping or leaving a gap.
+        var middle = MathF.Round(area.Y + (area.Height / 2));
+        var pictureHeight = area.Width * WindowHeight / WindowWidth;
+        var tint = HudDrawing.Fade(new Color(255, 255, 255), opacity);
+        draw.ImagePart(picture, area.X, area.Y, right, middle, 0, 0, 1, MathF.Min(1, (middle - area.Y) / pictureHeight), tint);
+        draw.ImagePart(picture, area.X, middle, right, bottom, 0, MathF.Max(0, 1 - ((bottom - middle) / pictureHeight)), 1, 1, tint);
     }
 
     /// <summary>Draws a button that looks like writing on the sheet: no border, and no padding that could cut its symbol.</summary>

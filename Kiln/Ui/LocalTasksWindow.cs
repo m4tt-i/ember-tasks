@@ -536,7 +536,16 @@ internal sealed partial class LocalTasksWindow : IDisposable
         {
             var note = $"{hiddenCount} {Text("list.hidden")}";
             var size = ui.MeasureText(note);
-            var largestX = sectionStart.AvailWidth - size.Width - ((RowControlsWidth + 6) * ui.Scale);
+            var availableWidth = sectionStart.AvailWidth - ((RowControlsWidth + 6) * ui.Scale);
+
+            if (headingItem.Width + size.Width > availableWidth)
+            {
+                // Some languages have long headings. The number alone still shows that something is hidden.
+                note = $"({hiddenCount})";
+                size = ui.MeasureText(note);
+            }
+
+            var largestX = availableWidth - size.Width;
             ui.SetCursor(
                 sectionStart.X + MathF.Max(0, MathF.Min(headingItem.Width, largestX)),
                 sectionStart.Y + ((headingItem.Height - size.Height) * 0.7f));
@@ -703,7 +712,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             priority,
             isChosen);
         ui.SetCursor(start.X + labelOffset, start.Y + (4 * ui.Scale));
-        ui.Text(isChosen ? PinnedTasksHud.PriorityColor(priority) : PriorityColor(priority), label);
+        ui.Text(isChosen ? PriorityColorOnDark(priority) : PriorityColor(priority), label);
         return width;
     }
 
@@ -1504,12 +1513,24 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
     private string PriorityText(TaskPriority priority) => Text($"priority.{priority.ToString().ToLowerInvariant()}");
 
-    private static Color PriorityColor(TaskPriority priority) => priority switch
+    /// <summary>Gets the priority colours brightened for a dark background.</summary>
+    private static Color PriorityColorOnDark(TaskPriority priority) => priority switch
+    {
+        TaskPriority.High => new Color(240, 96, 76),
+        TaskPriority.Normal => new Color(240, 172, 64),
+        _ => new Color(122, 180, 224)
+    };
+
+    /// <summary>Gets the priority colours for the parchment, also used on the HUD.</summary>
+    internal static Color PriorityColor(TaskPriority priority) => priority switch
     {
         TaskPriority.High => new Color(163, 28, 18),
         TaskPriority.Normal => new Color(176, 98, 0),
         _ => new Color(38, 84, 124)
     };
+
+    /// <summary>Gets the parchment appearance, which the HUD shares because Kiln limits the number of fonts.</summary>
+    internal ParchmentStyle Parchment => parchment;
 
     /// <summary>The number of filled marks, so that priorities can be told apart without colour.</summary>
     internal static int PriorityMarkCount(TaskPriority priority) => priority switch
@@ -1673,7 +1694,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
         bool isOnDarkBackground = false)
     {
         var size = PriorityMarkSize * ui.Scale;
-        var color = isOnDarkBackground ? PinnedTasksHud.PriorityColor(priority) : PriorityColor(priority);
+        var color = isOnDarkBackground ? PriorityColorOnDark(priority) : PriorityColor(priority);
         var emptyColor = isOnDarkBackground ? new Color(240, 231, 212, 110) : ParchmentStyle.FaintInk;
 
         for (var index = 0; index < 3; index++)

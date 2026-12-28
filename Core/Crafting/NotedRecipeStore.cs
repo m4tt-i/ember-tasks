@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using EmberTasks.Core.Storage;
 using EmberTasks.Core.Tasks;
 
@@ -13,7 +15,8 @@ namespace EmberTasks.Core.Crafting;
 internal sealed record NotedRecipe(RecipeDetails Recipe, int Crafts, bool IsCompleted = false, bool IsOnHud = true);
 
 /// <summary>
-/// Remembers on this computer which recipes the player noted, in the order they were added.
+/// Remembers on this computer which recipes the player noted, in the order they were added. The player's own worlds
+/// share one list, and every server has a list of its own.
 /// </summary>
 /// <remarks>
 /// The ingredients are stored too, so they can be shown before the game's recipes are available. Change the store from
@@ -25,15 +28,17 @@ internal sealed class NotedRecipeStore
     public const int MaximumCrafts = 999;
     public const int MaximumRecipes = 100;
 
-    private const string FileName = "noted-recipes.json";
+    private const string LocalFileName = "noted-recipes.json";
 
     private readonly JsonListFile<NotedRecipe> file;
     private volatile IReadOnlyList<NotedRecipe> items;
 
     /// <summary>Loads the recipes below the supplied client-local data directory.</summary>
-    public NotedRecipeStore(string dataDirectory)
+    /// <param name="dataDirectory">The directory that contains every list.</param>
+    /// <param name="serverId">The server the list belongs to, or null for the player's own worlds.</param>
+    public NotedRecipeStore(string dataDirectory, string? serverId = null)
     {
-        file = new JsonListFile<NotedRecipe>(dataDirectory, FileName);
+        file = new JsonListFile<NotedRecipe>(dataDirectory, serverId is null ? LocalFileName : GetServerFileName(serverId));
         items = [.. file.Load()
             .Where(IsValid)
             .DistinctBy(item => item.Recipe.Id)
@@ -104,6 +109,10 @@ internal sealed class NotedRecipeStore
         file.Save(changed, "The noted recipes could not be saved.");
         items = changed;
     }
+
+    /// <summary>The identifier comes from the server, so it must not become part of a path as it is.</summary>
+    private static string GetServerFileName(string serverId) =>
+        $"noted-recipes-server-{Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(serverId)))[..16]}.json";
 
     private static int LimitCrafts(int crafts) => Math.Clamp(crafts, 1, MaximumCrafts);
 

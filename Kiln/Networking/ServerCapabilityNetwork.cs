@@ -207,4 +207,6 @@ internal sealed record ServerCapabilityReply(
 [JsonSerializable(typeof(ServerTaskActionRequest))]
 [JsonSerializable(typeof(ServerTaskActionReply))]
 [JsonSerializable(typeof(ServerTaskChangedNotice))]
+[JsonSerializable(typeof(BaseStockRequest))]
+[JsonSerializable(typeof(BaseStockReply))]
 internal sealed partial class EmberTasksNetworkJsonContext : JsonSerializerContext;

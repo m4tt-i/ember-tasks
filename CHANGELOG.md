@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.8.7 - 2026-12-28
+
+Versions 0.8.3 to 0.8.6 existed only as local test builds and were never published. Their changes are part of this version.
+
+### Added
+
+- French, Spanish, Italian, and Brazilian Portuguese translations. They were made with AI and have not been checked by native speakers. A Spanish or Portuguese file serves every region of that language.
+- Noted recipes count the chests of the base the player is in, or was in last, together with the player's own items. After joining, the server must run this version too; otherwise only the player's own items count, as before.
+- The server answers through the new optional channel `ember-tasks:base-stock` (v1). It counts only the requested items, finds the base from the authenticated player, and requires the game's right to open inventories.
+- The client setting `countBaseChests` and the server setting `allowBaseChestCounting`, both on by default, switch this off.
+- The client setting `hudParchmentOpacity` (30 to 100 percent, 80 by default) sets how solid the HUD's parchment is.
+- Every server has its own list of noted recipes, shown as `Server Recipes`. It is stored on the player's computer in `noted-recipes-server-<hash>.json`; nothing is sent to the server. The existing `noted-recipes.json` stays the list of the player's own worlds.
+- New entries on the HUD fade in, and the others glide to their places when an entry appears or disappears. The setting `showHudEffects` turns this off as well.
+- Every setting has an explanation on Kiln's settings page. It is in English, because Kiln offers no translation for it.
+
+### Changed
+
+- The HUD panels for tasks and recipes look like the F8 window: a translucent parchment sheet, the same handwritten fonts, and dark ink.
+- After joining a server, recipes are read from Kiln's registry of the client world instead of the game's raw data, which is now only the fallback. An ingredient category that cannot be read no longer prevents noting a recipe.
+
+### Fixed
+
+- Noting a recipe on a server failed with `This recipe cannot be read here`.
+- A failed attempt to read a recipe is repeated with the next key press instead of being remembered until the world is left.
+- The note about hidden tasks could cover a long section heading; it is now shortened to the number when space is short.
+- A completed entry could flash up once more right before it disappeared.
+
+### Removed
+
+- The Community Library contract `ember-tasks:api.capabilities`, its generated contract file, and the internal probe mod. No known mod uses it, and Kiln refuses to update mods with a library while a server runs (`LibraryUpdateUnsupported` in Kilnwarden). The installed version still has it, so the update to 0.8.7 must be done once through the Kiln Launcher or by hand with a server restart.
+
 ## 0.8.2 - 2026-12-27
 
 ### Added

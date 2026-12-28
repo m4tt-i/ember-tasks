@@ -22,8 +22,13 @@ internal sealed record PinnedTasksLayout(
     float Height)
 {
     public const float PanelWidth = 330;
-    public const float PanelHeight = 328;
-    public const float Padding = 12;
+    public const float PanelHeight = 336;
+
+    /// <summary>The space above and below the contents, inside the torn edges of the sheet.</summary>
+    public const float Padding = 15;
+
+    /// <summary>The space beside the contents, inside the torn edges of the sheet.</summary>
+    public const float SidePadding = 20;
     public const float ScopeHeadingHeight = 24;
     public const float LineHeight = 21;
     public const float RowGap = 5;

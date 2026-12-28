@@ -1,5 +1,8 @@
+using System.Text.Json;
 using EmberTasks.Core.Crafting;
 using EmberTasks.Core.Tasks;
+using EmberTasks.Kiln.Crafting;
+using EmberTasks.Kiln.Networking;
 using EmberTasks.Kiln.Ui;
 using Xunit;
 
@@ -46,6 +49,57 @@ public sealed class CraftingTests : IDisposable
     }
 
     [Fact]
+    public void Chests_add_to_the_carried_items_but_never_replace_an_unknown_inventory()
+    {
+        var carried = new Dictionary<uint, int> { [10] = 3 };
+        var stored = new Dictionary<uint, int> { [10] = 4, [20] = int.MaxValue };
+
+        var sum = ItemStock.Combine(carried, stored)!;
+        Assert.Equal((7, int.MaxValue), (sum[10], sum[20]));
+        Assert.Equal(3, carried[10]);
+        Assert.Same(carried, ItemStock.Combine(carried, null));
+        Assert.Null(ItemStock.Combine(null, stored));
+        Assert.Equal(int.MaxValue, ItemStock.Combine(new Dictionary<uint, int> { [20] = 1 }, stored)![20]);
+    }
+
+    [Fact]
+    public void An_answer_contains_only_requested_items_that_exist()
+    {
+        var stock = new Dictionary<uint, long> { [1] = 5, [2] = 8, [3] = long.MaxValue };
+
+        var counts = ItemStock.Select(stock, [1, 1, 3, 9]);
+
+        Assert.Equal([(1u, 5), (3u, int.MaxValue)], counts.Select(entry => (entry.Key, entry.Value)).Order());
+        Assert.True(ItemStock.AreSame(counts, new Dictionary<uint, int> { [3] = int.MaxValue, [1] = 5 }));
+        Assert.False(ItemStock.AreSame(counts, new Dictionary<uint, int> { [3] = int.MaxValue, [2] = 5 }));
+        Assert.False(ItemStock.AreSame(counts, null));
+        Assert.True(ItemStock.AreSame(null, null));
+    }
+
+    [Fact]
+    public void Only_open_recipes_request_items_and_those_on_the_hud_come_first()
+    {
+        NotedRecipe Recipe(uint firstItem, int items, bool isCompleted = false, bool isOnHud = true) => new(
+            new(firstItem, [new(1, [.. Enumerable.Range(0, items).Select(index => new MaterialOption(firstItem + (uint)index))])]),
+            1, isCompleted, isOnHud);
+
+        Assert.Equal([1u, 2u, 100u], ItemStock.GetNeededItems([Recipe(100, 1, isOnHud: false), Recipe(50, 5, isCompleted: true), Recipe(1, 2)]));
+        Assert.Equal(ItemStock.MaximumRequestedItems, ItemStock.GetNeededItems([Recipe(1, 2000)]).Length);
+    }
+
+    [Fact]
+    public void The_largest_request_and_answer_about_chests_fit_one_message()
+    {
+        var itemIds = Enumerable.Range(0, ItemStock.MaximumRequestedItems).Select(index => uint.MaxValue - (uint)index).ToArray();
+        var reply = new BaseStockReply(Guid.NewGuid(), BaseStockState.Counted, itemIds.ToDictionary(itemId => itemId, _ => int.MaxValue));
+
+        Assert.True(JsonSerializer.SerializeToUtf8Bytes(new BaseStockRequest(Guid.NewGuid(), itemIds), EmberTasksNetworkJsonContext.Default.BaseStockRequest).Length < 30_000);
+        var json = JsonSerializer.SerializeToUtf8Bytes(reply, EmberTasksNetworkJsonContext.Default.BaseStockReply);
+        Assert.True(json.Length < 30_000);
+        Assert.Equal(reply.Counts, JsonSerializer.Deserialize(json, EmberTasksNetworkJsonContext.Default.BaseStockReply)!.Counts);
+    }
+
+    [Fact]
     public void Recipes_with_their_ingredients_and_state_survive_a_restart()
     {
         var store = new NotedRecipeStore(directory);
@@ -62,6 +116,19 @@ public sealed class CraftingTests : IDisposable
         Assert.Equal(Torch.Materials.Select(material => (material.AmountPerCraft, material.AcceptsSimilar)),
             items[0].Recipe.Materials.Select(material => (material.AmountPerCraft, material.AcceptsSimilar)));
         Assert.Equal(Torch.Materials[1].Options, items[0].Recipe.Materials[1].Options);
+    }
+
+    [Fact]
+    public void Every_server_has_a_list_apart_from_the_players_own_worlds()
+    {
+        new NotedRecipeStore(directory).Add(Torch);
+        new NotedRecipeStore(directory, "srv-1").Add(Chest);
+        new NotedRecipeStore(directory, "../../srv").Add(Chest);
+
+        Assert.Equal(1u, Assert.Single(new NotedRecipeStore(directory).Items).Recipe.Id);
+        Assert.Equal(2u, Assert.Single(new NotedRecipeStore(directory, "srv-1").Items).Recipe.Id);
+        Assert.Empty(new NotedRecipeStore(directory, "srv-2").Items);
+        Assert.Equal(3, Directory.GetFiles(directory, "noted-recipes*.json").Length);
     }
 
     [Fact]

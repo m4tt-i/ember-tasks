@@ -12,7 +12,7 @@ dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
 dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release
 ```
 
-The packages are in `bin/Release/`: `.kiln` for Kiln and `.zip` as the distribution archive. Client: add the ZIP or `.kiln` in the Kiln Launcher. Dedicated test server: extract the ZIP and place the contained `.kiln` in `kiln/mods`; do not extract the `.kiln`. Use a separate test server instead of a production world, and back up your own data. For the internal probe, see `tests/EmberTasks.LibraryProbe/README.md` and [TESTING.md](TESTING.md).
+The packages are in `bin/Release/`: `.kiln` for Kiln and `.zip` as the distribution archive. Client: add the ZIP or `.kiln` in the Kiln Launcher. Dedicated test server: extract the ZIP and place the contained `.kiln` in `kiln/mods`; do not extract the `.kiln`. Use a separate test server instead of a production world, and back up your own data.
 
 Diagnosis: filter the Kiln log for `ember-tasks`; record client and server logs separately, along with the version, time, and steps. Remove personal data before sharing. Check VS Code problems and NuGet output; for SDK conflicts, see [KNOWN_ISSUES.md](KNOWN_ISSUES.md). A build or TestKit run does not prove visual or multiplayer functionality.
 
