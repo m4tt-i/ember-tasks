@@ -690,7 +690,7 @@ The initial Community Library surface is intentionally too small to let another 
 | French, Spanish, Italian, and Brazilian Portuguese | Complete in implementation; not checked by native speakers or in the game |
 | Polish, Turkish, and languages with other scripts | Not planned yet: the bundled fonts lack characters, so headings or the whole window would use the game's font |
 
-## Versions 0.8.8 to 0.8.15 - Shared Recipes, Counted Bases, and a Tidier Window (in development)
+## Versions 0.8.8 to 0.8.16 - Shared Recipes, Counted Bases, and a Tidier Window (in development)
 
 | Item | Status |
 | --- | --- |

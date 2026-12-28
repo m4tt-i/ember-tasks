@@ -2,7 +2,7 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
-## 0.8.15
+## 0.8.16
 
 - IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.
 - New: Share recipes! Click Share next to a noted recipe in the F8 window, and everyone in your world sees it with its ingredients. It counts what lies in the chests of your base, so you can gather together.
@@ -16,6 +16,7 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 - Fixed: When space on your screen is short, recipes now leave out finished ingredients instead of disappearing.
 - Fixed: A recipe that becomes ready while a chest is open now lights up after you close it.
 - Fixed: Your tasks and recipes no longer show up on the loading screen when you teleport or start playing.
+- Fixed: The F8 window now opens in the middle of your screen after starting the game. You can still move it.
 - Your existing tasks and recipes are kept.
 
 ## 0.8.7

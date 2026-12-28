@@ -82,6 +82,9 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private bool serverSharedTasksInitialStateApplied;
     private float requestedSizeFactor;
     private int resizeAttempts;
+
+    // The first opening after a game start is centred, wherever the window was left before.
+    private bool isFirstOpening = true;
     private long lastResizeTickCount;
     private volatile string? actionError;
     private readonly TapOrHold controllerButton = new();
@@ -434,6 +437,12 @@ internal sealed partial class LocalTasksWindow : IDisposable
             resizeAttempts++;
             lastResizeTickCount = tickCount;
             window.Resize(ParchmentStyle.WindowWidth * wantedFactor, ParchmentStyle.WindowHeight * wantedFactor);
+
+            if (isFirstOpening)
+            {
+                // Resizing keeps the upper left corner in place, which would push the window out of the centre.
+                CenterWindow();
+            }
         }
 
         var contentFactor = ParchmentStyle.CalculateContentFactor(shownWidth, uiScale, wantedFactor);
@@ -1493,8 +1502,16 @@ internal sealed partial class LocalTasksWindow : IDisposable
         // The next frame checks the size again, with a fresh set of attempts.
         resizeAttempts = 0;
         restartFilter = true;
+
+        if (isFirstOpening)
+        {
+            CenterWindow();
+        }
+
         window.Show();
     }
+
+    private void CenterWindow() => window.MoveTo(0.5f, 0.5f);
 
     private void CloseWindowLayout()
     {
@@ -1502,6 +1519,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
         CancelTaskTitleEdit();
         controllerButton.Reset();
         closeCombination.Reset();
+        isFirstOpening = false;
         window.Hide();
     }
 

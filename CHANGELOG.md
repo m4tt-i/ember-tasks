@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.8.15 - Unreleased
+## 0.8.16 - Unreleased
 
-Versions 0.8.8 to 0.8.14 existed only as local test builds and were never published. Their changes are part of this version.
+Versions 0.8.8 to 0.8.15 were test builds and were never published. Their changes are part of this version.
 
 ### Added
 
@@ -25,6 +25,7 @@ Versions 0.8.8 to 0.8.14 existed only as local test builds and were never publis
 ### Fixed
 
 - The HUD is meant to disappear while the game hides its own, for example on the loading screen after a teleport, and to wait for it in a new world. The mod asks Kiln whether the game draws its vitals, hotbar, or compass (`Ui.GameHud`), whether it shows a screen without any interface, whether the player's character exists, and whether the game calls the player ready for gameplay; where Kiln cannot tell, the HUD is shown, at the latest after one minute. The first three checks failed in the game; the last one, added in 0.8.14, works. The HUD fades out and in instead of vanishing and reappearing at once, unless `showHudEffects` is off. With `enableRuntimeDiagnostics`, changes are written to the log, and so are the numbers that decide which recipes are on the HUD.
+- The F8 window opens in the centre of the screen the first time after each game start. Adapting its size kept the upper left corner in place and pushed it aside. Until the game is closed, it then stays where the player moved it.
 - The light of a completed task or a ready recipe waits a moment when the change happened behind a menu, such as an open chest. It could be over before the HUD was visible again.
 - Going back from chosen bases to the current or last visited one while outside a base counts the last visited one again. The client remembers it until the world is left.
 
