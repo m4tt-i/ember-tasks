@@ -3,8 +3,8 @@
 
 Write down what you want to do next, note the recipes you want to craft, and see both on your screen while you play. Ember Tasks keeps your own plans on your PC and, on servers that run the mod, adds task lists for you and your whole group.
 
-[center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798314775-1104238858.png[/img]
-[i]The task window, with pinned tasks on the right[/i][/center]
+[center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798494427-1366805380.png[/img]
+[i]The task window, with pinned tasks and recipes on the right[/i][/center]
 
 [line]
 [color=#e0b25c][size=5][b]Features[/b][/size][/color]
@@ -22,11 +22,17 @@ Write down what you want to do next, note the recipes you want to craft, and see
 [*][b]Chat commands:[/b] Manage server tasks with [b]/todo[/b].
 [/list]
 
-[center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798314855-1604642063.png[/img]
-[i]Tick off pinned tasks while you play[/i][/center]
+[center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798494430-458750945.png[/img]
+[i]Your pinned tasks while you play[/i][/center]
 
-[center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798314774-1700201470.png[/img]
-[i]Show only what matters right now: open tasks with high priority[/i][/center]
+[center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798494435-16143682.png[/img]
+[i]Show only the priorities you choose[/i][/center]
+
+[center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798494436-1760155982.png[/img]
+[i]Ember Tasks in French[/i][/center]
+
+[center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798494439-1845019470.png[/img]
+[i]Ember Tasks in German, with noted recipes[/i][/center]
 
 [line]
 [color=#e0b25c][size=5][b]Controls[/b][/size][/color]
@@ -55,6 +61,9 @@ You can change the keys in Kiln's key bindings.
 
 [line]
 [color=#e0b25c][size=5][b]Recipes[/b][/size][/color]
+
+[center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798494432-1962517096.png[/img]
+[i]Noted and shared recipes, with what you have and what you need[/i][/center]
 
 [list]
 [*]Select a recipe in a crafting menu and press [b]F[/b]. It stays noted until you remove it, even after a restart.
