@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.16 - Unreleased
+## 0.8.16 - 2026-12-28
 
 Versions 0.8.8 to 0.8.15 were test builds and were never published. Their changes are part of this version.
 
