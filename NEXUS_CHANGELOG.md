@@ -30,7 +30,6 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 - New: Pinned tasks fade in on your screen, and the others slide smoothly into place when one disappears.
 - Fixed: Noting recipes now works on servers too.
 - New: In the mod's Kiln settings, choose how see-through the parchment is. You can also turn off the counting of chests. Every setting now has a short explanation.
-- IMPORTANT: Server owners: Kilnwarden cannot replace versions 0.5.0 to 0.8.2. Update this one time with the Kiln Launcher, or stop the server and swap the file by hand.
 - Your existing tasks and recipes are kept.
 
 ## 0.8.2
