@@ -5,8 +5,8 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 ## 0.8.23
 
 - New: Prefer a plain look? Choose a black or white background with soft edges for your screen instead of the parchment. The parchment stays the default.
-- New: Every background can now be made fully transparent. The text then turns light and bold with a dark outline, so that you can still read it.
-- New: You can make the text on your screen larger or smaller.
+- New: Every background can now be made fully transparent. The text then turns light and bold with a dark outline, so that you can still read it. Thanks to falloutbott for the idea!
+- New: You can make the text on your screen larger or smaller. Also suggested by falloutbott.
 - Changed: The text on your screen now uses the game's own font. The F8 window looks as before.
 - Your existing tasks and recipes are kept.
 

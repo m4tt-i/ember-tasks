@@ -26,11 +26,11 @@
 ### Added
 
 - The client setting `hudBackground` shows the HUD on parchment (`Parchment`, the default) or on a plain background: `Black` with light text or `White` with dark text.
-- The client setting `hudTextSize` (80 to 150 percent) changes the size of text and symbols on the HUD. The width of the panel stays the same; larger text wraps earlier and leaves space for fewer recipes. Requested by a player on Nexus Mods.
+- The client setting `hudTextSize` (80 to 150 percent) changes the size of text and symbols on the HUD. The width of the panel stays the same; larger text wraps earlier and leaves space for fewer recipes. Suggested by falloutbott on Nexus Mods.
 
 ### Changed
 
-- `hudParchmentOpacity` applies to every background and goes down to 0 instead of 30 percent, which hides the background. Below 60 percent, text and symbols get an outline and a shadow that grow stronger as the background fades. The key keeps its name, so that chosen values are kept. Requested by a player on Nexus Mods.
+- `hudParchmentOpacity` applies to every background and goes down to 0 instead of 30 percent, which hides the background. Below 60 percent, text and symbols get an outline and a shadow that grow stronger as the background fades. The key keeps its name, so that chosen values are kept. Suggested by falloutbott on Nexus Mods.
 
 ## 0.8.19 - 2026-12-29
 
