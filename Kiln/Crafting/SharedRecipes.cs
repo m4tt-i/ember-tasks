@@ -28,6 +28,8 @@ internal sealed class SharedRecipes
     private readonly SharedRecipeNetwork network;
     private readonly ClientSettings settings;
     private readonly Action<Action> runOnWorldThread;
+    private readonly Action<string> log;
+    private string? lastLogged;
     private readonly PinnedTaskStore hidden;
     private readonly RecipeNotes recipes;
 
@@ -49,11 +51,13 @@ internal sealed class SharedRecipes
         ClientSettings settings,
         RecipeNotes recipes,
         string dataDirectory,
-        Action<Action> runOnWorldThread)
+        Action<Action> runOnWorldThread,
+        Action<string> log)
     {
         this.service = service ?? throw new ArgumentNullException(nameof(service));
         this.network = network ?? throw new ArgumentNullException(nameof(network));
         this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        this.log = log ?? throw new ArgumentNullException(nameof(log));
         this.runOnWorldThread = runOnWorldThread ?? throw new ArgumentNullException(nameof(runOnWorldThread));
 
         // Shared recipes are on the HUD unless the player removes them, so the store remembers the removed ones.
@@ -87,6 +91,7 @@ internal sealed class SharedRecipes
             view = SharedRecipeReply.Unavailable;
             lastError = null;
             pendingShare = null;
+            lastLogged = null;
             returningIds = new HashSet<Guid>();
         }
 
@@ -261,6 +266,30 @@ internal sealed class SharedRecipes
         }
     }
 
+    /// <summary>Describes what the server lists for all players, and where this player sees it.</summary>
+    /// <remarks>It names the game's recipe numbers instead of names, so that a log can be shared.</remarks>
+    internal static string Describe(SharedRecipeReply reply, IReadOnlyList<NotedRecipe> noted)
+    {
+        var entries = reply.Recipes.Select(entry =>
+            $"0x{entry.RecipeId:x8} {(entry.IsCompleted ? "completed" : "open")}, "
+            + (noted.Any(item => item.SharedId == entry.Id) ? "mirrored in this player's own list" : "only among the shared recipes"));
+        return reply.Recipes.Length == 0
+            ? "none in this world"
+            : $"{reply.Recipes.Length} in this world, sent to every player who may see them: {string.Join("; ", entries)}";
+    }
+
+    /// <summary>Writes every change of the shared recipes, so that sharing can be checked without a second player.</summary>
+    private void LogState(SharedRecipeReply reply)
+    {
+        var state = reply.IsAvailable ? Describe(reply, recipes.Items) : "not available to this player";
+
+        if (state != lastLogged)
+        {
+            lastLogged = state;
+            log($"Shared recipes: {state}.");
+        }
+    }
+
     /// <summary>Forgets the last refusal.</summary>
     public void ClearLastError() => lastError = null;
 
@@ -290,6 +319,7 @@ internal sealed class SharedRecipes
         FinishSharing(reply);
         view = reply;
         recipes.Apply(store => store.Mirror(reply.Recipes.DistinctBy(entry => entry.Id).ToDictionary(entry => entry.Id, entry => (entry.Crafts, entry.IsCompleted))));
+        LogState(reply);
 
         if (reply.Message is not null)
         {

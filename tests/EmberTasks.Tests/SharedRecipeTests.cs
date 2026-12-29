@@ -176,6 +176,20 @@ public sealed class SharedRecipeTests
     }
 
     [Fact]
+    public void The_log_tells_mirrored_recipes_from_those_of_others()
+    {
+        var mirrored = new SharedRecipeEntry(Guid.NewGuid(), 1, 3, false, true, [], []);
+        var other = new SharedRecipeEntry(Guid.NewGuid(), 2, 1, true, false, [], []);
+        NotedRecipe[] noted = [new(new RecipeDetails(1, []), 3, SharedId: mirrored.Id), new(new RecipeDetails(2, []), 1)];
+
+        Assert.Equal("none in this world", SharedRecipes.Describe(new(true, true, true, null, []), noted));
+        Assert.Equal(
+            "2 in this world, sent to every player who may see them: 0x00000001 open, mirrored in this player's own list; "
+            + "0x00000002 completed, only among the shared recipes",
+            SharedRecipes.Describe(new(true, true, true, null, [mirrored, other]), noted));
+    }
+
+    [Fact]
     public void A_request_of_an_older_client_names_no_bases()
     {
         var request = JsonSerializer.Deserialize(

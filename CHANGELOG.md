@@ -7,6 +7,7 @@
 - A recipe the player shares stays in the player's own list, with the two people in blue and yellow, and mirrors the shared one. The number of crafts and the check mark apply to everyone, whoever changes them. The player sees it only there, not among the shared recipes too. A click on the coloured people ends the sharing and keeps the recipe; deleting it also removes the shared one. If someone else removes the shared one, the player's own stays.
 - The own entry counts the player's items and chests as before; the shared one counts the chests of its bases, which can be chosen below the own entry.
 - `noted-recipes.json` remembers the shared recipe of an entry (`SharedId`). Older versions ignore it. Recipes shared with 0.8.18 stay among the shared ones and can still be taken back.
+- The client log shows every change of the shared recipes in the current world (`Shared recipes:`), and which of them are mirrored in the player's own list.
 
 ## 0.8.18 - 2026-12-29
 

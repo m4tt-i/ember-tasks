@@ -218,7 +218,8 @@ public sealed class EmberTasksMod : Mod
             settings,
             recipeNotes,
             Context.DataDirectory,
-            Context.Scheduler.Post);
+            Context.Scheduler.Post,
+            Log.Info);
         localTasksWindow = new LocalTasksWindow(
             Context.DataDirectory,
             key => Text(key),
