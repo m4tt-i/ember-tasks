@@ -232,9 +232,22 @@
         "name": "Effetti dell'HUD",
         "description": "Illumina sullo schermo le attività completate e le ricette pronte, riproduce un suono per le ricette pronte e fa apparire e scorrere le voci in modo fluido."
       },
+      "hudBackground": {
+        "name": "Sfondo dell'HUD",
+        "description": "Su cosa appaiono attività e ricette sullo schermo: pergamena, oppure uno sfondo semplice nero o bianco.",
+        "options": {
+          "Parchment": "Pergamena",
+          "Black": "Nero",
+          "White": "Bianco"
+        }
+      },
+      "hudTextSize": {
+        "name": "Dimensione del testo dell'HUD",
+        "description": "Dimensione del testo e dei simboli sullo schermo, in percentuale. La larghezza resta uguale, quindi un testo più grande va a capo prima."
+      },
       "hudParchmentOpacity": {
-        "name": "Opacità della pergamena dell'HUD",
-        "description": "Opacità della pergamena sullo schermo, in percentuale. Con valori più bassi si vede meglio il mondo dietro."
+        "name": "Opacità dello sfondo dell'HUD",
+        "description": "Opacità dello sfondo sullo schermo, in percentuale. Con valori più bassi si vede meglio il mondo dietro; con 0 resta solo il testo. Sotto 30, il testo è chiaro e in grassetto con un contorno scuro."
       }
     },
     "troubleshooting": {

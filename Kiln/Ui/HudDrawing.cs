@@ -16,6 +16,9 @@ internal static class HudDrawing
     /// <summary>Returns the rectangle that Kiln gives a panel.</summary>
     public static HudArea GetArea(HudPanel panel) => new(panel.Rect.X, panel.Rect.Y, panel.Rect.Width, panel.Rect.Height);
 
+    /// <summary>Returns the pixels of one layout unit. Larger text means larger units and fewer of them across the panel.</summary>
+    public static float GetScale(HudArea area, float textScale) => area.Width / PinnedTasksLayout.PanelWidth * textScale;
+
     /// <summary>Makes a colour more transparent.</summary>
     public static Color Fade(Color color, float opacity) => new(color.R, color.G, color.B, (byte)(color.A * opacity));
 

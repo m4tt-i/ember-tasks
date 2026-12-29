@@ -2,11 +2,11 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-29 (0.8.19). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-29 (0.8.23). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Package: `bin/Release/ember-tasks-0.8.19.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
+Package: `bin/Release/ember-tasks-0.8.23.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
 
-### A. Alone: new in 0.8.12 to 0.8.19
+### A. Alone: new in 0.8.12 to 0.8.23
 
 Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: A5 to A8, A10, A12 (by A24), A35 and A36 (by A38 and A39). Done on 2026-12-29 with 0.8.17: **A24**, **A25**, **A26**. Done on 2026-12-29 with 0.8.18: **A27** to **A34**; with 0.8.19: **A37**.
 
@@ -22,6 +22,13 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 - [ ] **A38** A shared recipe stays in the own list, its people turn blue and yellow, and it does not appear among the shared recipes too, neither in F8 nor on the HUD. The number and the check mark can still be changed in F8, on the HUD, and with the note key, and are kept after a restart. A refused share changes nothing. (New in 0.8.19.) The client log then says `Shared recipes: 1 in this world` and `mirrored in this player's own list`. With personal recipes turned off in the settings, the recipe appears among the shared ones, as other players see it.
 - [ ] **A39** A click on the coloured people makes them dark again and keeps the recipe. Deleting a shared recipe leaves no shared one behind. Below its ingredients, the bases that count for the others can be chosen. (New in 0.8.19.) The client log then says `Shared recipes: none in this world`.
 - [ ] **A23** After a game start, F8 opens in the centre the first time. A moved window stays where it is when it is closed and opened again. (New in 0.8.16.)
+- [ ] **A40** `HUD background` changes at once between parchment, black, and white. Text, priority marks, and checkboxes are readable on each; missing, ochre, and green are easy to tell apart. Parchment at 80 percent looks as before. (New in 0.8.20.)
+- [ ] **A41** `HUD text size` changes text and symbols within about a second, with both backgrounds. At 150 percent nothing leaves the sheet or the screen; at 80 percent nothing touches the torn edges. Ticking off with the mouse still hits the right row. (New in 0.8.20.)
+- [ ] **A42** `HUD background opacity` goes down to 0 for all three. Below 60 percent an outline appears around text and symbols, which stay readable in front of snow, sky, and at night at least with one of the backgrounds. The flash of a completed entry looks right, and the step time does not rise noticeably. (New in 0.8.20.)
+- [ ] **A43** Below 30 percent opacity, text changes to the game's bold font in light colours with a wide dark outline, for all three backgrounds. At 0 percent it is easy to read in front of snow, sky, and at night; lines still fit, and from 30 percent on, tasks and ingredients are regular again. (New in 0.8.21.)
+- [ ] **A44** The black and white backgrounds fade out softly at all edges, mostly to the left, without visible seams or lines, also while entries appear and disappear and after the HUD was moved to the left side. All text stands on the solid part. (New in 0.8.22.)
+- [ ] **A45** Dark ingredient icons, such as metal scrap, are easy to recognise on black and at 0 percent opacity, and their boxes do not distract. The thinner outline is still readable in front of snow. (New in 0.8.22.)
+- [x] **A46** (2026-12-29, 0.8.23) The whole HUD uses the game's font on all three backgrounds: headings and recipes bold, tasks and ingredients regular. No text is cut off or overlaps, umlauts are correct, and the texts are centred beside marks and icons. F8 looks as before. (New in 0.8.23.)
 
 ### B. Alone: older points
 
@@ -61,6 +68,38 @@ Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.
 - [ ] **D1** The in-game settings page shows the names and descriptions of both groups of settings in the game's language, long ones fit, and Kiln's log names no keys that match nothing.
 - [ ] **D3** The launcher's Configs window shows the same texts in the launcher's language.
 - [ ] **D2** All settings from before the update are kept.
+
+## Version 0.8.23 scope
+
+On 2026-12-29, the local Release build, packaging, and tests succeeded: 227 passed, 0 failed, 1 skipped. The tests cover where the soft edges begin; not the drawing or the fonts. It includes 0.8.20 to 0.8.22, which were never published.
+
+**Result on 2026-12-29 (owner):** Everything fits in the game. A46 is confirmed. White, other text sizes, snow, and night were not named, so A40 to A45 stay open.
+
+Open: A40 to A45 in [the open in-game tests](#open-in-game-tests).
+
+## Version 0.8.22 scope
+
+On 2026-12-29, the local Release build, packaging, and tests succeeded: 227 passed, 0 failed, 1 skipped. The tests cover where the soft edges begin; not the drawing. It includes 0.8.20 and 0.8.21, which were never published.
+
+**Partial result on 2026-12-29 (owner's screenshot):** On black, the soft edges show no seams, and metal scrap is easy to recognise on its box. The handwriting looked thin beside the game's HUD, which led to 0.8.23. White, 0 percent, and snow are not checked.
+
+Open: A40 to A45 in [the open in-game tests](#open-in-game-tests).
+
+## Version 0.8.21 scope
+
+On 2026-12-29, the local Release build, packaging, and tests succeeded: 226 passed, 0 failed, 1 skipped. The tests cover at which opacity the text changes; not the drawing. It includes 0.8.20, which was never published.
+
+**Partial result on 2026-12-29 (owner's screenshot):** In daylight in front of grass, stone, and wood, the bold light text without a background is readable, the lines fit, and white, ochre, and green are easy to tell apart. Dark ingredient icons, such as metal scrap, have no outline and are hard to see. Snow, sky, night, and other text sizes are not checked.
+
+Open: A40 to A43 in [the open in-game tests](#open-in-game-tests).
+
+## Version 0.8.20 scope
+
+On 2026-12-29, the local Release build, packaging, and tests succeeded: 225 passed, 0 failed, 1 skipped. The tests cover that tasks and recipes stay inside the panel at other text sizes and when the outline appears; not the drawing, the colours, or the settings page.
+
+The owner tried a first build with `Text only` instead of the plain backgrounds: without a background the HUD was hard to recognise. The current build replaces it.
+
+Open: A40, A41, and A42 in [the open in-game tests](#open-in-game-tests).
 
 ## Version 0.8.19 scope
 

@@ -2,6 +2,14 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.23
+
+- New: Prefer a plain look? Choose a black or white background with soft edges for your screen instead of the parchment. The parchment stays the default.
+- New: Every background can now be made fully transparent. The text then turns light and bold with a dark outline, so that you can still read it.
+- New: You can make the text on your screen larger or smaller.
+- Changed: The text on your screen now uses the game's own font. The F8 window looks as before.
+- Your existing tasks and recipes are kept.
+
 ## 0.8.19
 
 - Changed: A recipe you share now stays in your own list, marked by the two people in blue and yellow. If you or others change the number or tick it off, that applies to everyone. Click the two people again to stop sharing; you keep your recipe.

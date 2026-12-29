@@ -26,6 +26,10 @@ internal sealed class ParchmentStyle : IDisposable
     private const float TopMargin = 52;
     private const float BottomMargin = 58;
 
+    // White with a solid middle and edges that fade out. It is tinted and drawn in nine parts.
+    internal const float SoftLeftOutside = 160;
+    internal const float SoftLeftInside = 45;
+    private const string SoftSheetPath = "icons/soft-sheet.png";
     private const string CheckMarkPath = "icons/check.png";
 
     // Seven angles beside each other, the middle one upright. The rows are a set, an unset, and a pale set pin.
@@ -52,6 +56,7 @@ internal sealed class ParchmentStyle : IDisposable
     private static readonly Color PlainSheetColor = new(228, 196, 143);
 
     private readonly UiImage? picture;
+    private readonly UiImage? softSheet;
     private readonly UiImage? checkMark;
     private readonly UiImage? pins;
     private readonly UiImage? eyes;
@@ -64,6 +69,7 @@ internal sealed class ParchmentStyle : IDisposable
     public ParchmentStyle()
     {
         picture = KilnUi.LoadImage(PicturePath);
+        softSheet = KilnUi.LoadImage(SoftSheetPath);
         checkMark = KilnUi.LoadImage(CheckMarkPath);
         pins = KilnUi.LoadImage(PinsPath);
         eyes = KilnUi.LoadImage(EyesPath);
@@ -370,6 +376,52 @@ internal sealed class ParchmentStyle : IDisposable
         var tint = HudDrawing.Fade(new Color(255, 255, 255), opacity);
         draw.ImagePart(picture, area.X, area.Y, right, middle, 0, 0, 1, MathF.Min(1, (middle - area.Y) / pictureHeight), tint);
         draw.ImagePart(picture, area.X, middle, right, bottom, 0, MathF.Max(0, 1 - ((bottom - middle) / pictureHeight)), 1, 1, tint);
+    }
+
+    /// <summary>Draws a plain background for the HUD whose edges fade out, mostly to the left.</summary>
+    /// <remarks>The long left edge begins below the marks, where it is still almost solid. Kiln cannot draw gradients, so they come from a picture.</remarks>
+    public void DrawSoftSheet(RenderDraw draw, HudArea area, Color color)
+    {
+        if (softSheet is null)
+        {
+            draw.FillRect(area.X, area.Y, area.X + area.Width, area.Y + area.Height, color, 6);
+            return;
+        }
+
+        var unit = area.Width / PinnedTasksLayout.PanelWidth;
+        float[] columns = CreateSoftEdges(area.X, area.X + area.Width, SoftLeftOutside * unit, 30 * unit, SoftLeftInside * unit, 15 * unit);
+        float[] rows = CreateSoftEdges(area.Y, area.Y + area.Height, 16 * unit, 16 * unit, 12 * unit, 12 * unit);
+        float[] shares = [0, 0.5f, 0.5f, 1];
+
+        for (var row = 0; row < 3; row++)
+        {
+            for (var column = 0; column < 3; column++)
+            {
+                if (columns[column + 1] > columns[column] && rows[row + 1] > rows[row])
+                {
+                    draw.ImagePart(
+                        softSheet,
+                        columns[column],
+                        rows[row],
+                        columns[column + 1],
+                        rows[row + 1],
+                        shares[column],
+                        shares[row],
+                        shares[column + 1],
+                        shares[row + 1],
+                        color);
+                }
+            }
+        }
+    }
+
+    /// <summary>Returns where a soft edge begins, where the solid part begins and ends, and where the other edge ends.</summary>
+    /// <remarks>Whole pixels keep the parts from overlapping or leaving gaps.</remarks>
+    internal static float[] CreateSoftEdges(float start, float end, float outsideStart, float outsideEnd, float insideStart, float insideEnd)
+    {
+        insideStart = MathF.Min(insideStart, (end - start) / 2);
+        insideEnd = MathF.Min(insideEnd, (end - start) / 2);
+        return [MathF.Round(start - outsideStart), MathF.Round(start + insideStart), MathF.Round(end - insideEnd), MathF.Round(end + outsideEnd)];
     }
 
     /// <summary>Draws a button that looks like writing on the sheet: no border, and no padding that could cut its symbol.</summary>

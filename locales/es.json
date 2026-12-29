@@ -232,9 +232,22 @@
         "name": "Efectos del HUD",
         "description": "Ilumina en pantalla las tareas completadas y las recetas listas, reproduce un sonido con las recetas listas y hace que las entradas aparezcan y se deslicen con suavidad."
       },
+      "hudBackground": {
+        "name": "Fondo del HUD",
+        "description": "Sobre qué aparecen las tareas y recetas en pantalla: pergamino o un fondo liso negro o blanco.",
+        "options": {
+          "Parchment": "Pergamino",
+          "Black": "Negro",
+          "White": "Blanco"
+        }
+      },
+      "hudTextSize": {
+        "name": "Tamaño del texto del HUD",
+        "description": "Tamaño del texto y los símbolos en pantalla, en porcentaje. El ancho no cambia, así que un texto más grande ocupa más líneas."
+      },
       "hudParchmentOpacity": {
-        "name": "Opacidad del pergamino del HUD",
-        "description": "Opacidad del pergamino en pantalla, en porcentaje. Con valores más bajos se ve mejor el mundo que hay detrás."
+        "name": "Opacidad del fondo del HUD",
+        "description": "Opacidad del fondo en pantalla, en porcentaje. Con valores más bajos se ve mejor el mundo que hay detrás; con 0 solo queda el texto. Por debajo de 30, el texto es claro y en negrita con borde oscuro."
       }
     },
     "troubleshooting": {

@@ -59,8 +59,11 @@ internal sealed record RecipeHudRow(
 /// </summary>
 internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int HiddenRecipeCount, float Height)
 {
-    /// <summary>The space for recipes below the tallest tasks.</summary>
+    /// <summary>The space for recipes below the tallest tasks at the normal text size.</summary>
     public const float SmallestSpace = 340;
+
+    /// <summary>The space for the heading, one name, and the note about further recipes. Large text may leave no more.</summary>
+    public const float SpaceForOneName = 105;
 
     /// <summary>The most space for recipes, so that a long list does not fill the whole side of the screen.</summary>
     public const float LargestSpace = 460;

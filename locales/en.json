@@ -232,9 +232,22 @@
         "name": "HUD effects",
         "description": "Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places."
       },
+      "hudBackground": {
+        "name": "HUD background",
+        "description": "What tasks and recipes on the screen stand on: parchment, or a plain black or white background.",
+        "options": {
+          "Parchment": "Parchment",
+          "Black": "Black",
+          "White": "White"
+        }
+      },
+      "hudTextSize": {
+        "name": "HUD text size",
+        "description": "How large the text and symbols on the screen are, in percent. The width stays the same, so larger text wraps earlier."
+      },
       "hudParchmentOpacity": {
-        "name": "HUD parchment opacity",
-        "description": "How solid the parchment on the screen is, in percent. Lower values show more of the world behind it."
+        "name": "HUD background opacity",
+        "description": "How solid the background on the screen is, in percent. Lower values show more of the world behind it, and 0 leaves only the text. Below 30, the text is light and bold with a dark outline."
       }
     },
     "troubleshooting": {

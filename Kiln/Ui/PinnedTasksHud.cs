@@ -24,6 +24,7 @@ internal sealed class PinnedTasksHud : IDisposable
     internal const float MarksWidth = 32;
     internal const float DistanceFromScreenEdge = 24;
     internal const float CheckboxSize = 15;
+    private const float OutlineWidth = 1;
     private const long LayoutRefreshMilliseconds = 1000;
     private const long AnswerTimeoutMilliseconds = 2000;
 
@@ -51,9 +52,10 @@ internal sealed class PinnedTasksHud : IDisposable
     private readonly GameHudWatcher gameHud;
     private readonly HudFade fade = new();
     private readonly HudCanvas canvas;
-    private readonly PinnedTasksLayout exampleLayout;
+    private PinnedTasksLayout exampleLayout;
     private IReadOnlyList<PinnedTask>? layoutTasks;
     private long layoutExpiresAt;
+    private float layoutTextScale;
     private PinnedTasksLayout? layout;
 
     // The tasks whose titles must be wrapped again. The mod's fonts can only be measured while texts are written.
@@ -80,7 +82,7 @@ internal sealed class PinnedTasksHud : IDisposable
 
         gameHud = new GameHudWatcher(log ?? throw new ArgumentNullException(nameof(log)), () => settings.LogsRuntimeDiagnostics);
         canvas = new HudCanvas(tasksWindow.Parchment, settings);
-        exampleLayout = CreateExampleLayout();
+        exampleLayout = CreateExampleLayout(_ => true);
 
         panel = Hud.Panel("pinned-tasks", new HudPanelOptions
         {
@@ -210,7 +212,7 @@ internal sealed class PinnedTasksHud : IDisposable
             keepsDone: isPointerShown);
 
         // The regular refresh also replaces a layout that was measured before Kiln had loaded the font.
-        if (layout is null || !ReferenceEquals(layoutTasks, tasks) || tickCount >= layoutExpiresAt)
+        if (layout is null || !ReferenceEquals(layoutTasks, tasks) || layoutTextScale != settings.HudTextScale || tickCount >= layoutExpiresAt)
         {
             tasksToLayOut = tasks;
         }
@@ -240,7 +242,7 @@ internal sealed class PinnedTasksHud : IDisposable
         var tickCount = Environment.TickCount64;
         dockMotion.Update([(0, dock.RecipesTop)], dock.Height, tickCount, settings.ShowsHudEffects);
         area = HudDrawing.GetArea(panel);
-        var scale = area.Width / PinnedTasksLayout.PanelWidth;
+        var scale = HudDrawing.GetScale(area, settings.HudTextScale);
 
         // The sheet disappears together with its last entry.
         var opacity = MathF.Min(
@@ -263,7 +265,7 @@ internal sealed class PinnedTasksHud : IDisposable
     {
         var dock = HudDock.Create(exampleLayout.Height, recipesHud.ExampleHeight);
         area = HudDrawing.GetArea(panel);
-        var scale = area.Width / PinnedTasksLayout.PanelWidth;
+        var scale = HudDrawing.GetScale(area, settings.HudTextScale);
         canvas.DrawSheet(frame.Draw, area with { Height = dock.Height * scale }, 1);
         DrawTasks(exampleLayout, frame, isPointerShown: false, isExample: true);
         recipesHud.Draw(frame, canvas, area with { Y = area.Y + (dock.RecipesTop * scale) }, isPointerShown: false, isExample: true);
@@ -278,16 +280,26 @@ internal sealed class PinnedTasksHud : IDisposable
     {
         canvas.Flush(ui);
 
+        var textScale = settings.HudTextScale;
+        var titleWidth = PinnedTasksLayout.GetTextWidth(textScale);
+        bool Fits(string line) => canvas.MeasureWidth(ui, line, TextSize) <= titleWidth;
+
+        if (panel.IsArranging)
+        {
+            exampleLayout = CreateExampleLayout(Fits);
+            recipesHud.UpdateExample(ui, canvas);
+        }
+
         if (tasksToLayOut is { } tasks)
         {
-            const float titleWidth = PinnedTasksLayout.PanelWidth - (2 * PinnedTasksLayout.SidePadding) - MarksWidth;
-            layout = PinnedTasksLayout.Create(tasks, line => canvas.MeasureWidth(ui, line, TextSize) <= titleWidth);
+            layout = PinnedTasksLayout.Create(tasks, Fits);
             layoutTasks = tasks;
+            layoutTextScale = textScale;
             layoutExpiresAt = Environment.TickCount64 + LayoutRefreshMilliseconds;
             tasksToLayOut = null;
         }
 
-        recipesHud.UpdateLayout(ui, canvas, HudDock.GetRecipeSpace(layout?.Height ?? 0));
+        recipesHud.UpdateLayout(ui, canvas, HudDock.GetRecipeSpace(layout?.Height ?? 0, textScale));
     }
 
     /// <inheritdoc />
@@ -313,6 +325,7 @@ internal sealed class PinnedTasksHud : IDisposable
         }
 
         pointerWasSeen |= hasPointer;
+        using var hover = ui.PushColor(UiColorSlot.ButtonHovered, canvas.Palette.Hover);
         recipesHud.DrawPointerAreas(ui);
 
         if (!panel.IsVisible || layout is null)
@@ -320,7 +333,7 @@ internal sealed class PinnedTasksHud : IDisposable
             return;
         }
 
-        var scale = area.Width / PinnedTasksLayout.PanelWidth;
+        var scale = HudDrawing.GetScale(area, settings.HudTextScale);
 
         foreach (var row in layout.Rows.Where(row => row.Task.CanComplete))
         {
@@ -328,7 +341,7 @@ internal sealed class PinnedTasksHud : IDisposable
 
             if (ui.Button(
                 $"##hud-task-{row.Task.Id}",
-                PinnedTasksLayout.PanelWidth * scale,
+                area.Width,
                 (row.Height + PinnedTasksLayout.RowGap) * scale))
             {
                 ToggleTask(row.Task);
@@ -409,7 +422,7 @@ internal sealed class PinnedTasksHud : IDisposable
         {
             [UiColorSlot.WindowBg] = ParchmentStyle.Transparent,
             [UiColorSlot.Button] = ParchmentStyle.Transparent,
-            [UiColorSlot.ButtonHovered] = new Color(120, 74, 28, 50),
+            [UiColorSlot.ButtonHovered] = HudPalette.Parchment.Hover,
             [UiColorSlot.ButtonActive] = new Color(120, 74, 28, 90)
         },
         Vars =
@@ -422,7 +435,7 @@ internal sealed class PinnedTasksHud : IDisposable
         }
     };
 
-    private PinnedTasksLayout CreateExampleLayout()
+    private PinnedTasksLayout CreateExampleLayout(Func<string, bool> fits)
     {
         PinnedTask[] examples =
         [
@@ -431,13 +444,14 @@ internal sealed class PinnedTasksHud : IDisposable
             new(Guid.Empty, text("hud.exampleLow"), TaskPriority.Low, true, Scope: PinnedTaskScope.World)
         ];
 
-        return PinnedTasksLayout.Create(examples, _ => true);
+        return PinnedTasksLayout.Create(examples, fits);
     }
 
     private void DrawTasks(PinnedTasksLayout contents, RenderFrameEvent frame, bool isPointerShown, bool isExample = false)
     {
         var draw = frame.Draw;
-        var scale = area.Width / PinnedTasksLayout.PanelWidth;
+        var palette = canvas.Palette;
+        var scale = HudDrawing.GetScale(area, settings.HudTextScale);
         var tickCount = Environment.TickCount64;
         var left = area.X + (PinnedTasksLayout.SidePadding * scale);
         var titleLeft = left + (MarksWidth * scale);
@@ -465,37 +479,37 @@ internal sealed class PinnedTasksHud : IDisposable
                 left,
                 area.Y + (GetTop(id, heading.Top) * scale),
                 text($"hud.{heading.Scope.ToString().ToLowerInvariant()}"),
-                HudDrawing.Fade(ParchmentStyle.FadedInk, headingOpacity),
+                HudDrawing.Fade(palette.FadedInk, headingOpacity),
                 HeadingTextSize * scale,
-                isHeading: true);
+                isBold: true);
         }
 
         foreach (var row in contents.Rows)
         {
             var isOpen = IsShownAsOpen(row.Task);
             var opacity = GetOpacity(row);
-            var titleColor = HudDrawing.Fade(isOpen ? ParchmentStyle.Ink : ParchmentStyle.FadedInk, opacity);
+            var titleColor = HudDrawing.Fade(isOpen ? palette.Ink : palette.FadedInk, opacity);
             y = area.Y + (GetTop((null, row.Task.Id), row.Top) * scale);
 
             if (effects.GetGlowProgress(row.Task.Id, tickCount) is { } progress)
             {
-                HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.Opacity, draw);
+                HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.FlashOpacity, draw);
             }
 
             // While the pointer is shown, and for a completed task, a checkbox in the priority's colour replaces the marks.
             if (!settings.UsesPriorities)
             {
-                DrawRoundCheckbox(HudDrawing.Fade(ParchmentStyle.FadedInk, opacity * canvas.Opacity), !isOpen, left, y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale), scale, draw);
+                DrawRoundCheckbox(HudDrawing.Fade(palette.FadedInk, opacity * canvas.Opacity), !isOpen, left, y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale), scale, draw, palette, canvas.OutlineStrength);
             }
             else if (!isOpen || (isPointerShown && row.Task.CanComplete))
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale);
-                DrawCheckbox(HudDrawing.Fade(LocalTasksWindow.PriorityColor(row.Task.Priority), opacity * canvas.Opacity), !isOpen, left, boxTop, scale, draw);
+                DrawCheckbox(HudDrawing.Fade(palette.GetPriority(row.Task.Priority), opacity * canvas.Opacity), !isOpen, left, boxTop, scale, draw, palette, canvas.OutlineStrength);
             }
             else
             {
                 var marksTop = y + (((PinnedTasksLayout.LineHeight - MarkSize) / 2) * scale);
-                DrawMarks(row.Task.Priority, left, marksTop, scale, draw, opacity * canvas.Opacity);
+                DrawMarks(palette, row.Task.Priority, left, marksTop, scale, draw, opacity * canvas.Opacity, canvas.OutlineStrength);
             }
 
             foreach (var line in row.Lines)
@@ -511,12 +525,12 @@ internal sealed class PinnedTasksHud : IDisposable
                 titleLeft,
                 y + (PinnedTasksLayout.RowGap * scale),
                 $"+{contents.HiddenTaskCount} {text("hud.more")}",
-                ParchmentStyle.FadedInk,
+                palette.FadedInk,
                 HintTextSize * scale);
         }
     }
 
-    internal static void DrawCheckbox(Color color, bool isTicked, float left, float top, float scale, RenderDraw draw)
+    internal static void DrawCheckbox(Color color, bool isTicked, float left, float top, float scale, RenderDraw draw, HudPalette palette, float outlineStrength)
     {
         void FillInset(float inset, Color fill) => draw.FillRect(
             left + (inset * scale),
@@ -526,8 +540,13 @@ internal sealed class PinnedTasksHud : IDisposable
             fill,
             3 * scale);
 
+        if (outlineStrength > 0)
+        {
+            FillInset(-OutlineWidth, HudDrawing.Fade(palette.Outline, color.A / 255f * outlineStrength));
+        }
+
         FillInset(0, color);
-        FillInset(2, new Color(244, 224, 184, color.A));
+        FillInset(2, HudDrawing.Fade(palette.BoxFill, color.A / 255f));
 
         if (isTicked)
         {
@@ -536,9 +555,18 @@ internal sealed class PinnedTasksHud : IDisposable
     }
 
     /// <summary>Draws the round checkbox of the task window, which replaces the marks while priorities are off.</summary>
-    private static void DrawRoundCheckbox(Color color, bool isTicked, float left, float top, float scale, RenderDraw draw)
+    private static void DrawRoundCheckbox(Color color, bool isTicked, float left, float top, float scale, RenderDraw draw, HudPalette palette, float outlineStrength)
     {
         var radius = CheckboxSize / 2 * scale;
+
+        if (outlineStrength > 0)
+        {
+            // The inside stays nearly clear, so that the circle does not draw more attention than the text.
+            var strength = color.A / 255f * outlineStrength;
+            draw.FillCircle(left + radius, top + radius, radius, HudDrawing.Fade(palette.Outline, strength * 0.15f));
+            draw.Circle(left + radius, top + radius, radius, HudDrawing.Fade(palette.Outline, strength * 0.7f), MathF.Max(3, 3.5f * scale));
+        }
+
         draw.Circle(left + radius, top + radius, radius, color, MathF.Max(1, 1.5f * scale));
 
         if (isTicked)
@@ -548,16 +576,29 @@ internal sealed class PinnedTasksHud : IDisposable
     }
 
     /// <summary>Draws the same three marks as the task window.</summary>
-    private static void DrawMarks(TaskPriority priority, float left, float top, float scale, RenderDraw draw, float opacity)
+    private static void DrawMarks(HudPalette palette, TaskPriority priority, float left, float top, float scale, RenderDraw draw, float opacity, float outlineStrength)
     {
         var size = MarkSize * scale;
-        var color = LocalTasksWindow.PriorityColor(priority);
+        var color = palette.GetPriority(priority);
 
         for (var index = 0; index < 3; index++)
         {
             var markLeft = left + (index * MarkStep * scale);
             var isFilled = index < LocalTasksWindow.PriorityMarkCount(priority);
-            draw.FillRect(markLeft, top, markLeft + size, top + size, HudDrawing.Fade(isFilled ? color : ParchmentStyle.FaintInk, opacity), size / 2);
+
+            if (outlineStrength > 0)
+            {
+                var outline = OutlineWidth * scale;
+                draw.FillRect(
+                    markLeft - outline,
+                    top - outline,
+                    markLeft + size + outline,
+                    top + size + outline,
+                    HudDrawing.Fade(palette.Outline, opacity * outlineStrength * 0.8f),
+                    (size / 2) + outline);
+            }
+
+            draw.FillRect(markLeft, top, markLeft + size, top + size, HudDrawing.Fade(isFilled ? color : palette.FaintInk, opacity), size / 2);
         }
     }
 }

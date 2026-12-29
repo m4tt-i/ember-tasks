@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.8.23 - unreleased
+
+### Changed
+
+- The whole HUD uses the game's own font on every background: bold for headings and recipes, regular for tasks and ingredients, and all bold below 30 percent opacity. F8 keeps its handwriting.
+- The left edge of the black and white backgrounds fades out over a longer distance and begins earlier, below the marks.
+
+## 0.8.22 - test build, never published
+
+### Changed
+
+- The black and white HUD backgrounds have soft edges that fade out, mostly to the left, instead of a hard rectangle (`icons/soft-sheet.png`).
+- Ingredient icons on the HUD stand on a small grey box when the background is black or faint, so that dark items can be recognised.
+- The outline of the bold text below 30 percent opacity is thinner, and its shadow wider and softer. The round checkboxes are nearly clear inside.
+
+## 0.8.21 - test build, never published
+
+### Changed
+
+- Below 30 percent HUD background opacity, all three backgrounds use the game's own bold font in light colours with a wide dark outline and a shadow, so that the text is readable without a background. From 30 percent on, the handwriting and the colours of the chosen background stay.
+
+## 0.8.20 - test build, never published
+
+### Added
+
+- The client setting `hudBackground` shows the HUD on parchment (`Parchment`, the default) or on a plain background: `Black` with light text or `White` with dark text.
+- The client setting `hudTextSize` (80 to 150 percent) changes the size of text and symbols on the HUD. The width of the panel stays the same; larger text wraps earlier and leaves space for fewer recipes. Requested by a player on Nexus Mods.
+
+### Changed
+
+- `hudParchmentOpacity` applies to every background and goes down to 0 instead of 30 percent, which hides the background. Below 60 percent, text and symbols get an outline and a shadow that grow stronger as the background fades. The key keeps its name, so that chosen values are kept. Requested by a player on Nexus Mods.
+
 ## 0.8.19 - 2026-12-29
 
 ### Changed

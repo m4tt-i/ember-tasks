@@ -232,9 +232,22 @@
         "name": "HUD-Effekte",
         "description": "Lässt erledigte Aufgaben und fertige Rezepte auf dem Bildschirm aufleuchten, spielt bei fertigen Rezepten einen Ton und lässt Einträge sanft einblenden und an ihren Platz gleiten."
       },
+      "hudBackground": {
+        "name": "HUD-Hintergrund",
+        "description": "Worauf Aufgaben und Rezepte auf dem Bildschirm stehen: auf Pergament oder auf einem einfachen schwarzen oder weißen Hintergrund.",
+        "options": {
+          "Parchment": "Pergament",
+          "Black": "Schwarz",
+          "White": "Weiß"
+        }
+      },
+      "hudTextSize": {
+        "name": "HUD-Textgröße",
+        "description": "Wie groß Schrift und Symbole auf dem Bildschirm sind, in Prozent. Die Breite bleibt gleich, größere Schrift bricht also früher um."
+      },
       "hudParchmentOpacity": {
-        "name": "Deckkraft des HUD-Pergaments",
-        "description": "Wie deckend das Pergament auf dem Bildschirm ist, in Prozent. Bei niedrigeren Werten siehst du mehr von der Welt dahinter."
+        "name": "Deckkraft des HUD-Hintergrunds",
+        "description": "Wie deckend der Hintergrund auf dem Bildschirm ist, in Prozent. Bei niedrigeren Werten siehst du mehr von der Welt dahinter, bei 0 bleibt nur die Schrift. Unter 30 wird sie hell und fett mit dunklem Rand."
       }
     },
     "troubleshooting": {

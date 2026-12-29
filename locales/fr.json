@@ -232,9 +232,22 @@
         "name": "Effets du HUD",
         "description": "Illumine à l'écran les tâches terminées et les recettes prêtes, joue un son pour les recettes prêtes, et fait apparaître et glisser les entrées en douceur."
       },
+      "hudBackground": {
+        "name": "Fond du HUD",
+        "description": "Ce qui se trouve derrière les tâches et les recettes à l'écran : un parchemin, ou un fond uni noir ou blanc.",
+        "options": {
+          "Parchment": "Parchemin",
+          "Black": "Noir",
+          "White": "Blanc"
+        }
+      },
+      "hudTextSize": {
+        "name": "Taille du texte du HUD",
+        "description": "Taille du texte et des symboles à l'écran, en pourcentage. La largeur ne change pas, un texte plus grand passe donc plus tôt à la ligne."
+      },
       "hudParchmentOpacity": {
-        "name": "Opacité du parchemin du HUD",
-        "description": "Opacité du parchemin à l'écran, en pourcentage. Une valeur plus basse laisse mieux voir le monde derrière."
+        "name": "Opacité du fond du HUD",
+        "description": "Opacité du fond à l'écran, en pourcentage. Une valeur plus basse laisse mieux voir le monde derrière ; à 0, il ne reste que le texte. En dessous de 30, le texte est clair et gras avec un contour sombre."
       }
     },
     "troubleshooting": {

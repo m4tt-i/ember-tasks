@@ -11,6 +11,26 @@ When a request is implemented, set its status to the version and credit the play
 | --- | --- | --- | --- | --- |
 | [Keep ready recipes on the HUD](#keep-ready-recipes-on-the-hud) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Published in 0.8.17 |
 | [Total of all noted recipes](#total-of-all-noted-recipes) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Published in 0.8.18 |
+| [Text size on the HUD](#text-size-on-the-hud) | Open: name not recorded | Nexus Mods comment | 2026-12-29 | Implemented in 0.8.20, not yet seen in the game |
+| [HUD without parchment](#hud-without-parchment) | Open: name not recorded | Nexus Mods comment | 2026-12-29 | Implemented in 0.8.20, not yet seen in the game |
+
+## Text Size on the HUD
+
+**Request:** A way to increase or decrease the text size.
+
+**Before 0.8.20:** Kiln's arrange mode resizes the whole panel, but the owner did not find it either: `Arrange on screen` is
+off while the menu was opened from the pause menu.
+
+**Solution, approved by the owner on 2026-12-29:** The setting `HUD text size`, apart from Kiln's panel size.
+
+## HUD Without Parchment
+
+**Request:** Make the parchment completely transparent and keep the text, because the parchment does not match the rest of the
+game's HUD.
+
+**Solution, approved by the owner on 2026-12-29:** The opacity goes down to 0 for every background, and an outline
+around the text grows stronger as the background fades. Since 0.8.21, the text below 30 percent is light and bold like subtitles. `HUD background` also offers plain black with light text and plain white
+with dark text. A first version with only text instead of these two was hard to read. The parchment stays the default.
 
 ## Keep Ready Recipes on the HUD
 

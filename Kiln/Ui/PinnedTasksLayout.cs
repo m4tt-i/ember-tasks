@@ -21,6 +21,7 @@ internal sealed record PinnedTasksLayout(
     int HiddenTaskCount,
     float Height)
 {
+    /// <summary>The width of the panel at the normal text size. See <see cref="GetTextWidth"/> for other sizes.</summary>
     public const float PanelWidth = 330;
     public const float PanelHeight = 336;
 
@@ -34,6 +35,9 @@ internal sealed record PinnedTasksLayout(
     public const float RowGap = 5;
     public const int MaximumTasks = 5;
     public const int MaximumLinesPerTask = 2;
+
+    /// <summary>Returns the width for texts beside the marks. Larger text leaves fewer units, because the panel keeps its width.</summary>
+    public static float GetTextWidth(float textScale) => (PanelWidth / textScale) - (2 * SidePadding) - PinnedTasksHud.MarksWidth;
 
     /// <summary>Creates the layout for the given tasks, which are already in display order.</summary>
     /// <param name="tasks">The open pinned tasks.</param>

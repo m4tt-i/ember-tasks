@@ -41,6 +41,8 @@ internal sealed class ClientSettings
     private volatile bool countsBaseChests;
     private volatile bool showsOneIngredientList;
     private volatile float hudSheetOpacity;
+    private volatile float hudTextScale = 1;
+    private volatile HudBackground hudBackground;
     private volatile IReadOnlySet<HudSection> enabledSections = new HashSet<HudSection>();
     private volatile IReadOnlySet<HudSection> hudSections = new HashSet<HudSection>();
 
@@ -87,8 +89,14 @@ internal sealed class ClientSettings
     /// <summary>Gets whether changes of the runtime are written to the log.</summary>
     public bool LogsRuntimeDiagnostics => logsRuntimeDiagnostics;
 
-    /// <summary>Gets how opaque the HUD's parchment is, from 0 to 1.</summary>
+    /// <summary>Gets how opaque the HUD's background is, from 0 to 1.</summary>
     public float HudSheetOpacity => hudSheetOpacity;
+
+    /// <summary>Gets what is drawn behind the texts on the HUD.</summary>
+    public HudBackground HudBackground => hudBackground;
+
+    /// <summary>Gets how large the contents of the HUD are, where 1 is the normal size.</summary>
+    public float HudTextScale => hudTextScale;
 
     /// <summary>Gets the sections the player wants to use at all. The others are hidden everywhere.</summary>
     public IReadOnlySet<HudSection> EnabledSections => enabledSections;
@@ -148,6 +156,8 @@ internal sealed class ClientSettings
             showsHudEffects = values.Hud.ShowHudEffects;
             logsRuntimeDiagnostics = values.Troubleshooting.EnableRuntimeDiagnostics;
             hudSheetOpacity = values.Hud.HudParchmentOpacity / 100f;
+            hudBackground = values.Hud.HudBackground;
+            hudTextScale = values.Hud.HudTextSize / 100f;
 
             var enabled = new HashSet<HudSection>();
 

@@ -24,8 +24,15 @@ internal readonly record struct HudDock(float RecipesTop, float Height)
     }
 
     /// <summary>Returns how high the recipes may be below tasks of the given height.</summary>
-    public static float GetRecipeSpace(float tasksHeight) =>
-        Math.Clamp(PanelHeight - GetRecipesTop(tasksHeight), RecipesLayout.SmallestSpace, RecipesLayout.LargestSpace);
+    /// <param name="tasksHeight">The height of the tasks.</param>
+    /// <param name="textScale">
+    /// How large the contents are. The panel keeps its size, so with larger text it offers fewer units.
+    /// </param>
+    public static float GetRecipeSpace(float tasksHeight, float textScale = 1) =>
+        Math.Clamp(
+            (PanelHeight / textScale) - GetRecipesTop(tasksHeight),
+            RecipesLayout.SpaceForOneName,
+            RecipesLayout.LargestSpace / textScale);
 
     // Both parts have an inner margin. Between them, one is enough.
     private static float GetRecipesTop(float tasksHeight) => MathF.Max(0, tasksHeight - PinnedTasksLayout.Padding);

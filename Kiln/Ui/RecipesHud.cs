@@ -50,7 +50,7 @@ internal sealed class RecipesHud
     private float laidOutSpace;
     private int omittedNameCount;
     private List<Entry> shownNow = [];
-    private readonly RecipesLayout exampleLayout;
+    private RecipesLayout exampleLayout;
     private HudArea area;
 
     // Changes of the stock and the layout must not fill the log in a long session.
@@ -68,7 +68,8 @@ internal sealed class RecipesHud
         this.settings = settings ?? throw new ArgumentNullException(nameof(settings));
         this.log = log ?? throw new ArgumentNullException(nameof(log));
 
-        exampleLayout = CreateExampleLayout();
+        // The examples are measured once the player arranges the HUD.
+        exampleLayout = CreateExampleLayout((_, _, _) => 0);
     }
 
     /// <summary>Gets the height of the recipes, or 0 while there are none.</summary>
@@ -217,7 +218,7 @@ internal sealed class RecipesHud
         laidOutItems = itemsToLayOut ?? laidOutItems;
         laidOutSpace = space;
         var spaceForItems = omittedNameCount > 0 ? space - PinnedTasksLayout.LineHeight : space;
-        layout = CreateLayout(laidOutItems, (line, size) => canvas.MeasureWidth(ui, line, size), spaceForItems);
+        layout = CreateLayout(laidOutItems, (line, size, isBold) => canvas.MeasureWidth(ui, line, size, isBold), spaceForItems, settings.HudTextScale);
 
         if (omittedNameCount > 0)
         {
@@ -232,6 +233,10 @@ internal sealed class RecipesHud
         itemsToLayOut = null;
     }
 
+    /// <summary>Measures the example again, because the player can change the text size.</summary>
+    public void UpdateExample(UiDraw ui, HudCanvas canvas) =>
+        exampleLayout = CreateExampleLayout((line, size, isBold) => canvas.MeasureWidth(ui, line, size, isBold));
+
     /// <summary>Provides one invisible click area for each shown recipe on the pointer screen.</summary>
     public void DrawPointerAreas(UiDraw ui)
     {
@@ -240,7 +245,7 @@ internal sealed class RecipesHud
             return;
         }
 
-        var scale = area.Width / PinnedTasksLayout.PanelWidth;
+        var scale = HudDrawing.GetScale(area, settings.HudTextScale);
 
         foreach (var row in shown.Rows.Where(row => row.Item.CanComplete))
         {
@@ -248,7 +253,7 @@ internal sealed class RecipesHud
 
             if (ui.Button(
                 $"##hud-recipe-{row.Item.Id}",
-                PinnedTasksLayout.PanelWidth * scale,
+                area.Width,
                 (row.Height + PinnedTasksLayout.RowGap) * scale))
             {
                 SetCompleted(row.Item);
@@ -406,15 +411,15 @@ internal sealed class RecipesHud
     private RecipeHudLine CreateLine(RecipeMaterial material, MaterialNeed need) =>
         new(recipes.GetMaterialName(material), need.Text, need.IsEnough, material.IsCountable ? material.Options[0].ItemId : 0, need.Supply == MaterialSupply.EnoughForOne ? need.MissingForAll : 0);
 
-    private static RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, float> measure, float space) =>
+    private static RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, bool, float> measure, float space, float textScale) =>
         RecipesLayout.Create(
             items,
-            line => measure(line, PinnedTasksHud.TextSize),
-            line => measure(line, IngredientTextSize),
-            PinnedTasksLayout.PanelWidth - (2 * PinnedTasksLayout.SidePadding) - PinnedTasksHud.MarksWidth,
+            line => measure(line, PinnedTasksHud.TextSize, true),
+            line => measure(line, IngredientTextSize, false),
+            PinnedTasksLayout.GetTextWidth(textScale),
             space);
 
-    private RecipesLayout CreateExampleLayout()
+    private RecipesLayout CreateExampleLayout(Func<string, float, bool, float> measure)
     {
         RecipeHudItem example = new(Guid.Empty, text("recipes.exampleName"), 2, true,
         [
@@ -422,8 +427,7 @@ internal sealed class RecipesHud
             new(text("recipes.exampleSecond"), "2 / 8", false)
         ]);
 
-        // The examples are short enough for one line, so they need no measuring.
-        return CreateLayout([example], (_, _) => 0, RecipesLayout.SmallestSpace);
+        return CreateLayout([example], measure, RecipesLayout.SmallestSpace, settings.HudTextScale);
     }
 
     private void DrawContents(
@@ -434,13 +438,14 @@ internal sealed class RecipesHud
         bool isExample)
     {
         var draw = frame.Draw;
+        var palette = canvas.Palette;
         var height = isExample ? contents.Height : motion.Height;
-        var scale = area.Width / PinnedTasksLayout.PanelWidth;
+        var scale = HudDrawing.GetScale(area, settings.HudTextScale);
 
         var tickCount = Environment.TickCount64;
         var left = area.X + (PinnedTasksLayout.SidePadding * scale);
         var textLeft = left + (PinnedTasksHud.MarksWidth * scale);
-        var right = area.X + ((PinnedTasksLayout.PanelWidth - PinnedTasksLayout.SidePadding) * scale);
+        var right = area.X + area.Width - (PinnedTasksLayout.SidePadding * scale);
 
         float LeavingOpacity(RecipeHudItem item) => isExample ? 1 : GetLeavingOpacity(item, isPointerShown, tickCount);
 
@@ -452,9 +457,9 @@ internal sealed class RecipesHud
             left,
             area.Y + (PinnedTasksLayout.Padding * scale),
             text(contents.Rows.Count > 0 && contents.Rows[0].Item.IsShared ? "recipes.sharedTitle" : recipes.TitleKey),
-            HudDrawing.Fade(ParchmentStyle.FadedInk, headingOpacity),
+            HudDrawing.Fade(palette.FadedInk, headingOpacity),
             PinnedTasksHud.HeadingTextSize * scale,
-            isHeading: true);
+            isBold: true);
 
         foreach (var row in contents.Rows)
         {
@@ -468,37 +473,37 @@ internal sealed class RecipesHud
                     left,
                     y - (PinnedTasksLayout.ScopeHeadingHeight * scale),
                     text("recipes.sharedTitle"),
-                    HudDrawing.Fade(ParchmentStyle.FadedInk, opacity),
+                    HudDrawing.Fade(palette.FadedInk, opacity),
                     PinnedTasksHud.HeadingTextSize * scale,
-                    isHeading: true);
+                    isBold: true);
             }
 
             if (item.IsOpen && readyEffects.GetGlowProgress(item.Id, tickCount) is { } readyProgress)
             {
-                HudDrawing.DrawFlash(readyProgress, area, y, row.Height, scale, canvas.Opacity, draw);
+                HudDrawing.DrawFlash(readyProgress, area, y, row.Height, scale, canvas.FlashOpacity, draw);
             }
             else if (completionEffects.GetGlowProgress(item.Id, tickCount) is { } progress)
             {
-                HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.Opacity, draw);
+                HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.FlashOpacity, draw);
             }
 
             // While the pointer is shown, and for a completed recipe, a checkbox replaces the number of crafts.
             if ((isPointerShown && item.CanComplete) || !item.IsOpen)
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - PinnedTasksHud.CheckboxSize) / 2) * scale);
-                PinnedTasksHud.DrawCheckbox(HudDrawing.Fade(ParchmentStyle.FadedInk, opacity * canvas.Opacity), !item.IsOpen, left, boxTop, scale, draw);
+                PinnedTasksHud.DrawCheckbox(HudDrawing.Fade(palette.FadedInk, opacity * canvas.Opacity), !item.IsOpen, left, boxTop, scale, draw, palette, canvas.OutlineStrength);
             }
             else if (!item.IsList)
             {
                 var craftsSize = item.Crafts < 100 ? PinnedTasksHud.TextSize : SmallCraftsTextSize;
                 var craftsTop = y + ((PinnedTasksHud.TextSize - craftsSize) / 2 * scale);
-                canvas.Write(left, craftsTop, $"{item.Crafts}x", HudDrawing.Fade(ParchmentStyle.FadedInk, opacity), craftsSize * scale);
+                canvas.Write(left, craftsTop, $"{item.Crafts}x", HudDrawing.Fade(palette.FadedInk, opacity), craftsSize * scale, isBold: true);
             }
 
             var titleColor = HudDrawing.Fade(
-                !item.IsOpen || (item.IsList && !item.IsReady) ? ParchmentStyle.FadedInk : ParchmentStyle.SupplyInk(item.Supply),
+                !item.IsOpen || (item.IsList && !item.IsReady) ? palette.FadedInk : palette.GetSupply(item.Supply),
                 opacity);
-            canvas.Write(textLeft, y, row.Title, titleColor, PinnedTasksHud.TextSize * scale, isStruck: !item.IsOpen);
+            canvas.Write(textLeft, y, row.Title, titleColor, PinnedTasksHud.TextSize * scale, isBold: true, isStruck: !item.IsOpen);
 
             if (row.HiddenLineCount > 0 && item.IsOpen)
             {
@@ -506,7 +511,7 @@ internal sealed class RecipesHud
                     right,
                     y,
                     $"+{row.HiddenLineCount}",
-                    HudDrawing.Fade(ParchmentStyle.FadedInk, opacity),
+                    HudDrawing.Fade(palette.FadedInk, opacity),
                     IngredientTextSize * scale,
                     isRightAligned: true);
             }
@@ -520,7 +525,7 @@ internal sealed class RecipesHud
                 {
                     var iconRight = end - ((shortage.TextWidth + RecipesLayout.IconGap) * scale);
                     var iconSize = RecipesLayout.IconSize * scale;
-                    draw.ImageTrimmed(icon, iconRight - iconSize, y, iconRight, y + iconSize, HudDrawing.Fade(new Color(255, 255, 255), opacity * canvas.Opacity));
+                    canvas.DrawIcon(draw, icon, iconRight - iconSize, y, iconSize, opacity);
                 }
             }
 
@@ -533,13 +538,13 @@ internal sealed class RecipesHud
             {
                 var color = !item.IsOpen
                     ? titleColor
-                    : HudDrawing.Fade(ParchmentStyle.SupplyInk(line.Supply), lineOpacity);
+                    : HudDrawing.Fade(palette.GetSupply(line.Supply), lineOpacity);
                 var size = IngredientTextSize * scale;
                 var iconSize = RecipesLayout.IconSize * scale;
 
                 if (line.ItemId != 0 && KilnUi.ItemImage(new ItemId(line.ItemId)) is { } icon)
                 {
-                    draw.ImageTrimmed(icon, textLeft, y, textLeft + iconSize, y + iconSize, HudDrawing.Fade(new Color(255, 255, 255), lineOpacity * canvas.Opacity));
+                    canvas.DrawIcon(draw, icon, textLeft, y, iconSize, lineOpacity);
                 }
 
                 canvas.Write(textLeft + iconSize + (RecipesLayout.IconGap * scale), y, line.Name, color, size);
@@ -554,7 +559,7 @@ internal sealed class RecipesHud
                 textLeft,
                 area.Y + ((height - PinnedTasksLayout.Padding - PinnedTasksLayout.LineHeight) * scale),
                 $"+{contents.HiddenRecipeCount} {text("hud.more")}",
-                ParchmentStyle.FadedInk,
+                palette.FadedInk,
                 PinnedTasksHud.HintTextSize * scale);
         }
     }
