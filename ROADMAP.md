@@ -727,5 +727,5 @@ The order of the versions is in the [roadmap overview](docs/ROADMAP.md).
 | Version | Item |
 | --- | --- |
 | Now, with Kiln 0.2.0-dev.33.42 | Finish checking the translated settings, including the launcher ([D1 to D3](docs/TESTING.md#open-in-game-tests)) |
-| 0.8.19, local test build | Mirror a shared recipe in the player's own list instead of moving it, so that the coloured people mark it there (owner's wish) |
+| 0.8.19, published on 2026-12-29 | Mirror a shared recipe in the player's own list instead of moving it, so that the coloured people mark it there (owner's wish) |
 | 0.8, next | Count only certain places, such as the harvest chests, in one or several bases (owner's idea, first for the owner's server). Chests have a position, so an area can select them; whether zones made in Kilnwarden can be read through `Gameplay.Zones` is not confirmed. Areas of our own are the alternative |

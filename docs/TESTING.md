@@ -64,7 +64,7 @@ Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.
 
 ## Version 0.8.19 scope
 
-Local test build. On 2026-12-29, the local Release build, packaging, and tests succeeded: 216 passed, 0 failed, 1 skipped. The tests cover how a noted recipe takes over the state of its shared one and that this survives a restart; not the messages between client and server for it, nor the drawing.
+Published on 2026-12-29 at the owner's request, before A38, A39, and C14 were fully confirmed. On 2026-12-29, the local Release build, packaging, and tests succeeded: 216 passed, 0 failed, 1 skipped. The tests cover how a noted recipe takes over the state of its shared one and that this survives a restart; not the messages between client and server for it, nor the drawing.
 
 The owner confirmed A37 and saw that a click on the people changes only their colour, as intended; the log lines were added afterwards.
 
