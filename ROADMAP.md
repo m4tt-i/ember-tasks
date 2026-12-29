@@ -709,11 +709,15 @@ The initial Community Library surface is intentionally too small to let another 
 | --- | --- |
 | Keep a ready recipe on the HUD as one green line (suggested by LynxKlaw) | Confirmed by the owner in the game |
 
-## Version 0.8.18 - Share Symbol (in development)
+## Version 0.8.18 - Need of All Recipes and Tidier Settings (in development)
 
 | Item | Status |
 | --- | --- |
-| Share a recipe with a symbol in its row instead of a word below it (owner's wish) | Complete in implementation; not yet seen in the game |
+| Share a recipe with a symbol in its row instead of a word below it (owner's wish) | Confirmed by the owner in the game |
+| Group the client settings and remove those that F8 covers (owner's wish) | Confirmed by the owner in the game |
+| Turn off tasks, recipes, single kinds of them, or priorities (owner's wish) | Confirmed by the owner in the game |
+| Show the need of all noted recipes by brackets and colours (suggested by LynxKlaw) | Confirmed by the owner in the game |
+| One ingredient list as a second view of the HUD (suggested by LynxKlaw) | Confirmed by the owner in the game |
 
 ## Planned Next
 

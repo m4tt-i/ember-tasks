@@ -44,7 +44,15 @@
     "sharedLimit": "Hay demasiadas recetas compartidas. Quita primero algunas.",
     "sharedMissing": "Esta receta compartida ya no existe.",
     "mayNotShare": "No puedes compartir recetas aquí.",
-    "shareInBase": "Ve a una base o elige una en «Cofres contados»."
+    "shareInBase": "Ve a una base o elige una en «Cofres contados».",
+    "ingredients": "Ingredientes",
+    "enough": "Tienes suficiente.",
+    "enoughForAll": "Tienes suficiente para todas las recetas anotadas.",
+    "enoughForOne": "Suficiente para esta receta, pero no para todas las recetas anotadas juntas.",
+    "missingForAll": "Falta para todas:",
+    "notEnough": "Aún no es suficiente.",
+    "neededByAll": "Todas las recetas anotadas juntas necesitan:",
+    "stockUnknown": "Ahora mismo no se pueden contar tus objetos."
   },
   "bases": {
     "counted": "Cofres contados:",
@@ -71,7 +79,8 @@
     "personalTasks": "Tareas personales",
     "worldTasks": "Tareas del mundo",
     "serverPersonalTasks": "Tareas personales del servidor",
-    "sharedServerTasks": "Tareas compartidas del servidor"
+    "sharedServerTasks": "Tareas compartidas del servidor",
+    "everythingOff": "Las tareas y las recetas están desactivadas. Puedes activarlas en el menú de Kiln, en Ajustes > Ember Tasks."
   },
   "editor": {
     "titleTooLong": "Este título es demasiado largo. Acórtalo para guardarlo. Caracteres:",
@@ -167,73 +176,85 @@
     "selectValid": "Selecciona una tarea válida."
   },
   "config": {
+    "tasks": {
+      "name": "Tareas",
+      "showTasks": {
+        "name": "Todas las tareas",
+        "description": "Muestra las tareas en la ventana F8 y en pantalla. Desactívalo si solo necesitas recetas. Tus tareas se conservan."
+      },
+      "showPersonalTasks": {
+        "name": "Tareas personales",
+        "description": "Muestra tus tareas personales. Si está desactivado, se ocultan pero se conservan."
+      },
+      "showSharedTasks": {
+        "name": "Tareas del mundo y compartidas",
+        "description": "Muestra las tareas del mundo y las tareas compartidas de un servidor. Si está desactivado, solo se ocultan para ti."
+      },
+      "usePriorities": {
+        "name": "Prioridades",
+        "description": "Muestra las prioridades de las tareas y sus filtros. Si está desactivado, todas las tareas se ven igual. Las prioridades se conservan."
+      }
+    },
+    "recipes": {
+      "name": "Recetas",
+      "showRecipes": {
+        "name": "Todas las recetas",
+        "description": "Permite anotar recetas con F en los menús de fabricación. Desactívalo para ocultar las recetas en todas partes y devolver la tecla F al juego."
+      },
+      "showPersonalRecipes": {
+        "name": "Recetas personales",
+        "description": "Muestra las recetas que anotaste. Si está desactivado, la tecla F es del juego y no puedes compartir recetas."
+      },
+      "showSharedRecipes": {
+        "name": "Recetas compartidas",
+        "description": "Muestra las recetas que los jugadores comparten con todos en el mundo."
+      },
+      "countBaseChests": {
+        "name": "Contar los cofres de la base",
+        "description": "Cuenta los cofres de tu base actual, o de la última que visitaste, para tus recetas anotadas. En un servidor solo funciona si también tiene Ember Tasks."
+      },
+      "hudIngredients": {
+        "name": "Ingredientes en el HUD",
+        "description": "Muestra en pantalla los ingredientes debajo de cada receta, o los de todas tus recetas anotadas juntos en una lista.",
+        "options": {
+          "PerRecipe": "Por receta",
+          "OneList": "Una lista"
+        }
+      }
+    },
+    "hud": {
+      "name": "HUD",
+      "showHudEffects": {
+        "name": "Efectos del HUD",
+        "description": "Ilumina en pantalla las tareas completadas y las recetas listas, reproduce un sonido con las recetas listas y hace que las entradas aparezcan y se deslicen con suavidad."
+      },
+      "hudParchmentOpacity": {
+        "name": "Opacidad del pergamino del HUD",
+        "description": "Opacidad del pergamino en pantalla, en porcentaje. Con valores más bajos se ve mejor el mundo que hay detrás."
+      }
+    },
+    "troubleshooting": {
+      "name": "Solución de problemas",
+      "enableRuntimeDiagnostics": {
+        "name": "Líneas de registro adicionales",
+        "description": "Escribe líneas adicionales sobre los cambios de mundo y de servidor en el registro de Kiln. Útil para informar de un problema."
+      }
+    },
     "enableRuntimeDiagnostics": {
       "name": "Líneas de registro adicionales",
       "description": "Escribe líneas adicionales sobre los cambios de mundo y de servidor en el registro de Kiln. Útil para informar de un problema."
-    },
-    "showPinnedTasksHud": {
-      "name": "Mostrar el HUD",
-      "description": "Muestra en pantalla tus tareas fijadas y recetas anotadas mientras juegas."
-    },
-    "showLowPriorityOnHud": {
-      "name": "Prioridad baja en el HUD",
-      "description": "Muestra en pantalla las tareas fijadas de prioridad baja."
-    },
-    "showNormalPriorityOnHud": {
-      "name": "Prioridad normal en el HUD",
-      "description": "Muestra en pantalla las tareas fijadas de prioridad normal."
-    },
-    "showHighPriorityOnHud": {
-      "name": "Prioridad alta en el HUD",
-      "description": "Muestra en pantalla las tareas fijadas de prioridad alta."
-    },
-    "showOpenTasksOnly": {
-      "name": "Ocultar las tareas completadas",
-      "description": "Oculta las tareas completadas en la ventana F8."
-    },
-    "showRecipes": {
-      "name": "Recetas",
-      "description": "Permite anotar recetas con F en los menús de fabricación. Desactívalo para ocultar las recetas en todas partes y devolver la tecla F al juego."
-    },
-    "countBaseChests": {
-      "name": "Contar los cofres de la base",
-      "description": "Cuenta los cofres de tu base actual, o de la última que visitaste, para tus recetas anotadas. En un servidor solo funciona si también tiene Ember Tasks."
-    },
-    "showPersonalTasksOnHud": {
-      "name": "Tareas personales en el HUD",
-      "description": "Muestra en pantalla tus tareas personales fijadas."
-    },
-    "showWorldTasksOnHud": {
-      "name": "Tareas del mundo y compartidas en el HUD",
-      "description": "Muestra en pantalla las tareas del mundo fijadas o las tareas compartidas de un servidor."
-    },
-    "showRecipesOnHud": {
-      "name": "Recetas en el HUD",
-      "description": "Muestra en pantalla las recetas anotadas. Se conservan en la ventana F8."
-    },
-    "showHudEffects": {
-      "name": "Efectos del HUD",
-      "description": "Ilumina en pantalla las tareas completadas y las recetas listas, reproduce un sonido con las recetas listas y hace que las entradas aparezcan y se deslicen con suavidad."
-    },
-    "hudParchmentOpacity": {
-      "name": "Opacidad del pergamino del HUD",
-      "description": "Opacidad del pergamino en pantalla, en porcentaje. Con valores más bajos se ve mejor el mundo que hay detrás."
     },
     "allowBaseChestCounting": {
       "name": "Permitir contar los cofres",
       "description": "Permite a los jugadores contar los cofres de la base en la que están para sus recetas anotadas. Solo reciben respuesta quienes pueden abrir cofres."
     },
-    "showSharedRecipesOnHud": {
-      "name": "Recetas compartidas en el HUD",
-      "description": "Muestra en pantalla las recetas compartidas. Se conservan en la ventana F8."
+    "allowChoosingBases": {
+      "name": "Los jugadores pueden elegir bases",
+      "description": "Permite a los jugadores elegir las bases cuyos cofres cuentan, también desde lejos. Si está desactivado, solo cuenta la base en la que están."
     },
     "allowPlayersToShareRecipes": {
       "name": "Todos pueden compartir recetas",
       "description": "Permite a cada jugador compartir recetas con todos. Desactívalo para que solo puedan los administradores."
-    },
-    "allowChoosingBases": {
-      "name": "Los jugadores pueden elegir bases",
-      "description": "Permite a los jugadores elegir las bases cuyos cofres cuentan, también desde lejos. Si está desactivado, solo cuenta la base en la que están."
     }
   }
 }

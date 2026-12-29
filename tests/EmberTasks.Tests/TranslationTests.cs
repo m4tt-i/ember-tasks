@@ -44,15 +44,27 @@ public sealed class TranslationTests
         // The keys name no configuration file, so a setting that exists in both files must have the same meaning.
         var expected = new Dictionary<string, string>();
 
-        foreach (var property in typeof(EmberTasksClientConfiguration).GetProperties().Concat(typeof(EmberTasksServerConfiguration).GetProperties()))
+        var captions = new List<string>();
+        var options = new List<string>();
+        var settings = typeof(EmberTasksServerConfiguration).GetProperties().Select(property => (Section: string.Empty, Property: property))
+            .Concat(typeof(EmberTasksClientConfiguration).GetProperties().SelectMany(section =>
+            {
+                var path = $"{JsonNamingPolicy.CamelCase.ConvertName(section.Name)}.";
+                captions.Add($"config.{path}name");
+                return section.PropertyType.GetProperties().Select(property => (Section: path, Property: property));
+            }))
+            .ToList();
+
+        foreach (var (section, property) in settings)
         {
-            var key = $"config.{JsonNamingPolicy.CamelCase.ConvertName(property.Name)}";
+            var key = $"config.{section}{JsonNamingPolicy.CamelCase.ConvertName(property.Name)}";
+            options.AddRange(property.PropertyType.IsEnum ? Enum.GetNames(property.PropertyType).Select(name => $"{key}.options.{name}") : []);
             var comment = property.GetCustomAttribute<CommentAttribute>()!.Text;
             Assert.True(expected.TryAdd(key, comment) || expected[key] == comment, key);
         }
 
         var english = Read("en.json").Where(entry => entry.Key.StartsWith("config.", StringComparison.Ordinal)).ToDictionary();
-        Assert.Equal(expected.Keys.SelectMany(key => new[] { key + ".name", key + ".description" }).Order(), english.Keys.Order());
+        Assert.Equal(expected.Keys.SelectMany(key => new[] { key + ".name", key + ".description" }).Concat(captions).Concat(options).Order(), english.Keys.Order());
         Assert.All(expected, setting => Assert.Equal(setting.Value, english[setting.Key + ".description"]));
     }
 

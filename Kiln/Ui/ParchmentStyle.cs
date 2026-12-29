@@ -1,3 +1,4 @@
+using EmberTasks.Core.Crafting;
 using Kiln;
 using KilnUi = Kiln.Ui;
 
@@ -79,6 +80,18 @@ internal sealed class ParchmentStyle : IDisposable
     /// <summary>Gets the ink for something that is there in a sufficient amount.</summary>
     public static Color EnoughInk => new(46, 96, 40);
 
+    /// <summary>Gets the ink for something that is enough for one recipe, but not for all.</summary>
+    public static Color EnoughForOneInk => new(164, 88, 0);
+
+    /// <summary>Returns the ink that shows how far the stock of an ingredient goes.</summary>
+    public static Color SupplyInk(MaterialSupply supply) => supply switch
+    {
+        MaterialSupply.EnoughForAll => EnoughInk,
+        MaterialSupply.EnoughForOne => EnoughForOneInk,
+        _ => Ink
+    };
+
+    /// <summary>Gets the ink of things that are barely visible until they are needed.</summary>
     public static Color FaintInk => new(104, 70, 40, 150);
 
     public static Color Transparent => new(0, 0, 0, 0);

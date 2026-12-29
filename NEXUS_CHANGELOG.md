@@ -4,6 +4,11 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 
 ## 0.8.18
 
+- New: Do several recipes need the same ingredient? The number in brackets shows what all of them need together. Orange means: enough for this recipe, but not for all. Green means: enough for everything. Thanks to LynxKlaw for the idea!
+- New: Prefer one shopping list? A setting shows the ingredients of all your recipes together in one list on your screen.
+- New: You can turn off tasks, recipes, or only the personal or shared ones, for example if you only need the recipes. Nothing is deleted.
+- New: You can turn off priorities if you do not need them.
+- Changed: The settings are sorted into categories and shorter. What you can switch in the F8 window is no longer listed there. Your previous choices are kept, except for hiding tasks by priority on your screen.
 - Changed: In the F8 window, you now share a recipe with the symbol of two people next to its pin.
 - Your existing tasks and recipes are kept.
 

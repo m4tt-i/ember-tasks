@@ -44,7 +44,15 @@
     "sharedLimit": "Too many recipes are shared. Remove some first.",
     "sharedMissing": "This shared recipe no longer exists.",
     "mayNotShare": "You may not share recipes here.",
-    "shareInBase": "Go to a base, or choose one under Counted chests."
+    "shareInBase": "Go to a base, or choose one under Counted chests.",
+    "ingredients": "Ingredients",
+    "enough": "You have enough.",
+    "enoughForAll": "You have enough for all noted recipes.",
+    "enoughForOne": "Enough for this recipe, but not for all noted recipes together.",
+    "missingForAll": "Missing for all:",
+    "notEnough": "Not enough yet.",
+    "neededByAll": "All noted recipes together need:",
+    "stockUnknown": "Your items cannot be counted right now."
   },
   "bases": {
     "counted": "Counted chests:",
@@ -71,7 +79,8 @@
     "personalTasks": "Personal Tasks",
     "worldTasks": "World Tasks",
     "serverPersonalTasks": "Personal Server Tasks",
-    "sharedServerTasks": "Shared Server Tasks"
+    "sharedServerTasks": "Shared Server Tasks",
+    "everythingOff": "Tasks and recipes are turned off. You can turn them on in the Kiln menu under Settings > Ember Tasks."
   },
   "editor": {
     "titleTooLong": "This title is too long. Shorten it to save. Characters:",
@@ -167,73 +176,85 @@
     "selectValid": "Select a valid task."
   },
   "config": {
+    "tasks": {
+      "name": "Tasks",
+      "showTasks": {
+        "name": "All tasks",
+        "description": "Shows tasks in the F8 window and on the screen. Turn this off if you only need recipes. Your tasks are kept."
+      },
+      "showPersonalTasks": {
+        "name": "Personal tasks",
+        "description": "Shows your personal tasks. If this is off, they are hidden but kept."
+      },
+      "showSharedTasks": {
+        "name": "World and shared tasks",
+        "description": "Shows world tasks and the shared tasks of a server. If this is off, they are hidden only for you."
+      },
+      "usePriorities": {
+        "name": "Priorities",
+        "description": "Shows the priorities of tasks and their filters. If this is off, all tasks look the same. The priorities are kept."
+      }
+    },
+    "recipes": {
+      "name": "Recipes",
+      "showRecipes": {
+        "name": "All recipes",
+        "description": "Lets you note recipes with F in the crafting menus. Turn this off to hide recipes everywhere and give F back to the game."
+      },
+      "showPersonalRecipes": {
+        "name": "Personal recipes",
+        "description": "Shows the recipes you noted. If this is off, F belongs to the game, and you cannot share recipes."
+      },
+      "showSharedRecipes": {
+        "name": "Shared recipes",
+        "description": "Shows recipes that players share with everyone in the world."
+      },
+      "countBaseChests": {
+        "name": "Count base chests",
+        "description": "Counts the chests of the base you are in, or were in last, for your noted recipes. On a server this works only if the server also runs Ember Tasks."
+      },
+      "hudIngredients": {
+        "name": "Ingredients on the HUD",
+        "description": "Shows the ingredients on the screen below each recipe, or those of all your noted recipes together in one list.",
+        "options": {
+          "PerRecipe": "Per recipe",
+          "OneList": "One list"
+        }
+      }
+    },
+    "hud": {
+      "name": "HUD",
+      "showHudEffects": {
+        "name": "HUD effects",
+        "description": "Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places."
+      },
+      "hudParchmentOpacity": {
+        "name": "HUD parchment opacity",
+        "description": "How solid the parchment on the screen is, in percent. Lower values show more of the world behind it."
+      }
+    },
+    "troubleshooting": {
+      "name": "Troubleshooting",
+      "enableRuntimeDiagnostics": {
+        "name": "Extra log lines",
+        "description": "Writes extra lines about world and server changes to the Kiln log. Useful when you report a problem."
+      }
+    },
     "enableRuntimeDiagnostics": {
       "name": "Extra log lines",
       "description": "Writes extra lines about world and server changes to the Kiln log. Useful when you report a problem."
-    },
-    "showPinnedTasksHud": {
-      "name": "Show the HUD",
-      "description": "Shows your pinned tasks and noted recipes on the screen while you play."
-    },
-    "showLowPriorityOnHud": {
-      "name": "Low priority on the HUD",
-      "description": "Shows pinned tasks with low priority on the screen."
-    },
-    "showNormalPriorityOnHud": {
-      "name": "Normal priority on the HUD",
-      "description": "Shows pinned tasks with normal priority on the screen."
-    },
-    "showHighPriorityOnHud": {
-      "name": "High priority on the HUD",
-      "description": "Shows pinned tasks with high priority on the screen."
-    },
-    "showOpenTasksOnly": {
-      "name": "Hide completed tasks",
-      "description": "Hides completed tasks in the F8 window."
-    },
-    "showRecipes": {
-      "name": "Recipes",
-      "description": "Lets you note recipes with F in the crafting menus. Turn this off to hide recipes everywhere and give F back to the game."
-    },
-    "countBaseChests": {
-      "name": "Count base chests",
-      "description": "Counts the chests of the base you are in, or were in last, for your noted recipes. On a server this works only if the server also runs Ember Tasks."
-    },
-    "showPersonalTasksOnHud": {
-      "name": "Personal tasks on the HUD",
-      "description": "Shows your pinned personal tasks on the screen."
-    },
-    "showWorldTasksOnHud": {
-      "name": "World and shared tasks on the HUD",
-      "description": "Shows pinned world tasks, or the shared tasks of a server, on the screen."
-    },
-    "showRecipesOnHud": {
-      "name": "Recipes on the HUD",
-      "description": "Shows noted recipes on the screen. They stay in the F8 window."
-    },
-    "showHudEffects": {
-      "name": "HUD effects",
-      "description": "Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places."
-    },
-    "hudParchmentOpacity": {
-      "name": "HUD parchment opacity",
-      "description": "How solid the parchment on the screen is, in percent. Lower values show more of the world behind it."
     },
     "allowBaseChestCounting": {
       "name": "Allow counting base chests",
       "description": "Lets players count the chests of the base they stand in for their noted recipes. Only players who may open chests get an answer."
     },
-    "showSharedRecipesOnHud": {
-      "name": "Shared recipes on the HUD",
-      "description": "Shows shared recipes on the screen. They stay in the F8 window."
+    "allowChoosingBases": {
+      "name": "Players may choose bases",
+      "description": "Lets players choose the bases whose chests count, also from far away. If this is off, only the base they stand in counts."
     },
     "allowPlayersToShareRecipes": {
       "name": "Everyone may share recipes",
       "description": "Lets every player share recipes with everyone. Turn this off so that only administrators can."
-    },
-    "allowChoosingBases": {
-      "name": "Players may choose bases",
-      "description": "Lets players choose the bases whose chests count, also from far away. If this is off, only the base they stand in counts."
     }
   }
 }

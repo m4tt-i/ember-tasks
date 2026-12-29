@@ -95,7 +95,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private readonly Dictionary<HudSection, EyeMotion> eyeMotions = Enum.GetValues<HudSection>().ToDictionary(section => section, _ => new EyeMotion());
     private volatile bool restartFilter;
     private Action? toggleFocusedTask;
-    private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, object HudPriorities, object HudSections, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
+    private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, object HudSections, bool UsesPriorities, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
     private IReadOnlyList<PinnedTask> shownPins = [];
     private Func<string>? getHudHint;
 
@@ -183,8 +183,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
             server,
             pins.PinnedIds,
             keptIds,
-            settings.HudPriorities,
             settings.HudSections,
+            settings.UsesPriorities,
             UsesServerTasks,
             CanCompletePersonal: canUseServerActions && CanCompleteServerScope(isShared: false),
             CanCompleteShared: canUseServerActions && CanCompleteServerScope(isShared: true));
@@ -194,8 +194,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
             || !ReferenceEquals(shownPinsSource.ServerTasks, server)
             || !ReferenceEquals(shownPinsSource.Pins, source.PinnedIds)
             || !ReferenceEquals(shownPinsSource.KeptIds, keptIds)
-            || !ReferenceEquals(shownPinsSource.HudPriorities, source.HudPriorities)
             || !ReferenceEquals(shownPinsSource.HudSections, source.HudSections)
+            || shownPinsSource.UsesPriorities != source.UsesPriorities
             || shownPinsSource.UsesServerTasks != source.UsesServerTasks
             || shownPinsSource.CanCompletePersonal != source.CanCompletePersonal
             || shownPinsSource.CanCompleteShared != source.CanCompleteShared)
@@ -206,9 +206,10 @@ internal sealed partial class LocalTasksWindow : IDisposable
                 : source.displayedTasks.Select(task => CreatePinnedTask(task, PinnedTaskScope.Personal))
                     .Concat(world.Tasks.Select(task => CreatePinnedTask(task, PinnedTaskScope.World)));
             shownPins = PinnedTask.Select(
-                tasks.Where(task => source.HudPriorities.Contains(task.Priority)
-                    && source.HudSections.Contains(
-                        task.Scope == PinnedTaskScope.Personal ? HudSection.Personal : HudSection.World)),
+                tasks
+                    .Where(task => source.HudSections.Contains(task.Scope == PinnedTaskScope.Personal ? HudSection.Personal : HudSection.World))
+                    // Without priorities, the order must not depend on them either.
+                    .Select(task => source.UsesPriorities ? task : task with { Priority = TaskPriority.Normal }),
                 source.PinnedIds,
                 keptIds);
             shownPinsSource = source;
@@ -222,6 +223,12 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
     private static PinnedTask CreatePinnedTask(ServerTaskSnapshotTask task, bool canComplete, PinnedTaskScope scope) =>
         new(task.Id, task.Title, task.Priority, IsOpen(task.Status), canComplete, scope);
+
+    private bool ShowsAnyTasks =>
+        settings.EnabledSections.Contains(HudSection.Personal) || settings.EnabledSections.Contains(HudSection.World);
+
+    /// <summary>Gets the width of the controls at the end of a task's row.</summary>
+    private float TaskControlsWidth => settings.UsesPriorities ? RowControlsWidth : PinControlWidth + DeleteControlWidth;
 
     /// <summary>Gets whether the window is shown.</summary>
     public bool IsOpenOnScreen => window.Open;
@@ -304,6 +311,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
         ApplySizeFactor(ui);
         toggleFocusedTask = null;
         filter.OpenOnly = settings.ShowsOpenTasksOnly;
+        filter.IgnoresPriorities = !settings.UsesPriorities;
 
         if (restartFilter)
         {
@@ -614,22 +622,29 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
     private void DrawTaskLists(UiDraw ui)
     {
-        DrawTaskListSection(ui, Text("list.personalTasks"), displayedTasks, isWorld: false);
+        if (settings.EnabledSections.Contains(HudSection.Personal))
+        {
+            DrawTaskListSection(ui, Text("list.personalTasks"), displayedTasks, isWorld: false);
+            ui.Spacing();
+        }
 
-        if (!worldTasks.View.IsAvailable)
+        if (!worldTasks.View.IsAvailable || !settings.EnabledSections.Contains(HudSection.World))
         {
             return;
         }
 
-        ui.Spacing();
         DrawTaskListSection(ui, Text("list.worldTasks"), worldTasks.View.Tasks, isWorld: true);
     }
 
     private void DrawServerTasks(UiDraw ui)
     {
         selectedTaskId = null;
-        DrawServerTaskStatus(ui);
-        ui.Separator();
+
+        if (ShowsAnyTasks)
+        {
+            DrawServerTaskStatus(ui);
+            ui.Separator();
+        }
 
         // A local error means that nothing was sent. Otherwise the server's own refusal is the relevant message.
         DrawActionError(ui, actionError ?? serverTaskActions.LastError ?? sharedRecipes.LastError);
@@ -651,7 +666,16 @@ internal sealed partial class LocalTasksWindow : IDisposable
         {
             if (ui.BeginChild(id, 0, MathF.Max(1, ui.Cursor.AvailHeight - (LegendHeight * ui.Scale))))
             {
-                drawContents(ui);
+                if (settings.EnabledSections.Count == 0)
+                {
+                    ui.TextWrapped(Text("list.everythingOff"));
+                }
+
+                if (ShowsAnyTasks)
+                {
+                    drawContents(ui);
+                }
+
                 DrawRecipeSections(ui);
 
                 // The last row ends by moving the cursor. Dear ImGui needs an element after that to measure the list.
@@ -674,7 +698,9 @@ internal sealed partial class LocalTasksWindow : IDisposable
             var start = ui.Cursor;
             var x = start.X;
 
-            foreach (var priority in new[] { TaskPriority.Low, TaskPriority.Normal, TaskPriority.High })
+            TaskPriority[] priorities = settings.UsesPriorities && ShowsAnyTasks ? [TaskPriority.Low, TaskPriority.Normal, TaskPriority.High] : [];
+
+            foreach (var priority in priorities)
             {
                 ui.SetCursor(x, start.Y);
                 x += DrawPriorityFilter(ui, priority) + (6 * ui.Scale);
@@ -806,13 +832,13 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
         var showedSection = false;
 
-        if (snapshot.Personal.IsAvailable)
+        if (snapshot.Personal.IsAvailable && settings.EnabledSections.Contains(HudSection.Personal))
         {
             DrawServerTaskListSection(ui, Text("list.serverPersonalTasks"), snapshot.Personal.Tasks, isShared: false);
             showedSection = true;
         }
 
-        if (snapshot.Shared.IsAvailable)
+        if (snapshot.Shared.IsAvailable && settings.EnabledSections.Contains(HudSection.World))
         {
             if (showedSection)
             {
@@ -921,7 +947,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
                 rowStartX,
                 isSelected,
                 isCompleted,
-                RowControlsWidth * ui.Scale);
+                TaskControlsWidth * ui.Scale);
 
             var rowEndY = ui.Cursor.Y;
             DrawPinControl(ui, titleStart, task.Id, isCompleted, isShared ? HudSection.World : HudSection.Personal, interaction.IsRowHovered);
@@ -929,8 +955,12 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
             if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
             {
-                ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - ((PriorityControlWidth + DeleteControlWidth) * ui.Scale)), titleStart.Y);
-                DrawPriorityCycleControl(ui, $"server-{task.Id}", task.Priority, () => QueueServerPriorityChange(task, isShared));
+                if (settings.UsesPriorities)
+                {
+                    PlaceRowControl(ui, titleStart, PriorityControlWidth + DeleteControlWidth);
+                    DrawPriorityCycleControl(ui, $"server-{task.Id}", task.Priority, () => QueueServerPriorityChange(task, isShared));
+                }
+
                 ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
                 DrawDeleteControl(ui, $"server-{task.Id}", interaction.IsRowHovered, () => QueueServerDelete(task, isShared));
                 ui.SetCursor(rowStartX, rowEndY);
@@ -1033,12 +1063,17 @@ internal sealed partial class LocalTasksWindow : IDisposable
                         rowStartX,
                         isSelected,
                         isCompleted,
-                        RowControlsWidth * ui.Scale);
+                        TaskControlsWidth * ui.Scale);
 
                     var rowEndY = ui.Cursor.Y;
                     DrawPinControl(ui, titleStart, task.Id.Value, isCompleted, isWorld ? HudSection.World : HudSection.Personal, interaction.IsRowHovered);
-                    ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - ((PriorityControlWidth + DeleteControlWidth) * ui.Scale)), titleStart.Y);
-                    DrawPriorityCycleControl(ui, $"local-{task.Id}", task.Priority, () => QueueLocalPriorityChange(task, isWorld));
+
+                    if (settings.UsesPriorities)
+                    {
+                        PlaceRowControl(ui, titleStart, PriorityControlWidth + DeleteControlWidth);
+                        DrawPriorityCycleControl(ui, $"local-{task.Id}", task.Priority, () => QueueLocalPriorityChange(task, isWorld));
+                    }
+
                     ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
                     DrawDeleteControl(ui, $"local-{task.Id}", interaction.IsRowHovered, () => QueueLocalDelete(task.Id, isWorld));
                     ui.SetCursor(rowStartX, rowEndY);
@@ -1584,7 +1619,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
         bool isSelected,
         bool isCompleted,
         float reservedEndWidth,
-        Color? openInk = null)
+        Color? openInk = null,
+        string? tooltip = null)
     {
         var cursor = ui.Cursor;
         var horizontalPadding = 4 * ui.Scale;
@@ -1607,6 +1643,12 @@ internal sealed partial class LocalTasksWindow : IDisposable
             UiSelectableFlags.AllowOverlap | UiSelectableFlags.AllowDoubleClick);
 
         var selectableItem = ui.LastItem;
+
+        if (tooltip is not null)
+        {
+            ParchmentStyle.Tooltip(ui, tooltip);
+        }
+
         isRowFocused |= ParchmentStyle.IsSelectedByController(selectableItem);
         var isRowHovered = ui.Pointer is { } pointer
             && pointer.X >= selectableItem.MinX
@@ -1664,7 +1706,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             return;
         }
 
-        PlaceRowControl(ui, titleStart, RowControlsWidth);
+        PlaceRowControl(ui, titleStart, TaskControlsWidth);
         DrawHudPin(ui, taskId.ToString(), pins.IsPinned(taskId), section, isRowHovered, () => Client.Post(() => TogglePin(taskId)));
     }
 

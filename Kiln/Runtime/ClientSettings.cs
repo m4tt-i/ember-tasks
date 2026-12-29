@@ -1,10 +1,12 @@
+using System.Text.Json;
 using EmberTasks.Configuration;
+using EmberTasks.Core.Storage;
 using EmberTasks.Core.Tasks;
 using Kiln;
 
 namespace EmberTasks.Kiln.Runtime;
 
-/// <summary>Names the parts of the HUD that can be shown separately.</summary>
+/// <summary>Names the parts of the window and the HUD that can be shown separately.</summary>
 internal enum HudSection
 {
     /// <summary>Personal tasks, on this computer or on a server.</summary>
@@ -21,43 +23,63 @@ internal enum HudSection
 }
 
 /// <summary>
-/// Makes the player's display settings available to drawing code and saves changes made in the game.
+/// Makes the player's settings and the switches of the task window available to drawing code.
 /// </summary>
-/// <remarks>Values may be read from any thread. A change applies at once and is saved as soon as Kiln allows it.</remarks>
+/// <remarks>
+/// Values may be read from any thread. The settings are changed on Kiln's settings page; the switches apply at once and are
+/// stored in a file of their own.
+/// </remarks>
 internal sealed class ClientSettings
 {
     private readonly ModConfig<EmberTasksClientConfiguration> configuration;
-    private readonly Action<Action> postToTickThread;
-    private volatile bool isHudEnabled;
-    private volatile bool showsOpenTasksOnly;
-    private volatile bool showsRecipes;
+    private readonly DisplayChoiceStore choices;
+    private readonly Action<string> log;
+    private readonly Lock readLock = new();
+    private volatile bool usesPriorities;
     private volatile bool showsHudEffects;
     private volatile bool logsRuntimeDiagnostics;
     private volatile bool countsBaseChests;
+    private volatile bool showsOneIngredientList;
     private volatile float hudSheetOpacity;
+    private volatile IReadOnlySet<HudSection> enabledSections = new HashSet<HudSection>();
     private volatile IReadOnlySet<HudSection> hudSections = new HashSet<HudSection>();
-    private volatile IReadOnlySet<TaskPriority> hudPriorities = new HashSet<TaskPriority>();
 
-    /// <summary>Reads the settings and follows changes made in Kiln's settings page.</summary>
-    public ClientSettings(ModConfig<EmberTasksClientConfiguration> configuration, Action<Action> postToTickThread)
+    /// <summary>Reads the settings and follows changes made in Kiln's settings page. Must be called on Kiln's tick thread.</summary>
+    /// <param name="configuration">The settings.</param>
+    /// <param name="choices">The switches of the task window.</param>
+    /// <param name="log">Writes to the mod's log.</param>
+    public ClientSettings(
+        ModConfig<EmberTasksClientConfiguration> configuration,
+        DisplayChoiceStore choices,
+        Action<string> log)
     {
         this.configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
-        this.postToTickThread = postToTickThread ?? throw new ArgumentNullException(nameof(postToTickThread));
+        this.choices = choices ?? throw new ArgumentNullException(nameof(choices));
+        this.log = log ?? throw new ArgumentNullException(nameof(log));
+
+        if (choices.IsNew)
+        {
+            TakeOverEarlierSettings();
+        }
+
         Read();
         configuration.Changed += _ => Read();
     }
 
     /// <summary>Gets whether pinned tasks are shown on the HUD.</summary>
-    public bool IsHudEnabled => isHudEnabled;
+    public bool IsHudEnabled => !choices.IsChosen(DisplayChoice.HideHud);
 
     /// <summary>Gets whether the task window hides completed tasks.</summary>
-    public bool ShowsOpenTasksOnly => showsOpenTasksOnly;
+    public bool ShowsOpenTasksOnly => choices.IsChosen(DisplayChoice.OpenOnly);
 
-    /// <summary>Gets whether recipes can be noted and are shown.</summary>
-    public bool ShowsRecipes => showsRecipes;
+    /// <summary>Gets whether priorities are shown and can be changed.</summary>
+    public bool UsesPriorities => usesPriorities;
 
     /// <summary>Gets whether the chests of the player's base count for noted recipes.</summary>
     public bool CountsBaseChests => countsBaseChests;
+
+    /// <summary>Gets whether the HUD adds up the ingredients of all noted recipes in one list.</summary>
+    public bool ShowsOneIngredientList => showsOneIngredientList;
 
     /// <summary>Gets whether entries on the HUD light up when they are done, fade in, and glide.</summary>
     public bool ShowsHudEffects => showsHudEffects;
@@ -68,117 +90,120 @@ internal sealed class ClientSettings
     /// <summary>Gets how opaque the HUD's parchment is, from 0 to 1.</summary>
     public float HudSheetOpacity => hudSheetOpacity;
 
+    /// <summary>Gets the sections the player wants to use at all. The others are hidden everywhere.</summary>
+    public IReadOnlySet<HudSection> EnabledSections => enabledSections;
+
     /// <summary>Gets the sections the HUD shows. Every change publishes a new set.</summary>
     public IReadOnlySet<HudSection> HudSections => hudSections;
 
-    /// <summary>Gets the priorities the HUD shows. Every change publishes a new set.</summary>
-    public IReadOnlySet<TaskPriority> HudPriorities => hudPriorities;
-
     /// <summary>Shows or hides the HUD.</summary>
-    public void ToggleHud()
-    {
-        isHudEnabled = !isHudEnabled;
-        Save("showPinnedTasksHud", isHudEnabled);
-    }
+    public void ToggleHud() => Toggle(DisplayChoice.HideHud);
 
     /// <summary>Shows or hides one section on the HUD. The pins of its entries are kept.</summary>
-    public void ToggleHudSection(HudSection section)
-    {
-        var changed = new HashSet<HudSection>(hudSections);
-        var isShown = !changed.Remove(section);
-
-        if (isShown)
-        {
-            changed.Add(section);
-        }
-
-        hudSections = changed;
-        Save(
-            section switch
-            {
-                HudSection.Personal => "showPersonalTasksOnHud",
-                HudSection.World => "showWorldTasksOnHud",
-                HudSection.SharedRecipes => "showSharedRecipesOnHud",
-                _ => "showRecipesOnHud"
-            },
-            isShown);
-    }
+    public void ToggleHudSection(HudSection section) => Toggle(GetHideChoice(section));
 
     /// <summary>Shows or hides completed tasks in the task window.</summary>
-    public void ToggleOpenTasksOnly()
+    public void ToggleOpenTasksOnly() => Toggle(DisplayChoice.OpenOnly);
+
+    private static DisplayChoice GetHideChoice(HudSection section) => section switch
     {
-        showsOpenTasksOnly = !showsOpenTasksOnly;
-        Save("showOpenTasksOnly", showsOpenTasksOnly);
+        HudSection.Personal => DisplayChoice.HidePersonalTasksOnHud,
+        HudSection.World => DisplayChoice.HideWorldTasksOnHud,
+        HudSection.SharedRecipes => DisplayChoice.HideSharedRecipesOnHud,
+        _ => DisplayChoice.HideRecipesOnHud
+    };
+
+    private void Toggle(DisplayChoice choice)
+    {
+        choices.Toggle(choice);
+        Read();
+        Client.Post(SaveChoices);
     }
+
+    private bool TrySaveChoices()
+    {
+        try
+        {
+            choices.Save();
+            return true;
+        }
+        catch (TaskRefusedException exception)
+        {
+            log($"{exception.Message} They are kept until the game is closed.");
+            return false;
+        }
+    }
+
+    private void SaveChoices() => TrySaveChoices();
 
     private void Read()
     {
-        var values = configuration.Value;
-        isHudEnabled = values.ShowPinnedTasksHud;
-        showsOpenTasksOnly = values.ShowOpenTasksOnly;
-        showsRecipes = values.ShowRecipes;
-        countsBaseChests = values.CountBaseChests;
-        showsHudEffects = values.ShowHudEffects;
-        logsRuntimeDiagnostics = values.EnableRuntimeDiagnostics;
-        hudSheetOpacity = values.HudParchmentOpacity / 100f;
-
-        var sections = new HashSet<HudSection>();
-
-        if (values.ShowPersonalTasksOnHud)
+        // The settings page and the window may change something at the same time.
+        lock (readLock)
         {
-            sections.Add(HudSection.Personal);
+            var values = configuration.Value;
+            usesPriorities = values.Tasks.UsePriorities;
+            countsBaseChests = values.Recipes.CountBaseChests;
+            showsOneIngredientList = values.Recipes.HudIngredients == HudIngredients.OneList;
+            showsHudEffects = values.Hud.ShowHudEffects;
+            logsRuntimeDiagnostics = values.Troubleshooting.EnableRuntimeDiagnostics;
+            hudSheetOpacity = values.Hud.HudParchmentOpacity / 100f;
+
+            var enabled = new HashSet<HudSection>();
+
+            void AddIf(bool isEnabled, HudSection section)
+            {
+                if (isEnabled)
+                {
+                    enabled.Add(section);
+                }
+            }
+
+            AddIf(values.Tasks.ShowTasks && values.Tasks.ShowPersonalTasks, HudSection.Personal);
+            AddIf(values.Tasks.ShowTasks && values.Tasks.ShowSharedTasks, HudSection.World);
+            AddIf(values.Recipes.ShowRecipes && values.Recipes.ShowPersonalRecipes, HudSection.Recipes);
+            AddIf(values.Recipes.ShowRecipes && values.Recipes.ShowSharedRecipes, HudSection.SharedRecipes);
+            enabledSections = enabled;
+            hudSections = enabled.Where(section => !choices.IsChosen(GetHideChoice(section))).ToHashSet();
         }
-
-        if (values.ShowWorldTasksOnHud)
-        {
-            sections.Add(HudSection.World);
-        }
-
-        if (values.ShowRecipesOnHud)
-        {
-            sections.Add(HudSection.Recipes);
-        }
-
-        if (values.ShowSharedRecipesOnHud)
-        {
-            sections.Add(HudSection.SharedRecipes);
-        }
-
-        hudSections = sections;
-
-        var priorities = new HashSet<TaskPriority>();
-
-        if (values.ShowLowPriorityOnHud)
-        {
-            priorities.Add(TaskPriority.Low);
-        }
-
-        if (values.ShowNormalPriorityOnHud)
-        {
-            priorities.Add(TaskPriority.Normal);
-        }
-
-        if (values.ShowHighPriorityOnHud)
-        {
-            priorities.Add(TaskPriority.High);
-        }
-
-        hudPriorities = priorities;
     }
 
-    private void Save(string key, bool value)
+    /// <summary>Takes over what the player set in a version before 0.8.18. The file with the choices marks that it was done.</summary>
+    private void TakeOverEarlierSettings()
     {
-        // Settings may only be saved on Kiln's tick thread, which is not always the client's main thread.
-        Client.Post(() =>
+        try
         {
-            if (Game.IsTickThread)
+            ConfigFile file = configuration;
+
+            if (!File.Exists(file.FilePath))
             {
-                configuration.Set(key, value);
+                return;
             }
-            else
+
+            var (earlierSettings, earlierChoices) = EarlierClientSettings.Read(File.ReadAllText(file.FilePath));
+
+            foreach (var choice in earlierChoices)
             {
-                postToTickThread(() => configuration.Set(key, value));
+                choices.Toggle(choice);
             }
-        });
+
+            // Without the mark, later changes of the player would be replaced again after the next start.
+            if (!TrySaveChoices())
+            {
+                return;
+            }
+
+            foreach (var (path, value) in earlierSettings)
+            {
+                if (!file.TrySet(path, value, out var error))
+                {
+                    log($"The earlier setting {path} could not be taken over: {error}");
+                }
+            }
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        {
+            log($"Earlier settings could not be read: {exception.Message}");
+        }
     }
 }

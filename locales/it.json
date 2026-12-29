@@ -44,7 +44,15 @@
     "sharedLimit": "Ci sono troppe ricette condivise. Rimuovine prima alcune.",
     "sharedMissing": "Questa ricetta condivisa non esiste più.",
     "mayNotShare": "Non puoi condividere ricette qui.",
-    "shareInBase": "Vai in una base o scegline una sotto «Forzieri contati»."
+    "shareInBase": "Vai in una base o scegline una sotto «Forzieri contati».",
+    "ingredients": "Ingredienti",
+    "enough": "Ne hai abbastanza.",
+    "enoughForAll": "Ne hai abbastanza per tutte le ricette annotate.",
+    "enoughForOne": "Basta per questa ricetta, ma non per tutte le ricette annotate insieme.",
+    "missingForAll": "Per tutte mancano:",
+    "notEnough": "Non basta ancora.",
+    "neededByAll": "Tutte le ricette annotate insieme richiedono:",
+    "stockUnknown": "Al momento non è possibile contare i tuoi oggetti."
   },
   "bases": {
     "counted": "Forzieri contati:",
@@ -71,7 +79,8 @@
     "personalTasks": "Attività personali",
     "worldTasks": "Attività del mondo",
     "serverPersonalTasks": "Attività personali del server",
-    "sharedServerTasks": "Attività condivise del server"
+    "sharedServerTasks": "Attività condivise del server",
+    "everythingOff": "Le attività e le ricette sono disattivate. Puoi attivarle nel menu di Kiln, in Impostazioni > Ember Tasks."
   },
   "editor": {
     "titleTooLong": "Questo titolo è troppo lungo. Accorcialo per salvarlo. Caratteri:",
@@ -167,73 +176,85 @@
     "selectValid": "Seleziona un'attività valida."
   },
   "config": {
+    "tasks": {
+      "name": "Attività",
+      "showTasks": {
+        "name": "Tutte le attività",
+        "description": "Mostra le attività nella finestra F8 e sullo schermo. Disattiva questa opzione se ti servono solo le ricette. Le tue attività vengono conservate."
+      },
+      "showPersonalTasks": {
+        "name": "Attività personali",
+        "description": "Mostra le tue attività personali. Se l'opzione è disattivata, sono nascoste ma conservate."
+      },
+      "showSharedTasks": {
+        "name": "Attività del mondo e condivise",
+        "description": "Mostra le attività del mondo e quelle condivise di un server. Se l'opzione è disattivata, sono nascoste solo per te."
+      },
+      "usePriorities": {
+        "name": "Priorità",
+        "description": "Mostra le priorità delle attività e i relativi filtri. Se l'opzione è disattivata, tutte le attività hanno lo stesso aspetto. Le priorità vengono conservate."
+      }
+    },
+    "recipes": {
+      "name": "Ricette",
+      "showRecipes": {
+        "name": "Tutte le ricette",
+        "description": "Permette di annotare ricette con F nei menu di creazione. Disattiva questa opzione per nascondere le ricette ovunque e restituire F al gioco."
+      },
+      "showPersonalRecipes": {
+        "name": "Ricette personali",
+        "description": "Mostra le ricette che hai annotato. Se l'opzione è disattivata, F torna al gioco e non puoi condividere ricette."
+      },
+      "showSharedRecipes": {
+        "name": "Ricette condivise",
+        "description": "Mostra le ricette che i giocatori condividono con tutti nel mondo."
+      },
+      "countBaseChests": {
+        "name": "Conta i forzieri della base",
+        "description": "Conta i forzieri della base attuale, o dell'ultima visitata, per le ricette annotate. Su un server funziona solo se anche lì è installato Ember Tasks."
+      },
+      "hudIngredients": {
+        "name": "Ingredienti nell'HUD",
+        "description": "Mostra sullo schermo gli ingredienti sotto ogni ricetta, oppure quelli di tutte le ricette annotate insieme in un unico elenco.",
+        "options": {
+          "PerRecipe": "Per ricetta",
+          "OneList": "Un unico elenco"
+        }
+      }
+    },
+    "hud": {
+      "name": "HUD",
+      "showHudEffects": {
+        "name": "Effetti dell'HUD",
+        "description": "Illumina sullo schermo le attività completate e le ricette pronte, riproduce un suono per le ricette pronte e fa apparire e scorrere le voci in modo fluido."
+      },
+      "hudParchmentOpacity": {
+        "name": "Opacità della pergamena dell'HUD",
+        "description": "Opacità della pergamena sullo schermo, in percentuale. Con valori più bassi si vede meglio il mondo dietro."
+      }
+    },
+    "troubleshooting": {
+      "name": "Risoluzione dei problemi",
+      "enableRuntimeDiagnostics": {
+        "name": "Righe di log aggiuntive",
+        "description": "Scrive nel log di Kiln righe aggiuntive sui cambi di mondo e di server. Utile per segnalare un problema."
+      }
+    },
     "enableRuntimeDiagnostics": {
       "name": "Righe di log aggiuntive",
       "description": "Scrive nel log di Kiln righe aggiuntive sui cambi di mondo e di server. Utile per segnalare un problema."
-    },
-    "showPinnedTasksHud": {
-      "name": "Mostra l'HUD",
-      "description": "Mostra sullo schermo le attività fissate e le ricette annotate mentre giochi."
-    },
-    "showLowPriorityOnHud": {
-      "name": "Priorità bassa nell'HUD",
-      "description": "Mostra sullo schermo le attività fissate con priorità bassa."
-    },
-    "showNormalPriorityOnHud": {
-      "name": "Priorità normale nell'HUD",
-      "description": "Mostra sullo schermo le attività fissate con priorità normale."
-    },
-    "showHighPriorityOnHud": {
-      "name": "Priorità alta nell'HUD",
-      "description": "Mostra sullo schermo le attività fissate con priorità alta."
-    },
-    "showOpenTasksOnly": {
-      "name": "Nascondi le attività completate",
-      "description": "Nasconde le attività completate nella finestra F8."
-    },
-    "showRecipes": {
-      "name": "Ricette",
-      "description": "Permette di annotare ricette con F nei menu di creazione. Disattiva questa opzione per nascondere le ricette ovunque e restituire F al gioco."
-    },
-    "countBaseChests": {
-      "name": "Conta i forzieri della base",
-      "description": "Conta i forzieri della base attuale, o dell'ultima visitata, per le ricette annotate. Su un server funziona solo se anche lì è installato Ember Tasks."
-    },
-    "showPersonalTasksOnHud": {
-      "name": "Attività personali nell'HUD",
-      "description": "Mostra sullo schermo le tue attività personali fissate."
-    },
-    "showWorldTasksOnHud": {
-      "name": "Attività del mondo e condivise nell'HUD",
-      "description": "Mostra sullo schermo le attività del mondo fissate o le attività condivise di un server."
-    },
-    "showRecipesOnHud": {
-      "name": "Ricette nell'HUD",
-      "description": "Mostra sullo schermo le ricette annotate. Restano nella finestra F8."
-    },
-    "showHudEffects": {
-      "name": "Effetti dell'HUD",
-      "description": "Illumina sullo schermo le attività completate e le ricette pronte, riproduce un suono per le ricette pronte e fa apparire e scorrere le voci in modo fluido."
-    },
-    "hudParchmentOpacity": {
-      "name": "Opacità della pergamena dell'HUD",
-      "description": "Opacità della pergamena sullo schermo, in percentuale. Con valori più bassi si vede meglio il mondo dietro."
     },
     "allowBaseChestCounting": {
       "name": "Consenti di contare i forzieri",
       "description": "Permette ai giocatori di contare i forzieri della base in cui si trovano per le ricette annotate. Riceve una risposta solo chi può aprire i forzieri."
     },
-    "showSharedRecipesOnHud": {
-      "name": "Ricette condivise nell'HUD",
-      "description": "Mostra sullo schermo le ricette condivise. Restano nella finestra F8."
+    "allowChoosingBases": {
+      "name": "I giocatori possono scegliere le basi",
+      "description": "Permette ai giocatori di scegliere le basi i cui forzieri contano, anche da lontano. Se è disattivato, conta solo la base in cui si trovano."
     },
     "allowPlayersToShareRecipes": {
       "name": "Tutti possono condividere ricette",
       "description": "Permette a ogni giocatore di condividere ricette con tutti. Disattiva questa opzione per riservarlo agli amministratori."
-    },
-    "allowChoosingBases": {
-      "name": "I giocatori possono scegliere le basi",
-      "description": "Permette ai giocatori di scegliere le basi i cui forzieri contano, anche da lontano. Se è disattivato, conta solo la base in cui si trovano."
     }
   }
 }

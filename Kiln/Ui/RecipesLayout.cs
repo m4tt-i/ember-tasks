@@ -1,10 +1,22 @@
+using EmberTasks.Core.Crafting;
+
 namespace EmberTasks.Kiln.Ui;
 
 /// <summary>Contains one ingredient as shown on the HUD. The item identifier is 0 when there is no icon.</summary>
-internal sealed record RecipeHudLine(string Name, string Count, bool IsEnough, uint ItemId = 0);
+/// <param name="IsEnough">Whether the stock is enough for this recipe.</param>
+/// <param name="MissingForAll">How many units are missing for all noted recipes together.</param>
+internal sealed record RecipeHudLine(string Name, string Count, bool IsEnough, uint ItemId = 0, int MissingForAll = 0)
+{
+    /// <summary>Gets how far the stock goes.</summary>
+    public MaterialSupply Supply => !IsEnough ? MaterialSupply.Missing
+        : MissingForAll > 0 ? MaterialSupply.EnoughForOne
+        : MaterialSupply.EnoughForAll;
+}
 
 /// <summary>Contains one recipe as shown on the HUD.</summary>
 /// <param name="IsFolded">Whether only the name is shown, because the recipe has been ready for a moment.</param>
+/// <param name="ShowsShortages">Whether a folded recipe names what is missing for the other noted ones.</param>
+/// <param name="IsList">Whether this is the common ingredient list of all noted recipes instead of a recipe.</param>
 internal sealed record RecipeHudItem(
     Guid Id,
     string Name,
@@ -13,11 +25,21 @@ internal sealed record RecipeHudItem(
     IReadOnlyList<RecipeHudLine> Lines,
     bool IsShared = false,
     bool CanComplete = true,
-    bool IsFolded = false)
+    bool IsFolded = false,
+    bool ShowsShortages = false,
+    bool IsList = false)
 {
     /// <summary>Gets whether everything the recipe needs is available.</summary>
     public bool IsReady => Lines.All(line => line.IsEnough);
+
+    /// <summary>Gets how far the stock goes for the whole recipe.</summary>
+    public MaterialSupply Supply => Lines.Select(line => line.Supply).DefaultIfEmpty(MaterialSupply.EnoughForAll).Min();
 }
+
+/// <summary>Contains an ingredient of a folded recipe that is missing for the other noted ones, shown at the end of its line.</summary>
+/// <param name="Right">The distance of its end from the end of the line.</param>
+/// <param name="TextWidth">The width of the text beside the icon.</param>
+internal sealed record RecipeHudShortage(uint ItemId, string Text, float Right, float TextWidth);
 
 /// <summary>Contains one shown recipe and its position below the panel's top edge.</summary>
 /// <param name="HasHeading">Whether the heading of the shared recipes stands above it, below the player's own ones.</param>
@@ -29,7 +51,8 @@ internal sealed record RecipeHudRow(
     float Top,
     float Height,
     bool HasHeading = false,
-    int HiddenLineCount = 0);
+    int HiddenLineCount = 0,
+    IReadOnlyList<RecipeHudShortage>? Shortages = null);
 
 /// <summary>
 /// Decides which noted and shared recipes fit into their space on the HUD. All sizes are panel units at scale 1.
@@ -46,6 +69,9 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
     public const float IconSize = 18;
     public const float IconGap = 5;
     public const float CountGap = 10;
+
+    // More of them would leave no space for the name of the recipe.
+    private const int MaximumShortages = 2;
 
     // The most missing ingredients of each recipe that can be tried when not all of them fit.
     private const int MaximumMissingLines = 9;
@@ -150,8 +176,9 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
                 break;
             }
 
-            var hiddenLineCount = item.Lines.Count(line => !line.IsEnough) - lines.Count(line => !line.IsEnough);
-            var titleWidth = textWidth - (hiddenLineCount > 0 ? measureIngredient($"+{hiddenLineCount}") + CountGap : 0);
+            var hiddenLineCount = item.IsFolded ? 0 : item.Lines.Count(line => !line.IsEnough) - lines.Count(line => !line.IsEnough);
+            var (shortages, shortagesWidth) = CreateShortages(item, measureIngredient);
+            var titleWidth = textWidth - shortagesWidth - (hiddenLineCount > 0 ? measureIngredient($"+{hiddenLineCount}") + CountGap : 0);
             rows.Add(new RecipeHudRow(
                 item,
                 PinnedTasksLayout.ShortenLine(item.Name, line => measureTitle(line) <= titleWidth),
@@ -164,7 +191,8 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
                 rowTop,
                 height,
                 hasHeading,
-                hiddenLineCount));
+                hiddenLineCount,
+                shortages));
             top = rowTop + height + PinnedTasksLayout.RowGap;
         }
 
@@ -173,5 +201,30 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
             rows,
             hiddenCount,
             top + (hiddenCount > 0 ? PinnedTasksLayout.LineHeight : 0) + PinnedTasksLayout.Padding);
+    }
+
+    /// <summary>Places the greatest shortages of a folded recipe beside each other and returns the width they take.</summary>
+    private static (IReadOnlyList<RecipeHudShortage> Shortages, float Width) CreateShortages(RecipeHudItem item, Func<string, float> measure)
+    {
+        var shortages = new List<RecipeHudShortage>();
+        var width = 0f;
+
+        if (item is not { IsFolded: true, ShowsShortages: true, IsOpen: true })
+        {
+            return (shortages, width);
+        }
+
+        foreach (var line in item.Lines
+            .Where(line => line.Supply == MaterialSupply.EnoughForOne)
+            .OrderByDescending(line => line.MissingForAll)
+            .Take(MaximumShortages))
+        {
+            var text = $"-{line.MissingForAll}";
+            var textWidth = measure(text);
+            shortages.Add(new RecipeHudShortage(line.ItemId, text, width, textWidth));
+            width += textWidth + IconGap + IconSize + CountGap;
+        }
+
+        return (shortages, width);
     }
 }

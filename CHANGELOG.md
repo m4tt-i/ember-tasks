@@ -2,9 +2,25 @@
 
 ## 0.8.18 - Unreleased
 
+### Added
+
+- Ingredients show what all open noted recipes need together, in brackets and only where several recipes need the same one, such as `2 / 1 (3)`. Recipes count whether they are pinned or not. Before, two recipes could both look ready although the stock was enough for only one. Suggested by LynxKlaw on Nexus Mods.
+- Three colours in F8 and on the HUD: dark while it is not enough for the recipe, ochre when it is enough for the recipe but not for all, green when it is enough for all. Tooltips in F8 explain them. On the HUD, a folded recipe in ochre shows the icon of up to two missing ingredients and how many are missing. In F8 such a recipe stays open. Shared recipes are not part of it, because other chests can count for them.
+- The client setting `hudIngredients` shows the ingredients of all open noted recipes in one list on the HUD (`OneList`) instead of below each recipe (`PerRecipe`, the default). With all pins removed, only the list remains. At most six names stand above it.
+- Client settings that turn off all tasks (`showTasks`), only personal ones (`showPersonalTasks`), only world and shared ones (`showSharedTasks`), only personal recipes (`showPersonalRecipes`), or only shared recipes (`showSharedRecipes`). They only hide; everything is kept.
+- The client setting `usePriorities` turns priorities off: their marks in F8 and on the HUD, their filters, and the order on the HUD. The priorities are kept.
+
 ### Changed
 
+- The client settings are grouped into the categories `tasks`, `recipes`, `hud`, and `troubleshooting`.
+- What F8 can switch itself is no longer a setting: the HUD, `Open only`, and the eyes of the four sections. These choices are stored in `display-choices.json` in the mod's data folder.
+- Earlier values of moved settings and of these switches are taken over once at the first start. The old entries stay in the configuration file as unknown keys.
+
 - In F8, a symbol of two people replaces the word `Share` and stands in the recipe's row, left of the pin, instead of below it. It is pale until the row is pointed at or selected with a controller, and its tooltip names and explains it. It is now also there while the recipe is folded up.
+
+### Removed
+
+- The client settings `showLowPriorityOnHud`, `showNormalPriorityOnHud`, and `showHighPriorityOnHud`. Pinned tasks they had hidden appear on the HUD again; the pin of a task removes it.
 
 ## 0.8.17 - 2026-12-29
 

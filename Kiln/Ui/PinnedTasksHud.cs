@@ -486,12 +486,20 @@ internal sealed class PinnedTasksHud : IDisposable
             if (!isOpen || (isPointerShown && row.Task.CanComplete))
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale);
-                DrawCheckbox(HudDrawing.Fade(LocalTasksWindow.PriorityColor(row.Task.Priority), opacity * canvas.Opacity), !isOpen, left, boxTop, scale, draw);
+                DrawCheckbox(HudDrawing.Fade(settings.UsesPriorities ? LocalTasksWindow.PriorityColor(row.Task.Priority) : ParchmentStyle.FadedInk, opacity * canvas.Opacity), !isOpen, left, boxTop, scale, draw);
             }
-            else
+            else if (settings.UsesPriorities)
             {
                 var marksTop = y + (((PinnedTasksLayout.LineHeight - MarkSize) / 2) * scale);
                 DrawMarks(row.Task.Priority, left, marksTop, scale, draw, opacity * canvas.Opacity);
+            }
+            else
+            {
+                // A single dot still shows where a task begins.
+                var dotLeft = left + (MarkStep * scale);
+                var dotTop = y + (((PinnedTasksLayout.LineHeight - MarkSize) / 2) * scale);
+                var dotSize = MarkSize * scale;
+                draw.FillRect(dotLeft, dotTop, dotLeft + dotSize, dotTop + dotSize, HudDrawing.Fade(ParchmentStyle.FadedInk, opacity * canvas.Opacity), dotSize / 2);
             }
 
             foreach (var line in row.Lines)

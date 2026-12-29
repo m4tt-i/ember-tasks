@@ -35,26 +35,30 @@ internal sealed partial class LocalTasksWindow
     {
         /// <summary>Gets whether the recipe is open and everything it needs is available.</summary>
         public bool IsReady => !IsCompleted && Needs.Count > 0 && Needs.All(item => item.Need.IsEnough);
+
+        /// <summary>Gets whether the recipe is ready and nothing is missing for the other noted recipes either.</summary>
+        public bool IsReadyForAll => IsReady && Needs.All(item => item.Need.Supply == MaterialSupply.EnoughForAll);
     }
 
     private void DrawRecipeSections(UiDraw ui)
     {
-        if (!recipes.IsEnabled)
+        var shared = sharedRecipes.View;
+        var showsShared = settings.EnabledSections.Contains(HudSection.SharedRecipes);
+
+        if (recipes.IsEnabled)
         {
-            return;
+            var totals = recipes.Totals;
+            DrawRecipeSection(
+                ui,
+                recipes.TitleKey,
+                HudSection.Recipes,
+                ref recipesInitialStateApplied,
+                [.. recipes.Items.Select(item => CreateRow(item, totals, showsShared && shared.CanShare))],
+                () => DrawOwnBases(ui));
         }
 
-        var shared = sharedRecipes.View;
-        DrawRecipeSection(
-            ui,
-            recipes.TitleKey,
-            HudSection.Recipes,
-            ref recipesInitialStateApplied,
-            [.. recipes.Items.Select(item => CreateRow(item, shared.CanShare))],
-            () => DrawOwnBases(ui));
-
         // Without any shared recipe the section would only take up space.
-        if (shared.Recipes.Length > 0)
+        if (showsShared && shared.Recipes.Length > 0)
         {
             DrawRecipeSection(
                 ui,
@@ -65,7 +69,7 @@ internal sealed partial class LocalTasksWindow
         }
     }
 
-    private RecipeRow CreateRow(NotedRecipe item, bool canShare)
+    private RecipeRow CreateRow(NotedRecipe item, MaterialTotals totals, bool canShare)
     {
         var id = item.Recipe.Id;
         return new RecipeRow(
@@ -73,7 +77,7 @@ internal sealed partial class LocalTasksWindow
             recipes.GetTitle(id, item.Crafts),
             item.IsCompleted,
             item.IsOnHud,
-            [.. item.Recipe.Materials.Select(material => (material, MaterialNeed.Create(material, item.Crafts, recipes.Stock)))],
+            [.. item.Recipe.Materials.Select(material => (material, totals.GetNeed(material, item.Crafts)))],
             () => QueueRecipeChange(store => store.ToggleOnHud(id)),
             isCompleted => QueueRecipeChange(store => store.SetCompleted(id, isCompleted)),
             difference => QueueRecipeChange(store => store.ChangeCrafts(id, difference)),
@@ -174,7 +178,8 @@ internal sealed partial class LocalTasksWindow
             isSelected: false,
             row.IsCompleted,
             controlsWidth * ui.Scale,
-            row.IsReady ? ParchmentStyle.EnoughInk : null);
+            row.IsReadyForAll ? ParchmentStyle.EnoughInk : row.IsReady ? ParchmentStyle.EnoughForOneInk : null,
+            row.IsReady ? GetReadyHint(row) : null);
         var rowEndY = ui.Cursor.Y;
 
         if (!row.IsCompleted)
@@ -212,10 +217,11 @@ internal sealed partial class LocalTasksWindow
 
         if (interaction.Activated)
         {
-            recipeFolding.Toggle(row.Id, row.IsReady);
+            recipeFolding.Toggle(row.Id, row.IsReadyForAll);
         }
 
-        if (!row.IsCompleted && recipeFolding.IsOpen(row.Id, row.IsReady))
+        // A recipe that is ready only for itself stays open, so that the player sees what is missing for the others.
+        if (!row.IsCompleted && recipeFolding.IsOpen(row.Id, row.IsReadyForAll))
         {
             DrawIngredients(ui, row, titleStart, rowStart.X);
             row.DrawBases?.Invoke(ui);
@@ -363,7 +369,8 @@ internal sealed partial class LocalTasksWindow
             {
                 var y = ui.Cursor.Y;
                 var name = recipes.GetMaterialName(material);
-                var color = need.IsEnough ? ParchmentStyle.EnoughInk : ParchmentStyle.Ink;
+                var color = ParchmentStyle.SupplyInk(need.Supply);
+                var hint = GetNeedHint(need);
                 float height;
                 var iconSize = IngredientIconSize * ui.Scale;
 
@@ -372,12 +379,14 @@ internal sealed partial class LocalTasksWindow
                     height = ui.MeasureText(name).Height;
                     ui.SetCursor(nameX + iconSize + (6 * ui.Scale), y + ((iconSize - height) / 2));
                     ui.Text(color, name);
+                    ParchmentStyle.Tooltip(ui, hint);
                 }
 
                 using (parchment.TextFont(ui, need.Text))
                 {
                     ui.SetCursor(countEndX - ui.MeasureText(need.Text).Width, y + ((iconSize - height) / 2));
                     ui.Text(color, need.Text);
+                    ParchmentStyle.Tooltip(ui, hint);
                 }
 
                 if (material.IsCountable)
@@ -392,6 +401,36 @@ internal sealed partial class LocalTasksWindow
         }
 
         ui.SetCursor(rowStartX, ui.Cursor.Y + (4 * ui.Scale));
+    }
+
+    /// <summary>Explains the colour of a ready recipe and names what is missing for the other noted ones.</summary>
+    private string GetReadyHint(RecipeRow row)
+    {
+        if (row.IsReadyForAll)
+        {
+            return Text(row.Needs.Any(item => item.Need.NeededByAll > 0) ? "recipes.enoughForAll" : "recipes.enough");
+        }
+
+        var missing = row.Needs
+            .Where(item => item.Need.Supply == MaterialSupply.EnoughForOne)
+            .Select(item => $"{recipes.GetMaterialName(item.Material)}: {item.Need.MissingForAll}");
+        return $"{Text("recipes.enoughForOne")}\n{Text("recipes.missingForAll")} {string.Join(", ", missing)}";
+    }
+
+    /// <summary>Explains the colour and the numbers of an ingredient.</summary>
+    private string GetNeedHint(MaterialNeed need)
+    {
+        var hint = Text(need.Supply switch
+        {
+            _ when need.Available is null => "recipes.stockUnknown",
+            MaterialSupply.EnoughForOne => "recipes.enoughForOne",
+            MaterialSupply.EnoughForAll => need.NeededByAll > 0 ? "recipes.enoughForAll" : "recipes.enough",
+            _ => "recipes.notEnough"
+        });
+
+        return need.IsNeededElsewhere
+            ? $"{hint}\n{Text("recipes.neededByAll")} {need.NeededByAll}"
+            : hint;
     }
 
     private void DrawShareControl(UiDraw ui, Guid rowId, bool isRowHovered, Action share)

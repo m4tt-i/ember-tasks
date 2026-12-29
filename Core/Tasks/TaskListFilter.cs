@@ -14,9 +14,10 @@ internal sealed class TaskListFilter
     private readonly HashSet<Guid> hiddenIds = [];
     private string? expectedTitle;
     private bool openOnly;
+    private bool ignoresPriorities;
 
     /// <summary>Gets whether any task can be hidden.</summary>
-    public bool IsActive => openOnly || priorities.Count > 0;
+    public bool IsActive => openOnly || FiltersPriorities;
 
     /// <summary>Gets or sets whether completed tasks are hidden.</summary>
     public bool OpenOnly
@@ -31,6 +32,22 @@ internal sealed class TaskListFilter
             }
         }
     }
+
+    /// <summary>Gets or sets whether the chosen priorities have no effect. The choice itself is kept.</summary>
+    public bool IgnoresPriorities
+    {
+        get => ignoresPriorities;
+        set
+        {
+            if (ignoresPriorities != value)
+            {
+                ignoresPriorities = value;
+                Restart();
+            }
+        }
+    }
+
+    private bool FiltersPriorities => !ignoresPriorities && priorities.Count > 0;
 
     /// <summary>Reports whether a priority was chosen. Without any choice, every priority is shown.</summary>
     public bool IsChosen(TaskPriority priority) => priorities.Contains(priority);
@@ -65,7 +82,7 @@ internal sealed class TaskListFilter
             return true;
         }
 
-        var isMatch = (priorities.Count == 0 || priorities.Contains(priority)) && !(openOnly && isCompleted);
+        var isMatch = (!FiltersPriorities || priorities.Contains(priority)) && !(openOnly && isCompleted);
 
         // Identifiers are assigned later, on a server even by another computer. A new task is therefore recognized by
         // its title and by not having been in the list before.

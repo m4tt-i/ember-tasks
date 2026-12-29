@@ -39,6 +39,7 @@ internal sealed class RecipeNotes : IDisposable
     // Written on the main thread and read on the render thread; replaced as a whole and only when something changed.
     private volatile IReadOnlyDictionary<uint, int>? stock;
     private IReadOnlyDictionary<uint, int>? carried;
+    private volatile TotalsSource? totals;
 
     /// <summary>Loads the noted recipes and registers the key. Must be called while the client mod loads.</summary>
     public RecipeNotes(string dataDirectory, Func<string, string> text, ClientSettings settings, RecipeReader reader, BaseStock baseStock)
@@ -52,8 +53,8 @@ internal sealed class RecipeNotes : IDisposable
         noteBinding = RegisterNoteKey();
     }
 
-    /// <summary>Gets whether the player wants to use recipes.</summary>
-    public bool IsEnabled => settings.ShowsRecipes;
+    /// <summary>Gets whether the player wants to note recipes.</summary>
+    public bool IsEnabled => settings.EnabledSections.Contains(HudSection.Recipes);
 
     /// <summary>Gets the text key of the heading above the recipes.</summary>
     public string TitleKey => serverId is null ? "recipes.title" : "recipes.serverTitle";
@@ -67,8 +68,28 @@ internal sealed class RecipeNotes : IDisposable
     /// </summary>
     public IReadOnlyDictionary<uint, int>? Stock => stock;
 
+    /// <summary>Gets what all open noted recipes need together. The same object is returned until something changes.</summary>
+    public MaterialTotals Totals
+    {
+        get
+        {
+            var items = Items;
+            var stockNow = stock;
+
+            if (totals is not { } current || !ReferenceEquals(current.Items, items) || !ReferenceEquals(current.Stock, stockNow))
+            {
+                totals = current = new TotalsSource(items, stockNow, new MaterialTotals(items, stockNow));
+            }
+
+            return current.Totals;
+        }
+    }
+
     /// <summary>Gets whether <see cref="Stock"/> contains chests.</summary>
     public bool CountsChests => baseStock.Counts is not null;
+
+    /// <summary>Contains the totals and what they were calculated from.</summary>
+    private sealed record TotalsSource(IReadOnlyList<NotedRecipe> Items, IReadOnlyDictionary<uint, int>? Stock, MaterialTotals Totals);
 
     /// <summary>Gets the name of the key that notes a recipe.</summary>
     public string KeyName => noteBinding.KeyboardKey.ToString();

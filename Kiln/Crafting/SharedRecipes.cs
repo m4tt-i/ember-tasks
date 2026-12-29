@@ -72,7 +72,7 @@ internal sealed class SharedRecipes
             lastError = null;
         }
 
-        if (!settings.ShowsRecipes || !Client.InGame || Environment.TickCount64 < nextRequestAt)
+        if (!settings.EnabledSections.Contains(HudSection.SharedRecipes) || !Client.InGame || Environment.TickCount64 < nextRequestAt)
         {
             return;
         }

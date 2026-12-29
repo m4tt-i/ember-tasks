@@ -1,5 +1,6 @@
 using EmberTasks.Configuration;
 using EmberTasks.Core.Runtime;
+using EmberTasks.Core.Storage;
 using EmberTasks.Kiln.Commands;
 using EmberTasks.Kiln.Crafting;
 using EmberTasks.Kiln.Networking;
@@ -190,7 +191,7 @@ public sealed class EmberTasksMod : Mod
     private bool RuntimeDiagnosticsEnabled()
     {
         return Client.Available && Client.IsClient
-            ? clientConfiguration?.Value.EnableRuntimeDiagnostics == true
+            ? clientConfiguration?.Value.Troubleshooting.EnableRuntimeDiagnostics == true
             : serverConfiguration?.Value.EnableRuntimeDiagnostics == true;
     }
 
@@ -203,7 +204,7 @@ public sealed class EmberTasksMod : Mod
         }
 
         keyNameLanguage = Game.Language;
-        var settings = clientSettings = new ClientSettings(clientConfiguration!, Context.Scheduler.Post);
+        var settings = clientSettings = new ClientSettings(clientConfiguration!, new DisplayChoiceStore(Context.DataDirectory), Log.Info);
         baseChoice = new BaseChoice(baseStockReader!, sharedRecipeNetwork!, Context.DataDirectory, Context.Scheduler.Post);
         recipeNotes = new RecipeNotes(
             Context.DataDirectory,

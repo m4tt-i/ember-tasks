@@ -11,11 +11,15 @@ public sealed class ConfigurationTests
     {
         var configuration = new EmberTasksClientConfiguration();
 
-        Assert.True(configuration.EnableRuntimeDiagnostics);
+        Assert.True(configuration.Troubleshooting.EnableRuntimeDiagnostics);
     }
 
     [Theory]
     [InlineData(typeof(EmberTasksClientConfiguration))]
+    [InlineData(typeof(TaskSettings))]
+    [InlineData(typeof(RecipeSettings))]
+    [InlineData(typeof(HudSettings))]
+    [InlineData(typeof(TroubleshootingSettings))]
     [InlineData(typeof(EmberTasksServerConfiguration))]
     public void Every_setting_is_explained_to_the_player(Type configuration)
     {

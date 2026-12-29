@@ -85,7 +85,7 @@ The current durable document has schema version `2`. Version `1` stored the orig
 
 ## Configuration convention
 
-`EmberTasksClientConfiguration` and `EmberTasksServerConfiguration` are registered separately with Kiln as client and server configurations. Kiln owns their files below its configuration directory and generates schemas from their public properties. Version 0.1.3 exposes only `EnableRuntimeDiagnostics`; it controls the existing runtime and unload diagnostic messages in the matching scope. Future settings must be added only when their behavior exists, must remain in the appropriate scope, and must use a migration when a persisted meaning changes.
+`EmberTasksClientConfiguration` and `EmberTasksServerConfiguration` are registered separately with Kiln as client and server configurations. Kiln owns their files below its configuration directory and generates schemas from their public properties. Since version 0.8.18, the client settings are grouped into nested classes, which Kiln shows as categories. What the player switches in F8 is not a setting; `DisplayChoiceStore` in Core keeps it in `display-choices.json`, and `ClientSettings` combines both for drawing code. `EarlierClientSettings` takes over values from before 0.8.18 once. Future settings must be added only when their behavior exists, must remain in the appropriate scope, and must use a migration when a persisted meaning changes.
 
 ## Localization convention
 

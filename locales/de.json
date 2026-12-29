@@ -44,7 +44,15 @@
     "sharedLimit": "Es sind zu viele Rezepte geteilt. Entferne zuerst einige.",
     "sharedMissing": "Dieses gemeinsame Rezept gibt es nicht mehr.",
     "mayNotShare": "Du darfst hier keine Rezepte teilen.",
-    "shareInBase": "Geh in eine Basis oder wähle eine unter „Gezählte Truhen“."
+    "shareInBase": "Geh in eine Basis oder wähle eine unter „Gezählte Truhen“.",
+    "ingredients": "Zutaten",
+    "enough": "Du hast genug.",
+    "enoughForAll": "Du hast genug für alle gemerkten Rezepte.",
+    "enoughForOne": "Reicht für dieses Rezept, aber nicht für alle gemerkten Rezepte zusammen.",
+    "missingForAll": "Für alle fehlt noch:",
+    "notEnough": "Reicht noch nicht.",
+    "neededByAll": "Alle gemerkten Rezepte zusammen brauchen:",
+    "stockUnknown": "Deine Gegenstände lassen sich gerade nicht zählen."
   },
   "bases": {
     "counted": "Gezählte Truhen:",
@@ -71,7 +79,8 @@
     "personalTasks": "Persönliche Aufgaben",
     "worldTasks": "Weltaufgaben",
     "serverPersonalTasks": "Persönliche Serveraufgaben",
-    "sharedServerTasks": "Gemeinsame Serveraufgaben"
+    "sharedServerTasks": "Gemeinsame Serveraufgaben",
+    "everythingOff": "Aufgaben und Rezepte sind ausgeschaltet. Du kannst sie im Kiln-Menü unter Einstellungen > Ember Tasks einschalten."
   },
   "editor": {
     "titleTooLong": "Dieser Titel ist zu lang. Kürze ihn, um zu speichern. Zeichen:",
@@ -167,73 +176,85 @@
     "selectValid": "Wähle eine gültige Aufgabe aus."
   },
   "config": {
+    "tasks": {
+      "name": "Aufgaben",
+      "showTasks": {
+        "name": "Alle Aufgaben",
+        "description": "Zeigt Aufgaben im F8-Fenster und auf dem Bildschirm. Schalte das aus, wenn du nur Rezepte brauchst. Deine Aufgaben bleiben erhalten."
+      },
+      "showPersonalTasks": {
+        "name": "Persönliche Aufgaben",
+        "description": "Zeigt deine persönlichen Aufgaben. Ausgeschaltet sind sie ausgeblendet, bleiben aber erhalten."
+      },
+      "showSharedTasks": {
+        "name": "Welt- und gemeinsame Aufgaben",
+        "description": "Zeigt Weltaufgaben und die gemeinsamen Aufgaben eines Servers. Ausgeschaltet sind sie nur für dich ausgeblendet."
+      },
+      "usePriorities": {
+        "name": "Prioritäten",
+        "description": "Zeigt die Prioritäten der Aufgaben und ihre Filter. Ausgeschaltet sehen alle Aufgaben gleich aus. Die Prioritäten bleiben erhalten."
+      }
+    },
+    "recipes": {
+      "name": "Rezepte",
+      "showRecipes": {
+        "name": "Alle Rezepte",
+        "description": "Damit merkst du dir Rezepte mit F in den Handwerksmenüs. Ausgeschaltet sind Rezepte überall ausgeblendet, und F gehört wieder dem Spiel."
+      },
+      "showPersonalRecipes": {
+        "name": "Persönliche Rezepte",
+        "description": "Zeigt die Rezepte, die du dir gemerkt hast. Ausgeschaltet gehört F dem Spiel, und du kannst keine Rezepte teilen."
+      },
+      "showSharedRecipes": {
+        "name": "Gemeinsame Rezepte",
+        "description": "Zeigt Rezepte, die Spieler mit allen in der Welt teilen."
+      },
+      "countBaseChests": {
+        "name": "Truhen der Basis mitzählen",
+        "description": "Zählt für gemerkte Rezepte die Truhen deiner aktuellen oder zuletzt besuchten Basis mit. Auf einem Server geht das nur, wenn dort auch Ember Tasks läuft."
+      },
+      "hudIngredients": {
+        "name": "Zutaten im HUD",
+        "description": "Zeigt die Zutaten auf dem Bildschirm unter jedem Rezept oder die aller gemerkten Rezepte zusammen in einer Liste.",
+        "options": {
+          "PerRecipe": "Je Rezept",
+          "OneList": "Eine Liste"
+        }
+      }
+    },
+    "hud": {
+      "name": "HUD",
+      "showHudEffects": {
+        "name": "HUD-Effekte",
+        "description": "Lässt erledigte Aufgaben und fertige Rezepte auf dem Bildschirm aufleuchten, spielt bei fertigen Rezepten einen Ton und lässt Einträge sanft einblenden und an ihren Platz gleiten."
+      },
+      "hudParchmentOpacity": {
+        "name": "Deckkraft des HUD-Pergaments",
+        "description": "Wie deckend das Pergament auf dem Bildschirm ist, in Prozent. Bei niedrigeren Werten siehst du mehr von der Welt dahinter."
+      }
+    },
+    "troubleshooting": {
+      "name": "Fehlersuche",
+      "enableRuntimeDiagnostics": {
+        "name": "Zusätzliche Log-Zeilen",
+        "description": "Schreibt zusätzliche Zeilen über Welt- und Serverwechsel ins Kiln-Log. Hilfreich, wenn du ein Problem meldest."
+      }
+    },
     "enableRuntimeDiagnostics": {
       "name": "Zusätzliche Log-Zeilen",
       "description": "Schreibt zusätzliche Zeilen über Welt- und Serverwechsel ins Kiln-Log. Hilfreich, wenn du ein Problem meldest."
-    },
-    "showPinnedTasksHud": {
-      "name": "HUD anzeigen",
-      "description": "Zeigt deine angepinnten Aufgaben und gemerkten Rezepte beim Spielen auf dem Bildschirm."
-    },
-    "showLowPriorityOnHud": {
-      "name": "Niedrige Priorität im HUD",
-      "description": "Zeigt angepinnte Aufgaben mit niedriger Priorität auf dem Bildschirm."
-    },
-    "showNormalPriorityOnHud": {
-      "name": "Normale Priorität im HUD",
-      "description": "Zeigt angepinnte Aufgaben mit normaler Priorität auf dem Bildschirm."
-    },
-    "showHighPriorityOnHud": {
-      "name": "Hohe Priorität im HUD",
-      "description": "Zeigt angepinnte Aufgaben mit hoher Priorität auf dem Bildschirm."
-    },
-    "showOpenTasksOnly": {
-      "name": "Erledigte Aufgaben ausblenden",
-      "description": "Blendet erledigte Aufgaben im F8-Fenster aus."
-    },
-    "showRecipes": {
-      "name": "Rezepte",
-      "description": "Damit merkst du dir Rezepte mit F in den Handwerksmenüs. Ausgeschaltet sind Rezepte überall ausgeblendet, und F gehört wieder dem Spiel."
-    },
-    "countBaseChests": {
-      "name": "Truhen der Basis mitzählen",
-      "description": "Zählt für gemerkte Rezepte die Truhen deiner aktuellen oder zuletzt besuchten Basis mit. Auf einem Server geht das nur, wenn dort auch Ember Tasks läuft."
-    },
-    "showPersonalTasksOnHud": {
-      "name": "Persönliche Aufgaben im HUD",
-      "description": "Zeigt deine angepinnten persönlichen Aufgaben auf dem Bildschirm."
-    },
-    "showWorldTasksOnHud": {
-      "name": "Welt- und gemeinsame Aufgaben im HUD",
-      "description": "Zeigt angepinnte Weltaufgaben oder die gemeinsamen Aufgaben eines Servers auf dem Bildschirm."
-    },
-    "showRecipesOnHud": {
-      "name": "Rezepte im HUD",
-      "description": "Zeigt gemerkte Rezepte auf dem Bildschirm. Im F8-Fenster bleiben sie erhalten."
-    },
-    "showHudEffects": {
-      "name": "HUD-Effekte",
-      "description": "Lässt erledigte Aufgaben und fertige Rezepte auf dem Bildschirm aufleuchten, spielt bei fertigen Rezepten einen Ton und lässt Einträge sanft einblenden und an ihren Platz gleiten."
-    },
-    "hudParchmentOpacity": {
-      "name": "Deckkraft des HUD-Pergaments",
-      "description": "Wie deckend das Pergament auf dem Bildschirm ist, in Prozent. Bei niedrigeren Werten siehst du mehr von der Welt dahinter."
     },
     "allowBaseChestCounting": {
       "name": "Zählen der Basistruhen erlauben",
       "description": "Lässt Spieler für ihre gemerkten Rezepte die Truhen der Basis mitzählen, in der sie stehen. Nur wer Truhen öffnen darf, bekommt eine Antwort."
     },
-    "showSharedRecipesOnHud": {
-      "name": "Gemeinsame Rezepte im HUD",
-      "description": "Zeigt gemeinsame Rezepte auf dem Bildschirm. Im F8-Fenster bleiben sie erhalten."
+    "allowChoosingBases": {
+      "name": "Spieler dürfen Basen auswählen",
+      "description": "Lässt Spieler die Basen auswählen, deren Truhen zählen, auch aus der Ferne. Ausgeschaltet zählt nur die Basis, in der sie stehen."
     },
     "allowPlayersToShareRecipes": {
       "name": "Alle dürfen Rezepte teilen",
       "description": "Lässt jeden Spieler Rezepte mit allen teilen. Ausgeschaltet dürfen das nur Administratoren."
-    },
-    "allowChoosingBases": {
-      "name": "Spieler dürfen Basen auswählen",
-      "description": "Lässt Spieler die Basen auswählen, deren Truhen zählen, auch aus der Ferne. Ausgeschaltet zählt nur die Basis, in der sie stehen."
     }
   }
 }

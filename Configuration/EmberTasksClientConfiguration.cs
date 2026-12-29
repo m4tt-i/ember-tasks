@@ -5,90 +5,100 @@ namespace EmberTasks.Configuration;
 /// <summary>
 /// Contains settings that belong only to the local Ember Tasks client installation.
 /// </summary>
+/// <remarks>
+/// Each property is a category on Kiln's settings page and in its launcher. Switches the player uses while playing, such as
+/// the eyes in the F8 window, are not settings; see <see cref="Core.Storage.DisplayChoiceStore"/>.
+/// </remarks>
 public sealed class EmberTasksClientConfiguration
 {
-    /// <summary>
-    /// Gets or sets whether Ember Tasks writes runtime transition diagnostics on this client.
-    /// </summary>
-    [Comment("Writes extra lines about world and server changes to the Kiln log. Useful when you report a problem.")]
-    public bool EnableRuntimeDiagnostics { get; set; } = true;
+    /// <summary>Gets or sets the settings for tasks.</summary>
+    [Comment("Which tasks you see.")]
+    public TaskSettings Tasks { get; set; } = new();
 
-    /// <summary>
-    /// Gets or sets whether pinned tasks are shown on the HUD while playing.
-    /// </summary>
-    [Comment("Shows your pinned tasks and noted recipes on the screen while you play.")]
-    public bool ShowPinnedTasksHud { get; set; } = true;
+    /// <summary>Gets or sets the settings for recipes.</summary>
+    [Comment("Which recipes you see and how their ingredients are counted and shown.")]
+    public RecipeSettings Recipes { get; set; } = new();
 
-    /// <summary>
-    /// Gets or sets whether pinned tasks with low priority are shown on the HUD.
-    /// </summary>
-    [Comment("Shows pinned tasks with low priority on the screen.")]
-    public bool ShowLowPriorityOnHud { get; set; } = true;
+    /// <summary>Gets or sets the settings for the look of the HUD.</summary>
+    [Comment("How tasks and recipes look on the screen.")]
+    public HudSettings Hud { get; set; } = new();
 
-    /// <summary>
-    /// Gets or sets whether pinned tasks with normal priority are shown on the HUD.
-    /// </summary>
-    [Comment("Shows pinned tasks with normal priority on the screen.")]
-    public bool ShowNormalPriorityOnHud { get; set; } = true;
+    /// <summary>Gets or sets the settings that help to find problems.</summary>
+    [Comment("Helps to find problems.")]
+    public TroubleshootingSettings Troubleshooting { get; set; } = new();
+}
 
-    /// <summary>
-    /// Gets or sets whether pinned tasks with high priority are shown on the HUD.
-    /// </summary>
-    [Comment("Shows pinned tasks with high priority on the screen.")]
-    public bool ShowHighPriorityOnHud { get; set; } = true;
+/// <summary>Contains the settings for tasks. A part that is turned off is only hidden; its tasks and pins are kept.</summary>
+public sealed class TaskSettings
+{
+    /// <summary>Gets or sets whether any tasks are shown.</summary>
+    [Comment("Shows tasks in the F8 window and on the screen. Turn this off if you only need recipes. Your tasks are kept.")]
+    public bool ShowTasks { get; set; } = true;
 
-    /// <summary>
-    /// Gets or sets whether the task window hides completed tasks.
-    /// </summary>
-    [Comment("Hides completed tasks in the F8 window.")]
-    public bool ShowOpenTasksOnly { get; set; }
+    /// <summary>Gets or sets whether personal tasks are shown.</summary>
+    [Comment("Shows your personal tasks. If this is off, they are hidden but kept.")]
+    public bool ShowPersonalTasks { get; set; } = true;
 
-    /// <summary>
-    /// Gets or sets whether recipes can be noted in the crafting menus and are shown in the task window and on the HUD.
-    /// </summary>
+    /// <summary>Gets or sets whether world tasks and the shared tasks of a server are shown.</summary>
+    [Comment("Shows world tasks and the shared tasks of a server. If this is off, they are hidden only for you.")]
+    public bool ShowSharedTasks { get; set; } = true;
+
+    /// <summary>Gets or sets whether priorities are shown and can be changed and filtered.</summary>
+    [Comment("Shows the priorities of tasks and their filters. If this is off, all tasks look the same. The priorities are kept.")]
+    public bool UsePriorities { get; set; } = true;
+}
+
+/// <summary>Contains the settings for recipes. A part that is turned off is only hidden; its recipes are kept.</summary>
+public sealed class RecipeSettings
+{
+    /// <summary>Gets or sets whether any recipes are shown and can be noted in the crafting menus.</summary>
     [Comment("Lets you note recipes with F in the crafting menus. Turn this off to hide recipes everywhere and give F back to the game.")]
     public bool ShowRecipes { get; set; } = true;
 
-    /// <summary>
-    /// Gets or sets whether the chests of the player's base count for noted recipes.
-    /// </summary>
+    /// <summary>Gets or sets whether the player can note recipes and sees them.</summary>
+    [Comment("Shows the recipes you noted. If this is off, F belongs to the game, and you cannot share recipes.")]
+    public bool ShowPersonalRecipes { get; set; } = true;
+
+    /// <summary>Gets or sets whether recipes shared by the players of a world are shown.</summary>
+    [Comment("Shows recipes that players share with everyone in the world.")]
+    public bool ShowSharedRecipes { get; set; } = true;
+
+    /// <summary>Gets or sets whether the chests of the player's base count for noted recipes.</summary>
     [Comment("Counts the chests of the base you are in, or were in last, for your noted recipes. On a server this works only if the server also runs Ember Tasks.")]
     public bool CountBaseChests { get; set; } = true;
 
-    /// <summary>
-    /// Gets or sets whether pinned personal tasks are shown on the HUD.
-    /// </summary>
-    [Comment("Shows your pinned personal tasks on the screen.")]
-    public bool ShowPersonalTasksOnHud { get; set; } = true;
+    /// <summary>Gets or sets how the HUD shows the ingredients of noted recipes.</summary>
+    [Comment("Shows the ingredients on the screen below each recipe, or those of all your noted recipes together in one list.")]
+    public HudIngredients HudIngredients { get; set; } = HudIngredients.PerRecipe;
+}
 
-    /// <summary>
-    /// Gets or sets whether pinned world tasks, or the shared tasks of a server, are shown on the HUD.
-    /// </summary>
-    [Comment("Shows pinned world tasks, or the shared tasks of a server, on the screen.")]
-    public bool ShowWorldTasksOnHud { get; set; } = true;
+/// <summary>Names the ways the HUD can show the ingredients of noted recipes.</summary>
+public enum HudIngredients
+{
+    /// <summary>Every recipe lists its own ingredients.</summary>
+    PerRecipe,
 
-    /// <summary>
-    /// Gets or sets whether pinned recipes are shown on the HUD.
-    /// </summary>
-    [Comment("Shows noted recipes on the screen. They stay in the F8 window.")]
-    public bool ShowRecipesOnHud { get; set; } = true;
+    /// <summary>One list adds up the ingredients of all open recipes.</summary>
+    OneList
+}
 
-    /// <summary>
-    /// Gets or sets whether recipes shared by the players of a world are shown on the HUD.
-    /// </summary>
-    [Comment("Shows shared recipes on the screen. They stay in the F8 window.")]
-    public bool ShowSharedRecipesOnHud { get; set; } = true;
-
-    /// <summary>
-    /// Gets or sets whether entries on the HUD light up when they are done, fade in, and glide to their places.
-    /// </summary>
+/// <summary>Contains the settings for the look of the HUD.</summary>
+public sealed class HudSettings
+{
+    /// <summary>Gets or sets whether entries on the HUD light up when they are done, fade in, and glide to their places.</summary>
     [Comment("Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places.")]
     public bool ShowHudEffects { get; set; } = true;
 
-    /// <summary>
-    /// Gets or sets how opaque the parchment on the HUD is, in percent.
-    /// </summary>
+    /// <summary>Gets or sets how opaque the parchment on the HUD is, in percent.</summary>
     [Comment("How solid the parchment on the screen is, in percent. Lower values show more of the world behind it.")]
     [Range(30, 100, 5)]
     public int HudParchmentOpacity { get; set; } = 80;
+}
+
+/// <summary>Contains the settings that help to find problems.</summary>
+public sealed class TroubleshootingSettings
+{
+    /// <summary>Gets or sets whether Ember Tasks writes runtime transition diagnostics on this client.</summary>
+    [Comment("Writes extra lines about world and server changes to the Kiln log. Useful when you report a problem.")]
+    public bool EnableRuntimeDiagnostics { get; set; } = true;
 }

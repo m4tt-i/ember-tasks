@@ -75,4 +75,19 @@ public sealed class TaskListFilterTests
 
     private bool Shows(TaskPriority priority, bool isCompleted = false, string title = "Task") =>
         filter.Shows(Guid.NewGuid(), title, priority, isCompleted);
+
+    [Fact]
+    public void Chosen_priorities_have_no_effect_while_priorities_are_turned_off()
+    {
+        var filter = new TaskListFilter();
+        filter.Toggle(TaskPriority.High);
+        filter.IgnoresPriorities = true;
+
+        Assert.False(filter.IsActive);
+        Assert.True(filter.Shows(Guid.NewGuid(), "Task", TaskPriority.Low, false));
+
+        filter.IgnoresPriorities = false;
+
+        Assert.False(filter.Shows(Guid.NewGuid(), "Task", TaskPriority.Low, false));
+    }
 }
