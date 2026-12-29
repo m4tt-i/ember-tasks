@@ -12,6 +12,7 @@ The owner approved this order on 2026-12-26 and the steps from 0.8.10 on 2026-12
 
 | Version | Content |
 | --- | --- |
+| 0.8.19, local test build | A shared recipe is mirrored in the player's own list (implemented); confirm in the game, then publish after the owner's approval |
 | 0.8.18, published on 2026-12-29 | Share symbol in the recipe row, settings in categories, switches for whole parts of the mod, and the need of all noted recipes with one ingredient list as a second view of the HUD (all implemented) |
 | 0.8.17 (published) | Ready recipes stay on the HUD (player request); confirmed in the game |
 | 0.8.16 (published) | Corrections from the owner's tests and the remaining design points of the F8 window; confirm the shared recipes, the counted bases, and the tidier window in the game, then publish after the owner's approval |

@@ -119,6 +119,30 @@ public sealed class CraftingTests : IDisposable
     }
 
     [Fact]
+    public void A_shared_recipe_is_mirrored_in_the_players_own_list()
+    {
+        var sharedId = Guid.NewGuid();
+        var store = new NotedRecipeStore(directory);
+        store.Add(Torch);
+        store.Add(Chest);
+        store.ToggleOnHud(1);
+        store.Link(1, sharedId);
+
+        store.Mirror(new Dictionary<Guid, (int, bool)> { [sharedId] = (7, true), [Guid.NewGuid()] = (9, true) });
+
+        Assert.Equal([(1u, 7, true, false), (2u, 1, false, true)],
+            new NotedRecipeStore(directory).Items.Select(item => (item.Recipe.Id, item.Crafts, item.IsCompleted, item.IsOnHud)));
+
+        // It is still the same shared recipe when the player notes it again, and it stays when the shared one is gone.
+        store.Add(Torch, 2);
+        var before = store.Items;
+        store.Mirror(new Dictionary<Guid, (int, bool)>());
+
+        Assert.Same(before, store.Items);
+        Assert.Equal((2, false, sharedId), (store.Items[0].Crafts, store.Items[0].IsCompleted, store.Items[0].SharedId!.Value));
+    }
+
+    [Fact]
     public void Every_server_has_a_list_apart_from_the_players_own_worlds()
     {
         new NotedRecipeStore(directory).Add(Torch);

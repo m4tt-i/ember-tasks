@@ -12,7 +12,8 @@ namespace EmberTasks.Core.Crafting;
 /// <param name="Crafts">How often it should be crafted.</param>
 /// <param name="IsCompleted">Whether the player ticked it off.</param>
 /// <param name="IsOnHud">Whether it is shown on the HUD while it is open.</param>
-internal sealed record NotedRecipe(RecipeDetails Recipe, int Crafts, bool IsCompleted = false, bool IsOnHud = true);
+/// <param name="SharedId">The shared recipe this one mirrors, or null. It may belong to another world or be gone by now.</param>
+internal sealed record NotedRecipe(RecipeDetails Recipe, int Crafts, bool IsCompleted = false, bool IsOnHud = true, Guid? SharedId = null);
 
 /// <summary>
 /// Remembers on this computer which recipes the player noted, in the order they were added. The player's own worlds
@@ -73,7 +74,7 @@ internal sealed class NotedRecipeStore
 
         // The ingredients are replaced as well, because a game update may have changed them.
         var changed = existing.IsCompleted
-            ? new NotedRecipe(recipe, LimitCrafts(crafts))
+            ? new NotedRecipe(recipe, LimitCrafts(crafts), SharedId: existing.SharedId)
             : existing with { Recipe = recipe, Crafts = LimitCrafts(existing.Crafts + crafts) };
         Publish([.. items.Select(item => ReferenceEquals(item, existing) ? changed : item)]);
         return changed;
@@ -91,12 +92,27 @@ internal sealed class NotedRecipeStore
     public void ToggleOnHud(uint recipeId) =>
         Change(recipeId, item => item with { IsOnHud = !item.IsOnHud });
 
+    /// <summary>Remembers which shared recipe a noted one mirrors.</summary>
+    public void Link(uint recipeId, Guid sharedId) => Change(recipeId, item => item with { SharedId = sharedId });
+
+    /// <summary>
+    /// Takes over the state of the shared recipes in the ones that mirror them. The others stay as they are, also when
+    /// their shared recipe is missing: it was removed, or it belongs to another world.
+    /// </summary>
+    public void Mirror(IReadOnlyDictionary<Guid, (int Crafts, bool IsCompleted)> shared) =>
+        Change(item => item.SharedId is { } id && shared.TryGetValue(id, out var state)
+            ? item with { Crafts = LimitCrafts(state.Crafts), IsCompleted = state.IsCompleted }
+            : item);
+
     /// <summary>Forgets a recipe.</summary>
     public void Remove(uint recipeId) => Publish([.. items.Where(item => item.Recipe.Id != recipeId)]);
 
-    private void Change(uint recipeId, Func<NotedRecipe, NotedRecipe> change)
+    private void Change(uint recipeId, Func<NotedRecipe, NotedRecipe> change) =>
+        Change(item => item.Recipe.Id == recipeId ? change(item) : item);
+
+    private void Change(Func<NotedRecipe, NotedRecipe> change)
     {
-        var changed = items.Select(item => item.Recipe.Id == recipeId ? change(item) : item).ToList();
+        var changed = items.Select(change).ToList();
 
         if (!changed.SequenceEqual(items))
         {

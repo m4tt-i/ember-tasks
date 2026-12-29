@@ -13,8 +13,9 @@ namespace EmberTasks.Kiln.Crafting;
 /// <remarks>
 /// While hosting, the world is asked directly, and after joining the server. <see cref="View"/>, <see cref="LastError"/>
 /// and <see cref="HiddenIds"/> may be read from any thread; everything else belongs to the main thread.
-/// A recipe is either noted or shared: sharing removes the player's own entry as soon as the shared one exists, and taking it
-/// back notes it again before the shared one is removed. If something fails in between, it exists twice instead of never.
+/// A recipe that the player shares stays in the player's own list and mirrors the shared one. Its number of crafts and its
+/// check mark belong to the server: a change of it is sent, and the own entry takes over what every answer says. So the two
+/// cannot get out of step, and only one of them is shown to the player.
 /// </remarks>
 internal sealed class SharedRecipes
 {
@@ -30,7 +31,7 @@ internal sealed class SharedRecipes
     private readonly PinnedTaskStore hidden;
     private readonly RecipeNotes recipes;
 
-    // The server does not say who shared a recipe, and an administrator may change all of them.
+    // Version 0.8.18 moved a shared recipe out of the player's own list and remembered it here. Nothing is added any more.
     private readonly PinnedTaskStore own;
     private PendingShare? pendingShare;
     private volatile IReadOnlySet<Guid> returningIds = new HashSet<Guid>();
@@ -59,6 +60,7 @@ internal sealed class SharedRecipes
         hidden = new PinnedTaskStore(dataDirectory, HiddenFileName);
         own = new PinnedTaskStore(dataDirectory, OwnFileName);
         this.recipes = recipes ?? throw new ArgumentNullException(nameof(recipes));
+        recipes.Noted = SendNoted;
         network.Received = reply => Receive(reply, generation);
     }
 
@@ -104,19 +106,90 @@ internal sealed class SharedRecipes
     }
 
     /// <summary>Contains a noted recipe that was sent to be shared.</summary>
-    /// <param name="Item">The noted recipe.</param>
+    /// <param name="RecipeId">The game's recipe.</param>
     /// <param name="KnownIds">The shared recipes that existed before.</param>
     /// <param name="ExpiresAt">When an entry is no longer taken for the answer, because it could be from someone else.</param>
-    private sealed record PendingShare(NotedRecipe Item, IReadOnlySet<Guid> KnownIds, long ExpiresAt);
+    private sealed record PendingShare(uint RecipeId, IReadOnlySet<Guid> KnownIds, long ExpiresAt);
 
-    /// <summary>Shares a noted recipe. It leaves the player's own list once it is among the shared ones.</summary>
+    /// <summary>Shares a noted recipe. The player's own entry mirrors the shared one as soon as that exists.</summary>
     public void Share(NotedRecipe item, Guid[] baseIds)
     {
-        pendingShare = new PendingShare(item, view.Recipes.Select(entry => entry.Id).ToHashSet(), Environment.TickCount64 + ShareTimeoutMilliseconds);
+        pendingShare = new PendingShare(item.Recipe.Id, view.Recipes.Select(entry => entry.Id).ToHashSet(), Environment.TickCount64 + ShareTimeoutMilliseconds);
         Change(new SharedRecipeRequest(SharedRecipeAction.Share, RecipeId: item.Recipe.Id, Crafts: item.Crafts, BaseIds: baseIds));
     }
 
-    /// <summary>Gets whether this player shared a recipe on this computer and may remove it. May be called from any thread.</summary>
+    /// <summary>Returns the shared recipe that a noted one mirrors in this world, or null. May be called from any thread.</summary>
+    public SharedRecipeEntry? FindShared(NotedRecipe item) =>
+        item.SharedId is { } id && settings.EnabledSections.Contains(HudSection.SharedRecipes)
+            ? view.Recipes.FirstOrDefault(entry => entry.Id == id)
+            : null;
+
+    /// <summary>Returns the shared recipes that the player does not already see among the own ones. May be called from any thread.</summary>
+    public IEnumerable<SharedRecipeEntry> GetOthers(SharedRecipeReply shared, IReadOnlyList<NotedRecipe> noted) =>
+        recipes.IsEnabled ? shared.Recipes.Where(entry => noted.All(item => item.SharedId != entry.Id)) : shared.Recipes;
+
+    /// <summary>Changes the number of crafts of a noted recipe, for everyone if it is shared.</summary>
+    public TaskOperationResult ChangeCrafts(uint recipeId, int difference) => ChangeNoted(
+        recipeId,
+        entry => new SharedRecipeRequest(SharedRecipeAction.ChangeCrafts, entry.Id, Crafts: difference),
+        store => store.ChangeCrafts(recipeId, difference));
+
+    /// <summary>Ticks a noted recipe off or opens it again, for everyone if it is shared.</summary>
+    public TaskOperationResult SetCompleted(uint recipeId, bool isCompleted) => ChangeNoted(
+        recipeId,
+        entry => new SharedRecipeRequest(isCompleted ? SharedRecipeAction.Complete : SharedRecipeAction.Reopen, entry.Id),
+        store => store.SetCompleted(recipeId, isCompleted));
+
+    /// <summary>Forgets a noted recipe and removes its shared one for everyone, if the player may do that.</summary>
+    public TaskOperationResult Remove(uint recipeId)
+    {
+        var shared = recipes.Items.FirstOrDefault(item => item.Recipe.Id == recipeId) is { } item ? FindShared(item) : null;
+        var result = recipes.Apply(store => store.Remove(recipeId));
+
+        if (result.TextKey is null && shared is { CanChange: true })
+        {
+            Change(new SharedRecipeRequest(SharedRecipeAction.Remove, shared.Id));
+        }
+
+        return result;
+    }
+
+    /// <summary>Changes only the shared recipe if there is one. Its answer then changes the player's own entry.</summary>
+    private TaskOperationResult ChangeNoted(
+        uint recipeId,
+        Func<SharedRecipeEntry, SharedRecipeRequest> createRequest,
+        Action<NotedRecipeStore> change)
+    {
+        if (recipes.Items.FirstOrDefault(item => item.Recipe.Id == recipeId) is { } item && FindShared(item) is { } shared)
+        {
+            Change(createRequest(shared));
+            return TaskOperationResult.Success;
+        }
+
+        return recipes.Apply(change);
+    }
+
+    /// <summary>Sends what the note key changed on a recipe that is shared.</summary>
+    private void SendNoted(NotedRecipe? before, NotedRecipe noted)
+    {
+        if (before is null || FindShared(noted) is not { } shared)
+        {
+            return;
+        }
+
+        if (before.IsCompleted)
+        {
+            Change(new SharedRecipeRequest(SharedRecipeAction.Reopen, shared.Id));
+        }
+
+        // The view may be older than the previous press, so the difference comes from the own entry.
+        if (noted.Crafts != before.Crafts)
+        {
+            Change(new SharedRecipeRequest(SharedRecipeAction.ChangeCrafts, shared.Id, Crafts: noted.Crafts - before.Crafts));
+        }
+    }
+
+    /// <summary>Gets whether this player shared a recipe with version 0.8.18, which moved it out of the own list, and may take it back. May be called from any thread.</summary>
     public bool CanTakeBack(SharedRecipeEntry entry) =>
         entry.CanChange && !entry.IsCompleted && own.IsPinned(entry.Id) && !returningIds.Contains(entry.Id);
 
@@ -149,7 +222,7 @@ internal sealed class SharedRecipes
         reply.Recipes.FirstOrDefault(entry =>
             entry.RecipeId == recipeId && entry.CanChange && !entry.IsCompleted && !knownIds.Contains(entry.Id));
 
-    /// <summary>Removes the player's own entry of a recipe that is shared now.</summary>
+    /// <summary>Connects the player's own entry with the shared one that the server created for it.</summary>
     private void FinishSharing(SharedRecipeReply reply)
     {
         if (pendingShare is not { } pending)
@@ -164,28 +237,14 @@ internal sealed class SharedRecipes
         }
 
         // The answer to an earlier refresh may arrive first. It does not contain the recipe yet.
-        if (FindNewEntry(reply, pending.Item.Recipe.Id, pending.KnownIds) is not { } entry)
+        if (FindNewEntry(reply, pending.RecipeId, pending.KnownIds) is not { } entry)
         {
             return;
         }
 
+        // If this cannot be saved, the player sees both entries, and nothing is lost.
         pendingShare = null;
-
-        try
-        {
-            own.Toggle(entry.Id);
-
-            if (!pending.Item.IsOnHud)
-            {
-                hidden.Toggle(entry.Id);
-            }
-        }
-        catch (TaskRefusedException)
-        {
-            // Without the mark, the recipe can still be removed, but not taken back with one click.
-        }
-
-        recipes.Apply(store => store.Remove(pending.Item.Recipe.Id));
+        recipes.Apply(store => store.Link(pending.RecipeId, entry.Id));
     }
 
     /// <summary>Shows a shared recipe on this player's HUD or removes it from there.</summary>
@@ -230,6 +289,7 @@ internal sealed class SharedRecipes
 
         FinishSharing(reply);
         view = reply;
+        recipes.Apply(store => store.Mirror(reply.Recipes.DistinctBy(entry => entry.Id).ToDictionary(entry => entry.Id, entry => (entry.Crafts, entry.IsCompleted))));
 
         if (reply.Message is not null)
         {

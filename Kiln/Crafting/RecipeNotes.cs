@@ -92,6 +92,9 @@ internal sealed class RecipeNotes : IDisposable
     /// <summary>Contains the totals and what they were calculated from.</summary>
     private sealed record TotalsSource(IReadOnlyList<NotedRecipe> Items, IReadOnlyDictionary<uint, int>? Stock, MaterialTotals Totals);
 
+    /// <summary>Gets or sets what is told that a recipe was noted: its state before, or null, and the one after.</summary>
+    public Action<NotedRecipe?, NotedRecipe>? Noted { get; set; }
+
     /// <summary>Gets the name of the key that notes a recipe.</summary>
     public string KeyName => noteBinding.KeyboardKey.ToString();
 
@@ -340,6 +343,7 @@ internal sealed class RecipeNotes : IDisposable
             return false;
         }
 
+        var before = Items.FirstOrDefault(item => item.Recipe.Id == recipe.Id);
         NotedRecipe? noted = null;
         var outcome = Apply(recipes => noted = recipes.Add(recipe, crafts));
 
@@ -349,6 +353,7 @@ internal sealed class RecipeNotes : IDisposable
             return false;
         }
 
+        Noted?.Invoke(before, noted);
         nextStockReadAt = 0;
         baseStock.RefreshSoon();
         Hud.Toast($"{text("recipes.noted")} {GetTitle(noted.Recipe.Id, noted.Crafts)}", ToastKind.Success, 2.5);

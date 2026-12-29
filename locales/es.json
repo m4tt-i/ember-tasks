@@ -38,7 +38,7 @@
     "exampleSecond": "Cordel",
     "chooseAtStation": "Elige primero lo que debe producir esta estación.",
     "share": "Compartir",
-    "shareHint": "Todos ven esta receta y lo que hay para ella en los cofres de las bases contadas. Pasa a las recetas compartidas.",
+    "shareHint": "Todos ven esta receta y lo que hay para ella en los cofres de las bases contadas. Se queda en tu lista y los cambios valen para todos.",
     "sharedTitle": "Recetas compartidas",
     "alreadyShared": "Esta receta ya está compartida en esta base.",
     "sharedLimit": "Hay demasiadas recetas compartidas. Quita primero algunas.",
@@ -54,10 +54,12 @@
     "neededByAll": "Todas las recetas anotadas juntas necesitan:",
     "stockUnknown": "Ahora mismo no se pueden contar tus objetos.",
     "takeBackHint": "Compartida por ti. Haz clic para devolverla a tus propias recetas. Los demás dejarán de verla.",
+    "unshareHint": "Compartida con todos en este mundo. Haz clic para dejar de compartirla; la receta se queda en tu lista.",
     "sharedMark": "Compartida con todos en este mundo."
   },
   "bases": {
     "counted": "Cofres contados:",
+    "countedForOthers": "Contados para los demás:",
     "hint": "Elige las bases cuyos cofres cuentan. Ponle un nombre a un altar de la llama para reconocer su base.",
     "automatic": "base actual o última visitada",
     "none": "ninguna",

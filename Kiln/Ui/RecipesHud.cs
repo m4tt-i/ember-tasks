@@ -280,7 +280,7 @@ internal sealed class RecipesHud
                 .Select(item => new Entry(LocalTasksWindow.CreateRowId(item.Recipe.Id), item.IsCompleted, item, null))
             : [];
         var others = source.HudSections.Contains(HudSection.SharedRecipes)
-            ? shared.Recipes.Where(item => sharedRecipes.IsOnHud(item.Id))
+            ? sharedRecipes.GetOthers(shared, source.Items).Where(item => sharedRecipes.IsOnHud(item.Id))
                 .Select(item => new Entry(item.Id, item.IsCompleted, null, item))
             : [];
 
@@ -318,12 +318,12 @@ internal sealed class RecipesHud
         }
 
         var noted = recipes.Items;
-        var shared = sharedRecipes.View.Recipes;
+        var shared = sharedRecipes.GetOthers(sharedRecipes.View, noted).ToList();
         var state = $"recipes {(recipes.IsEnabled ? "on" : "off")}, "
             + $"noted section {(settings.HudSections.Contains(HudSection.Recipes) ? "on" : "off")}, "
             + $"noted {noted.Count} (open {noted.Count(item => !item.IsCompleted)}, open with eye {noted.Count(item => !item.IsCompleted && item.IsOnHud)}), "
             + $"shared section {(settings.HudSections.Contains(HudSection.SharedRecipes) ? "on" : "off")}, "
-            + $"shared {shared.Count()} (open {shared.Count(item => !item.IsCompleted)}, open with eye {shared.Count(item => !item.IsCompleted && sharedRecipes.IsOnHud(item.Id))}), "
+            + $"shared {shared.Count} (open {shared.Count(item => !item.IsCompleted)}, open with eye {shared.Count(item => !item.IsCompleted && sharedRecipes.IsOnHud(item.Id))}), "
             + $"ready {entries.Count(item => !item.IsCompleted && IsReady(item, stock))}, "
             + $"stock {(stock is null ? "unknown" : "known")}, chests {(recipes.CountsChests ? "counted" : "not counted")}, "
             + $"for the HUD {shownNow.Count}, laid out {layout?.Rows.Count.ToString() ?? "nothing"}";
@@ -369,7 +369,9 @@ internal sealed class RecipesHud
             // The row's identifier was made from the recipe's, see LocalTasksWindow.CreateRowId.
             var recipeId = BitConverter.ToUInt32(item.Id.ToByteArray());
 
-            if (recipes.Apply(store => store.SetCompleted(recipeId, isCompleted)).TextKey is { } error)
+            reportsSharedRefusal = true;
+
+            if (sharedRecipes.SetCompleted(recipeId, isCompleted).TextKey is { } error)
             {
                 Hud.Toast(text(error), ToastKind.Warning);
             }

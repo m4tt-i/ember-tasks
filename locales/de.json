@@ -38,7 +38,7 @@
     "exampleSecond": "Garn",
     "chooseAtStation": "Wähle zuerst aus, was hier hergestellt werden soll.",
     "share": "Teilen",
-    "shareHint": "Alle sehen dieses Rezept und was dafür in den Truhen der gezählten Basen liegt. Es wandert zu den gemeinsamen Rezepten.",
+    "shareHint": "Alle sehen dieses Rezept und was dafür in den Truhen der gezählten Basen liegt. Es bleibt in deiner Liste, und Änderungen gelten für alle.",
     "sharedTitle": "Gemeinsame Rezepte",
     "alreadyShared": "Dieses Rezept ist in dieser Basis schon geteilt.",
     "sharedLimit": "Es sind zu viele Rezepte geteilt. Entferne zuerst einige.",
@@ -54,10 +54,12 @@
     "neededByAll": "Alle gemerkten Rezepte zusammen brauchen:",
     "stockUnknown": "Deine Gegenstände lassen sich gerade nicht zählen.",
     "takeBackHint": "Von dir geteilt. Klicke, um es zurück zu deinen eigenen Rezepten zu holen. Die anderen sehen es dann nicht mehr.",
+    "unshareHint": "Mit allen in dieser Welt geteilt. Klicke, um das Teilen zu beenden; das Rezept bleibt in deiner Liste.",
     "sharedMark": "Mit allen in dieser Welt geteilt."
   },
   "bases": {
     "counted": "Gezählte Truhen:",
+    "countedForOthers": "Für die anderen gezählt:",
     "hint": "Wähle die Basen, deren Truhen zählen. Gib einem Flammenaltar einen Namen, um seine Basis zu erkennen.",
     "automatic": "aktuelle oder zuletzt besuchte Basis",
     "none": "keine",

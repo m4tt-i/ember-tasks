@@ -2,13 +2,13 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-29 (0.8.18). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-29 (0.8.19). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Package: `bin/Release/ember-tasks-0.8.18.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
+Package: `bin/Release/ember-tasks-0.8.19.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
 
-### A. Alone: new in 0.8.12 to 0.8.18
+### A. Alone: new in 0.8.12 to 0.8.19
 
-Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: A5 to A8, A10, A12 (by A24). Done on 2026-12-29 with 0.8.17: **A24**, **A25**, **A26**. Done on 2026-12-29 with 0.8.18: **A27** to **A34**.
+Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: A5 to A8, A10, A12 (by A24), A35 and A36 (by A38 and A39). Done on 2026-12-29 with 0.8.17: **A24**, **A25**, **A26**. Done on 2026-12-29 with 0.8.18: **A27** to **A34**.
 
 - [ ] **A1** After entering an own world and a server, the HUD fades in together with the game's HUD, not before. (Better with 0.8.14 according to the owner; not yet clear whether it is perfect.) After about a minute at the latest it appears anyway.
 - [ ] **A11** With many noted recipes, the upper ones show several missing ingredients instead of one each, and the sheet covers nothing important.
@@ -19,9 +19,9 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 
 - [ ] **A17** The recipes stand directly below the tasks on one sheet without a gap or a visible seam, move up smoothly when a task disappears, and use the sheet alone when no task is pinned.
 - [ ] **A18** The HUD is where the task panel was before, also when it had been moved, and `Kiln menu > HUD` offers one Ember Tasks panel that moves both parts.
-- [ ] **A35** Sharing a recipe in F8 removes it from the own recipes and shows it once among the shared ones, with people in blue and yellow. A refused share, for example outside a base, leaves it where it was. (New in 0.8.18.)
-- [ ] **A36** A click on the coloured people takes the recipe back with its number of crafts, and it is no longer shared. (New in 0.8.18.)
 - [ ] **A37** With priorities off, the HUD shows an open circle before each task, and ticking one off fills it. (New in 0.8.18.)
+- [ ] **A38** A shared recipe stays in the own list, its people turn blue and yellow, and it does not appear among the shared recipes too, neither in F8 nor on the HUD. The number and the check mark can still be changed in F8, on the HUD, and with the note key, and are kept after a restart. A refused share changes nothing. (New in 0.8.19.)
+- [ ] **A39** A click on the coloured people makes them dark again and keeps the recipe. Deleting a shared recipe leaves no shared one behind. Below its ingredients, the bases that count for the others can be chosen. (New in 0.8.19.)
 - [ ] **A23** After a game start, F8 opens in the centre the first time. A moved window stays where it is when it is closed and opened again. (New in 0.8.16.)
 
 ### B. Alone: older points
@@ -51,6 +51,7 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 - [ ] **C11** After reconnecting, a player sees the current tasks and the right controls.
 - [ ] **C12** A player without Ember Tasks, and one without Kiln, can join and use `/todo`. The result decides whether `/todo` stays; only then may the Nexus description mention it.
 - [ ] **C13** The server's step time stays low with several players in their bases and shared recipes (server log).
+- [ ] **C14** When the second player or an administrator ticks off or changes a recipe that the first one shared, the first one's own entry follows within a few seconds. When it is removed for everyone, the own entry stays and its people turn dark. (New in 0.8.19.)
 
 ### D. Translated settings (Kiln 0.2.0-dev.33.42 or later)
 
@@ -61,6 +62,12 @@ Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.
 - [ ] **D1** The in-game settings page shows the names and descriptions of both groups of settings in the game's language, long ones fit, and Kiln's log names no keys that match nothing.
 - [ ] **D3** The launcher's Configs window shows the same texts in the launcher's language.
 - [ ] **D2** All settings from before the update are kept.
+
+## Version 0.8.19 scope
+
+Local test build. On 2026-12-29, the local Release build, packaging, and tests succeeded: 215 passed, 0 failed, 1 skipped. The tests cover how a noted recipe takes over the state of its shared one and that this survives a restart; not the messages between client and server for it, nor the drawing.
+
+Open: A37 to A39 alone, and C14 with a second player, in [the open in-game tests](#open-in-game-tests).
 
 ## Version 0.8.18 scope
 
@@ -77,7 +84,7 @@ Check that:
 - **A33:** Two recipes need the same ingredient and the stock is enough for only one: F8 and the HUD show ochre and the common need in brackets, a folded recipe on the HUD shows the icon and the missing number, and the tooltips in F8 explain it. With enough for both, everything turns green. The three colours are easy to tell apart.
 - **A34:** With `Ingredients on the HUD` set to one list, the names stand above one list of all open noted recipes. With all pins removed, only the list remains; when everything is there, it folds up to a green line.
 
-**Result on 2026-12-29 (owner):** All confirmed in the game. Wishes: the share symbol should change its colours once a recipe is shared, a shared recipe should not appear twice, and an open circle as in F8 should replace the dot on the HUD while priorities are off. All three were added afterwards, still as 0.8.18, and released at the owner's request before a test in the game. Open: [A35 to A37](#open-in-game-tests).
+**Result on 2026-12-29 (owner):** All confirmed in the game. Wishes: the share symbol should change its colours once a recipe is shared, a shared recipe should not appear twice, and an open circle as in F8 should replace the dot on the HUD while priorities are off. All three were added afterwards, still as 0.8.18, and released at the owner's request before a test in the game. Open: [A37](#open-in-game-tests). The moving was replaced in 0.8.19 before it was seen in the game.
 
 ## Version 0.8.17 scope
 

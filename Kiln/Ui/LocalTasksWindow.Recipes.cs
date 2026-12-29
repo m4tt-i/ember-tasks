@@ -32,7 +32,8 @@ internal sealed partial class LocalTasksWindow
         Action? Remove,
         Action? Share = null,
         Action<UiDraw>? DrawBases = null,
-        bool IsShared = false)
+        bool IsShared = false,
+        string ShareHintKey = "recipes.shareHint")
     {
         /// <summary>Gets whether the recipe is open and everything it needs is available.</summary>
         public bool IsReady => !IsCompleted && Needs.Count > 0 && Needs.All(item => item.Need.IsEnough);
@@ -58,21 +59,27 @@ internal sealed partial class LocalTasksWindow
                 () => DrawOwnBases(ui));
         }
 
-        // Without any shared recipe the section would only take up space.
-        if (showsShared && shared.Recipes.Length > 0)
+        // Those that the player shared stand among the own ones. An empty section would only take up space.
+        var others = showsShared ? sharedRecipes.GetOthers(shared, recipes.Items).ToList() : [];
+
+        if (others.Count > 0)
         {
             DrawRecipeSection(
                 ui,
                 "recipes.sharedTitle",
                 HudSection.SharedRecipes,
                 ref sharedRecipesInitialStateApplied,
-                [.. shared.Recipes.Select(item => CreateRow(item, shared.CanComplete))]);
+                [.. others.Select(item => CreateRow(item, shared.CanComplete))]);
         }
     }
 
     private RecipeRow CreateRow(NotedRecipe item, MaterialTotals totals, bool canShare)
     {
         var id = item.Recipe.Id;
+        var entry = sharedRecipes.FindShared(item);
+        Action? share = entry is null
+            ? canShare ? () => RunSharedRecipeChange(() => sharedRecipes.Share(item, baseChoice.ChosenIds)) : null
+            : entry.CanChange ? () => QueueSharedRecipeChange(new(SharedRecipeAction.Remove, entry.Id)) : null;
         return new RecipeRow(
             CreateRowId(id),
             recipes.GetTitle(id, item.Crafts),
@@ -80,10 +87,13 @@ internal sealed partial class LocalTasksWindow
             item.IsOnHud,
             [.. item.Recipe.Materials.Select(material => (material, totals.GetNeed(material, item.Crafts)))],
             () => QueueRecipeChange(store => store.ToggleOnHud(id)),
-            isCompleted => QueueRecipeChange(store => store.SetCompleted(id, isCompleted)),
-            difference => QueueRecipeChange(store => store.ChangeCrafts(id, difference)),
-            () => QueueRecipeChange(store => store.Remove(id)),
-            canShare ? () => RunSharedRecipeChange(() => sharedRecipes.Share(item, baseChoice.ChosenIds)) : null);
+            isCompleted => QueueNotedChange(() => sharedRecipes.SetCompleted(id, isCompleted)),
+            difference => QueueNotedChange(() => sharedRecipes.ChangeCrafts(id, difference)),
+            () => QueueNotedChange(() => sharedRecipes.Remove(id)),
+            share,
+            entry is null ? null : ui => DrawSharedBases(ui, entry, "bases.countedForOthers"),
+            IsShared: entry is not null,
+            ShareHintKey: entry is null ? "recipes.shareHint" : "recipes.unshareHint");
     }
 
     private RecipeRow CreateRow(SharedRecipeEntry item, bool canComplete) => new(
@@ -99,8 +109,9 @@ internal sealed partial class LocalTasksWindow
         item.CanChange ? difference => QueueSharedRecipeChange(new(SharedRecipeAction.ChangeCrafts, item.Id, Crafts: difference)) : null,
         item.CanChange ? () => QueueSharedRecipeChange(new(SharedRecipeAction.Remove, item.Id)) : null,
         recipes.IsEnabled && sharedRecipes.CanTakeBack(item) ? () => RunSharedRecipeChange(() => sharedRecipes.TakeBack(item)) : null,
-        ui => DrawSharedBases(ui, item),
-        IsShared: true);
+        ui => DrawSharedBases(ui, item, "bases.counted"),
+        IsShared: true,
+        ShareHintKey: "recipes.takeBackHint");
 
     private void DrawRecipeSection(
         UiDraw ui,
@@ -252,7 +263,7 @@ internal sealed partial class LocalTasksWindow
 
         var summary = chosen.Count == 0 ? Text("bases.automatic") : string.Join(", ", chosen.Select(GetBaseName));
 
-        if (!DrawBasesHeading(ui, "own", summary, canOpen: true))
+        if (!DrawBasesHeading(ui, "own", "bases.counted", summary, canOpen: true))
         {
             return;
         }
@@ -270,7 +281,7 @@ internal sealed partial class LocalTasksWindow
     }
 
     /// <summary>Shows which bases count for a shared recipe. Only players who may change the recipe can choose others.</summary>
-    private void DrawSharedBases(UiDraw ui, SharedRecipeEntry recipe)
+    private void DrawSharedBases(UiDraw ui, SharedRecipeEntry recipe, string captionKey)
     {
         var view = baseChoice.View;
 
@@ -284,7 +295,7 @@ internal sealed partial class LocalTasksWindow
         var counted = view.Bases.Where(IsCounted).ToList();
         var summary = counted.Count == 0 ? Text("bases.none") : string.Join(", ", counted.Select(GetBaseName));
 
-        if (!DrawBasesHeading(ui, recipe.Id.ToString(), summary, recipe.CanChange))
+        if (!DrawBasesHeading(ui, recipe.Id.ToString(), captionKey, summary, recipe.CanChange))
         {
             return;
         }
@@ -307,7 +318,7 @@ internal sealed partial class LocalTasksWindow
     }
 
     /// <summary>Draws the line with the counted bases. It opens the choice, which the caller must then close with TreePop.</summary>
-    private bool DrawBasesHeading(UiDraw ui, string id, string summary, bool canOpen)
+    private bool DrawBasesHeading(UiDraw ui, string id, string captionKey, string summary, bool canOpen)
     {
         using (ui.FontSize(IngredientTextSize * window.ContentScale))
         using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.FadedInk))
@@ -315,12 +326,12 @@ internal sealed partial class LocalTasksWindow
         {
             if (!canOpen)
             {
-                ui.TextWrapped($"{Text("bases.counted")} {summary}");
+                ui.TextWrapped($"{Text(captionKey)} {summary}");
                 return false;
             }
 
             var start = ui.Cursor;
-            var isOpen = ui.TreeNode($"{Text("bases.counted")}##bases-{id}");
+            var isOpen = ui.TreeNode($"{Text(captionKey)}##bases-{id}");
             var label = ui.LastItem;
             var next = ui.Cursor;
             ParchmentStyle.Tooltip(ui, Text("bases.hint"));
@@ -436,7 +447,7 @@ internal sealed partial class LocalTasksWindow
             : hint;
     }
 
-    /// <summary>Draws the people that share a recipe, or that show that it is shared and take it back.</summary>
+    /// <summary>Draws the people that share a recipe, or that show that it is shared and end that.</summary>
     private void DrawShareControl(UiDraw ui, RecipeRow row, bool isRowHovered)
     {
         if (row.Share is not { } share)
@@ -458,7 +469,7 @@ internal sealed partial class LocalTasksWindow
         }
 
         isRowFocused |= parchment.IsLastControlFocused;
-        ParchmentStyle.Tooltip(ui, row.IsShared ? Text("recipes.takeBackHint") : $"{Text("recipes.share")}: {Text("recipes.shareHint")}");
+        ParchmentStyle.Tooltip(ui, row.IsShared ? Text(row.ShareHintKey) : $"{Text("recipes.share")}: {Text(row.ShareHintKey)}");
     }
 
     private void DrawCraftsControl(UiDraw ui, string symbol, string hintKey, Guid rowId, Action change)
@@ -482,6 +493,13 @@ internal sealed partial class LocalTasksWindow
 
     private void QueueRecipeChange(Action<NotedRecipeStore> change) =>
         Client.Post(() => actionError = RefusalText(recipes.Apply(change)));
+
+    /// <summary>Changes a noted recipe that may be shared, in which case the server may refuse the change.</summary>
+    private void QueueNotedChange(Func<TaskOperationResult> change) => Client.Post(() =>
+    {
+        sharedRecipes.ClearLastError();
+        actionError = RefusalText(change());
+    });
 
     private void QueueSharedRecipeChange(SharedRecipeRequest request) => RunSharedRecipeChange(() => sharedRecipes.Change(request));
 

@@ -38,7 +38,7 @@
     "exampleSecond": "String",
     "chooseAtStation": "First choose what this station should produce.",
     "share": "Share",
-    "shareHint": "Everyone sees this recipe and what the chests of the counted bases hold for it. It moves to the shared recipes.",
+    "shareHint": "Everyone sees this recipe and what the chests of the counted bases hold for it. It stays in your list, and changes apply to everyone.",
     "sharedTitle": "Shared Recipes",
     "alreadyShared": "This recipe is already shared in this base.",
     "sharedLimit": "Too many recipes are shared. Remove some first.",
@@ -54,10 +54,12 @@
     "neededByAll": "All noted recipes together need:",
     "stockUnknown": "Your items cannot be counted right now.",
     "takeBackHint": "Shared by you. Click to take it back to your own recipes. The others then no longer see it.",
+    "unshareHint": "Shared with everyone in this world. Click to stop sharing; the recipe stays in your list.",
     "sharedMark": "Shared with everyone in this world."
   },
   "bases": {
     "counted": "Counted chests:",
+    "countedForOthers": "Counted for the others:",
     "hint": "Choose the bases whose chests count. Give a Flame Altar a name to recognize its base.",
     "automatic": "current or last visited base",
     "none": "none",

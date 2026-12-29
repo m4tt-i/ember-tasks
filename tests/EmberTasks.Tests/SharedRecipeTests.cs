@@ -163,7 +163,7 @@ public sealed class SharedRecipeTests
     [Fact]
     public void Only_a_new_entry_of_the_player_confirms_that_a_recipe_was_shared()
     {
-        // The player's own entry is removed on this confirmation, so a mistake would lose it.
+        // The player's own entry follows the shared one from then on, so a mistake would connect it with someone else's.
         SharedRecipeEntry Entry(uint recipeId, bool canChange = true, bool isCompleted = false) => new(Guid.NewGuid(), recipeId, 1, isCompleted, canChange, [], []);
         SharedRecipeReply Reply(params SharedRecipeEntry[] entries) => new(true, true, true, null, entries);
         var earlier = Entry(1);

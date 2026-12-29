@@ -38,7 +38,7 @@
     "exampleSecond": "Barbante",
     "chooseAtStation": "Primeiro escolha o que esta estação deve produzir.",
     "share": "Compartilhar",
-    "shareHint": "Todos veem esta receita e o que há para ela nos baús das bases contadas. Ela passa para as receitas compartilhadas.",
+    "shareHint": "Todos veem esta receita e o que há para ela nos baús das bases contadas. Ela continua na sua lista, e as mudanças valem para todos.",
     "sharedTitle": "Receitas compartilhadas",
     "alreadyShared": "Esta receita já está compartilhada nesta base.",
     "sharedLimit": "Há receitas compartilhadas demais. Remova algumas primeiro.",
@@ -54,10 +54,12 @@
     "neededByAll": "Todas as receitas anotadas juntas precisam de:",
     "stockUnknown": "No momento não é possível contar seus itens.",
     "takeBackHint": "Compartilhada por você. Clique para trazê-la de volta às suas receitas. Os outros não a verão mais.",
+    "unshareHint": "Compartilhada com todos neste mundo. Clique para parar de compartilhar; a receita continua na sua lista.",
     "sharedMark": "Compartilhada com todos neste mundo."
   },
   "bases": {
     "counted": "Baús contados:",
+    "countedForOthers": "Contados para os outros:",
     "hint": "Escolha as bases cujos baús contam. Dê um nome a um altar da chama para reconhecer a base dele.",
     "automatic": "base atual ou última visitada",
     "none": "nenhuma",

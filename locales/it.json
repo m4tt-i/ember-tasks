@@ -38,7 +38,7 @@
     "exampleSecond": "Spago",
     "chooseAtStation": "Scegli prima cosa deve produrre questa postazione.",
     "share": "Condividi",
-    "shareHint": "Tutti vedono questa ricetta e ciò che contengono i forzieri delle basi contate. Passa tra le ricette condivise.",
+    "shareHint": "Tutti vedono questa ricetta e ciò che contengono i forzieri delle basi contate. Resta nella tua lista e le modifiche valgono per tutti.",
     "sharedTitle": "Ricette condivise",
     "alreadyShared": "Questa ricetta è già condivisa in questa base.",
     "sharedLimit": "Ci sono troppe ricette condivise. Rimuovine prima alcune.",
@@ -54,10 +54,12 @@
     "neededByAll": "Tutte le ricette annotate insieme richiedono:",
     "stockUnknown": "Al momento non è possibile contare i tuoi oggetti.",
     "takeBackHint": "Condivisa da te. Fai clic per riportarla tra le tue ricette. Gli altri non la vedranno più.",
+    "unshareHint": "Condivisa con tutti in questo mondo. Fai clic per non condividerla più; la ricetta resta nella tua lista.",
     "sharedMark": "Condivisa con tutti in questo mondo."
   },
   "bases": {
     "counted": "Forzieri contati:",
+    "countedForOthers": "Contati per gli altri:",
     "hint": "Scegli le basi i cui forzieri contano. Dai un nome a un altare della fiamma per riconoscere la sua base.",
     "automatic": "base attuale o ultima visitata",
     "none": "nessuna",
