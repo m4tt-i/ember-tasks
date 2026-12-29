@@ -11,8 +11,8 @@ When a request is implemented, set its status to the version and credit the play
 | --- | --- | --- | --- | --- |
 | [Keep ready recipes on the HUD](#keep-ready-recipes-on-the-hud) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Published in 0.8.17 |
 | [Total of all noted recipes](#total-of-all-noted-recipes) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Published in 0.8.18 |
-| [Text size on the HUD](#text-size-on-the-hud) | falloutbott | Nexus Mods comment | 2026-12-29 | Implemented in 0.8.23, confirmed in the game, not published |
-| [HUD without parchment](#hud-without-parchment) | falloutbott | Nexus Mods comment | 2026-12-29 | Implemented in 0.8.23, confirmed in the game, not published |
+| [Text size on the HUD](#text-size-on-the-hud) | falloutbott | Nexus Mods comment | 2026-12-29 | Published in 0.8.23 |
+| [HUD without parchment](#hud-without-parchment) | falloutbott | Nexus Mods comment | 2026-12-29 | Published in 0.8.23 |
 
 ## Text Size on the HUD
 
