@@ -22,4 +22,6 @@ The owner approved this order on 2026-12-26 and the steps from 0.8.10 on 2026-12
 
 Open decisions: whether progress may decrease when items are used up, and how several players contribute to a shared collection task. Free text is never interpreted as an objective.
 
+Requests from players, with their names for the credits, are collected in [FEATURE_REQUESTS.md](FEATURE_REQUESTS.md).
+
 Parked until players or mod authors ask for them: projects and Kanban views, custom fields, logistics, contracts with rewards, guilds and community features, web access, Discord commands, import and export, and an interface that lets other mods change tasks. The first extension of the interface would be reading shared tasks, after a privacy and permission design.
