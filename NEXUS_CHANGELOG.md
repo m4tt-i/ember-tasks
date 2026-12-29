@@ -5,6 +5,7 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 ## 0.8.19
 
 - Changed: A recipe you share now stays in your own list, marked by the two people in blue and yellow. If you or others change the number or tick it off, that applies to everyone. Click the two people again to stop sharing; you keep your recipe.
+- Your existing tasks and recipes are kept.
 
 ## 0.8.18
 
