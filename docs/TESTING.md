@@ -61,7 +61,7 @@ Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.
 
 ## Version 0.8.17 scope
 
-In development. On 2026-12-29, the local Release build, packaging, and tests succeeded: 197 passed, 0 failed, 1 skipped. The tests cover the layout of a folded recipe, not when it folds up or how it is drawn.
+Published on 2026-12-29. On 2026-12-29, the local Release build, packaging, and tests succeeded: 197 passed, 0 failed, 1 skipped. The tests cover the layout of a folded recipe, not when it folds up or how it is drawn.
 
 Check that:
 

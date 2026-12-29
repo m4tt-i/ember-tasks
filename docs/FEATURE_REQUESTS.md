@@ -9,7 +9,7 @@ When a request is implemented, set its status to the version and credit the play
 
 | Request | Suggested by | Source | Received | Status |
 | --- | --- | --- | --- | --- |
-| [Keep ready recipes on the HUD](#keep-ready-recipes-on-the-hud) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Implemented for 0.8.17 and confirmed in the game; not yet published |
+| [Keep ready recipes on the HUD](#keep-ready-recipes-on-the-hud) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Published in 0.8.17 |
 | [Total of all noted recipes](#total-of-all-noted-recipes) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Open |
 
 ## Keep Ready Recipes on the HUD

@@ -703,7 +703,7 @@ The initial Community Library surface is intentionally too small to let another 
 | Recipes docked below the tasks on one HUD sheet | Complete in implementation (0.8.13); not yet seen in the game |
 | Flash, sound, and leaving the HUD for a ready recipe | Complete in implementation (0.8.12); not yet seen in the game |
 
-## Version 0.8.17 - Ready Recipes Stay on the HUD (in development)
+## Version 0.8.17 - Ready Recipes Stay on the HUD (published on 2026-12-29)
 
 | Item | Status |
 | --- | --- |
