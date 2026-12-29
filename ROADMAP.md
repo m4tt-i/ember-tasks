@@ -709,6 +709,12 @@ The initial Community Library surface is intentionally too small to let another 
 | --- | --- |
 | Keep a ready recipe on the HUD as one green line (suggested by LynxKlaw) | Confirmed by the owner in the game |
 
+## Version 0.8.18 - Share Symbol (in development)
+
+| Item | Status |
+| --- | --- |
+| Share a recipe with a symbol in its row instead of a word below it (owner's wish) | Complete in implementation; not yet seen in the game |
+
 ## Planned Next
 
 The order of the versions is in the [roadmap overview](docs/ROADMAP.md).

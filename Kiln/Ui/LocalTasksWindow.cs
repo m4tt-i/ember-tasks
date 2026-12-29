@@ -22,6 +22,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private const float PriorityControlWidth = 40;
     private const float DeleteControlWidth = 26;
     private const float PinControlWidth = 26;
+    private const float ShareControlWidth = 26;
     private const float SectionEyeWidth = 30;
     private const float CreateControlWidth = 28;
     private const float TextSize = 19;

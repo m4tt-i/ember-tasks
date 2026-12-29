@@ -33,6 +33,16 @@ are unpinned.
 ready with two resin, although three are needed. See also `Recipe Priorities and Reserved Ingredients` in
 [FUTURE_IDEAS.md](FUTURE_IDEAS.md).
 
-**Proposal, not yet approved by the owner:** A HUD section with its own eye, off by default, that counts all open recipes of
-the player, pinned or not. Shared recipes are left out at first, because other chests can count for them. Ingredients that
-accept several items, such as "any wood", get a line of their own, so their stock can overlap with that of a specific item.
+**Solution, approved by the owner on 2026-12-29 for 0.8.18:** No list of its own; the need of all open recipes of the player,
+pinned or not, becomes part of the existing ingredient lists.
+
+- An ingredient that several recipes need shows the need of all of them in brackets, such as `2 / 1 (3)`, in F8 and on the HUD.
+- Three colours in F8 and on the HUD, explained by tooltips in F8: dark while it is not enough for the recipe, ochre when it
+  is enough for the recipe but not for all, green when it is enough for all.
+- A recipe that is ready by itself still folds up on the HUD. While it is not enough for all, its line is ochre and shows the
+  icon of the ingredient and how many are missing, so that the HUD stays small.
+- A setting switches the HUD to one combined ingredient list below the names of the pinned recipes. With all pins removed,
+  only the list remains. The default stays one list per recipe.
+
+Shared recipes stay as they are, because other chests can count for them. Ingredients that accept several items, such as "any
+wood", are added up apart from specific items, so their stock can overlap.

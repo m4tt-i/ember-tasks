@@ -2,6 +2,11 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.18
+
+- Changed: In the F8 window, you now share a recipe with the symbol of two people next to its pin.
+- Your existing tasks and recipes are kept.
+
 ## 0.8.17
 
 - Changed: A recipe you have everything for now stays on your screen as one green line, until you tick it off, unpin it, or delete it. Thanks to LynxKlaw for the suggestion!

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.18 - Unreleased
+
+### Changed
+
+- In F8, a symbol of two people replaces the word `Share` and stands in the recipe's row, left of the pin, instead of below it. It is pale until the row is pointed at or selected with a controller, and its tooltip names and explains it. It is now also there while the recipe is folded up.
+
 ## 0.8.17 - 2026-12-29
 
 ### Changed

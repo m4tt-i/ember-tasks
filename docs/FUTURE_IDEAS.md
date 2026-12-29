@@ -115,3 +115,47 @@ exists already (`ember-tasks.toggle-hud`), but has no key by default. Proposal f
 - `Automatic`: the HUD stays hidden and fades in for some seconds when it has something to say: an item of a noted recipe
   was picked up, a recipe became ready, a task changed, or a chest or crafting menu was closed. The pointer key would show
   it as long as it is held.
+
+## Tidier Settings and Switches for Whole Parts
+
+Owner's wish of 2026-12-29 for 0.8.18 or later, nothing implemented.
+
+**Wishes**
+
+- Group the settings into categories, in the game and in the launcher.
+- Remove settings for things that can be done in the F8 window or on the HUD itself.
+- Remove the three priority settings. Instead, one switch turns priorities off altogether: the marks in F8 and on the HUD,
+  and the filters in F8.
+- Switch off all tasks, or only personal or only shared ones, for players who need only the recipes. The same for recipes.
+
+**Proposed client settings**
+
+| Category | Settings |
+| --- | --- |
+| Tasks | All tasks, personal tasks, world and shared tasks, priorities |
+| Recipes | All recipes (exists as `showRecipes`), personal recipes, shared recipes, count base chests (exists) |
+| HUD | Effects, parchment opacity (both exist) |
+| Troubleshooting | Extra log lines (exists) |
+
+Nine settings would go, because F8 already has a control for them or a pin per task is enough: `showPinnedTasksHud`,
+`showOpenTasksOnly`, the four `show...OnHud` settings of the sections, and the three priority settings.
+
+**What Kiln offers** (documentation of 0.2.0-dev.33.42, checked on 2026-12-29, not tried out)
+
+- A nested class in the configuration is a section with a caption in the settings form. Captions can be translated with
+  `config.<section>.name`.
+- `[ShowWhen]` could hide the single switches while all tasks are off, and `[Collapsed]` closes a section at first. Both need
+  0.2.0-dev.33.42, but the mod requires only 0.2.0-dev.33.27. The categories do not need them.
+
+**To take care of**
+
+- F8 saves its own switches and eyes through these settings today. They need another file on the player's computer first, or
+  they would be forgotten after every start.
+- A setting that moves into a section gets a new path. Kiln keeps the old entry as an unknown key but does not carry its
+  value over, so the mod must do that once.
+- A part that is switched off is only hidden. Its tasks, recipes, and pins are kept.
+- Priorities that are switched off stay stored with the tasks. A priority filter that is still active must not hide tasks.
+- With personal recipes off, `F` belongs to the game again. Shared ones can still be seen and ticked off, but not shared,
+  because sharing starts from a noted recipe.
+- With everything off, F8 needs a short note that says where the parts can be switched on.
+- These switches count only for the player. Whether a server may switch parts off for everyone is open.

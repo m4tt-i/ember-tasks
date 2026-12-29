@@ -2,11 +2,11 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-29 (0.8.17). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-29 (0.8.18). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Package: `bin/Release/ember-tasks-0.8.17.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
+Package: `bin/Release/ember-tasks-0.8.18.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
 
-### A. Alone: new in 0.8.12 to 0.8.17
+### A. Alone: new in 0.8.12 to 0.8.18
 
 Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: A5 to A8, A10, A12 (by A24). Done on 2026-12-29 with 0.8.17: **A24**, **A25**, **A26**.
 
@@ -20,6 +20,8 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 - [ ] **A17** The recipes stand directly below the tasks on one sheet without a gap or a visible seam, move up smoothly when a task disappears, and use the sheet alone when no task is pinned.
 - [ ] **A18** The HUD is where the task panel was before, also when it had been moved, and `Kiln menu > HUD` offers one Ember Tasks panel that moves both parts.
 - [ ] **A23** After a game start, F8 opens in the centre the first time. A moved window stays where it is when it is closed and opened again. (New in 0.8.16.)
+- [ ] **A27** In F8, the symbol of two people stands in the recipe's row left of the pin, not below it. It is pale until the row is pointed at, its tooltip explains it, and a click shares the recipe. Long names wrap before the symbol. (New in 0.8.18.)
+- [ ] **A28** The symbol can be selected and used with a controller. (New in 0.8.18.)
 
 ### B. Alone: older points
 
@@ -58,6 +60,10 @@ Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.
 - [ ] **D1** The in-game settings page shows the names and descriptions of both groups of settings in the game's language, long ones fit, and Kiln's log names no keys that match nothing.
 - [ ] **D3** The launcher's Configs window shows the same texts in the launcher's language.
 - [ ] **D2** All settings from before the update are kept.
+
+## Version 0.8.18 scope
+
+In development. On 2026-12-29, the local Release build, packaging, and tests succeeded: 197 passed, 0 failed, 1 skipped. No test covers the drawing of the symbol. Open: [A27 and A28](#open-in-game-tests).
 
 ## Version 0.8.17 scope
 

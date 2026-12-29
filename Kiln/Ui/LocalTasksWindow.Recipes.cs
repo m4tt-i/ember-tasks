@@ -163,6 +163,8 @@ internal sealed partial class LocalTasksWindow
             row.SetCompleted(isCompleted);
         }
 
+        // A ticked-off recipe cannot be shared, so its title may use the space.
+        var controlsWidth = RowControlsWidth + (row.Share is not null && !row.IsCompleted ? ShareControlWidth : 0);
         var titleStart = ui.Cursor;
         var interaction = DrawTaskSelectable(
             ui,
@@ -171,12 +173,18 @@ internal sealed partial class LocalTasksWindow
             rowStart.X,
             isSelected: false,
             row.IsCompleted,
-            RowControlsWidth * ui.Scale,
+            controlsWidth * ui.Scale,
             row.IsReady ? ParchmentStyle.EnoughInk : null);
         var rowEndY = ui.Cursor.Y;
 
         if (!row.IsCompleted)
         {
+            if (row.Share is { } share)
+            {
+                PlaceRowControl(ui, titleStart, controlsWidth);
+                DrawShareControl(ui, row.Id, interaction.IsRowHovered, share);
+            }
+
             PlaceRowControl(ui, titleStart, RowControlsWidth);
             DrawHudPin(ui, $"recipe-{row.Id}", row.IsOnHud, section, interaction.IsRowHovered, row.ToggleOnHud);
 
@@ -351,26 +359,6 @@ internal sealed partial class LocalTasksWindow
 
         using (ui.FontSize(IngredientTextSize * window.ContentScale))
         {
-            if (row.Share is not null)
-            {
-                // The space below the row's other controls is free, so sharing needs no further line.
-                var start = ui.Cursor;
-                ui.SetCursor(countEndX + (6 * ui.Scale), start.Y);
-                var label = Text("recipes.share");
-
-                using (parchment.TextFont(ui, label))
-                using (ui.PushColor(UiColorSlot.Text, ParchmentStyle.FadedInk))
-                {
-                    if (ParchmentStyle.InkButton(ui, $"{label}##share-{row.Id}", RowControlsWidth * ui.Scale, IngredientIconSize * ui.Scale))
-                    {
-                        row.Share();
-                    }
-                }
-
-                ParchmentStyle.Tooltip(ui, Text("recipes.shareHint"));
-                ui.SetCursor(start.X, start.Y);
-            }
-
             foreach (var (material, need) in row.Needs)
             {
                 var y = ui.Cursor.Y;
@@ -404,6 +392,22 @@ internal sealed partial class LocalTasksWindow
         }
 
         ui.SetCursor(rowStartX, ui.Cursor.Y + (4 * ui.Scale));
+    }
+
+    private void DrawShareControl(UiDraw ui, Guid rowId, bool isRowHovered, Action share)
+    {
+        if (parchment.ShareButton(
+            ui,
+            $"##share-{rowId}",
+            ShareControlWidth * ui.Scale,
+            ui.Cursor.FontSize + (8 * ui.Scale),
+            isRowHovered || isRowFocused))
+        {
+            share();
+        }
+
+        isRowFocused |= parchment.IsLastControlFocused;
+        ParchmentStyle.Tooltip(ui, $"{Text("recipes.share")}: {Text("recipes.shareHint")}");
     }
 
     private void DrawCraftsControl(UiDraw ui, string symbol, string hintKey, Guid rowId, Action change)

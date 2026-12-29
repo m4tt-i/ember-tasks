@@ -37,6 +37,10 @@ internal sealed class ParchmentStyle : IDisposable
     private const string EyesPath = "icons/eyes.png";
     private const int EyeSteps = 6;
     private const int EyeStepsUntilOpen = 4;
+
+    // Two people beside each other twice: dark, and pale for a row that is not pointed at.
+    private const string SharePath = "icons/share.png";
+    private const float ShareSize = 20;
     private const string HeadingFontPath = "assets/fonts/Almendra-Bold.ttf";
     private const string TextFontPath = "assets/fonts/Fondamento-Regular.ttf";
     private const string AdditionalFontCharacters = "Œœ–—‘’‚“”„…€";
@@ -48,6 +52,7 @@ internal sealed class ParchmentStyle : IDisposable
     private readonly UiImage? checkMark;
     private readonly UiImage? pins;
     private readonly UiImage? eyes;
+    private readonly UiImage? share;
     private readonly PinWiggle pinWiggle = new();
     private readonly UiFontFile? headingFont;
     private readonly UiFontFile? textFont;
@@ -59,6 +64,7 @@ internal sealed class ParchmentStyle : IDisposable
         checkMark = KilnUi.LoadImage(CheckMarkPath);
         pins = KilnUi.LoadImage(PinsPath);
         eyes = KilnUi.LoadImage(EyesPath);
+        share = KilnUi.LoadImage(SharePath);
         headingFont = KilnUi.LoadFont(HeadingFontPath);
         textFont = KilnUi.LoadFont(TextFontPath);
         Theme = KilnUi.Themes.Define("parchment", CreateThemeSpec());
@@ -77,7 +83,7 @@ internal sealed class ParchmentStyle : IDisposable
 
     public static Color Transparent => new(0, 0, 0, 0);
 
-    /// <summary>Gets whether the latest <see cref="Checkbox"/>, <see cref="PinButton"/>, or <see cref="EyeButton"/> has the controller focus.</summary>
+    /// <summary>Gets whether the latest <see cref="Checkbox"/>, <see cref="PinButton"/>, <see cref="ShareButton"/>, or <see cref="EyeButton"/> has the controller focus.</summary>
     /// <remarks>All draw a picture afterwards, so the caller cannot ask for the last item itself.</remarks>
     public bool IsLastControlFocused { get; private set; }
 
@@ -242,6 +248,27 @@ internal sealed class ParchmentStyle : IDisposable
         return clicked;
     }
 
+    /// <summary>Draws a button with two people that shares an entry. Returns whether it was clicked.</summary>
+    /// <param name="isRowActive">Whether the player points at the entry or selected it with a controller. Otherwise it is pale.</param>
+    public bool ShareButton(UiDraw ui, string id, float width, float height, bool isRowActive)
+    {
+        var start = ui.Cursor;
+
+        // The letter keeps the control usable if the picture could not be loaded.
+        var clicked = InkButton(ui, share is null ? $"s{id}" : id, width, height);
+        IsLastControlFocused = IsSelectedByController(ui.LastItem);
+
+        if (share is not null)
+        {
+            var size = ShareSize * ui.Scale;
+            var left = isRowActive || IsLastControlFocused ? 0 : 0.5f;
+            ui.SetCursor(start.X + ((width - size) / 2), start.Y + ((height - size) / 2));
+            ui.ImagePart(share, size, size, left, 0, left + 0.5f, 1);
+        }
+
+        return clicked;
+    }
+
     /// <summary>Draws an eye that is open while something is shown. Returns whether it was clicked.</summary>
     /// <param name="motion">Moves this eye; each eye needs its own.</param>
     public bool EyeButton(UiDraw ui, string id, float width, float height, bool isOpen, EyeMotion motion)
@@ -358,6 +385,7 @@ internal sealed class ParchmentStyle : IDisposable
         checkMark?.Dispose();
         pins?.Dispose();
         eyes?.Dispose();
+        share?.Dispose();
         headingFont?.Dispose();
         textFont?.Dispose();
     }

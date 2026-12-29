@@ -12,6 +12,7 @@ The owner approved this order on 2026-12-26 and the steps from 0.8.10 on 2026-12
 
 | Version | Content |
 | --- | --- |
+| 0.8.18, in development | Share symbol in the recipe row (implemented, to be confirmed in the game). Planned next: first tidier settings and switches for whole parts of the mod ([concept](FUTURE_IDEAS.md#tidier-settings-and-switches-for-whole-parts)), then the need of all noted recipes within the ingredient lists, and a combined list as a second view of the HUD ([request](FEATURE_REQUESTS.md#total-of-all-noted-recipes)). Either may move to a later version |
 | 0.8.17 (published) | Ready recipes stay on the HUD (player request); confirmed in the game |
 | 0.8.16 (published) | Corrections from the owner's tests and the remaining design points of the F8 window; confirm the shared recipes, the counted bases, and the tidier window in the game, then publish after the owner's approval |
 | 0.8, next | Count only certain places, such as the harvest chests: an administrator stands there and sets a name and a radius; first for the owner's server |
