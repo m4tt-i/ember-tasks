@@ -2,6 +2,11 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.17
+
+- Changed: A recipe you have everything for now stays on your screen as one green line, until you tick it off, unpin it, or delete it. Thanks to LynxKlaw for the suggestion!
+- Your existing tasks and recipes are kept.
+
 ## 0.8.16
 
 - IMPORTANT: Requires Kiln 0.2.0-dev.33.27 or newer on your game and on the server.

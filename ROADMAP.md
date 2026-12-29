@@ -703,6 +703,12 @@ The initial Community Library surface is intentionally too small to let another 
 | Recipes docked below the tasks on one HUD sheet | Complete in implementation (0.8.13); not yet seen in the game |
 | Flash, sound, and leaving the HUD for a ready recipe | Complete in implementation (0.8.12); not yet seen in the game |
 
+## Version 0.8.17 - Ready Recipes Stay on the HUD (in development)
+
+| Item | Status |
+| --- | --- |
+| Keep a ready recipe on the HUD as one green line (suggested by LynxKlaw) | Confirmed by the owner in the game |
+
 ## Planned Next
 
 The order of the versions is in the [roadmap overview](docs/ROADMAP.md).

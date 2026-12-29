@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.17 - Unreleased
+
+### Changed
+
+- A ready recipe stays on the HUD until it is ticked off, unpinned, or removed. After the flash it folds up to one line with its green name and stands below the recipes of its section that still miss something. It opens again when something is missing. Before, it left the HUD, with counted chests often right after it was noted. Suggested by LynxKlaw on Nexus Mods.
+
 ## 0.8.16 - 2026-12-28
 
 Versions 0.8.8 to 0.8.15 were test builds and were never published. Their changes are part of this version.

@@ -4,6 +4,7 @@ namespace EmberTasks.Kiln.Ui;
 internal sealed record RecipeHudLine(string Name, string Count, bool IsEnough, uint ItemId = 0);
 
 /// <summary>Contains one recipe as shown on the HUD.</summary>
+/// <param name="IsFolded">Whether only the name is shown, because the recipe has been ready for a moment.</param>
 internal sealed record RecipeHudItem(
     Guid Id,
     string Name,
@@ -11,7 +12,8 @@ internal sealed record RecipeHudItem(
     bool IsOpen,
     IReadOnlyList<RecipeHudLine> Lines,
     bool IsShared = false,
-    bool CanComplete = true)
+    bool CanComplete = true,
+    bool IsFolded = false)
 {
     /// <summary>Gets whether everything the recipe needs is available.</summary>
     public bool IsReady => Lines.All(line => line.IsEnough);
@@ -140,7 +142,7 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
             // Space for the note about further recipes is needed unless this is the last one.
             var reserved = PinnedTasksLayout.Padding + PinnedTasksLayout.RowGap
                 + (rows.Count == items.Count - 1 ? 0 : PinnedTasksLayout.LineHeight);
-            var lines = selectLines(item).ToList();
+            var lines = item.IsFolded ? [] : selectLines(item).ToList();
             var height = PinnedTasksLayout.LineHeight + (lines.Count * IngredientLineHeight);
 
             if (rowTop + height + reserved > space)

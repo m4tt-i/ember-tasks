@@ -2,17 +2,16 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-28 (0.8.16). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-29 (0.8.17). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Package: `bin/Release/ember-tasks-0.8.16.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
+Package: `bin/Release/ember-tasks-0.8.17.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
 
-### A. Alone: new in 0.8.12 to 0.8.16
+### A. Alone: new in 0.8.12 to 0.8.17
 
-Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: A5 to A8, A10.
+Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: A5 to A8, A10, A12 (by A24). Done on 2026-12-29 with 0.8.17: **A24**, **A25**, **A26**.
 
 - [ ] **A1** After entering an own world and a server, the HUD fades in together with the game's HUD, not before. (Better with 0.8.14 according to the owner; not yet clear whether it is perfect.) After about a minute at the latest it appears anyway.
 - [ ] **A11** With many noted recipes, the upper ones show several missing ingredients instead of one each, and the sheet covers nothing important.
-- [ ] **A12** When the last ingredient arrives, the recipe flashes white beyond the sheet, a sound plays once, and the recipe leaves the HUD. It is still in F8, and returns when an ingredient is used up.
 - [ ] **A13** Recipes that are already ready when a world is entered cause neither a flash nor a sound.
 - [ ] **A14** An eye moves again each time it is pointed at, also directly after it was clicked and left. An open eye is as dark as a closed one and grows clearly instead of blinking.
 - [ ] **A15** After setting and unsetting a pin, it disappears as soon as the pointer leaves the row, without another click.
@@ -59,6 +58,18 @@ Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.
 - [ ] **D1** The in-game settings page shows the names and descriptions of both groups of settings in the game's language, long ones fit, and Kiln's log names no keys that match nothing.
 - [ ] **D3** The launcher's Configs window shows the same texts in the launcher's language.
 - [ ] **D2** All settings from before the update are kept.
+
+## Version 0.8.17 scope
+
+In development. On 2026-12-29, the local Release build, packaging, and tests succeeded: 197 passed, 0 failed, 1 skipped. The tests cover the layout of a folded recipe, not when it folds up or how it is drawn.
+
+Check that:
+
+- **A24:** when the last ingredient arrives, the recipe flashes and a sound plays once; its ingredients fade out and only its green name stays, below the recipes that still miss something; it shows its ingredients again when one is used up;
+- **A25:** with `countBaseChests` on, a recipe whose ingredients are all in the chests stays on the HUD after it was noted and after loading the world again;
+- **A26:** a ready recipe leaves the HUD when it is ticked off, unpinned, or removed, and nothing jumps under the mouse pointer when it is ticked off.
+
+**Result on 2026-12-29 (owner):** All three confirmed in the game.
 
 ## Version 0.8.16 scope
 

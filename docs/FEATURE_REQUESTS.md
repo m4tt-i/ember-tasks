@@ -9,19 +9,19 @@ When a request is implemented, set its status to the version and credit the play
 
 | Request | Suggested by | Source | Received | Status |
 | --- | --- | --- | --- | --- |
-| [Keep ready recipes on the HUD](#keep-ready-recipes-on-the-hud) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Open |
+| [Keep ready recipes on the HUD](#keep-ready-recipes-on-the-hud) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Implemented for 0.8.17 and confirmed in the game; not yet published |
 | [Total of all noted recipes](#total-of-all-noted-recipes) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Open |
 
 ## Keep Ready Recipes on the HUD
 
 **Request:** A pinned recipe should stay on the HUD when all its ingredients are there. Its green colour is enough of a sign.
-Today it disappears, so the player has to open F8 to see what the ingredients were gathered for. With `countBaseChests` on,
+In 0.8.16 it disappears, so the player has to open F8 to see what the ingredients were gathered for. With `countBaseChests` on,
 a recipe can disappear right after it was noted, which looked like a bug.
 
-**Current behaviour:** Intended since 0.8.16. A ready recipe flashes, leaves the HUD, and returns when something is missing.
+**Behaviour in 0.8.16:** Intended. A ready recipe flashes, leaves the HUD, and returns when something is missing.
 
-**Proposal, not yet approved by the owner:** After the flash, a ready recipe shrinks to one green line with its name. It
-leaves the HUD only when it is ticked off, unpinned, or removed.
+**Solution, approved by the owner on 2026-12-29:** After the flash, a ready recipe folds up to one green line with its name.
+It leaves the HUD only when it is ticked off, unpinned, or removed.
 
 ## Total of All Noted Recipes
 

@@ -227,6 +227,21 @@ public sealed class CraftingTests : IDisposable
     }
 
     [Fact]
+    public void A_folded_recipe_shows_only_its_name_and_makes_room()
+    {
+        var ready = new RecipeHudItem(Guid.NewGuid(), "Torch", 1, true, [new("Resin", "5 / 2", true)]);
+        var folded = ready with { Id = Guid.NewGuid(), IsFolded = true };
+
+        var rows = RecipesLayout.Create([folded, ready], line => line.Length, line => line.Length, 160).Rows;
+
+        Assert.Equal(2, rows.Count);
+        Assert.Empty(rows[0].Lines);
+        Assert.Equal(0, rows[0].HiddenLineCount);
+        Assert.True(rows[0].Item.IsReady);
+        Assert.Equal(RecipesLayout.IngredientLineHeight, rows[1].Height - rows[0].Height);
+    }
+
+    [Fact]
     public void A_shared_recipe_stays_visible_below_long_ones_of_the_player()
     {
         RecipeHudItem Create(bool isShared, int missing) => new(Guid.NewGuid(), "Torch", 1, true,

@@ -22,10 +22,12 @@ internal sealed class RecipesHud
     private readonly SharedRecipes sharedRecipes;
     private readonly ClientSettings settings;
 
-    // Both keep a recipe for a moment that then leaves the HUD: one that is ready, or one that was ticked off.
+    // The first keeps the ingredients of a recipe that became ready for a moment before it folds up to its name. The
+    // second keeps a recipe that was ticked off for a moment before it leaves the HUD.
     private readonly CompletionEffects<Guid> readyEffects = new();
     private readonly CompletionEffects<Guid> completionEffects = new();
     private HashSet<Guid> flashingIds = [];
+    private HashSet<Guid> foldedIds = [];
     private readonly HudMotion<Guid> motion = new();
     private (object? Items, object? Stock, object? WatchedIds, object? ReadyIds) layoutSource;
     private (object? Noted, object? Shared, object? HiddenIds, object? Sections, bool IsEnabled) entriesSource;
@@ -75,13 +77,10 @@ internal sealed class RecipesHud
         ReportSharedRefusal();
         var stock = recipes.Stock;
         var watched = completionEffects.WatchedIds;
-        var readyWatched = readyEffects.WatchedIds;
 
-        // A recipe leaves the HUD when nothing is missing any more, and returns when something is missing again.
+        // A ready recipe stays, so that the player still sees what the ingredients were gathered for.
         shownNow = GetEntries()
-            .Where(item => item.IsCompleted
-                ? watched.Contains(item.Id)
-                : !IsReady(item, stock) || readyWatched.Contains(item.Id))
+            .Where(item => !item.IsCompleted || watched.Contains(item.Id))
             .ToList();
 
         LogState(screen, stock);
@@ -129,7 +128,21 @@ internal sealed class RecipesHud
         {
             layoutSource = (items, stock, watched, readyWatched);
             layoutExpiresAt = tickCount + NameRefreshMilliseconds;
-            itemsToLayOut = shownNow.Select(item => CreateItem(item, stock)).ToList();
+
+            // A recipe that is ticked off keeps its size, so that nothing moves under the mouse pointer.
+            foldedIds = shownNow
+                .Where(item => item.IsCompleted
+                    ? foldedIds.Contains(item.Id)
+                    : IsReady(item, stock) && !readyWatched.Contains(item.Id))
+                .Select(item => item.Id)
+                .ToHashSet();
+
+            // Folded recipes stand last in their section, so that they do not push out those with missing ingredients.
+            itemsToLayOut = shownNow
+                .Select(item => CreateItem(item, stock) with { IsFolded = foldedIds.Contains(item.Id) })
+                .OrderBy(item => item.IsShared)
+                .ThenBy(item => item.IsFolded)
+                .ToList();
         }
 
         completionEffects.Update(
@@ -143,7 +156,7 @@ internal sealed class RecipesHud
             shownNow.Where(item => IsStockKnown(item, stock)).Select(item => (item.Id, IsReady(item, stock))),
             tickCount,
             settings.ShowsHudEffects,
-            keepsDone: isPointerShown);
+            keepsDone: false);
         PlayReadySound(shownNow, tickCount);
 
         if (layout is not null)
@@ -177,9 +190,7 @@ internal sealed class RecipesHud
         : 0;
 
     private float GetLeavingOpacity(RecipeHudItem item, bool isPointerShown, long tickCount) =>
-        isPointerShown ? 1
-        : !item.IsOpen ? completionEffects.GetOpacity(item.Id, isDone: true, tickCount)
-        : readyEffects.GetOpacity(item.Id, item.IsReady, tickCount);
+        isPointerShown || item.IsOpen ? 1 : completionEffects.GetOpacity(item.Id, isDone: true, tickCount);
 
     /// <summary>Prepares changed recipes for the next frame.</summary>
     /// <param name="space">The height that the tasks leave for the recipes.</param>
@@ -461,17 +472,20 @@ internal sealed class RecipesHud
 
             y += PinnedTasksLayout.LineHeight * scale;
 
+            // The ingredients of a ready recipe fade out before it folds up to its name.
+            var lineOpacity = isExample || !item.IsOpen ? opacity : opacity * readyEffects.GetOpacity(item.Id, item.IsReady, tickCount);
+
             foreach (var line in row.Lines)
             {
                 var color = !item.IsOpen
                     ? titleColor
-                    : HudDrawing.Fade(line.IsEnough ? ParchmentStyle.EnoughInk : ParchmentStyle.Ink, opacity);
+                    : HudDrawing.Fade(line.IsEnough ? ParchmentStyle.EnoughInk : ParchmentStyle.Ink, lineOpacity);
                 var size = IngredientTextSize * scale;
                 var iconSize = RecipesLayout.IconSize * scale;
 
                 if (line.ItemId != 0 && KilnUi.ItemImage(new ItemId(line.ItemId)) is { } icon)
                 {
-                    draw.ImageTrimmed(icon, textLeft, y, textLeft + iconSize, y + iconSize, HudDrawing.Fade(new Color(255, 255, 255), opacity * canvas.Opacity));
+                    draw.ImageTrimmed(icon, textLeft, y, textLeft + iconSize, y + iconSize, HudDrawing.Fade(new Color(255, 255, 255), lineOpacity * canvas.Opacity));
                 }
 
                 canvas.Write(textLeft + iconSize + (RecipesLayout.IconGap * scale), y, line.Name, color, size);
