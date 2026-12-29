@@ -216,6 +216,7 @@ public sealed class EmberTasksMod : Mod
             sharedRecipeService!,
             sharedRecipeNetwork!,
             settings,
+            recipeNotes,
             Context.DataDirectory,
             Context.Scheduler.Post);
         localTasksWindow = new LocalTasksWindow(

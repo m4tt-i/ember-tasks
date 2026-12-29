@@ -38,7 +38,7 @@
     "exampleSecond": "String",
     "chooseAtStation": "First choose what this station should produce.",
     "share": "Share",
-    "shareHint": "Everyone sees this recipe and what the chests of the counted bases hold for it.",
+    "shareHint": "Everyone sees this recipe and what the chests of the counted bases hold for it. It moves to the shared recipes.",
     "sharedTitle": "Shared Recipes",
     "alreadyShared": "This recipe is already shared in this base.",
     "sharedLimit": "Too many recipes are shared. Remove some first.",
@@ -52,7 +52,9 @@
     "missingForAll": "Missing for all:",
     "notEnough": "Not enough yet.",
     "neededByAll": "All noted recipes together need:",
-    "stockUnknown": "Your items cannot be counted right now."
+    "stockUnknown": "Your items cannot be counted right now.",
+    "takeBackHint": "Shared by you. Click to take it back to your own recipes. The others then no longer see it.",
+    "sharedMark": "Shared with everyone in this world."
   },
   "bases": {
     "counted": "Counted chests:",

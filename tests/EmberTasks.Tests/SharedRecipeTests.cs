@@ -161,6 +161,21 @@ public sealed class SharedRecipeTests
     }
 
     [Fact]
+    public void Only_a_new_entry_of_the_player_confirms_that_a_recipe_was_shared()
+    {
+        // The player's own entry is removed on this confirmation, so a mistake would lose it.
+        SharedRecipeEntry Entry(uint recipeId, bool canChange = true, bool isCompleted = false) => new(Guid.NewGuid(), recipeId, 1, isCompleted, canChange, [], []);
+        SharedRecipeReply Reply(params SharedRecipeEntry[] entries) => new(true, true, true, null, entries);
+        var earlier = Entry(1);
+        var shared = Entry(1);
+        HashSet<Guid> known = [earlier.Id];
+
+        Assert.Null(SharedRecipes.FindNewEntry(Reply(), 1, known));
+        Assert.Null(SharedRecipes.FindNewEntry(Reply(earlier, Entry(2), Entry(1, canChange: false), Entry(1, isCompleted: true)), 1, known));
+        Assert.Same(shared, SharedRecipes.FindNewEntry(Reply(earlier, shared), 1, known));
+    }
+
+    [Fact]
     public void A_request_of_an_older_client_names_no_bases()
     {
         var request = JsonSerializer.Deserialize(

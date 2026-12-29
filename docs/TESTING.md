@@ -19,6 +19,9 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 
 - [ ] **A17** The recipes stand directly below the tasks on one sheet without a gap or a visible seam, move up smoothly when a task disappears, and use the sheet alone when no task is pinned.
 - [ ] **A18** The HUD is where the task panel was before, also when it had been moved, and `Kiln menu > HUD` offers one Ember Tasks panel that moves both parts.
+- [ ] **A35** Sharing a recipe in F8 removes it from the own recipes and shows it once among the shared ones, with people in blue and yellow. A refused share, for example outside a base, leaves it where it was. (New in 0.8.18.)
+- [ ] **A36** A click on the coloured people takes the recipe back with its number of crafts, and it is no longer shared. (New in 0.8.18.)
+- [ ] **A37** With priorities off, the HUD shows an open circle before each task, and ticking one off fills it. (New in 0.8.18.)
 - [ ] **A23** After a game start, F8 opens in the centre the first time. A moved window stays where it is when it is closed and opened again. (New in 0.8.16.)
 
 ### B. Alone: older points
@@ -61,7 +64,7 @@ Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.
 
 ## Version 0.8.18 scope
 
-In development. On 2026-12-29, the local Release build, packaging, and tests succeeded: 213 passed, 0 failed, 1 skipped. The tests cover the calculation, the layout of the shortages, the priority filter, and that Kiln keeps earlier settings readable in the file; not the drawing, nor the whole takeover at the start of a client.
+On 2026-12-29, the local Release build, packaging, and tests succeeded: 214 passed, 0 failed, 1 skipped. The tests cover the calculation, the layout of the shortages, the priority filter, and that Kiln keeps earlier settings readable in the file; not the drawing, nor the whole takeover at the start of a client.
 
 Check that:
 
@@ -74,7 +77,7 @@ Check that:
 - **A33:** Two recipes need the same ingredient and the stock is enough for only one: F8 and the HUD show ochre and the common need in brackets, a folded recipe on the HUD shows the icon and the missing number, and the tooltips in F8 explain it. With enough for both, everything turns green. The three colours are easy to tell apart.
 - **A34:** With `Ingredients on the HUD` set to one list, the names stand above one list of all open noted recipes. With all pins removed, only the list remains; when everything is there, it folds up to a green line.
 
-**Result on 2026-12-29 (owner):** All confirmed in the game. Wishes: the share symbol should change its colours once a recipe is shared, a shared recipe should not appear twice, and an open circle as in F8 should replace the dot on the HUD while priorities are off.
+**Result on 2026-12-29 (owner):** All confirmed in the game. Wishes: the share symbol should change its colours once a recipe is shared, a shared recipe should not appear twice, and an open circle as in F8 should replace the dot on the HUD while priorities are off. All three were added afterwards, still as 0.8.18, and released at the owner's request before a test in the game. Open: [A35 to A37](#open-in-game-tests).
 
 ## Version 0.8.17 scope
 

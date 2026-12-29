@@ -35,6 +35,7 @@ internal sealed class RecipeNotes : IDisposable
     // Presses that arrived while the recipe was still being read.
     private uint pendingRecipeId;
     private int pendingCrafts;
+    private PendingReturn? pendingReturn;
 
     // Written on the main thread and read on the render thread; replaced as a whole and only when something changed.
     private volatile IReadOnlyDictionary<uint, int>? stock;
@@ -131,6 +132,7 @@ internal sealed class RecipeNotes : IDisposable
         {
             worldSession = Client.ClientWorldSession;
             pendingRecipeId = 0;
+            pendingReturn = null;
             stock = null;
             carried = null;
             baseStock.Reset();
@@ -142,6 +144,8 @@ internal sealed class RecipeNotes : IDisposable
         if (!IsEnabled || !Client.InGame)
         {
             pendingRecipeId = 0;
+            pendingReturn?.Done(false);
+            pendingReturn = null;
             return;
         }
 
@@ -157,7 +161,41 @@ internal sealed class RecipeNotes : IDisposable
             Note(result, pendingCrafts);
         }
 
+        if (pendingReturn is { } returned && reader.Get(returned.RecipeId) is { } details)
+        {
+            pendingReturn = null;
+            returned.Done(AddAgain(details, returned));
+        }
+
         RefreshStock();
+    }
+
+    /// <summary>Contains a shared recipe that the player takes back.</summary>
+    private sealed record PendingReturn(uint RecipeId, int Crafts, bool IsOnHud, Action<bool> Done);
+
+    /// <summary>Notes a recipe as soon as its ingredients are known. Main thread only.</summary>
+    /// <param name="isOnHud">Whether it is shown on the HUD.</param>
+    /// <param name="done">Called later with whether the recipe was noted.</param>
+    public void AddWhenRead(uint recipeId, int crafts, bool isOnHud, Action<bool> done)
+    {
+        pendingReturn?.Done(false);
+        reader.Forget(recipeId);
+        pendingReturn = new PendingReturn(recipeId, crafts, isOnHud, done);
+    }
+
+    private bool AddAgain(RecipeReader.RecipeResult result, PendingReturn returned)
+    {
+        if (!Note(result, returned.Crafts))
+        {
+            return false;
+        }
+
+        if (!returned.IsOnHud && Items.Any(item => item.Recipe.Id == returned.RecipeId && item.IsOnHud))
+        {
+            Apply(recipes => recipes.ToggleOnHud(returned.RecipeId));
+        }
+
+        return true;
     }
 
     /// <inheritdoc />
@@ -293,12 +331,13 @@ internal sealed class RecipeNotes : IDisposable
         Note(result, 1);
     }
 
-    private void Note(RecipeReader.RecipeResult result, int crafts)
+    /// <summary>Notes a recipe and tells the player. Returns whether it worked.</summary>
+    private bool Note(RecipeReader.RecipeResult result, int crafts)
     {
         if (result.Recipe is not { } recipe)
         {
             Hud.Toast(text("recipes.unreadable"), ToastKind.Warning);
-            return;
+            return false;
         }
 
         NotedRecipe? noted = null;
@@ -307,11 +346,12 @@ internal sealed class RecipeNotes : IDisposable
         if (noted is null)
         {
             Hud.Toast(text(outcome.TextKey ?? "recipes.unreadable"), ToastKind.Warning);
-            return;
+            return false;
         }
 
         nextStockReadAt = 0;
         baseStock.RefreshSoon();
         Hud.Toast($"{text("recipes.noted")} {GetTitle(noted.Recipe.Id, noted.Crafts)}", ToastKind.Success, 2.5);
+        return true;
     }
 }

@@ -38,7 +38,7 @@
     "exampleSecond": "Barbante",
     "chooseAtStation": "Primeiro escolha o que esta estação deve produzir.",
     "share": "Compartilhar",
-    "shareHint": "Todos veem esta receita e o que há para ela nos baús das bases contadas.",
+    "shareHint": "Todos veem esta receita e o que há para ela nos baús das bases contadas. Ela passa para as receitas compartilhadas.",
     "sharedTitle": "Receitas compartilhadas",
     "alreadyShared": "Esta receita já está compartilhada nesta base.",
     "sharedLimit": "Há receitas compartilhadas demais. Remova algumas primeiro.",
@@ -52,7 +52,9 @@
     "missingForAll": "Falta para todas:",
     "notEnough": "Ainda não é suficiente.",
     "neededByAll": "Todas as receitas anotadas juntas precisam de:",
-    "stockUnknown": "No momento não é possível contar seus itens."
+    "stockUnknown": "No momento não é possível contar seus itens.",
+    "takeBackHint": "Compartilhada por você. Clique para trazê-la de volta às suas receitas. Os outros não a verão mais.",
+    "sharedMark": "Compartilhada com todos neste mundo."
   },
   "bases": {
     "counted": "Baús contados:",

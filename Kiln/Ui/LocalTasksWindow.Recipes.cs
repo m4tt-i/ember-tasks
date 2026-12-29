@@ -31,7 +31,8 @@ internal sealed partial class LocalTasksWindow
         Action<int>? ChangeCrafts,
         Action? Remove,
         Action? Share = null,
-        Action<UiDraw>? DrawBases = null)
+        Action<UiDraw>? DrawBases = null,
+        bool IsShared = false)
     {
         /// <summary>Gets whether the recipe is open and everything it needs is available.</summary>
         public bool IsReady => !IsCompleted && Needs.Count > 0 && Needs.All(item => item.Need.IsEnough);
@@ -82,7 +83,7 @@ internal sealed partial class LocalTasksWindow
             isCompleted => QueueRecipeChange(store => store.SetCompleted(id, isCompleted)),
             difference => QueueRecipeChange(store => store.ChangeCrafts(id, difference)),
             () => QueueRecipeChange(store => store.Remove(id)),
-            canShare ? () => QueueSharedRecipeChange(new(SharedRecipeAction.Share, RecipeId: id, Crafts: item.Crafts, BaseIds: baseChoice.ChosenIds)) : null);
+            canShare ? () => RunSharedRecipeChange(() => sharedRecipes.Share(item, baseChoice.ChosenIds)) : null);
     }
 
     private RecipeRow CreateRow(SharedRecipeEntry item, bool canComplete) => new(
@@ -97,7 +98,9 @@ internal sealed partial class LocalTasksWindow
             : null,
         item.CanChange ? difference => QueueSharedRecipeChange(new(SharedRecipeAction.ChangeCrafts, item.Id, Crafts: difference)) : null,
         item.CanChange ? () => QueueSharedRecipeChange(new(SharedRecipeAction.Remove, item.Id)) : null,
-        DrawBases: ui => DrawSharedBases(ui, item));
+        recipes.IsEnabled && sharedRecipes.CanTakeBack(item) ? () => RunSharedRecipeChange(() => sharedRecipes.TakeBack(item)) : null,
+        ui => DrawSharedBases(ui, item),
+        IsShared: true);
 
     private void DrawRecipeSection(
         UiDraw ui,
@@ -168,7 +171,7 @@ internal sealed partial class LocalTasksWindow
         }
 
         // A ticked-off recipe cannot be shared, so its title may use the space.
-        var controlsWidth = RowControlsWidth + (row.Share is not null && !row.IsCompleted ? ShareControlWidth : 0);
+        var controlsWidth = RowControlsWidth + ((row.Share is not null || row.IsShared) && !row.IsCompleted ? ShareControlWidth : 0);
         var titleStart = ui.Cursor;
         var interaction = DrawTaskSelectable(
             ui,
@@ -184,10 +187,10 @@ internal sealed partial class LocalTasksWindow
 
         if (!row.IsCompleted)
         {
-            if (row.Share is { } share)
+            if (row.Share is not null || row.IsShared)
             {
                 PlaceRowControl(ui, titleStart, controlsWidth);
-                DrawShareControl(ui, row.Id, interaction.IsRowHovered, share);
+                DrawShareControl(ui, row, interaction.IsRowHovered);
             }
 
             PlaceRowControl(ui, titleStart, RowControlsWidth);
@@ -433,20 +436,29 @@ internal sealed partial class LocalTasksWindow
             : hint;
     }
 
-    private void DrawShareControl(UiDraw ui, Guid rowId, bool isRowHovered, Action share)
+    /// <summary>Draws the people that share a recipe, or that show that it is shared and take it back.</summary>
+    private void DrawShareControl(UiDraw ui, RecipeRow row, bool isRowHovered)
     {
+        if (row.Share is not { } share)
+        {
+            parchment.SharedMark(ui, ShareControlWidth * ui.Scale, ui.Cursor.FontSize + (8 * ui.Scale));
+            ParchmentStyle.Tooltip(ui, Text("recipes.sharedMark"));
+            return;
+        }
+
         if (parchment.ShareButton(
             ui,
-            $"##share-{rowId}",
+            $"##share-{row.Id}",
             ShareControlWidth * ui.Scale,
             ui.Cursor.FontSize + (8 * ui.Scale),
-            isRowHovered || isRowFocused))
+            isRowHovered || isRowFocused,
+            row.IsShared))
         {
             share();
         }
 
         isRowFocused |= parchment.IsLastControlFocused;
-        ParchmentStyle.Tooltip(ui, $"{Text("recipes.share")}: {Text("recipes.shareHint")}");
+        ParchmentStyle.Tooltip(ui, row.IsShared ? Text("recipes.takeBackHint") : $"{Text("recipes.share")}: {Text("recipes.shareHint")}");
     }
 
     private void DrawCraftsControl(UiDraw ui, string symbol, string hintKey, Guid rowId, Action change)
@@ -471,11 +483,13 @@ internal sealed partial class LocalTasksWindow
     private void QueueRecipeChange(Action<NotedRecipeStore> change) =>
         Client.Post(() => actionError = RefusalText(recipes.Apply(change)));
 
-    private void QueueSharedRecipeChange(SharedRecipeRequest request) => Client.Post(() =>
+    private void QueueSharedRecipeChange(SharedRecipeRequest request) => RunSharedRecipeChange(() => sharedRecipes.Change(request));
+
+    private void RunSharedRecipeChange(Action change) => Client.Post(() =>
     {
         actionError = null;
         serverTaskActions.ClearLastError();
-        sharedRecipes.Change(request);
+        change();
     });
 
     /// <summary>The filter and the HUD identify noted recipes in the same way as tasks.</summary>

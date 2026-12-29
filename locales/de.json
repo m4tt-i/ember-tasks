@@ -38,7 +38,7 @@
     "exampleSecond": "Garn",
     "chooseAtStation": "Wähle zuerst aus, was hier hergestellt werden soll.",
     "share": "Teilen",
-    "shareHint": "Alle sehen dieses Rezept und was dafür in den Truhen der gezählten Basen liegt.",
+    "shareHint": "Alle sehen dieses Rezept und was dafür in den Truhen der gezählten Basen liegt. Es wandert zu den gemeinsamen Rezepten.",
     "sharedTitle": "Gemeinsame Rezepte",
     "alreadyShared": "Dieses Rezept ist in dieser Basis schon geteilt.",
     "sharedLimit": "Es sind zu viele Rezepte geteilt. Entferne zuerst einige.",
@@ -52,7 +52,9 @@
     "missingForAll": "Für alle fehlt noch:",
     "notEnough": "Reicht noch nicht.",
     "neededByAll": "Alle gemerkten Rezepte zusammen brauchen:",
-    "stockUnknown": "Deine Gegenstände lassen sich gerade nicht zählen."
+    "stockUnknown": "Deine Gegenstände lassen sich gerade nicht zählen.",
+    "takeBackHint": "Von dir geteilt. Klicke, um es zurück zu deinen eigenen Rezepten zu holen. Die anderen sehen es dann nicht mehr.",
+    "sharedMark": "Mit allen in dieser Welt geteilt."
   },
   "bases": {
     "counted": "Gezählte Truhen:",

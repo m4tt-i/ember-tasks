@@ -483,23 +483,19 @@ internal sealed class PinnedTasksHud : IDisposable
             }
 
             // While the pointer is shown, and for a completed task, a checkbox in the priority's colour replaces the marks.
-            if (!isOpen || (isPointerShown && row.Task.CanComplete))
+            if (!settings.UsesPriorities)
+            {
+                DrawRoundCheckbox(HudDrawing.Fade(ParchmentStyle.FadedInk, opacity * canvas.Opacity), !isOpen, left, y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale), scale, draw);
+            }
+            else if (!isOpen || (isPointerShown && row.Task.CanComplete))
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale);
-                DrawCheckbox(HudDrawing.Fade(settings.UsesPriorities ? LocalTasksWindow.PriorityColor(row.Task.Priority) : ParchmentStyle.FadedInk, opacity * canvas.Opacity), !isOpen, left, boxTop, scale, draw);
-            }
-            else if (settings.UsesPriorities)
-            {
-                var marksTop = y + (((PinnedTasksLayout.LineHeight - MarkSize) / 2) * scale);
-                DrawMarks(row.Task.Priority, left, marksTop, scale, draw, opacity * canvas.Opacity);
+                DrawCheckbox(HudDrawing.Fade(LocalTasksWindow.PriorityColor(row.Task.Priority), opacity * canvas.Opacity), !isOpen, left, boxTop, scale, draw);
             }
             else
             {
-                // A single dot still shows where a task begins.
-                var dotLeft = left + (MarkStep * scale);
-                var dotTop = y + (((PinnedTasksLayout.LineHeight - MarkSize) / 2) * scale);
-                var dotSize = MarkSize * scale;
-                draw.FillRect(dotLeft, dotTop, dotLeft + dotSize, dotTop + dotSize, HudDrawing.Fade(ParchmentStyle.FadedInk, opacity * canvas.Opacity), dotSize / 2);
+                var marksTop = y + (((PinnedTasksLayout.LineHeight - MarkSize) / 2) * scale);
+                DrawMarks(row.Task.Priority, left, marksTop, scale, draw, opacity * canvas.Opacity);
             }
 
             foreach (var line in row.Lines)
@@ -536,6 +532,18 @@ internal sealed class PinnedTasksHud : IDisposable
         if (isTicked)
         {
             FillInset(5, color);
+        }
+    }
+
+    /// <summary>Draws the round checkbox of the task window, which replaces the marks while priorities are off.</summary>
+    private static void DrawRoundCheckbox(Color color, bool isTicked, float left, float top, float scale, RenderDraw draw)
+    {
+        var radius = CheckboxSize / 2 * scale;
+        draw.Circle(left + radius, top + radius, radius, color, MathF.Max(1, 1.5f * scale));
+
+        if (isTicked)
+        {
+            draw.FillCircle(left + radius, top + radius, radius / 2, color);
         }
     }
 

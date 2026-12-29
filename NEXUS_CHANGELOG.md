@@ -9,7 +9,7 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 - New: You can turn off tasks, recipes, or only the personal or shared ones, for example if you only need the recipes. Nothing is deleted.
 - New: You can turn off priorities if you do not need them.
 - Changed: The settings are sorted into categories and shorter. What you can switch in the F8 window is no longer listed there. Your previous choices are kept, except for hiding tasks by priority on your screen.
-- Changed: In the F8 window, you now share a recipe with the symbol of two people next to its pin.
+- Changed: In the F8 window, you now share a recipe with the symbol of two people next to its pin. It then moves to the shared recipes, where the symbol is blue and yellow. Click it again to take your recipe back.
 - Your existing tasks and recipes are kept.
 
 ## 0.8.17

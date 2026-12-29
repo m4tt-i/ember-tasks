@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.18 - Unreleased
+## 0.8.18 - 2026-12-29
 
 ### Added
 
@@ -12,6 +12,7 @@
 
 ### Changed
 
+- Sharing a recipe moves it to the shared recipes instead of copying it. It leaves the player's own list only after the server confirmed it. Everywhere in F8, shared recipes show the two people in blue and yellow; whoever shared one on this computer can click them to take it back. The mod remembers this in `own-shared-recipes.json`, so recipes shared with earlier versions can only be removed.
 - The client settings are grouped into the categories `tasks`, `recipes`, `hud`, and `troubleshooting`.
 - What F8 can switch itself is no longer a setting: the HUD, `Open only`, and the eyes of the four sections. These choices are stored in `display-choices.json` in the mod's data folder.
 - Earlier values of moved settings and of these switches are taken over once at the first start. The old entries stay in the configuration file as unknown keys.

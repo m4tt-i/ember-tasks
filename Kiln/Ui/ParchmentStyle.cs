@@ -39,9 +39,11 @@ internal sealed class ParchmentStyle : IDisposable
     private const int EyeSteps = 6;
     private const int EyeStepsUntilOpen = 4;
 
-    // Two people beside each other twice: dark, and pale for a row that is not pointed at.
+    // Two people three times beside each other: dark, pale for a row that is not pointed at, and coloured for a shared entry.
     private const string SharePath = "icons/share.png";
     private const float ShareSize = 20;
+    private const int ShareColumns = 3;
+    private const int SharedColumn = 2;
     private const string HeadingFontPath = "assets/fonts/Almendra-Bold.ttf";
     private const string TextFontPath = "assets/fonts/Fondamento-Regular.ttf";
     private const string AdditionalFontCharacters = "Œœ–—‘’‚“”„…€";
@@ -263,7 +265,8 @@ internal sealed class ParchmentStyle : IDisposable
 
     /// <summary>Draws a button with two people that shares an entry. Returns whether it was clicked.</summary>
     /// <param name="isRowActive">Whether the player points at the entry or selected it with a controller. Otherwise it is pale.</param>
-    public bool ShareButton(UiDraw ui, string id, float width, float height, bool isRowActive)
+    /// <param name="isShared">Whether the entry is shared already. Then the people are coloured.</param>
+    public bool ShareButton(UiDraw ui, string id, float width, float height, bool isRowActive, bool isShared)
     {
         var start = ui.Cursor;
 
@@ -271,15 +274,23 @@ internal sealed class ParchmentStyle : IDisposable
         var clicked = InkButton(ui, share is null ? $"s{id}" : id, width, height);
         IsLastControlFocused = IsSelectedByController(ui.LastItem);
 
-        if (share is not null)
+        DrawPeople(ui, start, width, height, isShared ? SharedColumn : isRowActive || IsLastControlFocused ? 0 : 1);
+        return clicked;
+    }
+
+    /// <summary>Draws the coloured people of an entry that this player cannot take back.</summary>
+    public void SharedMark(UiDraw ui, float width, float height) => DrawPeople(ui, ui.Cursor, width, height, SharedColumn);
+
+    private void DrawPeople(UiDraw ui, UiCursor start, float width, float height, int column)
+    {
+        if (share is null)
         {
-            var size = ShareSize * ui.Scale;
-            var left = isRowActive || IsLastControlFocused ? 0 : 0.5f;
-            ui.SetCursor(start.X + ((width - size) / 2), start.Y + ((height - size) / 2));
-            ui.ImagePart(share, size, size, left, 0, left + 0.5f, 1);
+            return;
         }
 
-        return clicked;
+        var size = ShareSize * ui.Scale;
+        ui.SetCursor(start.X + ((width - size) / 2), start.Y + ((height - size) / 2));
+        ui.ImagePart(share, size, size, column / (float)ShareColumns, 0, (column + 1) / (float)ShareColumns, 1);
     }
 
     /// <summary>Draws an eye that is open while something is shown. Returns whether it was clicked.</summary>

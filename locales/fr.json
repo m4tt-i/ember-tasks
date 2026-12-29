@@ -38,7 +38,7 @@
     "exampleSecond": "Ficelle",
     "chooseAtStation": "Choisis d'abord ce que cet atelier doit produire.",
     "share": "Partager",
-    "shareHint": "Tout le monde voit cette recette et ce que contiennent les coffres des bases comptées.",
+    "shareHint": "Tout le monde voit cette recette et ce que contiennent les coffres des bases comptées. Elle passe dans les recettes communes.",
     "sharedTitle": "Recettes communes",
     "alreadyShared": "Cette recette est déjà partagée dans cette base.",
     "sharedLimit": "Trop de recettes sont partagées. Retires-en d'abord quelques-unes.",
@@ -52,7 +52,9 @@
     "missingForAll": "Il manque pour toutes :",
     "notEnough": "Pas encore assez.",
     "neededByAll": "Toutes les recettes notées ensemble demandent :",
-    "stockUnknown": "Tes objets ne peuvent pas être comptés pour le moment."
+    "stockUnknown": "Tes objets ne peuvent pas être comptés pour le moment.",
+    "takeBackHint": "Partagée par toi. Clique pour la reprendre dans tes propres recettes. Les autres ne la verront plus.",
+    "sharedMark": "Partagée avec tout le monde dans ce monde."
   },
   "bases": {
     "counted": "Coffres comptés :",

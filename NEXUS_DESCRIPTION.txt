@@ -69,8 +69,8 @@ You can change the keys in Kiln's key bindings.
 [*]Select a recipe in a crafting menu and press [b]F[/b]. It stays noted until you remove it, even after a restart.
 [*]In the F8 window, change how often you want to craft it with [b]-[/b] and [b]+[/b], and tick it off when you are done.
 [*]Ingredients turn green when you have enough for all your recipes, and orange when it is enough for only one of them. Your inventory and the chests of your base are counted. On a server, chests are counted only if the server also has the mod.
-[*]When you have everything, the recipe flashes and shrinks to one green line, until you tick it off or unpin it.
-[*]Click the two people next to a recipe to show it to everyone in your world. A shared recipe counts what is in the chests of your base, not what players carry. On a server, this works only if the server also has the mod.
+[*]When you have everything, the recipe flashes and shrinks to one line, until you tick it off or unpin it.
+[*]Click the two people next to a recipe to share it with everyone in your world. It then moves to the shared recipes; click the symbol again to take it back. A shared recipe counts what is in the chests of your base, not what players carry. On a server, this works only if the server also has the mod.
 [*]Under [b]Counted chests[/b], choose which bases count.
 [*]At seed beds, smelters, and similar stations, F notes the recipe that is currently active there.
 [*]F does not pin the recipe in the game itself. The game's own [b]Pin[/b] button still does. If you prefer the old F, turn recipes off in the mod's Kiln settings.
