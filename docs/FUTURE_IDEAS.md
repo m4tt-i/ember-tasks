@@ -115,3 +115,19 @@ exists already (`ember-tasks.toggle-hud`), but has no key by default. Proposal f
 - `Automatic`: the HUD stays hidden and fades in for some seconds when it has something to say: an item of a noted recipe
   was picked up, a recipe became ready, a task changed, or a chest or crafting menu was closed. The pointer key would show
   it as long as it is held.
+
+## Recipes as a Mod of Their Own
+
+The owner's idea of 2026-12-29: at some point, the recipes might be better developed as a separate mod. Nothing is decided;
+until then, the [decision of 2026-12-27](DECISIONS.md) to keep them in Ember Tasks applies.
+
+- **For it:** The recipes are about 3,900 of 13,200 lines and keep growing. Players who look for a crafting helper do not
+  expect one in a task mod. Each mod could be released without the other.
+- **Against it:** The window, the HUD sheet, the parchment style, the fonts, the settings, and the translations are shared.
+  They would have to be copied and maintained twice, and two HUD panels would have to avoid each other. The chest counting and
+  sharing need the mod on the server too, so server owners would install two mods. Two pages also need two sets of texts.
+- **Open:** Noted recipes, shared recipes in `WorldData`, settings, and key bindings would have to move to the new mod without
+  loss. Whether one mod may read another's data in Kiln is not checked.
+- **Preparation without a decision:** Keep the calculation and storage in `Core/Crafting` and the game access in
+  `Kiln/Crafting` free of task logic. Recipes only is already possible with the setting that turns tasks off.
+- **Signs that it is time:** Players ask for the recipes alone, or features for recipes no longer fit into the F8 window.
