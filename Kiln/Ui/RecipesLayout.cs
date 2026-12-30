@@ -16,7 +16,8 @@ internal sealed record RecipeHudLine(string Name, string Count, bool IsEnough, u
 /// <summary>Contains one recipe as shown on the HUD.</summary>
 /// <param name="IsFolded">Whether only the name is shown, because the recipe has been ready for a moment.</param>
 /// <param name="ShowsShortages">Whether a folded recipe names what is missing for the other noted ones.</param>
-/// <param name="IsList">Whether this is the common ingredient list of all noted recipes instead of a recipe.</param>
+/// <param name="IsList">Whether this is a common ingredient list of several recipes instead of a recipe.</param>
+/// <param name="HasSharedMark">Whether the people at the end of the line show that everyone sees the recipe.</param>
 internal sealed record RecipeHudItem(
     Guid Id,
     string Name,
@@ -27,7 +28,8 @@ internal sealed record RecipeHudItem(
     bool CanComplete = true,
     bool IsFolded = false,
     bool ShowsShortages = false,
-    bool IsList = false)
+    bool IsList = false,
+    bool HasSharedMark = false)
 {
     /// <summary>Gets whether everything the recipe needs is available.</summary>
     public bool IsReady => Lines.All(line => line.IsEnough);
@@ -42,7 +44,7 @@ internal sealed record RecipeHudItem(
 internal sealed record RecipeHudShortage(uint ItemId, string Text, float Right, float TextWidth);
 
 /// <summary>Contains one shown recipe and its position below the panel's top edge.</summary>
-/// <param name="HasHeading">Whether the heading of the shared recipes stands above it, below the player's own ones.</param>
+/// <param name="HasHeading">Whether the heading of the shared recipes, or the line in its place, stands above it, below the player's own ones.</param>
 /// <param name="HiddenLineCount">How many missing ingredients are not listed because space is short.</param>
 internal sealed record RecipeHudRow(
     RecipeHudItem Item,
@@ -90,15 +92,17 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
     /// <param name="measureIngredient">Returns the width of an ingredient's name or count.</param>
     /// <param name="textWidth">The width available beside the number of crafts.</param>
     /// <param name="space">The height that must not be exceeded.</param>
+    /// <param name="showsHeadings">Whether the lists have headings. Otherwise only a line separates them.</param>
     public static RecipesLayout Create(
         IReadOnlyList<RecipeHudItem> items,
         Func<string, float> measureTitle,
         Func<string, float> measureIngredient,
         float textWidth,
-        float space = SmallestSpace)
+        float space = SmallestSpace,
+        bool showsHeadings = true)
     {
         RecipesLayout CreateWith(Func<RecipeHudItem, IEnumerable<RecipeHudLine>> select) =>
-            Create(items, select, measureTitle, measureIngredient, textWidth, space);
+            Create(items, select, measureTitle, measureIngredient, textWidth, space, showsHeadings);
 
         Func<RecipeHudItem, IEnumerable<RecipeHudLine>>[] selections =
         [
@@ -157,16 +161,18 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
         Func<string, float> measureTitle,
         Func<string, float> measureIngredient,
         float textWidth,
-        float space)
+        float space,
+        bool showsHeadings)
     {
         var rows = new List<RecipeHudRow>();
-        var top = PinnedTasksLayout.Padding + PinnedTasksLayout.ScopeHeadingHeight;
+        var top = PinnedTasksLayout.Padding + (showsHeadings ? PinnedTasksLayout.ScopeHeadingHeight : 0);
+        var changeHeight = showsHeadings ? PinnedTasksLayout.ScopeHeadingHeight : PinnedTasksLayout.SeparatorHeight;
 
         foreach (var item in items)
         {
             // The panel's first heading names the first recipe's list, so only a change needs another one.
             var hasHeading = item.IsShared && rows.Count > 0 && !rows[^1].Item.IsShared;
-            var rowTop = top + (hasHeading ? PinnedTasksLayout.ScopeHeadingHeight : 0);
+            var rowTop = top + (hasHeading ? changeHeight : 0);
 
             // Space for the note about further recipes is needed unless this is the last one.
             var reserved = PinnedTasksLayout.Padding + PinnedTasksLayout.RowGap
@@ -181,7 +187,7 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
 
             var hiddenLineCount = item.IsFolded ? 0 : item.Lines.Count(line => !line.IsEnough) - lines.Count(line => !line.IsEnough);
             var (shortages, shortagesWidth) = CreateShortages(item, measureIngredient);
-            var titleWidth = textWidth - shortagesWidth - (hiddenLineCount > 0 ? measureIngredient($"+{hiddenLineCount}") + CountGap : 0);
+            var titleWidth = textWidth - (item.HasSharedMark ? PinnedTasksLayout.SharedMarkWidth : 0) - shortagesWidth - (hiddenLineCount > 0 ? measureIngredient($"+{hiddenLineCount}") + CountGap : 0);
             rows.Add(new RecipeHudRow(
                 item,
                 PinnedTasksLayout.ShortenLine(item.Name, line => measureTitle(line) <= titleWidth),

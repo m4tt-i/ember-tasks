@@ -1,6 +1,6 @@
 {
   "window": {
-    "title": "Ember Tasks"
+    "title": "Ember Tasks & Recipes"
   },
   "filter": {
     "priorityHint": "Fai clic per mostrare solo le priorità scelte. Fai di nuovo clic per toglierne una.",
@@ -68,10 +68,10 @@
   },
   "key": {
     "noteRecipe": "Annota la ricetta selezionata",
-    "openTasks": "Apri Ember Tasks",
-    "toggleHud": "Mostra o nascondi l'HUD di Ember Tasks",
+    "openTasks": "Apri Ember Tasks & Recipes",
+    "toggleHud": "Mostra o nascondi l'HUD di Ember Tasks & Recipes",
     "hudPointer": "Spunta nell'HUD con il mouse (tieni premuto)",
-    "category": "Ember Tasks"
+    "category": "Ember Tasks & Recipes"
   },
   "storage": {
     "unavailable": "Non è stato possibile caricare in sicurezza le attività locali. Non sono state modificate."
@@ -84,7 +84,9 @@
     "worldTasks": "Attività del mondo",
     "serverPersonalTasks": "Attività personali del server",
     "sharedServerTasks": "Attività condivise del server",
-    "everythingOff": "Le attività e le ricette sono disattivate. Puoi attivarle nel menu di Kiln, in Impostazioni > Ember Tasks."
+    "shareHint": "Tutti in questo mondo vedono questa attività. Resta nella tua lista e le modifiche valgono per tutti.",
+    "unshareHint": "Condivisa con tutti in questo mondo. Fai clic per non condividerla più; l'attività resta nella tua lista.",
+    "everythingOff": "Le attività e le ricette sono disattivate. Puoi attivarle nel menu di Kiln, in Impostazioni > Ember Tasks & Recipes."
   },
   "editor": {
     "titleTooLong": "Questo titolo è troppo lungo. Accorcialo per salvarlo. Caratteri:",
@@ -111,7 +113,7 @@
     "actionfailed": "Non è stato possibile modificare l'attività del server."
   },
   "server": {
-    "connected": "Connesso a un server Ember Tasks",
+    "connected": "Connesso a un server Ember Tasks & Recipes",
     "loading": "Caricamento delle attività del server...",
     "unavailable": "Questo server non fornisce elenchi di attività.",
     "noTasksAvailable": "Su questo server non hai elenchi di attività disponibili.",
@@ -215,11 +217,11 @@
       },
       "countBaseChests": {
         "name": "Conta i forzieri della base",
-        "description": "Conta i forzieri della base attuale, o dell'ultima visitata, per le ricette annotate. Su un server funziona solo se anche lì è installato Ember Tasks."
+        "description": "Conta i forzieri della base attuale, o dell'ultima visitata, per le ricette annotate. Su un server funziona solo se anche lì è installato Ember Tasks & Recipes."
       },
       "hudIngredients": {
         "name": "Ingredienti nell'HUD",
-        "description": "Mostra sullo schermo gli ingredienti sotto ogni ricetta, oppure quelli di tutte le ricette annotate insieme in un unico elenco.",
+        "description": "Mostra sullo schermo gli ingredienti sotto ogni ricetta, oppure quelli di tutte le ricette insieme in un unico elenco. Le ricette condivise da altri hanno un elenco proprio.",
         "options": {
           "PerRecipe": "Per ricetta",
           "OneList": "Un unico elenco"
@@ -231,6 +233,10 @@
       "showHudEffects": {
         "name": "Effetti dell'HUD",
         "description": "Illumina sullo schermo le attività completate e le ricette pronte, riproduce un suono per le ricette pronte e fa apparire e scorrere le voci in modo fluido."
+      },
+      "showHudHeadings": {
+        "name": "Titoli nell'HUD",
+        "description": "Mostra sullo schermo un titolo sopra ogni gruppo, per esempio Attività personali. Se è disattivato, solo una linea sottile separa i gruppi, così si risparmia spazio. Due piccole figure segnalano ciò che è condiviso con tutti."
       },
       "hudBackground": {
         "name": "Sfondo dell'HUD",
@@ -272,6 +278,10 @@
     "allowPlayersToShareRecipes": {
       "name": "Tutti possono condividere ricette",
       "description": "Permette a ogni giocatore di condividere ricette con tutti. Disattiva questa opzione per riservarlo agli amministratori."
+    },
+    "allowPlayersToShareTasks": {
+      "name": "Tutti possono condividere attività",
+      "description": "Permette a ogni giocatore di condividere attività con tutti. Disattiva questa opzione per riservarlo agli amministratori."
     }
   }
 }

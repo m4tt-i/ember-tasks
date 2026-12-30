@@ -64,8 +64,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private Guid? selectedServerTaskId;
     private bool selectedServerTaskIsShared;
     private bool inlineTaskCreationActive;
-    private bool inlineTaskIsWorld;
-    private ServerTaskScope? inlineServerTaskScope;
+    private bool inlineTaskIsOnServer;
     private bool focusInlineTaskTitle;
     private string inlineTaskTitle = string.Empty;
     private EmberTaskId? editingTaskId;
@@ -95,7 +94,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private readonly Dictionary<HudSection, EyeMotion> eyeMotions = Enum.GetValues<HudSection>().ToDictionary(section => section, _ => new EyeMotion());
     private volatile bool restartFilter;
     private Action? toggleFocusedTask;
-    private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, object HudSections, bool UsesPriorities, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
+    private (object LocalTasks, object WorldTasks, object ServerTasks, object Pins, object KeptIds, object HudSections, object Links, bool UsesPriorities, bool UsesServerTasks, bool CanCompletePersonal, bool CanCompleteShared) shownPinsSource;
     private IReadOnlyList<PinnedTask> shownPins = [];
     private Func<string>? getHudHint;
 
@@ -131,6 +130,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
         persistence = new TaskPersistenceCoordinator(taskManager, categoryCatalog, new LocalTaskStorage(dataDirectory));
         loadResult = persistence.Load();
         pins = new PinnedTaskStore(dataDirectory);
+        sharedTaskLinks = new SharedTaskLinks(dataDirectory);
 
         versionNote = $"v{version}";
         parchment = new ParchmentStyle();
@@ -184,6 +184,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             pins.PinnedIds,
             keptIds,
             settings.HudSections,
+            Links: (object)sharedTaskLinks.Items,
             settings.UsesPriorities,
             UsesServerTasks,
             CanCompletePersonal: canUseServerActions && CanCompleteServerScope(isShared: false),
@@ -195,16 +196,19 @@ internal sealed partial class LocalTasksWindow : IDisposable
             || !ReferenceEquals(shownPinsSource.Pins, source.PinnedIds)
             || !ReferenceEquals(shownPinsSource.KeptIds, keptIds)
             || !ReferenceEquals(shownPinsSource.HudSections, source.HudSections)
+            || !ReferenceEquals(shownPinsSource.Links, source.Links)
             || shownPinsSource.UsesPriorities != source.UsesPriorities
             || shownPinsSource.UsesServerTasks != source.UsesServerTasks
             || shownPinsSource.CanCompletePersonal != source.CanCompletePersonal
             || shownPinsSource.CanCompleteShared != source.CanCompleteShared)
         {
             var tasks = source.UsesServerTasks
-                ? server.Personal.Tasks.Select(task => CreatePinnedTask(task, source.CanCompletePersonal, PinnedTaskScope.Personal))
-                    .Concat(server.Shared.Tasks.Select(task => CreatePinnedTask(task, source.CanCompleteShared, PinnedTaskScope.Shared)))
-                : source.displayedTasks.Select(task => CreatePinnedTask(task, PinnedTaskScope.Personal))
-                    .Concat(world.Tasks.Select(task => CreatePinnedTask(task, PinnedTaskScope.World)));
+                ? GetOwnServerTasks(server).Select(task => FindShared(task, server) is null
+                        ? CreatePinnedTask(task, source.CanCompletePersonal, PinnedTaskScope.Personal)
+                        : CreatePinnedTask(task, source.CanCompleteShared, PinnedTaskScope.Personal) with { IsShared = true })
+                    .Concat(GetOtherSharedTasks(server).Select(task => CreatePinnedTask(task, source.CanCompleteShared, PinnedTaskScope.Shared)))
+                : source.displayedTasks.Select(task => CreatePinnedTask(task, PinnedTaskScope.Personal) with { IsShared = FindShared(task) is not null })
+                    .Concat(GetOtherWorldTasks(source.displayedTasks, world.Tasks).Select(task => CreatePinnedTask(task, PinnedTaskScope.World)));
             shownPins = PinnedTask.Select(
                 tasks
                     .Where(task => source.HudSections.Contains(task.Scope == PinnedTaskScope.Personal ? HudSection.Personal : HudSection.World))
@@ -251,7 +255,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
             if (server.Personal.Tasks.FirstOrDefault(task => task.Id == taskId) is { } personalTask)
             {
-                QueueServerStatusChange(personalTask, isShared: false, isCompleted);
+                var shared = FindShared(personalTask, server);
+                QueueServerStatusChange(shared ?? personalTask, isShared: shared is not null, isCompleted);
             }
             else if (server.Shared.Tasks.FirstOrDefault(task => task.Id == taskId) is { } sharedTask)
             {
@@ -263,7 +268,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
         if (displayedTasks.FirstOrDefault(task => task.Id.Value == taskId) is { } localTask)
         {
-            QueueCompletionChange(localTask.Id, isWorld: false, isCompleted);
+            var shared = FindShared(localTask);
+            QueueCompletionChange((shared ?? localTask).Id, isWorld: shared is not null, isCompleted);
         }
         else if (worldTasks.View.Tasks.FirstOrDefault(task => task.Id.Value == taskId) is { } worldTask)
         {
@@ -482,7 +488,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
         if (UsesServerTasks)
         {
-            if (inlineTaskCreationActive && inlineServerTaskScope is null)
+            if (IsCreatingInlineLocalTask)
             {
                 CancelInlineTaskCreation();
             }
@@ -491,7 +497,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             return;
         }
 
-        if (inlineServerTaskScope is not null)
+        if (IsCreatingInlineServerTask)
         {
             CancelInlineTaskCreation();
         }
@@ -633,7 +639,11 @@ internal sealed partial class LocalTasksWindow : IDisposable
             return;
         }
 
-        DrawTaskListSection(ui, Text("list.worldTasks"), worldTasks.View.Tasks, isWorld: true);
+        // Those that the player shared stand among the own ones. An empty section would only take up space.
+        if (GetOtherWorldTasks(displayedTasks, worldTasks.View.Tasks) is { Count: > 0 } others)
+        {
+            DrawTaskListSection(ui, Text("list.worldTasks"), others, isWorld: true);
+        }
     }
 
     private void DrawServerTasks(UiDraw ui)
@@ -834,18 +844,18 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
         if (snapshot.Personal.IsAvailable && settings.EnabledSections.Contains(HudSection.Personal))
         {
-            DrawServerTaskListSection(ui, Text("list.serverPersonalTasks"), snapshot.Personal.Tasks, isShared: false);
+            DrawServerTaskListSection(ui, Text("list.serverPersonalTasks"), GetOwnServerTasks(snapshot), isShared: false);
             showedSection = true;
         }
 
-        if (snapshot.Shared.IsAvailable && settings.EnabledSections.Contains(HudSection.World))
+        if (snapshot.Shared.IsAvailable && ShowsSharedTasks && GetOtherSharedTasks(snapshot) is { Count: > 0 } others)
         {
             if (showedSection)
             {
                 ui.Spacing();
             }
 
-            DrawServerTaskListSection(ui, Text("list.sharedServerTasks"), snapshot.Shared.Tasks, isShared: true);
+            DrawServerTaskListSection(ui, Text("list.sharedServerTasks"), others, isShared: true);
             showedSection = true;
         }
 
@@ -880,7 +890,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             }
         }
 
-        if (IsCreatingInlineServerTask(isShared))
+        if (!isShared && IsCreatingInlineServerTask)
         {
             ui.SetNextItemOpen(true);
         }
@@ -888,11 +898,12 @@ internal sealed partial class LocalTasksWindow : IDisposable
         var sectionStart = ui.Cursor;
         var isOpen = DrawSectionHeading(ui, $"{heading}##server-{(isShared ? "shared" : "personal")}-tasks");
 
-        if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
+        // Shared tasks come only from sharing an own one.
+        if (!isShared && CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
         {
-            if (DrawCreateControl(ui, $"new-server-{(isShared ? "shared" : "personal")}-task", sectionStart.X, sectionStart.AvailWidth))
+            if (DrawCreateControl(ui, "new-server-personal-task", sectionStart.X, sectionStart.AvailWidth))
             {
-                BeginInlineServerTaskCreation(isShared);
+                BeginInlineServerTaskCreation();
             }
 
             ParchmentStyle.Tooltip(ui, Text("button.new"));
@@ -908,7 +919,10 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
         ui.Separator();
 
-        DrawInlineServerTaskCreation(ui, isShared);
+        if (!isShared)
+        {
+            DrawInlineServerTaskCreation(ui);
+        }
 
         if (tasks.Count == 0)
         {
@@ -924,11 +938,21 @@ internal sealed partial class LocalTasksWindow : IDisposable
             isRowFocused = false;
             var isCompleted = task.Status == EmberTaskStatus.Completed;
 
-            if (CanCompleteServerScope(isShared) && serverTaskActions.IsAvailable)
+            // Changes of an own task that is shared go to the shared one, which everyone sees.
+            var ownShared = isShared ? null : FindShared(task, serverTaskSnapshots.View);
+            var target = ownShared ?? task;
+            var targetIsShared = isShared || ownShared is not null;
+            var canComplete = CanCompleteServerScope(targetIsShared) && serverTaskActions.IsAvailable;
+            var canDelete = isShared ? CanChangeShared(task) : CanManageServerScope(isShared: false) && serverTaskActions.IsAvailable;
+            var canEdit = targetIsShared ? CanChangeShared(target) : canDelete;
+            var share = isShared || isCompleted ? null : GetShareAction(task, ownShared);
+            var hasPeople = share is not null || (ownShared is not null && !isCompleted);
+
+            if (canComplete)
             {
                 if (CompactCheckbox(ui, $"##server-completed-{task.Id}", ref isCompleted))
                 {
-                    QueueServerStatusChange(task, isShared, isCompleted);
+                    QueueServerStatusChange(target, targetIsShared, isCompleted);
                 }
             }
 
@@ -936,7 +960,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
             if (IsEditingServerTask(task.Id, isShared))
             {
-                DrawInlineServerTaskTitleEdit(ui, task, isShared);
+                DrawInlineServerTaskTitleEdit(ui, target, targetIsShared);
                 continue;
             }
 
@@ -947,34 +971,52 @@ internal sealed partial class LocalTasksWindow : IDisposable
                 rowStartX,
                 isSelected,
                 isCompleted,
-                TaskControlsWidth * ui.Scale);
+                GetOwnTaskControlsWidth(hasPeople) * ui.Scale);
 
             var rowEndY = ui.Cursor.Y;
+
+            if (hasPeople)
+            {
+                DrawTaskShareControl(ui, titleStart, task.Id, share, ownShared is not null, interaction.IsRowHovered);
+            }
+
             DrawPinControl(ui, titleStart, task.Id, isCompleted, isShared ? HudSection.World : HudSection.Personal, interaction.IsRowHovered);
             ui.SetCursor(rowStartX, rowEndY);
 
-            if (CanManageServerScope(isShared) && serverTaskActions.IsAvailable)
+            if (canEdit && settings.UsesPriorities)
             {
-                if (settings.UsesPriorities)
-                {
-                    PlaceRowControl(ui, titleStart, PriorityControlWidth + DeleteControlWidth);
-                    DrawPriorityCycleControl(ui, $"server-{task.Id}", task.Priority, () => QueueServerPriorityChange(task, isShared));
-                }
-
-                ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
-                DrawDeleteControl(ui, $"server-{task.Id}", interaction.IsRowHovered, () => QueueServerDelete(task, isShared));
-                ui.SetCursor(rowStartX, rowEndY);
+                PlaceRowControl(ui, titleStart, PriorityControlWidth + DeleteControlWidth);
+                DrawPriorityCycleControl(ui, $"server-{task.Id}", task.Priority, () => QueueServerPriorityChange(target, targetIsShared));
             }
 
-            if (isRowFocused && CanCompleteServerScope(isShared) && serverTaskActions.IsAvailable)
+            if (canDelete)
+            {
+                ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
+                DrawDeleteControl(ui, $"server-{task.Id}", interaction.IsRowHovered, () =>
+                {
+                    QueueServerDelete(task, isShared);
+
+                    if (ownShared is not null && CanChangeShared(ownShared))
+                    {
+                        QueueServerDelete(ownShared, isShared: true);
+                    }
+                });
+            }
+
+            ui.SetCursor(rowStartX, rowEndY);
+
+            if (isRowFocused && canComplete)
             {
                 toggleFocusedTask = () =>
-                    QueueServerStatusChange(task, isShared, task.Status != EmberTaskStatus.Completed);
+                    QueueServerStatusChange(target, targetIsShared, task.Status != EmberTaskStatus.Completed);
             }
 
             if (interaction.MouseClicked && IsTaskTitleDoubleClick($"server:{isShared}:{task.Id}"))
             {
-                BeginServerTaskTitleEdit(task, isShared);
+                if (canEdit)
+                {
+                    BeginServerTaskTitleEdit(task, isShared);
+                }
             }
             else if (interaction.Activated)
             {
@@ -1006,7 +1048,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             }
         }
 
-        if (IsCreatingInlineLocalTask(isWorld))
+        if (!isWorld && IsCreatingInlineLocalTask)
         {
             ui.SetNextItemOpen(true);
         }
@@ -1014,12 +1056,16 @@ internal sealed partial class LocalTasksWindow : IDisposable
         var sectionStart = ui.Cursor;
         var isOpen = DrawSectionHeading(ui, $"{heading}##{(isWorld ? "world" : "personal")}-tasks");
 
-        if (DrawCreateControl(ui, $"new-{(isWorld ? "world" : "personal")}-task", sectionStart.X, sectionStart.AvailWidth))
+        // World tasks come only from sharing an own one.
+        if (!isWorld)
         {
-            BeginInlineLocalTaskCreation(isWorld);
-        }
+            if (DrawCreateControl(ui, "new-personal-task", sectionStart.X, sectionStart.AvailWidth))
+            {
+                BeginInlineLocalTaskCreation();
+            }
 
-        ParchmentStyle.Tooltip(ui, Text("button.new"));
+            ParchmentStyle.Tooltip(ui, Text("button.new"));
+        }
 
         DrawSectionEye(ui, sectionStart, isWorld ? HudSection.World : HudSection.Personal);
         DrawHiddenCount(ui, sectionStart, allTaskCount - tasks.Count);
@@ -1028,7 +1074,10 @@ internal sealed partial class LocalTasksWindow : IDisposable
         {
             ui.Separator();
 
-            DrawInlineLocalTaskCreation(ui, isWorld);
+            if (!isWorld)
+            {
+                DrawInlineLocalTaskCreation(ui);
+            }
 
             if (tasks.Count == 0)
             {
@@ -1043,16 +1092,22 @@ internal sealed partial class LocalTasksWindow : IDisposable
                     isRowFocused = false;
                     var isCompleted = task.Status == EmberTaskStatus.Completed;
 
+                    // Changes of an own task that is shared go to the shared one, which everyone sees.
+                    var ownShared = isWorld ? null : FindShared(task);
+                    var targetId = (ownShared ?? task).Id;
+                    var targetIsWorld = isWorld || ownShared is not null;
+                    var share = isWorld || isCompleted ? null : GetShareAction(task, ownShared);
+
                     if (CompactCheckbox(ui, $"##completed-{task.Id}", ref isCompleted))
                     {
-                        QueueCompletionChange(task.Id, isWorld, isCompleted);
+                        QueueCompletionChange(targetId, targetIsWorld, isCompleted);
                     }
 
                     var titleStart = ui.Cursor;
 
                     if (IsEditingLocalTask(task.Id, isWorld))
                     {
-                        DrawInlineLocalTaskTitleEdit(ui, task, isWorld);
+                        DrawInlineLocalTaskTitleEdit(ui, task, targetId, targetIsWorld);
                         continue;
                     }
 
@@ -1063,25 +1118,39 @@ internal sealed partial class LocalTasksWindow : IDisposable
                         rowStartX,
                         isSelected,
                         isCompleted,
-                        TaskControlsWidth * ui.Scale);
+                        GetOwnTaskControlsWidth(hasPeople: share is not null) * ui.Scale);
 
                     var rowEndY = ui.Cursor.Y;
+
+                    if (share is not null)
+                    {
+                        DrawTaskShareControl(ui, titleStart, task.Id.Value, share, ownShared is not null, interaction.IsRowHovered);
+                    }
+
                     DrawPinControl(ui, titleStart, task.Id.Value, isCompleted, isWorld ? HudSection.World : HudSection.Personal, interaction.IsRowHovered);
 
                     if (settings.UsesPriorities)
                     {
                         PlaceRowControl(ui, titleStart, PriorityControlWidth + DeleteControlWidth);
-                        DrawPriorityCycleControl(ui, $"local-{task.Id}", task.Priority, () => QueueLocalPriorityChange(task, isWorld));
+                        DrawPriorityCycleControl(ui, $"local-{task.Id}", task.Priority, () => QueueLocalPriorityChange(targetId, task.Priority, targetIsWorld));
                     }
 
                     ui.SetCursor(titleStart.X + MathF.Max(0, titleStart.AvailWidth - (DeleteControlWidth * ui.Scale)), titleStart.Y);
-                    DrawDeleteControl(ui, $"local-{task.Id}", interaction.IsRowHovered, () => QueueLocalDelete(task.Id, isWorld));
+                    DrawDeleteControl(ui, $"local-{task.Id}", interaction.IsRowHovered, () =>
+                    {
+                        QueueLocalDelete(task.Id, isWorld);
+
+                        if (ownShared is not null)
+                        {
+                            QueueLocalDelete(ownShared.Id, isWorld: true);
+                        }
+                    });
                     ui.SetCursor(rowStartX, rowEndY);
 
                     if (isRowFocused)
                     {
                         toggleFocusedTask = () =>
-                            QueueCompletionChange(task.Id, isWorld, task.Status != EmberTaskStatus.Completed);
+                            QueueCompletionChange(targetId, targetIsWorld, task.Status != EmberTaskStatus.Completed);
                     }
 
                     if (interaction.MouseClicked && IsTaskTitleDoubleClick($"local:{isWorld}:{task.Id}"))
@@ -1099,16 +1168,16 @@ internal sealed partial class LocalTasksWindow : IDisposable
         }
     }
 
-    private void DrawInlineLocalTaskCreation(UiDraw ui, bool isWorld)
+    private void DrawInlineLocalTaskCreation(UiDraw ui)
     {
-        if (!IsCreatingInlineLocalTask(isWorld))
+        if (!IsCreatingInlineLocalTask)
         {
             return;
         }
 
         DrawInlineTaskTitleField(
             ui,
-            $"##inline-{(isWorld ? "world" : "personal")}-task",
+            "##inline-personal-task",
             ref inlineTaskTitle,
             ref focusInlineTaskTitle,
             () =>
@@ -1116,7 +1185,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             filter.ExpectNewTask(inlineTaskTitle);
             var draft = new TaskDraft(inlineTaskTitle, null, TaskCategories.Other, TaskDraft.DefaultPriority);
             var query = CreateQuery();
-            QueueTaskAction(isWorld, manager => manager.Create(draft, DateTimeOffset.UtcNow), query);
+            QueueTaskAction(isWorld: false, manager => manager.Create(draft, DateTimeOffset.UtcNow), query);
             CancelInlineTaskCreation();
         },
             CancelInlineTaskCreation,
@@ -1124,16 +1193,16 @@ internal sealed partial class LocalTasksWindow : IDisposable
             Text("editor.inlineTitleHint"));
     }
 
-    private void DrawInlineServerTaskCreation(UiDraw ui, bool isShared)
+    private void DrawInlineServerTaskCreation(UiDraw ui)
     {
-        if (!IsCreatingInlineServerTask(isShared))
+        if (!IsCreatingInlineServerTask)
         {
             return;
         }
 
         DrawInlineTaskTitleField(
             ui,
-            $"##inline-server-{(isShared ? "shared" : "personal")}-task",
+            "##inline-server-personal-task",
             ref inlineTaskTitle,
             ref focusInlineTaskTitle,
             () =>
@@ -1141,7 +1210,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             filter.ExpectNewTask(inlineTaskTitle);
             QueueServerAction(
                 ServerTaskAction.Create,
-                isShared,
+                isShared: false,
                 Guid.Empty,
                 inlineTaskTitle,
                 null,
@@ -1223,17 +1292,17 @@ internal sealed partial class LocalTasksWindow : IDisposable
         }
     }
 
-    private void DrawInlineLocalTaskTitleEdit(UiDraw ui, EmberTask task, bool isWorld)
+    private void DrawInlineLocalTaskTitleEdit(UiDraw ui, EmberTask task, EmberTaskId targetId, bool targetIsWorld)
     {
         DrawInlineTaskTitleField(
             ui,
-            $"##edit-{(isWorld ? "world" : "personal")}-{task.Id}",
+            $"##edit-{task.Id}",
             ref editingTaskTitle,
             ref focusEditingTaskTitle,
             () =>
             {
                 var title = editingTaskTitle;
-                QueueTaskAction(isWorld, manager => manager.Rename(task.Id, title, DateTimeOffset.UtcNow), CreateQuery());
+                QueueTaskAction(targetIsWorld, manager => manager.Rename(targetId, title, DateTimeOffset.UtcNow), CreateQuery());
                 CancelTaskTitleEdit();
             },
             CancelTaskTitleEdit,
@@ -1299,10 +1368,10 @@ internal sealed partial class LocalTasksWindow : IDisposable
         QueueServerAction(action, isShared, task.Id, null, null, null, TaskPriority.Normal);
     }
 
-    private void QueueLocalPriorityChange(EmberTask task, bool isWorld)
+    private void QueueLocalPriorityChange(EmberTaskId id, TaskPriority current, bool isWorld)
     {
-        var priority = NextPriority(task.Priority);
-        QueueTaskAction(isWorld, manager => manager.ChangePriority(task.Id, priority, DateTimeOffset.UtcNow), CreateQuery());
+        var priority = NextPriority(current);
+        QueueTaskAction(isWorld, manager => manager.ChangePriority(id, priority, DateTimeOffset.UtcNow), CreateQuery());
     }
 
     private void QueueServerPriorityChange(ServerTaskSnapshotTask task, bool isShared)
@@ -1427,11 +1496,6 @@ internal sealed partial class LocalTasksWindow : IDisposable
 
     private void BeginServerTaskTitleEdit(ServerTaskSnapshotTask task, bool isShared)
     {
-        if (!CanManageServerScope(isShared) || !serverTaskActions.IsAvailable)
-        {
-            return;
-        }
-
         CancelInlineTaskCreation();
         editingTaskId = null;
         editingServerTaskId = task.Id;
@@ -1470,21 +1534,19 @@ internal sealed partial class LocalTasksWindow : IDisposable
         return isDoubleClick;
     }
 
-    private void BeginInlineLocalTaskCreation(bool isWorld)
+    private void BeginInlineLocalTaskCreation()
     {
         inlineTaskCreationActive = true;
-        inlineTaskIsWorld = isWorld;
-        inlineServerTaskScope = null;
+        inlineTaskIsOnServer = false;
         inlineTaskTitle = string.Empty;
         focusInlineTaskTitle = true;
         actionError = null;
     }
 
-    private void BeginInlineServerTaskCreation(bool isShared)
+    private void BeginInlineServerTaskCreation()
     {
         inlineTaskCreationActive = true;
-        inlineTaskIsWorld = false;
-        inlineServerTaskScope = isShared ? ServerTaskScope.Shared : ServerTaskScope.Personal;
+        inlineTaskIsOnServer = true;
         inlineTaskTitle = string.Empty;
         focusInlineTaskTitle = true;
         actionError = null;
@@ -1493,18 +1555,14 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private void CancelInlineTaskCreation()
     {
         inlineTaskCreationActive = false;
-        inlineTaskIsWorld = false;
-        inlineServerTaskScope = null;
+        inlineTaskIsOnServer = false;
         inlineTaskTitle = string.Empty;
         focusInlineTaskTitle = false;
     }
 
-    private bool IsCreatingInlineLocalTask(bool isWorld) =>
-        inlineTaskCreationActive && inlineServerTaskScope is null && inlineTaskIsWorld == isWorld;
+    private bool IsCreatingInlineLocalTask => inlineTaskCreationActive && !inlineTaskIsOnServer;
 
-    private bool IsCreatingInlineServerTask(bool isShared) =>
-        inlineTaskCreationActive
-        && inlineServerTaskScope == (isShared ? ServerTaskScope.Shared : ServerTaskScope.Personal);
+    private bool IsCreatingInlineServerTask => inlineTaskCreationActive && inlineTaskIsOnServer;
 
     /// <summary>Names the key again after the game's language changed. The player's own key choice is kept.</summary>
     public void RefreshKeyName()

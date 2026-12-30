@@ -49,6 +49,23 @@ public sealed class HudDockTests
         }
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.5f)]
+    public void Without_headings_the_recipes_move_up_to_the_line_and_stay_inside_the_panel(float textScale)
+    {
+        const float tasksHeight = 120;
+        const float lastTaskEnd = tasksHeight - PinnedTasksLayout.Padding - PinnedTasksLayout.RowGap;
+
+        var dock = HudDock.Create(tasksHeight, 90, showsHeadings: false);
+        var space = HudDock.GetRecipeSpace(tasksHeight, textScale, showsHeadings: false);
+
+        // The gap is the same as between two groups of tasks.
+        Assert.Equal(PinnedTasksLayout.RowGap + PinnedTasksLayout.SeparatorHeight, dock.RecipesTop + PinnedTasksLayout.Padding - lastTaskEnd);
+        Assert.True(HudDock.Create(tasksHeight, space, showsHeadings: false).Height * textScale <= HudDock.PanelHeight + 0.01f);
+        Assert.Equal(0, HudDock.Create(0, 90, showsHeadings: false).RecipesTop);
+    }
+
     [Fact]
     public void The_smallest_space_still_shows_one_recipe_and_the_note_about_others()
     {

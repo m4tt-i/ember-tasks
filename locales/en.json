@@ -1,6 +1,6 @@
 {
   "window": {
-    "title": "Ember Tasks"
+    "title": "Ember Tasks & Recipes"
   },
   "filter": {
     "priorityHint": "Click to show only the chosen priorities. Click again to remove one.",
@@ -68,10 +68,10 @@
   },
   "key": {
     "noteRecipe": "Note the selected recipe",
-    "openTasks": "Open Ember Tasks",
-    "toggleHud": "Show or hide the Ember Tasks HUD",
+    "openTasks": "Open Ember Tasks & Recipes",
+    "toggleHud": "Show or hide the Ember Tasks & Recipes HUD",
     "hudPointer": "Tick off HUD entries with the mouse (hold)",
-    "category": "Ember Tasks"
+    "category": "Ember Tasks & Recipes"
   },
   "storage": {
     "unavailable": "Local task data could not be loaded safely. It has been left unchanged."
@@ -84,7 +84,9 @@
     "worldTasks": "World Tasks",
     "serverPersonalTasks": "Personal Server Tasks",
     "sharedServerTasks": "Shared Server Tasks",
-    "everythingOff": "Tasks and recipes are turned off. You can turn them on in the Kiln menu under Settings > Ember Tasks."
+    "shareHint": "Everyone in this world sees this task. It stays in your list, and changes apply to everyone.",
+    "unshareHint": "Shared with everyone in this world. Click to stop sharing; the task stays in your list.",
+    "everythingOff": "Tasks and recipes are turned off. You can turn them on in the Kiln menu under Settings > Ember Tasks & Recipes."
   },
   "editor": {
     "titleTooLong": "This title is too long. Shorten it to save. Characters:",
@@ -111,7 +113,7 @@
     "actionfailed": "The server task could not be changed."
   },
   "server": {
-    "connected": "Connected to an Ember Tasks server",
+    "connected": "Connected to an Ember Tasks & Recipes server",
     "loading": "Loading server tasks...",
     "unavailable": "This compatible server does not provide task snapshots.",
     "noTasksAvailable": "No server task scopes are available for this player.",
@@ -215,11 +217,11 @@
       },
       "countBaseChests": {
         "name": "Count base chests",
-        "description": "Counts the chests of the base you are in, or were in last, for your noted recipes. On a server this works only if the server also runs Ember Tasks."
+        "description": "Counts the chests of the base you are in, or were in last, for your noted recipes. On a server this works only if the server also runs Ember Tasks & Recipes."
       },
       "hudIngredients": {
         "name": "Ingredients on the HUD",
-        "description": "Shows the ingredients on the screen below each recipe, or those of all your noted recipes together in one list.",
+        "description": "Shows the ingredients on the screen below each recipe, or those of all recipes together in one list. Recipes that others share have a list of their own.",
         "options": {
           "PerRecipe": "Per recipe",
           "OneList": "One list"
@@ -231,6 +233,10 @@
       "showHudEffects": {
         "name": "HUD effects",
         "description": "Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places."
+      },
+      "showHudHeadings": {
+        "name": "HUD headings",
+        "description": "Shows a heading above each group on the screen, such as Personal Tasks. If this is off, only a thin line separates the groups, which saves space. Two small people mark what is shared with everyone."
       },
       "hudBackground": {
         "name": "HUD background",
@@ -272,6 +278,10 @@
     "allowPlayersToShareRecipes": {
       "name": "Everyone may share recipes",
       "description": "Lets every player share recipes with everyone. Turn this off so that only administrators can."
+    },
+    "allowPlayersToShareTasks": {
+      "name": "Everyone may share tasks",
+      "description": "Lets every player share tasks with everyone. Turn this off so that only administrators can."
     }
   }
 }

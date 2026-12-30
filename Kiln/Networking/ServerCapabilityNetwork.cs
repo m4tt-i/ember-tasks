@@ -18,13 +18,17 @@ internal sealed class ServerCapabilityNetwork : IDisposable
 
     private readonly Action<string> logInfo;
     private readonly PendingServerReply pendingReply = new();
+    private readonly SharedTaskRights rights;
     private NetChannel? channel;
 
     /// <summary>
     /// Initializes the discovery protocol with the mod's lifecycle-safe informational logger.
     /// </summary>
-    public ServerCapabilityNetwork(Action<string> logInfo)
+    /// <param name="rights">Decides who may share tasks.</param>
+    /// <param name="logInfo">Writes to the mod's log.</param>
+    public ServerCapabilityNetwork(SharedTaskRights rights, Action<string> logInfo)
     {
+        this.rights = rights ?? throw new ArgumentNullException(nameof(rights));
         this.logInfo = logInfo ?? throw new ArgumentNullException(nameof(logInfo));
     }
 
@@ -121,7 +125,7 @@ internal sealed class ServerCapabilityNetwork : IDisposable
         ClearCapabilities();
     }
 
-    private static void HandleRequest(ClientCapabilityRequest request, NetContext context)
+    private void HandleRequest(ClientCapabilityRequest request, NetContext context)
     {
         if (request.ProtocolVersion != ProtocolVersion || context.Player == EntityId.None)
         {
@@ -133,7 +137,8 @@ internal sealed class ServerCapabilityNetwork : IDisposable
             PersonalTasks: Permissions.Has(context.Player, ServerTaskPermissions.Personal),
             SharedTasks: Permissions.Has(context.Player, ServerTaskPermissions.SharedView),
             CompleteSharedTasks: Permissions.Has(context.Player, ServerTaskPermissions.SharedComplete),
-            ManageSharedTasks: Permissions.Has(context.Player, ServerTaskPermissions.SharedManage)));
+            ManageSharedTasks: Permissions.Has(context.Player, ServerTaskPermissions.SharedManage),
+            ShareTasks: rights.MayShare(context.Player)));
     }
 
     private void HandleReply(ServerCapabilityReply reply, NetContext context)
@@ -152,11 +157,11 @@ internal sealed class ServerCapabilityNetwork : IDisposable
 
         if (discoveredNow)
         {
-            logInfo($"Ember Tasks discovered a compatible server: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; complete-shared={reply.CompleteSharedTasks}; manage-shared={reply.ManageSharedTasks}.");
+            logInfo($"Ember Tasks discovered a compatible server: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; complete-shared={reply.CompleteSharedTasks}; manage-shared={reply.ManageSharedTasks}; share={reply.ShareTasks}.");
         }
         else if (previousCapabilities != reply)
         {
-            logInfo($"Ember Tasks refreshed server capabilities: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; complete-shared={reply.CompleteSharedTasks}; manage-shared={reply.ManageSharedTasks}.");
+            logInfo($"Ember Tasks refreshed server capabilities: personal={reply.PersonalTasks}; shared={reply.SharedTasks}; complete-shared={reply.CompleteSharedTasks}; manage-shared={reply.ManageSharedTasks}; share={reply.ShareTasks}.");
         }
     }
 
@@ -191,12 +196,14 @@ internal sealed record ClientCapabilityRequest(string ProtocolVersion);
 /// <summary>
 /// Describes the server-owned Ember Tasks capabilities available to one authenticated player.
 /// </summary>
+/// <remarks><c>ShareTasks</c> is an optional addition. Servers before 0.8.25 leave it out, so only managers can share there.</remarks>
 internal sealed record ServerCapabilityReply(
     string ProtocolVersion,
     bool PersonalTasks,
     bool SharedTasks,
     bool CompleteSharedTasks,
-    bool ManageSharedTasks);
+    bool ManageSharedTasks,
+    bool ShareTasks = false);
 
 [JsonSourceGenerationOptions(GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(ClientCapabilityRequest))]

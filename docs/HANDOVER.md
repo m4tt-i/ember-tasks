@@ -1,9 +1,11 @@
 # Handover
 
-As of 2026-12-29. Start with [AGENTS.md](../AGENTS.md); load further details only as a task requires.
+As of 2026-12-30. Start with [AGENTS.md](../AGENTS.md); load further details only as a task requires.
 
 - **Repository:** `development/` is the Git root; branch `main`, remote `m4tt-i/ember-tasks`. Recheck the Git status and remote state before working. There is no blanket approval to push or release.
 - **Working state:** 0.8.23, which includes the test builds 0.8.20 to 0.8.22, is on `main` and published on GitHub and Nexus Mods.
+- **0.8.25 (committed, publication in progress):** Tasks are shared like recipes, by every player; the HUD has lines instead of headings; `One list` covers recipes of others. Built, packaged, and tested automatically; not yet seen in the game. The owner's server needs it too, so that other players can share. [Test points](TESTING.md#version-0825-scope).
+- **0.8.24 (local test build, never published):** The displayed name is Ember Tasks & Recipes; the id `ember-tasks` and all data stay. Not yet seen in the game. [Test points](TESTING.md#version-0824-scope).
 - **0.8.23 (published):** The whole HUD uses the game's font through Kiln (`SelectFont` in `Kiln/Ui/HudCanvas.cs`); F8 keeps the bundled fonts. Longer soft left edge. Confirmed by the owner in the game, together with 0.8.20 to 0.8.22. [Test points](TESTING.md#version-0823-scope).
 - **0.8.22 (local test build, never published):** Soft edges for the black and white HUD backgrounds (`DrawSoftSheet` in `Kiln/Ui/ParchmentStyle.cs`), grey boxes behind ingredient icons (`DrawIcon` in `Kiln/Ui/HudCanvas.cs`), a lighter outline, and clearer circles. The soft edges and the boxes look right on the owner's screenshot. [Test points](TESTING.md#version-0822-scope).
 - **0.8.21 (local test build, never published):** Below 30 percent background opacity, the HUD uses the game's bold font, light colours, and a wide dark outline (`IsClearAt` and `DrawStrongOutline` in `Kiln/Ui/HudCanvas.cs`). Readable in daylight on the owner's screenshot. [Test points](TESTING.md#version-0821-scope).

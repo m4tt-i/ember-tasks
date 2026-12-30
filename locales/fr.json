@@ -1,6 +1,6 @@
 {
   "window": {
-    "title": "Ember Tasks"
+    "title": "Ember Tasks & Recipes"
   },
   "filter": {
     "priorityHint": "Clique pour n'afficher que les priorités choisies. Clique à nouveau pour en retirer une.",
@@ -68,10 +68,10 @@
   },
   "key": {
     "noteRecipe": "Noter la recette sélectionnée",
-    "openTasks": "Ouvrir Ember Tasks",
-    "toggleHud": "Afficher ou masquer le HUD d'Ember Tasks",
+    "openTasks": "Ouvrir Ember Tasks & Recipes",
+    "toggleHud": "Afficher ou masquer le HUD d'Ember Tasks & Recipes",
     "hudPointer": "Cocher dans le HUD avec la souris (maintenir)",
-    "category": "Ember Tasks"
+    "category": "Ember Tasks & Recipes"
   },
   "storage": {
     "unavailable": "Les tâches locales n'ont pas pu être chargées en toute sécurité. Elles n'ont pas été modifiées."
@@ -84,7 +84,9 @@
     "worldTasks": "Tâches du monde",
     "serverPersonalTasks": "Tâches personnelles du serveur",
     "sharedServerTasks": "Tâches communes du serveur",
-    "everythingOff": "Les tâches et les recettes sont désactivées. Tu peux les activer dans le menu Kiln, sous Paramètres > Ember Tasks."
+    "shareHint": "Tout le monde dans ce monde voit cette tâche. Elle reste dans ta liste et les changements valent pour tous.",
+    "unshareHint": "Partagée avec tout le monde dans ce monde. Clique pour ne plus la partager ; la tâche reste dans ta liste.",
+    "everythingOff": "Les tâches et les recettes sont désactivées. Tu peux les activer dans le menu Kiln, sous Paramètres > Ember Tasks & Recipes."
   },
   "editor": {
     "titleTooLong": "Ce titre est trop long. Raccourcis-le pour l'enregistrer. Caractères :",
@@ -111,7 +113,7 @@
     "actionfailed": "La tâche du serveur n'a pas pu être modifiée."
   },
   "server": {
-    "connected": "Connecté à un serveur Ember Tasks",
+    "connected": "Connecté à un serveur Ember Tasks & Recipes",
     "loading": "Chargement des tâches du serveur...",
     "unavailable": "Ce serveur ne fournit pas de listes de tâches.",
     "noTasksAvailable": "Aucune liste de tâches ne t'est accessible sur ce serveur.",
@@ -215,11 +217,11 @@
       },
       "countBaseChests": {
         "name": "Compter les coffres de la base",
-        "description": "Compte les coffres de ta base actuelle, ou de la dernière visitée, pour tes recettes notées. Sur un serveur, cela ne fonctionne que si Ember Tasks y est aussi installé."
+        "description": "Compte les coffres de ta base actuelle, ou de la dernière visitée, pour tes recettes notées. Sur un serveur, cela ne fonctionne que si Ember Tasks & Recipes y est aussi installé."
       },
       "hudIngredients": {
         "name": "Ingrédients dans le HUD",
-        "description": "Affiche à l'écran les ingrédients sous chaque recette, ou ceux de toutes tes recettes notées dans une seule liste.",
+        "description": "Affiche à l'écran les ingrédients sous chaque recette, ou ceux de toutes les recettes dans une seule liste. Les recettes partagées par d'autres ont leur propre liste.",
         "options": {
           "PerRecipe": "Par recette",
           "OneList": "Une seule liste"
@@ -231,6 +233,10 @@
       "showHudEffects": {
         "name": "Effets du HUD",
         "description": "Illumine à l'écran les tâches terminées et les recettes prêtes, joue un son pour les recettes prêtes, et fait apparaître et glisser les entrées en douceur."
+      },
+      "showHudHeadings": {
+        "name": "Titres dans le HUD",
+        "description": "Affiche à l'écran un titre au-dessus de chaque groupe, par exemple Tâches personnelles. Si cette option est désactivée, seule une fine ligne sépare les groupes, ce qui économise de la place. Deux petits personnages marquent ce qui est partagé avec tout le monde."
       },
       "hudBackground": {
         "name": "Fond du HUD",
@@ -272,6 +278,10 @@
     "allowPlayersToShareRecipes": {
       "name": "Tout le monde peut partager des recettes",
       "description": "Permet à chaque joueur de partager des recettes avec tous. Désactive cette option pour réserver le partage aux administrateurs."
+    },
+    "allowPlayersToShareTasks": {
+      "name": "Tout le monde peut partager des tâches",
+      "description": "Permet à chaque joueur de partager des tâches avec tous. Désactive cette option pour réserver le partage aux administrateurs."
     }
   }
 }

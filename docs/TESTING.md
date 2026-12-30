@@ -2,9 +2,9 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-29 (0.8.23). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-30 (0.8.25). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Package: `bin/Release/ember-tasks-0.8.23.kiln` or `.zip`. The changes since 0.8.8 affect only the client; the owner's server may stay on 0.8.8.
+Package: `bin/Release/ember-tasks-0.8.25.kiln` or `.zip`. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
 
 ### A. Alone: new in 0.8.12 to 0.8.23
 
@@ -21,6 +21,11 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 - [ ] **A18** The HUD is where the task panel was before, also when it had been moved, and `Kiln menu > HUD` offers one Ember Tasks panel that moves both parts.
 - [ ] **A38** A shared recipe stays in the own list, its people turn blue and yellow, and it does not appear among the shared recipes too, neither in F8 nor on the HUD. The number and the check mark can still be changed in F8, on the HUD, and with the note key, and are kept after a restart. A refused share changes nothing. (New in 0.8.19.) The client log then says `Shared recipes: 1 in this world` and `mirrored in this player's own list`. With personal recipes turned off in the settings, the recipe appears among the shared ones, as other players see it.
 - [ ] **A39** A click on the coloured people makes them dark again and keeps the recipe. Deleting a shared recipe leaves no shared one behind. Below its ingredients, the bases that count for the others can be chosen. (New in 0.8.19.) The client log then says `Shared recipes: none in this world`.
+- [ ] **A47** Without headings, the HUD is easy to survey: a thin line between the groups, none above the first one, and the people behind every shared entry. They do not cover titles, `+N`, or shortages, and are recognisable on parchment, black, white, and at 0 percent opacity. `HUD headings` in the settings brings the headings back. (New in 0.8.25.)
+- [ ] **A48** In an own world, the people beside a personal task turn blue and yellow after a click. The task stays in the personal list only, and `World Tasks` has no `+` and is hidden while it is empty. Rename, priority, check mark (also on the HUD), and a restart keep both equal. Clicking again keeps the own task; deleting it leaves no world task behind. (New in 0.8.25.)
+- [ ] **A49** The same on the server as an admin. (New in 0.8.25.)
+- [ ] **A50** With personal tasks turned off in the settings, own shared tasks appear among the shared ones. (New in 0.8.25.)
+- [ ] **A51** With `One list`, recipes that others share show only their names and one ingredient list below them, also after personal recipes were turned off in the settings. (New in 0.8.25.)
 - [ ] **A23** After a game start, F8 opens in the centre the first time. A moved window stays where it is when it is closed and opened again. (New in 0.8.16.)
 - [x] **A40** (2026-12-29, 0.8.23) `HUD background` changes at once between parchment, black, and white. Text, priority marks, and checkboxes are readable on each; missing, ochre, and green are easy to tell apart. Parchment at 80 percent looks as before. (New in 0.8.20.)
 - [x] **A41** (2026-12-29, 0.8.23) `HUD text size` changes text and symbols within about a second, with both backgrounds. At 150 percent nothing leaves the sheet or the screen; at 80 percent nothing touches the torn edges. Ticking off with the mouse still hits the right row. (New in 0.8.20.)
@@ -51,13 +56,15 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 - [ ] **C5** A guest without the right to open chests sees only their own items counted.
 - [ ] **C6** Neither player sees the other's personal server tasks.
 - [ ] **C7** A change to a shared task appears for the other without reopening F8.
-- [ ] **C8** A normal player can complete and reopen shared tasks, but not create, edit, reprioritise, or delete them, in F8 and with `/todo shared`.
+- [ ] **C8** A normal player can complete and reopen shared tasks of others, but not edit, reprioritise, or delete them, in F8 and with `/todo shared`. (Creating them in F8 is allowed since 0.8.25, see C15.)
 - [ ] **C9** When both tick the same task at almost the same time, the refused player sees a message with the reason.
 - [ ] **C10** When one renames a shared task and the other changes its priority, both changes survive.
 - [ ] **C11** After reconnecting, a player sees the current tasks and the right controls.
 - [ ] **C12** A player without Ember Tasks, and one without Kiln, can join and use `/todo`. The result decides whether `/todo` stays; only then may the Nexus description mention it.
 - [ ] **C13** The server's step time stays low with several players in their bases and shared recipes (server log).
 - [ ] **C14** When the second player or an administrator ticks off or changes a recipe that the first one shared, the first one's own entry follows within a few seconds. When it is removed for everyone, the own entry stays and its people turn dark. (New in 0.8.19.)
+- [ ] **C15** A player who is not an admin can share a task and the other sees it, in both directions. Each can tick off the other's task but not rename, reprioritise, or delete it. (New in 0.8.25; needs it on the server.)
+- [ ] **C16** With `allowPlayersToShareTasks` off, only admins can share; tasks shared before can still be changed by their owners. (New in 0.8.25.)
 
 ### D. Translated settings (Kiln 0.2.0-dev.33.42 or later)
 
@@ -68,6 +75,18 @@ Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.
 - [ ] **D1** The in-game settings page shows the names and descriptions of both groups of settings in the game's language, long ones fit, and Kiln's log names no keys that match nothing.
 - [ ] **D3** The launcher's Configs window shows the same texts in the launcher's language.
 - [ ] **D2** All settings from before the update are kept.
+
+## Version 0.8.25 scope
+
+On 2026-12-30, the local Release build, packaging, and tests succeeded: 241 passed, 0 failed, 1 skipped. The tests cover the HUD positions without headings, the rights to share and change tasks, their storage, the connection of own and shared tasks, answers of older servers, and the ingredient list of shared recipes; not the drawing, the F8 controls, or a real network. Open in the game: A47 to A51, C15, C16, and the points of 0.8.24.
+
+## Version 0.8.24 scope
+
+Only the displayed name changed. Open in the game:
+
+- F8 shows the full title `Ember Tasks & Recipes`, and the version note and the close control beside it do not overlap.
+- Kiln's Mods, Settings, and Keys pages show the new name; tasks, recipes, settings, and changed keys are still there after the update from 0.8.23.
+- The launcher treats 0.8.24 as an update of the installed mod, not as a second mod.
 
 ## Version 0.8.23 scope
 

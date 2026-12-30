@@ -72,7 +72,7 @@ jobs:
           # The GitHub release shows the same notes as a list.
           echo "$changelog" | sed 's/^/- /' > release-notes.md
 
-          printf '## Ember Tasks %s\n\n%s\n' "$version" "$changelog" >> "$GITHUB_STEP_SUMMARY"
+          printf '## Ember Tasks & Recipes %s\n\n%s\n' "$version" "$changelog" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Restore packages
         run: dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config
@@ -143,7 +143,7 @@ jobs:
           mod_id: ${{ env.NEXUS_MOD_ID }}
           filename: ${{ steps.release.outputs.package }}
           version: ${{ steps.release.outputs.version }}
-          display_name: Ember Tasks
+          display_name: Ember Tasks & Recipes
           category: main
           archive_existing_version: ${{ inputs.archive_previous }}
           primary_mod_manager_download: true
@@ -196,5 +196,5 @@ jobs:
 
           # The Kiln launcher looks for the tag v<version> and this file name.
           gh release create "v$VERSION" "bin/Release/ember-tasks-$VERSION.zip" \
-            --target "$GITHUB_SHA" --title "Ember Tasks $VERSION" --notes-file release-notes.md --latest
+            --target "$GITHUB_SHA" --title "Ember Tasks & Recipes $VERSION" --notes-file release-notes.md --latest
           echo "**Created the GitHub release v$VERSION.**" >> "$GITHUB_STEP_SUMMARY"

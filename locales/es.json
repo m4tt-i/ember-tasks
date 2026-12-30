@@ -1,6 +1,6 @@
 {
   "window": {
-    "title": "Ember Tasks"
+    "title": "Ember Tasks & Recipes"
   },
   "filter": {
     "priorityHint": "Haz clic para mostrar solo las prioridades elegidas. Haz clic de nuevo para quitar una.",
@@ -68,10 +68,10 @@
   },
   "key": {
     "noteRecipe": "Anotar la receta seleccionada",
-    "openTasks": "Abrir Ember Tasks",
-    "toggleHud": "Mostrar u ocultar el HUD de Ember Tasks",
+    "openTasks": "Abrir Ember Tasks & Recipes",
+    "toggleHud": "Mostrar u ocultar el HUD de Ember Tasks & Recipes",
     "hudPointer": "Marcar en el HUD con el ratón (mantener)",
-    "category": "Ember Tasks"
+    "category": "Ember Tasks & Recipes"
   },
   "storage": {
     "unavailable": "Las tareas locales no se pudieron cargar de forma segura. No se han modificado."
@@ -84,7 +84,9 @@
     "worldTasks": "Tareas del mundo",
     "serverPersonalTasks": "Tareas personales del servidor",
     "sharedServerTasks": "Tareas compartidas del servidor",
-    "everythingOff": "Las tareas y las recetas están desactivadas. Puedes activarlas en el menú de Kiln, en Ajustes > Ember Tasks."
+    "shareHint": "Todos en este mundo ven esta tarea. Se queda en tu lista y los cambios valen para todos.",
+    "unshareHint": "Compartida con todos en este mundo. Haz clic para dejar de compartirla; la tarea se queda en tu lista.",
+    "everythingOff": "Las tareas y las recetas están desactivadas. Puedes activarlas en el menú de Kiln, en Ajustes > Ember Tasks & Recipes."
   },
   "editor": {
     "titleTooLong": "Este título es demasiado largo. Acórtalo para guardarlo. Caracteres:",
@@ -111,7 +113,7 @@
     "actionfailed": "No se pudo cambiar la tarea del servidor."
   },
   "server": {
-    "connected": "Conectado a un servidor de Ember Tasks",
+    "connected": "Conectado a un servidor de Ember Tasks & Recipes",
     "loading": "Cargando las tareas del servidor...",
     "unavailable": "Este servidor no ofrece listas de tareas.",
     "noTasksAvailable": "No tienes ninguna lista de tareas disponible en este servidor.",
@@ -215,11 +217,11 @@
       },
       "countBaseChests": {
         "name": "Contar los cofres de la base",
-        "description": "Cuenta los cofres de tu base actual, o de la última que visitaste, para tus recetas anotadas. En un servidor solo funciona si también tiene Ember Tasks."
+        "description": "Cuenta los cofres de tu base actual, o de la última que visitaste, para tus recetas anotadas. En un servidor solo funciona si también tiene Ember Tasks & Recipes."
       },
       "hudIngredients": {
         "name": "Ingredientes en el HUD",
-        "description": "Muestra en pantalla los ingredientes debajo de cada receta, o los de todas tus recetas anotadas juntos en una lista.",
+        "description": "Muestra en pantalla los ingredientes debajo de cada receta, o los de todas las recetas juntos en una lista. Las recetas que comparten otros tienen su propia lista.",
         "options": {
           "PerRecipe": "Por receta",
           "OneList": "Una lista"
@@ -231,6 +233,10 @@
       "showHudEffects": {
         "name": "Efectos del HUD",
         "description": "Ilumina en pantalla las tareas completadas y las recetas listas, reproduce un sonido con las recetas listas y hace que las entradas aparezcan y se deslicen con suavidad."
+      },
+      "showHudHeadings": {
+        "name": "Títulos en el HUD",
+        "description": "Muestra en pantalla un título encima de cada grupo, por ejemplo Tareas personales. Si está desactivado, solo una línea fina separa los grupos, lo que ahorra espacio. Dos figuras pequeñas marcan lo que está compartido con todos."
       },
       "hudBackground": {
         "name": "Fondo del HUD",
@@ -272,6 +278,10 @@
     "allowPlayersToShareRecipes": {
       "name": "Todos pueden compartir recetas",
       "description": "Permite a cada jugador compartir recetas con todos. Desactívalo para que solo puedan los administradores."
+    },
+    "allowPlayersToShareTasks": {
+      "name": "Todos pueden compartir tareas",
+      "description": "Permite a cada jugador compartir tareas con todos. Desactívalo para que solo puedan los administradores."
     }
   }
 }

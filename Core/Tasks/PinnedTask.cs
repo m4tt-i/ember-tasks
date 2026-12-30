@@ -14,14 +14,19 @@ internal enum PinnedTaskScope
 }
 
 /// <summary>Contains what the HUD shows of one pinned task.</summary>
+/// <param name="IsShared">Whether the player shares this personal task with everyone.</param>
 internal sealed record PinnedTask(
     Guid Id,
     string Title,
     TaskPriority Priority,
     bool IsOpen,
     bool CanComplete = true,
-    PinnedTaskScope Scope = PinnedTaskScope.Personal)
+    PinnedTaskScope Scope = PinnedTaskScope.Personal,
+    bool IsShared = false)
 {
+    /// <summary>Gets whether everyone in this world sees the task, so that the HUD marks it with the people.</summary>
+    public bool BelongsToEveryone => IsShared || Scope != PinnedTaskScope.Personal;
+
     /// <summary>
     /// Selects the open pinned tasks, highest priority first and otherwise in the order they were pinned.
     /// </summary>

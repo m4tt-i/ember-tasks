@@ -47,7 +47,7 @@ internal sealed class ServerTasksWindow : IDisposable
         registration = ServerUi.Register(new ServerWindow
         {
             Id = WindowId,
-            Title = "Ember Tasks",
+            Title = "Ember Tasks & Recipes",
             Visible = CanView,
             Page = BuildPage,
             Submit = Submit,

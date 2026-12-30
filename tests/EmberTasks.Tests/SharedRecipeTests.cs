@@ -224,6 +224,36 @@ public sealed class SharedRecipeTests
     }
 
     [Fact]
+    public void Without_headings_recipes_start_at_the_top_and_shared_names_leave_space_for_the_people()
+    {
+        RecipeHudItem Item(bool isShared) => new(Guid.NewGuid(), new string('a', 40), 1, true, [], isShared, HasSharedMark: isShared);
+
+        var rows = RecipesLayout.Create([Item(false), Item(true)], line => line.Length * 8, line => line.Length, 160, showsHeadings: false).Rows;
+
+        Assert.Equal(PinnedTasksLayout.Padding, rows[0].Top);
+        Assert.Equal(rows[0].Top + rows[0].Height + PinnedTasksLayout.RowGap + PinnedTasksLayout.SeparatorHeight, rows[1].Top);
+        Assert.True(rows[1].Title.Length * 8 <= 160 - PinnedTasksLayout.SharedMarkWidth);
+        Assert.True(rows[0].Title.Length > rows[1].Title.Length);
+    }
+
+    [Fact]
+    public void The_common_list_adds_up_open_shared_recipes_without_counting_chests_twice()
+    {
+        SharedRecipeEntry Entry(int crafts, bool isCompleted, params SharedRecipeMaterial[] materials) =>
+            new(Guid.NewGuid(), 1, crafts, isCompleted, false, materials, []);
+
+        var totals = SharedMaterialTotals.Create(
+        [
+            Entry(2, false, new(10, 3, false, 5), new(20, 1, false, 9), new(0, 1, false, null)),
+            Entry(1, false, new(10, 4, false, 8), new(10, 1, true, 8), new(0, 1, false, null)),
+            Entry(9, true, new SharedRecipeMaterial(10, 4, false, 8))
+        ]);
+
+        Assert.Equal(["8 / 10", "? / 2", "? / 1", "9 / 2", "8 / 1"], totals.Select(item => item.Need.Text));
+        Assert.Empty(SharedMaterialTotals.Create([Entry(1, true, new SharedRecipeMaterial(10, 1, false, 1))]));
+    }
+
+    [Fact]
     public void A_row_identifier_leads_back_to_its_recipe()
     {
         // The HUD ticks a noted recipe off by the identifier of its row.

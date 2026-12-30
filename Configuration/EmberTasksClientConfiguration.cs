@@ -64,11 +64,11 @@ public sealed class RecipeSettings
     public bool ShowSharedRecipes { get; set; } = true;
 
     /// <summary>Gets or sets whether the chests of the player's base count for noted recipes.</summary>
-    [Comment("Counts the chests of the base you are in, or were in last, for your noted recipes. On a server this works only if the server also runs Ember Tasks.")]
+    [Comment("Counts the chests of the base you are in, or were in last, for your noted recipes. On a server this works only if the server also runs Ember Tasks & Recipes.")]
     public bool CountBaseChests { get; set; } = true;
 
     /// <summary>Gets or sets how the HUD shows the ingredients of noted recipes.</summary>
-    [Comment("Shows the ingredients on the screen below each recipe, or those of all your noted recipes together in one list.")]
+    [Comment("Shows the ingredients on the screen below each recipe, or those of all recipes together in one list. Recipes that others share have a list of their own.")]
     public HudIngredients HudIngredients { get; set; } = HudIngredients.PerRecipe;
 }
 
@@ -88,6 +88,10 @@ public sealed class HudSettings
     /// <summary>Gets or sets whether entries on the HUD light up when they are done, fade in, and glide to their places.</summary>
     [Comment("Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places.")]
     public bool ShowHudEffects { get; set; } = true;
+
+    /// <summary>Gets or sets whether every group on the HUD has a heading instead of a line above it.</summary>
+    [Comment("Shows a heading above each group on the screen, such as Personal Tasks. If this is off, only a thin line separates the groups, which saves space. Two small people mark what is shared with everyone.")]
+    public bool ShowHudHeadings { get; set; }
 
     /// <summary>Gets or sets what is drawn behind the texts on the HUD.</summary>
     [Comment("What tasks and recipes on the screen stand on: parchment, or a plain black or white background.")]

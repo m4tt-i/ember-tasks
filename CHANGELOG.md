@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.8.25 - 2026-12-30
+
+### Added
+
+- Personal tasks can be shared in F8 with the symbol of two people, in the same way as recipes. The own task stays in the player's list and mirrors the shared one; the others see it among the shared tasks, or the world tasks of a hosted world. Title, priority, and check mark apply to everyone. Another click stops sharing and keeps the own task; deleting the own task removes the shared one too, if the player may change it. The connection is stored on the player's computer (`own-shared-tasks.json`). A description is not shared.
+- The server setting `allowPlayersToShareTasks` (default on) lets every player share up to 50 tasks and change or remove only the own ones. Before, only players with `ember-tasks.todo.shared.manage` could create shared tasks; they still may change all of them. The server stores who shared a task under a world key of its own and never sends it. This needs 0.8.25 on the server; on an older one, only managers can share.
+- The client setting `showHudHeadings` (default off) brings the headings on the HUD back.
+
+### Changed
+
+- The HUD shows no headings by default. A thin line separates personal tasks, shared tasks, own recipes, and shared recipes, and two small people mark every entry that everyone sees.
+- F8 no longer has a `+` beside world and shared tasks, and hides these sections while they are empty. `/todo shared` and the server window still create shared tasks for those who manage them.
+
+### Fixed
+
+- `One list` for the ingredients on the HUD now also applies to recipes that others share. They get a list of their own, because the server counts their chests separately. If the recipes count different bases, the list shows the largest count instead of adding them, so that no chest counts twice. Only shared recipes on the HUD are included.
+
+## 0.8.24 - test build, never published
+
+### Changed
+
+- The mod is called Ember Tasks & Recipes, because the recipes are now as important as the tasks. Only the displayed name changed: the mod id `ember-tasks`, file names, settings, key bindings, stored data, and network channels stay the same, so updates and existing data keep working. Log lines and the descriptions of permissions keep the short name.
+
 ## 0.8.23 - 2026-12-29
 
 ### Changed

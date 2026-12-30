@@ -21,6 +21,7 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
 
     private readonly WorldTaskService sharedTasks;
     private readonly PersonalServerTaskService personalTasks;
+    private readonly SharedTaskRights rights;
     private readonly Action<string> logInfo;
     private NetChannel? channel;
     private readonly PendingServerReply pendingReply = new();
@@ -34,10 +35,12 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
     public ServerTaskSnapshotNetwork(
         WorldTaskService sharedTasks,
         PersonalServerTaskService personalTasks,
+        SharedTaskRights rights,
         Action<string> logInfo)
     {
         this.sharedTasks = sharedTasks ?? throw new ArgumentNullException(nameof(sharedTasks));
         this.personalTasks = personalTasks ?? throw new ArgumentNullException(nameof(personalTasks));
+        this.rights = rights ?? throw new ArgumentNullException(nameof(rights));
         this.logInfo = logInfo ?? throw new ArgumentNullException(nameof(logInfo));
     }
 
@@ -245,7 +248,10 @@ internal sealed class ServerTaskSnapshotNetwork : IDisposable
             return ServerTaskSnapshotPage.Unavailable;
         }
 
-        return ServerTaskSnapshotPage.Create(sharedTasks.Query(new TaskQuery()), offset);
+        return ServerTaskSnapshotPage.Create(
+            sharedTasks.Query(new TaskQuery()),
+            offset,
+            task => rights.MayChange(playerEntity, task.Id.Value));
     }
 
     private void ClearView()
@@ -311,7 +317,10 @@ internal sealed record ServerTaskSnapshotPage(bool IsAvailable, bool HasMore, Se
     /// <summary>
     /// Builds one bounded page without sending unbounded task descriptions in a single network reply.
     /// </summary>
-    public static ServerTaskSnapshotPage Create(IReadOnlyList<EmberTask> tasks, int offset)
+    /// <param name="tasks">All tasks of the scope.</param>
+    /// <param name="offset">The first task of the page.</param>
+    /// <param name="mayChange">Reports for shared tasks whether the receiving player may change them.</param>
+    public static ServerTaskSnapshotPage Create(IReadOnlyList<EmberTask> tasks, int offset, Func<EmberTask, bool>? mayChange = null)
     {
         ArgumentNullException.ThrowIfNull(tasks);
 
@@ -326,7 +335,7 @@ internal sealed record ServerTaskSnapshotPage(bool IsAvailable, bool HasMore, Se
 
         while (index < tasks.Count && page.Count < MaximumTasks)
         {
-            var snapshotTask = ServerTaskSnapshotTask.From(tasks[index]);
+            var snapshotTask = ServerTaskSnapshotTask.From(tasks[index]) with { CanChange = mayChange?.Invoke(tasks[index]) };
             var jsonBytes = JsonSerializer.SerializeToUtf8Bytes(
                 snapshotTask,
                 EmberTasksNetworkJsonContext.Default.ServerTaskSnapshotTask).Length;
@@ -348,6 +357,10 @@ internal sealed record ServerTaskSnapshotPage(bool IsAvailable, bool HasMore, Se
 /// <summary>
 /// Contains a task's server-owned fields in a form that is safe to serialize to a permitted client.
 /// </summary>
+/// <remarks>
+/// <c>CanChange</c> is an optional addition within protocol version 1. It tells whether the receiving player may rename,
+/// reprioritize, and delete a shared task. Servers before 0.8.25 leave it out, so only the management permission counts there.
+/// </remarks>
 internal sealed record ServerTaskSnapshotTask(
     Guid Id,
     string Title,
@@ -356,7 +369,8 @@ internal sealed record ServerTaskSnapshotTask(
     TaskPriority Priority,
     EmberTaskStatus Status,
     DateTimeOffset CreatedAt,
-    DateTimeOffset ModifiedAt)
+    DateTimeOffset ModifiedAt,
+    bool? CanChange = null)
 {
     /// <summary>
     /// Copies the immutable task fields required by future remote task views.

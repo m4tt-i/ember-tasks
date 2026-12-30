@@ -231,7 +231,7 @@ internal sealed class PinnedTasksHud : IDisposable
     /// <summary>Draws the common sheet, the tasks on it, and the recipes below them.</summary>
     private void DrawSheet(RenderFrameEvent frame, bool isPointerShown)
     {
-        var dock = HudDock.Create(layout?.Height ?? 0, recipesHud.Height);
+        var dock = HudDock.Create(layout?.Height ?? 0, recipesHud.Height, settings.ShowsHudHeadings);
 
         // Nothing was measured yet. This takes one frame.
         if (dock.Height <= 0)
@@ -258,17 +258,17 @@ internal sealed class PinnedTasksHud : IDisposable
         }
 
         var recipesTop = dockMotion.GetTop(0, dock.RecipesTop);
-        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (recipesTop * scale) }, isPointerShown);
+        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (recipesTop * scale) }, isPointerShown, isBelowTasks: layout is not null);
     }
 
     private void DrawExample(RenderFrameEvent frame)
     {
-        var dock = HudDock.Create(exampleLayout.Height, recipesHud.ExampleHeight);
+        var dock = HudDock.Create(exampleLayout.Height, recipesHud.ExampleHeight, settings.ShowsHudHeadings);
         area = HudDrawing.GetArea(panel);
         var scale = HudDrawing.GetScale(area, settings.HudTextScale);
         canvas.DrawSheet(frame.Draw, area with { Height = dock.Height * scale }, 1);
         DrawTasks(exampleLayout, frame, isPointerShown: false, isExample: true);
-        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (dock.RecipesTop * scale) }, isPointerShown: false, isExample: true);
+        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (dock.RecipesTop * scale) }, isPointerShown: false, isBelowTasks: true, isExample: true);
     }
 
     private float GetLeavingOpacity(IEnumerable<PinnedTaskRow> rows, bool isPointerShown, long tickCount) => isPointerShown
@@ -283,23 +283,24 @@ internal sealed class PinnedTasksHud : IDisposable
         var textScale = settings.HudTextScale;
         var titleWidth = PinnedTasksLayout.GetTextWidth(textScale);
         bool Fits(string line) => canvas.MeasureWidth(ui, line, TextSize) <= titleWidth;
+        bool FitsBesidePeople(string line) => canvas.MeasureWidth(ui, line, TextSize) <= titleWidth - PinnedTasksLayout.SharedMarkWidth;
 
         if (panel.IsArranging)
         {
-            exampleLayout = CreateExampleLayout(Fits);
+            exampleLayout = CreateExampleLayout(Fits, FitsBesidePeople);
             recipesHud.UpdateExample(ui, canvas);
         }
 
         if (tasksToLayOut is { } tasks)
         {
-            layout = PinnedTasksLayout.Create(tasks, Fits);
+            layout = PinnedTasksLayout.Create(tasks, Fits, settings.ShowsHudHeadings, FitsBesidePeople);
             layoutTasks = tasks;
             layoutTextScale = textScale;
             layoutExpiresAt = Environment.TickCount64 + LayoutRefreshMilliseconds;
             tasksToLayOut = null;
         }
 
-        recipesHud.UpdateLayout(ui, canvas, HudDock.GetRecipeSpace(layout?.Height ?? 0, textScale));
+        recipesHud.UpdateLayout(ui, canvas, HudDock.GetRecipeSpace(layout?.Height ?? 0, textScale, settings.ShowsHudHeadings));
     }
 
     /// <inheritdoc />
@@ -435,7 +436,7 @@ internal sealed class PinnedTasksHud : IDisposable
         }
     };
 
-    private PinnedTasksLayout CreateExampleLayout(Func<string, bool> fits)
+    private PinnedTasksLayout CreateExampleLayout(Func<string, bool> fits, Func<string, bool>? fitsBesidePeople = null)
     {
         PinnedTask[] examples =
         [
@@ -444,7 +445,7 @@ internal sealed class PinnedTasksHud : IDisposable
             new(Guid.Empty, text("hud.exampleLow"), TaskPriority.Low, true, Scope: PinnedTaskScope.World)
         ];
 
-        return PinnedTasksLayout.Create(examples, fits);
+        return PinnedTasksLayout.Create(examples, fits, settings.ShowsHudHeadings, fitsBesidePeople);
     }
 
     private void DrawTasks(PinnedTasksLayout contents, RenderFrameEvent frame, bool isPointerShown, bool isExample = false)
@@ -475,9 +476,17 @@ internal sealed class PinnedTasksHud : IDisposable
                 : MathF.Min(
                     motion.GetOpacity(id, tickCount),
                     GetLeavingOpacity(contents.Rows.Where(row => row.Task.Scope == heading.Scope), isPointerShown, tickCount));
+            var headingTop = area.Y + (GetTop(id, heading.Top) * scale);
+
+            if (!settings.ShowsHudHeadings)
+            {
+                canvas.DrawSeparator(draw, area, headingTop, scale, headingOpacity);
+                continue;
+            }
+
             canvas.Write(
                 left,
-                area.Y + (GetTop(id, heading.Top) * scale),
+                headingTop,
                 text($"hud.{heading.Scope.ToString().ToLowerInvariant()}"),
                 HudDrawing.Fade(palette.FadedInk, headingOpacity),
                 HeadingTextSize * scale,
@@ -510,6 +519,11 @@ internal sealed class PinnedTasksHud : IDisposable
             {
                 var marksTop = y + (((PinnedTasksLayout.LineHeight - MarkSize) / 2) * scale);
                 DrawMarks(palette, row.Task.Priority, left, marksTop, scale, draw, opacity * canvas.Opacity, canvas.OutlineStrength);
+            }
+
+            if (row.Task.BelongsToEveryone)
+            {
+                canvas.DrawPeople(draw, area.X + area.Width - (PinnedTasksLayout.SidePadding * scale), y, scale, opacity);
             }
 
             foreach (var line in row.Lines)

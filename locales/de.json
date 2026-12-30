@@ -1,6 +1,6 @@
 {
   "window": {
-    "title": "Ember Tasks"
+    "title": "Ember Tasks & Recipes"
   },
   "filter": {
     "priorityHint": "Klicken, um nur die gewählten Prioritäten anzuzeigen. Erneut klicken, um eine abzuwählen.",
@@ -68,10 +68,10 @@
   },
   "key": {
     "noteRecipe": "Ausgewähltes Rezept merken",
-    "openTasks": "Ember Tasks öffnen",
-    "toggleHud": "HUD von Ember Tasks ein-/ausblenden",
+    "openTasks": "Ember Tasks & Recipes öffnen",
+    "toggleHud": "HUD von Ember Tasks & Recipes ein-/ausblenden",
     "hudPointer": "HUD-Einträge mit der Maus abhaken (halten)",
-    "category": "Ember Tasks"
+    "category": "Ember Tasks & Recipes"
   },
   "storage": {
     "unavailable": "Die lokalen Aufgaben konnten nicht sicher geladen werden. Sie wurden nicht verändert."
@@ -84,7 +84,9 @@
     "worldTasks": "Weltaufgaben",
     "serverPersonalTasks": "Persönliche Serveraufgaben",
     "sharedServerTasks": "Gemeinsame Serveraufgaben",
-    "everythingOff": "Aufgaben und Rezepte sind ausgeschaltet. Du kannst sie im Kiln-Menü unter Einstellungen > Ember Tasks einschalten."
+    "shareHint": "Alle in dieser Welt sehen diese Aufgabe. Sie bleibt in deiner Liste, und Änderungen gelten für alle.",
+    "unshareHint": "Mit allen in dieser Welt geteilt. Klicke, um das Teilen zu beenden; die Aufgabe bleibt in deiner Liste.",
+    "everythingOff": "Aufgaben und Rezepte sind ausgeschaltet. Du kannst sie im Kiln-Menü unter Einstellungen > Ember Tasks & Recipes einschalten."
   },
   "editor": {
     "titleTooLong": "Dieser Titel ist zu lang. Kürze ihn, um zu speichern. Zeichen:",
@@ -215,11 +217,11 @@
       },
       "countBaseChests": {
         "name": "Truhen der Basis mitzählen",
-        "description": "Zählt für gemerkte Rezepte die Truhen deiner aktuellen oder zuletzt besuchten Basis mit. Auf einem Server geht das nur, wenn dort auch Ember Tasks läuft."
+        "description": "Zählt für gemerkte Rezepte die Truhen deiner aktuellen oder zuletzt besuchten Basis mit. Auf einem Server geht das nur, wenn dort auch Ember Tasks & Recipes läuft."
       },
       "hudIngredients": {
         "name": "Zutaten im HUD",
-        "description": "Zeigt die Zutaten auf dem Bildschirm unter jedem Rezept oder die aller gemerkten Rezepte zusammen in einer Liste.",
+        "description": "Zeigt die Zutaten auf dem Bildschirm unter jedem Rezept oder die aller Rezepte zusammen in einer Liste. Rezepte, die andere teilen, haben eine eigene Liste.",
         "options": {
           "PerRecipe": "Je Rezept",
           "OneList": "Eine Liste"
@@ -231,6 +233,10 @@
       "showHudEffects": {
         "name": "HUD-Effekte",
         "description": "Lässt erledigte Aufgaben und fertige Rezepte auf dem Bildschirm aufleuchten, spielt bei fertigen Rezepten einen Ton und lässt Einträge sanft einblenden und an ihren Platz gleiten."
+      },
+      "showHudHeadings": {
+        "name": "Überschriften im HUD",
+        "description": "Zeigt auf dem Bildschirm eine Überschrift über jeder Gruppe, zum Beispiel Persönliche Aufgaben. Ist das aus, trennt nur eine dünne Linie die Gruppen, das spart Platz. Zwei kleine Figuren kennzeichnen, was mit allen geteilt ist."
       },
       "hudBackground": {
         "name": "HUD-Hintergrund",
@@ -272,6 +278,10 @@
     "allowPlayersToShareRecipes": {
       "name": "Alle dürfen Rezepte teilen",
       "description": "Lässt jeden Spieler Rezepte mit allen teilen. Ausgeschaltet dürfen das nur Administratoren."
+    },
+    "allowPlayersToShareTasks": {
+      "name": "Alle dürfen Aufgaben teilen",
+      "description": "Lässt jeden Spieler Aufgaben mit allen teilen. Ausgeschaltet dürfen das nur Administratoren."
     }
   }
 }

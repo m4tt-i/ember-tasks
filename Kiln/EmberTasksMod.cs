@@ -5,6 +5,7 @@ using EmberTasks.Kiln.Commands;
 using EmberTasks.Kiln.Crafting;
 using EmberTasks.Kiln.Networking;
 using EmberTasks.Kiln.Runtime;
+using EmberTasks.Kiln.Server;
 using EmberTasks.Kiln.Storage;
 using EmberTasks.Kiln.Ui;
 using Kiln;
@@ -22,6 +23,7 @@ public sealed class EmberTasksMod : Mod
     private readonly WorldTaskService worldTasks = new();
     private readonly PersonalServerTaskService personalServerTasks = new();
     private TodoCommands? todoCommands;
+    private SharedTaskRights? sharedTaskRights;
     private ServerCapabilityNetwork? serverCapabilityNetwork;
     private ServerTaskSnapshotNetwork? serverTaskSnapshotNetwork;
     private ServerTaskActionNetwork? serverTaskActionNetwork;
@@ -53,12 +55,13 @@ public sealed class EmberTasksMod : Mod
         var playerTexts = new PlayerTexts((language, key, values) => TextIn(language, key, values));
         todoCommands = new TodoCommands(worldTasks, personalServerTasks);
         todoCommands.Register();
-        serverCapabilityNetwork = new ServerCapabilityNetwork(Log.Info);
+        sharedTaskRights = new SharedTaskRights(() => serverConfiguration.Value.AllowPlayersToShareTasks, Log.Info);
+        serverCapabilityNetwork = new ServerCapabilityNetwork(sharedTaskRights, Log.Info);
         serverCapabilityNetwork.Register();
-        serverTaskSnapshotNetwork = new ServerTaskSnapshotNetwork(worldTasks, personalServerTasks, Log.Info);
+        serverTaskSnapshotNetwork = new ServerTaskSnapshotNetwork(worldTasks, personalServerTasks, sharedTaskRights, Log.Info);
         serverTaskSnapshotNetwork.SnapshotReceived += RefreshServerCapabilities;
         serverTaskSnapshotNetwork.Register();
-        serverTaskActionNetwork = new ServerTaskActionNetwork(worldTasks, personalServerTasks, serverTaskSnapshotNetwork, playerTexts, Log.Info);
+        serverTaskActionNetwork = new ServerTaskActionNetwork(worldTasks, personalServerTasks, sharedTaskRights, serverTaskSnapshotNetwork, playerTexts, Log.Info);
         serverTaskActionNetwork.Register();
         baseStockReader = new BaseStockReader(
             () => serverConfiguration.Value.AllowBaseChestCounting,
@@ -114,6 +117,8 @@ public sealed class EmberTasksMod : Mod
         baseChoice = null;
         sharedRecipeService?.Deactivate();
         sharedRecipeService = null;
+        sharedTaskRights?.Deactivate();
+        sharedTaskRights = null;
         serverTaskActionNetwork?.Dispose();
         serverTaskActionNetwork = null;
         if (serverTaskSnapshotNetwork is not null)
@@ -144,6 +149,7 @@ public sealed class EmberTasksMod : Mod
         recipeNotes?.Update();
         sharedRecipes?.Update();
         serverTaskSnapshotNetwork?.RetryOverdueRequest();
+        localTasksWindow?.UpdateSharedTasks();
 
         if (!Client.IsRemote
             || !Client.InGame
@@ -319,6 +325,7 @@ public sealed class EmberTasksMod : Mod
     private void OnWorldLoaded(WorldLoadedEvent worldLoaded)
     {
         worldTasks.Activate();
+        sharedTaskRights?.Activate();
         personalServerTasks.Activate();
         sharedRecipeService?.Activate();
         serverTasksWindow?.Register();
@@ -328,6 +335,7 @@ public sealed class EmberTasksMod : Mod
     private void OnServerStopping(ServerStoppingEvent serverStopping)
     {
         worldTasks.Deactivate();
+        sharedTaskRights?.Deactivate();
         personalServerTasks.Deactivate();
         sharedRecipeService?.Deactivate();
     }

@@ -201,7 +201,7 @@ internal sealed partial class LocalTasksWindow
             if (row.Share is not null || row.IsShared)
             {
                 PlaceRowControl(ui, titleStart, controlsWidth);
-                DrawShareControl(ui, row, interaction.IsRowHovered);
+                DrawPeople(ui, row.Id, row.Share, row.IsShared, row.ShareHintKey, interaction.IsRowHovered);
             }
 
             PlaceRowControl(ui, titleStart, RowControlsWidth);
@@ -447,10 +447,10 @@ internal sealed partial class LocalTasksWindow
             : hint;
     }
 
-    /// <summary>Draws the people that share a recipe, or that show that it is shared and end that.</summary>
-    private void DrawShareControl(UiDraw ui, RecipeRow row, bool isRowHovered)
+    /// <summary>Draws the people that share an entry, or that show that it is shared and end that.</summary>
+    private void DrawPeople(UiDraw ui, Guid id, Action? share, bool isShared, string hintKey, bool isRowHovered)
     {
-        if (row.Share is not { } share)
+        if (share is null)
         {
             parchment.SharedMark(ui, ShareControlWidth * ui.Scale, ui.Cursor.FontSize + (8 * ui.Scale));
             ParchmentStyle.Tooltip(ui, Text("recipes.sharedMark"));
@@ -459,17 +459,17 @@ internal sealed partial class LocalTasksWindow
 
         if (parchment.ShareButton(
             ui,
-            $"##share-{row.Id}",
+            $"##share-{id}",
             ShareControlWidth * ui.Scale,
             ui.Cursor.FontSize + (8 * ui.Scale),
             isRowHovered || isRowFocused,
-            row.IsShared))
+            isShared))
         {
             share();
         }
 
         isRowFocused |= parchment.IsLastControlFocused;
-        ParchmentStyle.Tooltip(ui, row.IsShared ? Text(row.ShareHintKey) : $"{Text("recipes.share")}: {Text(row.ShareHintKey)}");
+        ParchmentStyle.Tooltip(ui, isShared ? Text(hintKey) : $"{Text("recipes.share")}: {Text(hintKey)}");
     }
 
     private void DrawCraftsControl(UiDraw ui, string symbol, string hintKey, Guid rowId, Action change)

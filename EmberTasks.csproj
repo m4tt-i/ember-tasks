@@ -6,9 +6,9 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
     <KilnModId>ember-tasks</KilnModId>
-    <KilnModName>Ember Tasks</KilnModName>
-    <Version>0.8.23</Version>
-    <Description>A universal task management foundation for Enshrouded.</Description>
+    <KilnModName>Ember Tasks &amp; Recipes</KilnModName>
+    <Version>0.8.25</Version>
+    <Description>Tasks and noted recipes for Enshrouded, alone or together.</Description>
     <Authors>M4TT-i</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <KilnSide>both</KilnSide>

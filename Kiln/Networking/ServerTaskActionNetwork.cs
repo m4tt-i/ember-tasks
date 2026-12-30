@@ -22,6 +22,7 @@ internal sealed class ServerTaskActionNetwork : IDisposable
 
     private readonly WorldTaskService sharedTasks;
     private readonly PersonalServerTaskService personalTasks;
+    private readonly SharedTaskRights rights;
     private readonly ServerTaskSnapshotNetwork snapshots;
     private readonly PlayerTexts texts;
     private readonly Action<string> logInfo;
@@ -34,12 +35,14 @@ internal sealed class ServerTaskActionNetwork : IDisposable
     public ServerTaskActionNetwork(
         WorldTaskService sharedTasks,
         PersonalServerTaskService personalTasks,
+        SharedTaskRights rights,
         ServerTaskSnapshotNetwork snapshots,
         PlayerTexts texts,
         Action<string> logInfo)
     {
         this.sharedTasks = sharedTasks ?? throw new ArgumentNullException(nameof(sharedTasks));
         this.personalTasks = personalTasks ?? throw new ArgumentNullException(nameof(personalTasks));
+        this.rights = rights ?? throw new ArgumentNullException(nameof(rights));
         this.snapshots = snapshots ?? throw new ArgumentNullException(nameof(snapshots));
         this.texts = texts ?? throw new ArgumentNullException(nameof(texts));
         this.logInfo = logInfo ?? throw new ArgumentNullException(nameof(logInfo));
@@ -164,7 +167,7 @@ internal sealed class ServerTaskActionNetwork : IDisposable
     }
 
     /// <summary>Applies a request and names the text key of the reason when it is refused.</summary>
-    private bool TryApply(EntityId player, ServerTaskActionRequest request, out string? refusalKey)
+    internal bool TryApply(EntityId player, ServerTaskActionRequest request, out string? refusalKey)
     {
         if (!Enum.IsDefined(request.Scope) || !Enum.IsDefined(request.Action))
         {
@@ -199,10 +202,19 @@ internal sealed class ServerTaskActionNetwork : IDisposable
             return false;
         }
 
-        if (!canChangeStatus && !Permissions.Has(player, ServerTaskPermissions.SharedManage))
+        if (!canChangeStatus && !(request.Action == ServerTaskAction.Create ? rights.MayShare(player) : rights.MayChange(player, request.TaskId)))
         {
             refusalKey = "refusal.noSharedManage";
             return false;
+        }
+
+        if (request.Action == ServerTaskAction.Create)
+        {
+            var result = sharedTasks.Apply(
+                (manager, categories) => rights.Create(player, manager, CreateDraft(categories, request)),
+                new TaskQuery());
+            refusalKey = result.TextKey;
+            return result.Succeeded;
         }
 
         return TryApplyToCollection(

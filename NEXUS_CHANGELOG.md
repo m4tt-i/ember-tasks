@@ -2,6 +2,16 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.25
+
+- New: Share your tasks just like your recipes: click the two people next to a task. It stays in your list, everyone else sees it too, and changes apply to all of you. Click again to stop sharing.
+- New: On a server, every player can now share tasks, not only admins. Admins can turn this off. The server needs this version too.
+- Changed: Your screen shows more and takes less space: thin lines replace the headings, and two small people mark what is shared with everyone. Prefer the headings? You can turn them back on in the settings.
+- Changed: World and shared tasks no longer have their own +. Create a task in your list and share it.
+- Fixed: The setting for one shopping list now also works for recipes that others share.
+- Changed: The mod has a new name: Ember Tasks & Recipes. It is still the same mod, and you update it as usual.
+- Your existing tasks, recipes, and settings are kept.
+
 ## 0.8.23
 
 - New: Prefer a plain look? Choose a black or white background with soft edges for your screen instead of the parchment. The parchment stays the default.

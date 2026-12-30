@@ -37,6 +37,7 @@ internal sealed class ClientSettings
     private readonly Lock readLock = new();
     private volatile bool usesPriorities;
     private volatile bool showsHudEffects;
+    private volatile bool showsHudHeadings;
     private volatile bool logsRuntimeDiagnostics;
     private volatile bool countsBaseChests;
     private volatile bool showsOneIngredientList;
@@ -85,6 +86,9 @@ internal sealed class ClientSettings
 
     /// <summary>Gets whether entries on the HUD light up when they are done, fade in, and glide.</summary>
     public bool ShowsHudEffects => showsHudEffects;
+
+    /// <summary>Gets whether every group on the HUD has a heading instead of a line above it.</summary>
+    public bool ShowsHudHeadings => showsHudHeadings;
 
     /// <summary>Gets whether changes of the runtime are written to the log.</summary>
     public bool LogsRuntimeDiagnostics => logsRuntimeDiagnostics;
@@ -154,6 +158,7 @@ internal sealed class ClientSettings
             countsBaseChests = values.Recipes.CountBaseChests;
             showsOneIngredientList = values.Recipes.HudIngredients == HudIngredients.OneList;
             showsHudEffects = values.Hud.ShowHudEffects;
+            showsHudHeadings = values.Hud.ShowHudHeadings;
             logsRuntimeDiagnostics = values.Troubleshooting.EnableRuntimeDiagnostics;
             hudSheetOpacity = values.Hud.HudParchmentOpacity / 100f;
             hudBackground = values.Hud.HudBackground;

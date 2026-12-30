@@ -30,4 +30,10 @@ public sealed class EmberTasksServerConfiguration
     /// </summary>
     [Comment("Lets every player share recipes with everyone. Turn this off so that only administrators can.")]
     public bool AllowPlayersToShareRecipes { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets whether every player may share tasks, instead of only players who manage shared tasks.
+    /// </summary>
+    [Comment("Lets every player share tasks with everyone. Turn this off so that only administrators can.")]
+    public bool AllowPlayersToShareTasks { get; set; } = true;
 }

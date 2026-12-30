@@ -1,7 +1,7 @@
-[center][color=#e8893c][size=6][b]Ember Tasks[/b][/size][/color]
-[size=4][i]Your to-do list for Embervale, alone or together.[/i][/size][/center]
+[center][color=#e8893c][size=6][b]Ember Tasks & Recipes[/b][/size][/color]
+[size=4][i]Your to-do list and recipe notes for Embervale, alone or together.[/i][/size][/center]
 
-Write down what you want to do next, note the recipes you want to craft, and see both on your screen while you play. Ember Tasks keeps your own plans on your PC and, on servers that run the mod, adds task lists for you and your whole group.
+Write down what you want to do next, note the recipes you want to craft, and see both on your screen while you play. Ember Tasks & Recipes (formerly Ember Tasks) keeps your own plans on your PC and, on servers that run the mod, adds task lists for you and your whole group.
 
 [center][img]https://staticdelivery.nexusmods.com/mods/5811/images/550/550-1798494427-1366805380.png[/img]
 [i]The task window, with pinned tasks and recipes on the right[/i][/center]
@@ -17,7 +17,7 @@ Write down what you want to do next, note the recipes you want to craft, and see
 [*][b]Shared recipes:[/b] Share a recipe with everyone in your world and gather for it together.
 [*][b]Three priorities:[/b] [color=#5fa8d3]Low[/color], [color=#e0b25c]Normal[/color], and [color=#e06c5a]High[/color].
 [*][b]Filters:[/b] Show only the priorities you choose, or only open tasks.
-[*][b]Shared tasks:[/b] Plan building projects and group goals on your server.
+[*][b]Shared tasks:[/b] Share a task with everyone and plan building projects and group goals together.
 [*][b]Six languages:[/b] English, German, French, Spanish, Italian and Brazilian Portuguese. The mod follows the language of your game. The translations were made with AI, so corrections are welcome.
 [*][b]Controller support:[/b] First version, still being improved.
 [*][b]Chat commands:[/b] Manage server tasks with [b]/todo[/b].
@@ -44,6 +44,7 @@ Write down what you want to do next, note the recipes you want to craft, and see
 [*][b]+[/b] next to a heading: Add a task, then press Enter
 [*][b]Double-click a title:[/b] Rename the task
 [*][b]Click the marks at the end of a row:[/b] Change the priority
+[*][b]Click the two people:[/b] Share the task or recipe with everyone. Click again to stop.
 [*][b]Click the pin:[/b] Show the task on your screen
 [*][b]Click the eye next to a heading:[/b] Show or hide the whole section on your screen
 [*][b]Click the x:[/b] Delete the task right away, without asking
@@ -72,7 +73,7 @@ You can change the keys in Kiln's key bindings.
 [*]Ingredients turn green when you have enough for all your recipes, and orange when it is enough for only one of them. Your inventory and the chests of your base are counted. On a server, chests are counted only if the server also has the mod.
 [*]When you have everything, the recipe flashes and shrinks to one line, until you tick it off or unpin it.
 [*]Click the two people next to a recipe to share it with everyone in your world. It stays in your own list, and the others see it under their shared recipes. Changing the number or ticking it off applies to everyone. Click the symbol again to stop sharing. For the others, it counts what is in the chests of your base, not what players carry. On a server, this works only if the server also has the mod.
-[*]Do you prefer one shopping list? A setting shows the ingredients of all your recipes together.
+[*]Do you prefer one shopping list? A setting shows the ingredients of all your recipes together. Recipes that others share get a list of their own.
 [*]Under [b]Counted chests[/b], choose which bases count.
 [*]At seed beds, smelters, and similar stations, F notes the recipe that is currently active there.
 [*]F does not pin the recipe in the game itself. The game's own [b]Pin[/b] button still does. If you prefer the old F, turn recipes off in the mod's Kiln settings.
@@ -84,10 +85,10 @@ You can change the keys in Kiln's key bindings.
 [color=#e0b25c][size=5][b]Which tasks do I see?[/b][/size][/color]
 
 [list]
-[*][b]Personal Tasks[/b] are stored only on your PC. They are never sent to a server.
-[*][b]World Tasks[/b] belong to a world that you host yourself.
-[*][b]Personal Server Tasks[/b] are stored on a server with Ember Tasks and are only for you.
-[*][b]Shared Server Tasks[/b] are for everyone on that server. Admins create and edit them, and players can tick them off if the server allows it.
+[*][b]Personal Tasks[/b] are stored only on your PC, unless you share them in a world that you host. They are never sent to a server.
+[*][b]World Tasks[/b] are the shared tasks of a world that you host yourself.
+[*][b]Personal Server Tasks[/b] are stored on a server with Ember Tasks and are only for you, unless you share them.
+[*][b]Shared Server Tasks[/b] are what others share with everyone on that server. You can tick them off if the server allows it. Only the player who shared a task and admins can change or remove it. What you share yourself stays in your personal list.
 [/list]
 
 While you are on a server with Ember Tasks, the window shows the server's lists. Your own tasks from your PC come back when you leave.
@@ -100,9 +101,9 @@ While you are on a server with Ember Tasks, the window shows the server's lists.
 [color=#e8893c][b]On your PC[/b][/color]
 [list=1]
 [*]Install the [url=https://frostdev.io/kiln/download]Kiln Launcher[/url] and let it find Enshrouded.
-[*]Download the Ember Tasks ZIP file from the Files tab.
+[*]Download the Ember Tasks & Recipes ZIP file from the Files tab.
 [*]Drag the ZIP file onto the Kiln Launcher.
-[*]Make sure Ember Tasks is enabled and start the game through Kiln.
+[*]Make sure Ember Tasks & Recipes is enabled and start the game through Kiln.
 [/list]
 
 [color=#e8893c][b]On a dedicated server (optional)[/b][/color]

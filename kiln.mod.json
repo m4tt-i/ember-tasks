@@ -1,8 +1,8 @@
 {
   "id": "ember-tasks",
-  "name": "Ember Tasks",
-  "version": "0.8.23",
-  "description": "A universal task management foundation for Enshrouded.",
+  "name": "Ember Tasks & Recipes",
+  "version": "0.8.25",
+  "description": "Tasks and noted recipes for Enshrouded, alone or together.",
   "authors": ["M4TT-i"],
   "license": "MIT",
   "apiVersion": "0.2.64",

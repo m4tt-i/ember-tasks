@@ -17,9 +17,12 @@ internal readonly record struct HudDock(float RecipesTop, float Height)
     public const float PivotY = PinnedTasksLayout.PanelHeight / 2 / PanelHeight;
 
     /// <summary>Creates the placement for the heights of both parts. A part without contents has the height 0.</summary>
-    public static HudDock Create(float tasksHeight, float recipesHeight)
+    /// <param name="tasksHeight">The height of the tasks.</param>
+    /// <param name="recipesHeight">The height of the recipes.</param>
+    /// <param name="showsHeadings">Whether the recipes have a heading. Otherwise they move up to the line below the tasks.</param>
+    public static HudDock Create(float tasksHeight, float recipesHeight, bool showsHeadings = true)
     {
-        var top = GetRecipesTop(tasksHeight);
+        var top = GetRecipesTop(tasksHeight, showsHeadings);
         return new HudDock(top, recipesHeight > 0 ? top + recipesHeight : tasksHeight);
     }
 
@@ -28,12 +31,15 @@ internal readonly record struct HudDock(float RecipesTop, float Height)
     /// <param name="textScale">
     /// How large the contents are. The panel keeps its size, so with larger text it offers fewer units.
     /// </param>
-    public static float GetRecipeSpace(float tasksHeight, float textScale = 1) =>
+    /// <param name="showsHeadings">Whether the recipes have a heading.</param>
+    public static float GetRecipeSpace(float tasksHeight, float textScale = 1, bool showsHeadings = true) =>
         Math.Clamp(
-            (PanelHeight / textScale) - GetRecipesTop(tasksHeight),
+            (PanelHeight / textScale) - GetRecipesTop(tasksHeight, showsHeadings),
             RecipesLayout.SpaceForOneName,
             RecipesLayout.LargestSpace / textScale);
 
-    // Both parts have an inner margin. Between them, one is enough.
-    private static float GetRecipesTop(float tasksHeight) => MathF.Max(0, tasksHeight - PinnedTasksLayout.Padding);
+    // Both parts have an inner margin. Between them, one is enough, and a line needs even less.
+    private static float GetRecipesTop(float tasksHeight, bool showsHeadings) => MathF.Max(
+        0,
+        tasksHeight - PinnedTasksLayout.Padding - (showsHeadings ? 0 : PinnedTasksLayout.Padding - PinnedTasksLayout.SeparatorHeight));
 }

@@ -88,6 +88,56 @@ internal sealed class HudCanvas(ParchmentStyle parchment, ClientSettings setting
         draw.ImageTrimmed(icon, left, top, left + size, top + size, HudDrawing.Fade(new Color(255, 255, 255), opacity));
     }
 
+    /// <summary>Draws the two people of an entry that everyone sees, at the end of its first line.</summary>
+    public void DrawPeople(RenderDraw draw, float right, float top, float scale, float opacity)
+    {
+        const float size = PinnedTasksLayout.SharedMarkWidth - 4;
+        opacity *= Opacity;
+        var left = right - (size * scale);
+        top += (PinnedTasksLayout.LineHeight - size) / 2 * scale;
+        var outlineOpacity = opacity * OutlineStrength;
+
+        if (outlineOpacity > 0 && Palette.IsLight)
+        {
+            var distance = MathF.Max(1, 1.2f * scale);
+
+            for (var x = -1; x <= 1; x++)
+            {
+                for (var y = -1; y <= 1; y++)
+                {
+                    if (x != 0 || y != 0)
+                    {
+                        parchment.DrawHudPeople(draw, left + (x * distance), top + (y * distance), size * scale, outlineOpacity * 0.55f, isSilhouette: true);
+                    }
+                }
+            }
+        }
+        else if (outlineOpacity > 0)
+        {
+            // The picture cannot be tinted lighter, so a light spot replaces the outline.
+            draw.FillRect(left, top, right, top + (size * scale), HudDrawing.Fade(Palette.Outline, outlineOpacity * 0.6f), size / 4 * scale);
+        }
+
+        parchment.DrawHudPeople(draw, left, top, size * scale, opacity);
+    }
+
+    /// <summary>Draws the thin line that separates two groups of entries.</summary>
+    public void DrawSeparator(RenderDraw draw, HudArea area, float y, float scale, float opacity)
+    {
+        opacity *= Opacity;
+        var left = area.X + (PinnedTasksLayout.SidePadding * scale);
+        var right = area.X + area.Width - (PinnedTasksLayout.SidePadding * scale);
+        var half = MathF.Max(0.5f, 0.5f * scale);
+
+        if (OutlineStrength > 0)
+        {
+            var outline = half + MathF.Max(1, scale);
+            draw.FillRect(left - outline, y - outline, right + outline, y + outline, HudDrawing.Fade(Palette.Outline, opacity * OutlineStrength * 0.6f), outline);
+        }
+
+        draw.FillRect(left, y - half, right, y + half, HudDrawing.Fade(Palette.FadedInk, opacity * 0.6f), 0);
+    }
+
     /// <summary>Collects one line of text. Its position is the upper left corner, or the upper right one.</summary>
     public void Write(
         float x,

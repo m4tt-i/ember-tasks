@@ -287,6 +287,19 @@ internal sealed class ParchmentStyle : IDisposable
     /// <summary>Draws the coloured people of an entry that this player cannot take back.</summary>
     public void SharedMark(UiDraw ui, float width, float height) => DrawPeople(ui, ui.Cursor, width, height, SharedColumn);
 
+    /// <summary>Draws the coloured people on the HUD, or their dark silhouette as a part of an outline.</summary>
+    public void DrawHudPeople(RenderDraw draw, float left, float top, float size, float opacity, bool isSilhouette = false)
+    {
+        if (share is null)
+        {
+            return;
+        }
+
+        var column = isSilhouette ? 0 : SharedColumn;
+        var tint = HudDrawing.Fade(isSilhouette ? new Color(0, 0, 0) : new Color(255, 255, 255), opacity);
+        draw.ImagePart(share, left, top, left + size, top + size, column / (float)ShareColumns, 0, (column + 1) / (float)ShareColumns, 1, tint);
+    }
+
     private void DrawPeople(UiDraw ui, UiCursor start, float width, float height, int column)
     {
         if (share is null)

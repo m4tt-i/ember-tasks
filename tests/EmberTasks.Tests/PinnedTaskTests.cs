@@ -167,6 +167,36 @@ public sealed class PinnedTaskTests : IDisposable
     }
 
     [Fact]
+    public void Without_headings_only_a_line_separates_the_groups()
+    {
+        var personal = Task("Personal", TaskPriority.High);
+        var world = Task("World", TaskPriority.High) with { Scope = PinnedTaskScope.World };
+
+        var layout = PinnedTasksLayout.Create([personal, world], _ => true, showsHeadings: false);
+
+        var line = Assert.Single(layout.Headings);
+        var (first, second) = (layout.Rows[0], layout.Rows[1]);
+        Assert.Equal(PinnedTasksLayout.Padding, first.Top);
+        Assert.Equal(first.Top + first.Height + PinnedTasksLayout.RowGap + PinnedTasksLayout.SeparatorHeight, second.Top);
+        Assert.Equal((first.Top + first.Height + second.Top) / 2, line.Top, 0.01f);
+        Assert.Equal(40, PinnedTasksLayout.Create([personal, world], _ => true).Height - layout.Height);
+        Assert.Empty(PinnedTasksLayout.Create([world], _ => true, showsHeadings: false).Headings);
+    }
+
+    [Fact]
+    public void Titles_leave_space_for_the_people_of_shared_tasks()
+    {
+        var own = Task("Gather more resin", TaskPriority.Low);
+        var shared = own with { Id = Guid.NewGuid(), IsShared = true };
+
+        var rows = PinnedTasksLayout.Create([own, shared], line => line.Length <= 17, false, line => line.Length <= 12).Rows;
+
+        Assert.Equal([1, 2], rows.Select(row => row.Lines.Count));
+        Assert.True((own with { Scope = PinnedTaskScope.Shared }).BelongsToEveryone);
+        Assert.False(own.BelongsToEveryone);
+    }
+
+    [Fact]
     public void A_short_title_stays_unchanged()
     {
         var layout = PinnedTasksLayout.Create([Task("Gather resin", TaskPriority.Low)], line => line.Length <= 12);

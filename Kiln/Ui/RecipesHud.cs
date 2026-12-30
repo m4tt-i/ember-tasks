@@ -22,6 +22,7 @@ internal sealed class RecipesHud
 
     // The common ingredient list is shown like a recipe, so it needs an identifier for its effects and movements.
     private static readonly Guid ListId = new("6f0c2b0e-6a0b-4d8e-9a55-3a1f6c1f7d10");
+    private static readonly Guid SharedListId = new("6f0c2b0e-6a0b-4d8e-9a55-3a1f6c1f7d11");
 
     private readonly Func<string, string> text;
     private readonly RecipeNotes recipes;
@@ -141,14 +142,16 @@ internal sealed class RecipesHud
             var totals = recipes.Totals;
             var hasList = settings.ShowsOneIngredientList;
             foldedIds = shownNow
-                .Where(item => hasList && item.Noted is not null || (item.IsCompleted
+                .Where(item => hasList && item.IsRecipe || (item.IsCompleted
                     ? foldedIds.Contains(item.Id)
                     : IsReady(item, stock) && !readyWatched.Contains(item.Id)))
                 .Select(item => item.Id)
                 .ToHashSet();
 
             // Folded recipes stand last in their section, so that they do not push out those with missing ingredients.
-            var names = hasList ? shownNow.Where(item => item.Noted is not null).Skip(MaximumNamesAboveList).ToHashSet() : [];
+            var names = hasList
+                ? shownNow.Where(item => item.IsRecipe).GroupBy(item => item.IsFromOthers).SelectMany(group => group.Skip(MaximumNamesAboveList)).ToHashSet()
+                : [];
             omittedNameCount = names.Count;
             itemsToLayOut = shownNow
                 .Where(item => !names.Contains(item))
@@ -188,13 +191,14 @@ internal sealed class RecipesHud
     /// <param name="canvas">Collects the texts.</param>
     /// <param name="place">Where the recipes begin, and the width of the sheet.</param>
     /// <param name="isPointerShown">Whether recipes can be ticked off now.</param>
+    /// <param name="isBelowTasks">Whether tasks stand above the recipes.</param>
     /// <param name="isExample">Whether the example is drawn.</param>
-    public void Draw(RenderFrameEvent frame, HudCanvas canvas, HudArea place, bool isPointerShown, bool isExample = false)
+    public void Draw(RenderFrameEvent frame, HudCanvas canvas, HudArea place, bool isPointerShown, bool isBelowTasks, bool isExample = false)
     {
         if ((isExample ? exampleLayout : layout) is { } contents)
         {
             area = place;
-            DrawContents(contents, frame, canvas, isPointerShown, isExample);
+            DrawContents(contents, frame, canvas, isPointerShown, isBelowTasks, isExample);
         }
     }
 
@@ -262,7 +266,20 @@ internal sealed class RecipesHud
     }
 
     /// <summary>Contains a noted or a shared recipe that belongs on the HUD, or neither for the common ingredient list.</summary>
-    private readonly record struct Entry(Guid Id, bool IsCompleted, NotedRecipe? Noted, SharedRecipeEntry? Shared);
+    /// <param name="List">The ingredients, if this is the list of the recipes that others share.</param>
+    private readonly record struct Entry(
+        Guid Id,
+        bool IsCompleted,
+        NotedRecipe? Noted,
+        SharedRecipeEntry? Shared,
+        IReadOnlyList<(RecipeMaterial Material, MaterialNeed Need)>? List = null)
+    {
+        /// <summary>Gets whether this is a recipe, not a common ingredient list.</summary>
+        public bool IsRecipe => Noted is not null || Shared is not null;
+
+        /// <summary>Gets whether it belongs below the player's own recipes.</summary>
+        public bool IsFromOthers => Shared is not null || List is not null;
+    }
 
     /// <summary>Returns the recipes of the shown sections. The same list is returned until something changes.</summary>
     private IReadOnlyList<Entry> GetEntries()
@@ -287,13 +304,18 @@ internal sealed class RecipesHud
         var others = source.HudSections.Contains(HudSection.SharedRecipes)
             ? sharedRecipes.GetOthers(shared, source.Items).Where(item => sharedRecipes.IsOnHud(item.Id))
                 .Select(item => new Entry(item.Id, item.IsCompleted, null, item))
+                .ToList()
             : [];
 
         // The list counts recipes without a pin too, so it can stand alone.
         IEnumerable<Entry> list = showsNoted && source.ShowsOneIngredientList && source.Items.Any(item => !item.IsCompleted && item.Recipe.Materials.Any())
             ? [new Entry(ListId, false, null, null)]
             : [];
-        entries = [.. noted, .. list, .. others];
+
+        // A player cannot remove a recipe of others from a list except by taking it from the HUD, so only those on it count.
+        var sharedMaterials = source.ShowsOneIngredientList ? SharedMaterialTotals.Create(others.Select(item => item.Shared!)) : [];
+        IEnumerable<Entry> sharedList = sharedMaterials.Count > 0 ? [new Entry(SharedListId, false, null, null, sharedMaterials)] : [];
+        entries = [.. noted, .. list, .. others, .. sharedList];
         entriesSource = source;
         return entries;
     }
@@ -342,10 +364,12 @@ internal sealed class RecipesHud
     }
 
     private static bool IsStockKnown(Entry item, IReadOnlyDictionary<uint, int>? stock) =>
-        item.Shared is { } shared ? shared.Materials.Any(material => material.Available is not null) : stock is not null;
+        item.List is { } list ? list.Any(material => material.Need.Available is not null)
+        : item.Shared is { } shared ? shared.Materials.Any(material => material.Available is not null) : stock is not null;
 
     private bool IsReady(Entry item, IReadOnlyDictionary<uint, int>? stock) => item.Shared is { } shared
         ? shared.Materials.Any() && shared.Materials.All(material => material.GetNeed(shared.Crafts).IsEnough)
+        : item.List is { } list ? list.All(material => material.Need.IsEnough)
         : item.Noted is null ? recipes.Totals.All.All(material => material.Need.IsEnough)
         : item.Noted.Recipe.Materials.Any() && item.Noted.Recipe.Materials.All(material => MaterialNeed.Create(material, item.Noted.Crafts, stock).IsEnough);
 
@@ -391,7 +415,18 @@ internal sealed class RecipesHud
             !shared.IsCompleted,
             [.. shared.Materials.Select(material => CreateLine(material.ToRecipeMaterial(), material.GetNeed(shared.Crafts)))],
             IsShared: true,
-            sharedRecipes.View.CanComplete)
+            sharedRecipes.View.CanComplete,
+            HasSharedMark: true)
+        : entry.List is { } list ? new RecipeHudItem(
+            entry.Id,
+            text("recipes.ingredients"),
+            0,
+            IsOpen: true,
+            [.. list.Select(item => CreateLine(item.Material, item.Need))],
+            IsShared: true,
+            CanComplete: false,
+            IsList: true,
+            HasSharedMark: true)
         : entry.Noted is null ? new RecipeHudItem(
             entry.Id,
             text("recipes.ingredients"),
@@ -406,18 +441,20 @@ internal sealed class RecipesHud
             entry.Noted.Crafts,
             !entry.IsCompleted,
             [.. entry.Noted.Recipe.Materials.Select(material => CreateLine(material, totals.GetNeed(material, entry.Noted.Crafts)))],
-            ShowsShortages: !settings.ShowsOneIngredientList);
+            ShowsShortages: !settings.ShowsOneIngredientList,
+            HasSharedMark: sharedRecipes.FindShared(entry.Noted) is not null);
 
     private RecipeHudLine CreateLine(RecipeMaterial material, MaterialNeed need) =>
         new(recipes.GetMaterialName(material), need.Text, need.IsEnough, material.IsCountable ? material.Options[0].ItemId : 0, need.Supply == MaterialSupply.EnoughForOne ? need.MissingForAll : 0);
 
-    private static RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, bool, float> measure, float space, float textScale) =>
+    private RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, bool, float> measure, float space, float textScale) =>
         RecipesLayout.Create(
             items,
             line => measure(line, PinnedTasksHud.TextSize, true),
             line => measure(line, IngredientTextSize, false),
             PinnedTasksLayout.GetTextWidth(textScale),
-            space);
+            space,
+            settings.ShowsHudHeadings);
 
     private RecipesLayout CreateExampleLayout(Func<string, float, bool, float> measure)
     {
@@ -435,6 +472,7 @@ internal sealed class RecipesHud
         RenderFrameEvent frame,
         HudCanvas canvas,
         bool isPointerShown,
+        bool isBelowTasks,
         bool isExample)
     {
         var draw = frame.Draw;
@@ -453,13 +491,21 @@ internal sealed class RecipesHud
         var headingOpacity = isExample
             ? 1
             : MathF.Min(motion.GetSheetOpacity(tickCount), GetLeavingOpacity(isPointerShown));
-        canvas.Write(
-            left,
-            area.Y + (PinnedTasksLayout.Padding * scale),
-            text(contents.Rows.Count > 0 && contents.Rows[0].Item.IsShared ? "recipes.sharedTitle" : recipes.TitleKey),
-            HudDrawing.Fade(palette.FadedInk, headingOpacity),
-            PinnedTasksHud.HeadingTextSize * scale,
-            isBold: true);
+
+        if (settings.ShowsHudHeadings)
+        {
+            canvas.Write(
+                left,
+                area.Y + (PinnedTasksLayout.Padding * scale),
+                text(contents.Rows.Count > 0 && contents.Rows[0].Item.IsShared ? "recipes.sharedTitle" : recipes.TitleKey),
+                HudDrawing.Fade(palette.FadedInk, headingOpacity),
+                PinnedTasksHud.HeadingTextSize * scale,
+                isBold: true);
+        }
+        else if (isBelowTasks)
+        {
+            canvas.DrawSeparator(draw, area, area.Y + ((PinnedTasksLayout.Padding - PinnedTasksLayout.SeparatorDistance) * scale), scale, headingOpacity);
+        }
 
         foreach (var row in contents.Rows)
         {
@@ -467,7 +513,11 @@ internal sealed class RecipesHud
             var y = area.Y + ((isExample ? row.Top : motion.GetTop(item.Id, row.Top)) * scale);
             var opacity = LeavingOpacity(item) * (isExample ? 1 : motion.GetOpacity(item.Id, tickCount));
 
-            if (row.HasHeading)
+            if (row.HasHeading && !settings.ShowsHudHeadings)
+            {
+                canvas.DrawSeparator(draw, area, y - (PinnedTasksLayout.SeparatorDistance * scale), scale, opacity);
+            }
+            else if (row.HasHeading)
             {
                 canvas.Write(
                     left,
@@ -505,10 +555,18 @@ internal sealed class RecipesHud
                 opacity);
             canvas.Write(textLeft, y, row.Title, titleColor, PinnedTasksHud.TextSize * scale, isBold: true, isStruck: !item.IsOpen);
 
+            var titleRight = right;
+
+            if (item.HasSharedMark)
+            {
+                canvas.DrawPeople(draw, right, y, scale, opacity);
+                titleRight -= PinnedTasksLayout.SharedMarkWidth * scale;
+            }
+
             if (row.HiddenLineCount > 0 && item.IsOpen)
             {
                 canvas.Write(
-                    right,
+                    titleRight,
                     y,
                     $"+{row.HiddenLineCount}",
                     HudDrawing.Fade(palette.FadedInk, opacity),
@@ -518,7 +576,7 @@ internal sealed class RecipesHud
 
             foreach (var shortage in row.Shortages ?? [])
             {
-                var end = right - (shortage.Right * scale);
+                var end = titleRight - (shortage.Right * scale);
                 canvas.Write(end, y, shortage.Text, titleColor, IngredientTextSize * scale, isRightAligned: true);
 
                 if (shortage.ItemId != 0 && KilnUi.ItemImage(new ItemId(shortage.ItemId)) is { } icon)

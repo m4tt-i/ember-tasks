@@ -118,8 +118,8 @@ exists already (`ember-tasks.toggle-hud`), but has no key by default. Proposal f
 
 ## Recipes as a Mod of Their Own
 
-The owner's idea of 2026-12-29: at some point, the recipes might be better developed as a separate mod. Nothing is decided;
-until then, the [decision of 2026-12-27](DECISIONS.md) to keep them in Ember Tasks applies.
+**Not pursued:** On 2026-12-30, the owner decided to keep the recipes here and to rename the mod to Ember Tasks & Recipes
+([decision](DECISIONS.md)). The considerations below are kept in case the question comes up again.
 
 - **For it:** The recipes are about 3,900 of 13,200 lines and keep growing. Players who look for a crafting helper do not
   expect one in a task mod. Each mod could be released without the other.
