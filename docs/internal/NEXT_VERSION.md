@@ -53,6 +53,10 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
   cover it too.
 - [ ] **Pin new tasks automatically** (2026-12-30): a client setting, off by default.
 - [ ] **Change amounts faster** (2026-12-30): with Shift held, the controls of a recipe change the amount by 5 instead of 1.
+  - LynxKlaw asked for the same on Nexus Mods (2026-12-30) with larger steps: Shift 10, `Ctrl` 100, perhaps both 1,000. The
+    reason was a recipe for 128 crafts, which took 127 clicks. Open: steps of 5 or 10 with Shift, and whether `Ctrl` is added.
+  - Holding a control already repeats the change, but the player did not mention it. An amount ends at 999, so steps of 1,000
+    make no sense today.
 - [ ] **New task with Enter** (2026-12-30): while F8 is open and no text is being entered, Enter starts a new personal task.
   Check that the Enter that saves a title does not start the next one, and that Enter still activates an entry selected with
   the keyboard. A key that opens F8 directly with a new task was not wanted.
@@ -74,3 +78,14 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
   - Owner's idea: connect it with the item search of the collection tasks. After an item is chosen there, F8 could offer
     `Collect` or, if it can be crafted, `Note recipe`. Both ways need the same step: finding the recipes that make an item.
   - Open: several recipes for one item, recipes the player has not unlocked, and whether Kiln offers what is needed.
+
+## Player Feedback to Decide
+
+From a comment by LynxKlaw on Nexus Mods (2026-12-30), who likes the folded recipes, the colours, and the ingredient list.
+Nothing here is decided. If one is implemented, credit the player in the changelogs.
+
+- [ ] **Fade the parchment again:** the player used it at 50 percent and misses the setting. Wish: one opacity for both
+  backgrounds, or one for each. This conflicts with the [decision of 2026-12-30](DECISIONS.md) to keep the parchment solid,
+  because its dark ink was hard to read in front of the world.
+- [ ] **Subtotals and a grand total together:** show for every ingredient what each recipe needs and what all need. The player
+  calls it redundant and expects it to take much space. Partly there: the number in brackets, and `HUD ingredients` as one list.
