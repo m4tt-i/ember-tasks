@@ -87,8 +87,25 @@ Nothing here is decided. If one is implemented, credit the player in the changel
 - [ ] **Fade the parchment again:** the player used it at 50 percent and misses the setting. Wish: one opacity for both
   backgrounds, or one for each. This conflicts with the [decision of 2026-12-30](DECISIONS.md) to keep the parchment solid,
   because its dark ink was hard to read in front of the world.
-- [ ] **Subtotals and a grand total together:** the comment says "the Sub-Total per item and the Grand Total" and calls it a
-  redundancy that could take much space. The meaning is unclear; ask the player before planning anything.
-  - Likely: the ingredients below each recipe and the combined list at the same time. Today, the setting
-    `Ingredients on the HUD` offers only one or the other.
-  - Also possible: the combined list shows for each ingredient how much of it each recipe needs.
+- [ ] **Ingredients per recipe and the combined list together:** the player confirmed on 2026-12-30 what was meant by subtotals
+  and a grand total: a detailed view with the ingredients below each recipe, and the total of all recipes below them, "just as a
+  way to see what's going toward what and their grand totals". Shortened example from the player:
+
+  ```text
+  5x Flame Altar
+    15/25 Stone
+  1x Axe
+    4/4 Twigs
+    15/1 Stone
+    0/1 String
+
+  Ingredients
+    15/26 Stone
+    4/4 Twigs
+    0/1 String
+  ```
+
+  - Proposal: a third choice, such as `Both`, for the setting `Ingredients on the HUD`, which offers only one or the other today.
+    The default stays.
+  - It needs much space, so it fits best together with or after scrolling the HUD.
+  - Open: whether the total in brackets at each recipe is left out in this view, because the list below already shows it.
