@@ -2,7 +2,7 @@
 
 This file collects requests and feedback from players, with the name of whoever suggested them. An entry is not a promise:
 what is planned, and in which order, is decided in the [roadmap](ROADMAP.md). The owner's own ideas are in
-[FUTURE_IDEAS.md](FUTURE_IDEAS.md).
+[FUTURE_IDEAS.md](internal/FUTURE_IDEAS.md).
 
 When a request is implemented, set its status to the version and credit the player in the changelogs, for example
 `Suggested by <name> on Nexus Mods`.
@@ -51,7 +51,7 @@ are unpinned.
 
 **Reason:** Every recipe is compared with the full stock. If one recipe needs one resin and another needs two, both look
 ready with two resin, although three are needed. See also `Recipe Priorities and Reserved Ingredients` in
-[FUTURE_IDEAS.md](FUTURE_IDEAS.md).
+[FUTURE_IDEAS.md](internal/FUTURE_IDEAS.md).
 
 **Solution, approved by the owner on 2026-12-29 for 0.8.18:** No list of its own; the need of all open recipes of the player,
 pinned or not, becomes part of the existing ingredient lists.

@@ -4,7 +4,7 @@
 
 ## Setup and verification
 
-Work in the repository root `development/`. `global.json` requires .NET SDK 10.0.405 with `latestFeature`; Git, Kiln SDK/TestKit 0.2.0-dev.33.27, and a compatible Kiln client or test server are required. The project-specific NuGet configurations obtain `Kiln.*` from the official versioned feed and other packages from nuget.org. The Kiln VSIX and C# Dev Kit are helpful VS Code extensions, not runtime requirements. If necessary, open projects with different Kiln SDKs in separate editor windows.
+Work in the repository root `development/`. `global.json` requires .NET SDK 10.0.405 with `latestFeature`; Git, Kiln SDK/TestKit 1.0.1-beta.1, and a compatible Kiln client or test server are required. The project-specific NuGet configurations obtain `Kiln.*` from the official versioned feed and other packages from nuget.org. The Kiln VSIX and C# Dev Kit are helpful VS Code extensions, not runtime requirements. If necessary, open projects with different Kiln SDKs in separate editor windows.
 
 ```sh
 dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config
@@ -18,7 +18,7 @@ Diagnosis: filter the Kiln log for `ember-tasks`; record client and server logs 
 
 ## Git, CI, and publication
 
-Check `git status --short --branch` and preserve changes made by others. GitHub Actions `.github/workflows/build.yml` restores packages, builds, tests, and uploads artifacts on push/PR; the latest confirmed run is recorded in [HANDOVER.md](HANDOVER.md). Push or publish only with user approval. Before a release, check the version, changelog, minimum Kiln version, real test results, package contents, and absence of secrets; create a tag/release only after approval. The publishing workflow creates both the Nexus file and the GitHub release.
+Check `git status --short --branch` and preserve changes made by others. GitHub Actions `.github/workflows/build.yml` restores packages, builds, tests, and uploads artifacts on push/PR; the latest confirmed run is recorded in [HANDOVER.md](internal/HANDOVER.md). Push or publish only with user approval. Before a release, check the version, changelog, minimum Kiln version, real test results, package contents, and absence of secrets; create a tag/release only after approval. The publishing workflow creates both the Nexus file and the GitHub release.
 
 ### Publishing to Nexus Mods and GitHub
 

@@ -51,7 +51,7 @@ The title search is case-insensitive and must find exactly one task. If several 
 
 - .NET SDK 10.0.405 or a compatible later feature-band SDK.
 - Kiln runtime 0.2.0-dev.33.27 or a compatible later runtime.
-- Kiln SDK 0.2.0-dev.33.27.
+- Kiln SDK 1.0.1-beta.1. The package still supports the runtimes above.
 
 Use the same Kiln runtime build on the client and dedicated server for multiplayer testing. Ember Tasks requires Kiln 0.2.0-dev.33.27 or later.
 
@@ -73,7 +73,7 @@ dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Relea
 
 ## Testing
 
-The test project verifies task models, category migration and validation, in-memory operations, local file persistence, PlayerData isolation, permission-checked command behavior, backup behavior, corrupt-data protection, failed-write recovery, configuration defaults, and the runtime diagnostic foundation. Real-game verification is required for dedicated-server commands and persistence, custom-category controls, hosted-world storage, and client rendering. Build, packaging, and in-game verification are documented in [docs/TESTING.md](docs/TESTING.md).
+The test project verifies task models, category migration and validation, in-memory operations, local file persistence, PlayerData isolation, permission-checked command behavior, backup behavior, corrupt-data protection, failed-write recovery, configuration defaults, and the runtime diagnostic foundation. Real-game verification is required for dedicated-server commands and persistence, custom-category controls, hosted-world storage, and client rendering. Build, packaging, and in-game verification are documented in [docs/internal/TESTING.md](docs/internal/TESTING.md).
 
 ## AI-Assisted Development
 

@@ -2,7 +2,7 @@
 
 ## Getting started
 
-The repository is this directory, not its parent folder. Before every task, read `docs/HANDOVER.md` and the files relevant to the task: architecture `docs/ARCHITECTURE.md`, planning `docs/ROADMAP.md`, decisions `docs/DECISIONS.md`, issues `docs/KNOWN_ISSUES.md`, Kiln `docs/KILN.md`, setup `docs/DEVELOPMENT.md`, tests `docs/TESTING.md`, public interface `docs/API.md`. Check the Git status before making changes and respect existing changes. When sources conflict, give the user's current requirements and verifiable code precedence over historical documents, and point out the conflict.
+The repository is this directory, not its parent folder. Before every task, read `docs/internal/HANDOVER.md` and the files relevant to the task: architecture `docs/ARCHITECTURE.md`, planning `docs/ROADMAP.md`, decisions `docs/internal/DECISIONS.md`, changes set aside for the next version `docs/internal/NEXT_VERSION.md` (ask the owner which to include before starting a version), issues `docs/KNOWN_ISSUES.md`, Kiln `docs/KILN.md`, setup `docs/DEVELOPMENT.md`, tests `docs/internal/TESTING.md`, public interface `docs/API.md`. Check the Git status before making changes and respect existing changes. When sources conflict, give the user's current requirements and verifiable code precedence over historical documents, and point out the conflict.
 
 ## Collaboration and scope
 
@@ -20,4 +20,4 @@ The repository is this directory, not its parent folder. Before every task, read
 
 ## Documentation duty
 
-Maintaining documentation is part of every relevant change and needs no separate request. Update affected documents independently, and in particular keep `docs/HANDOVER.md` short and current. Distinguish between confirmed facts, assumptions, plans, and states that were actually tested. Mark missing knowledge as open instead of inventing it. Avoid duplicating information; link to it instead. Update `CHANGELOG.md` and `docs/TESTING.md` when needed.
+Maintaining documentation is part of every relevant change and needs no separate request. Update affected documents independently, and in particular keep `docs/internal/HANDOVER.md` short and current. Distinguish between confirmed facts, assumptions, plans, and states that were actually tested. Mark missing knowledge as open instead of inventing it. Avoid duplicating information; link to it instead. Update `CHANGELOG.md` and `docs/internal/TESTING.md` when needed.

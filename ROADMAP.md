@@ -1,6 +1,6 @@
 # Development Roadmap
 
-This file records what each version implemented. Current priorities are in [docs/ROADMAP.md](docs/ROADMAP.md), test evidence is in [docs/TESTING.md](docs/TESTING.md), and all changes are in [CHANGELOG.md](CHANGELOG.md). Items marked as superseded refer to a feature that no longer exists in that form and need no further work.
+This file records what each version implemented. Current priorities are in [docs/ROADMAP.md](docs/ROADMAP.md), test evidence is in [docs/internal/TESTING.md](docs/internal/TESTING.md), and all changes are in [CHANGELOG.md](CHANGELOG.md). Items marked as superseded refer to a feature that no longer exists in that form and need no further work.
 
 **State on 2026-12-27:** Version 0.8.2 is published on GitHub and Nexus Mods. Tests with several simultaneous players are still missing.
 
@@ -395,7 +395,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Retain the last confirmed server-task snapshot during a refresh | Complete in implementation; only an initial request starts without a visible snapshot |
 | Replace retained data only after a matching server reply | Complete in implementation; request identifiers continue to reject stale replies |
 | Clear the view on disconnect | Complete; disconnect behavior remains unchanged |
-| Verify smooth task completion in a real client | Pending; requires the checks recorded in `docs/TESTING.md` |
+| Verify smooth task completion in a real client | Pending; requires the checks recorded in `docs/internal/TESTING.md` |
 
 ## Version 0.4.9 - Task Editor Refinement and Universal Compatibility Testing
 
@@ -506,7 +506,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Apply sensible defaults to inline tasks | Complete in implementation; Enter creates `Other` / `Low` tasks and Escape cancels the unfinished entry |
 | Remove description entry and display from the UI | Complete in implementation; existing stored descriptions remain preserved without being presented or changed |
 | Retain a compact editor for later task adjustments | Complete in implementation; title, category, and priority remain editable from the detail action |
-| Verify inline creation and cancellation in a real client | Local-world verification complete on 2026-12-20; a final compatible dedicated-server regression check remains recorded in `docs/TESTING.md` |
+| Verify inline creation and cancellation in a real client | Local-world verification complete on 2026-12-20; a final compatible dedicated-server regression check remains recorded in `docs/internal/TESTING.md` |
 
 ## Version 0.4.17 - Readable Task Titles
 
@@ -515,7 +515,7 @@ Local-host personal chat commands remain deferred. They need a dedicated local-s
 | Limit newly created and renamed task titles to 60 characters | Superseded by version 0.4.21; the shared Core validation applies to local UI, server UI, and chat commands |
 | Wrap list titles that exceed the available task-list width | Complete in implementation; selectable task rows use Kiln's wrapped-text API while preserving checkbox and row interactions |
 | Preserve existing stored titles | Complete in implementation; restore accepts the earlier 120-character limit and unchanged legacy titles can still have other fields edited |
-| Verify wrapped titles and the new limit in a real client | Superseded by the 0.4.21 local-world verification; the remaining compatible dedicated-server regression check is recorded in `docs/TESTING.md` |
+| Verify wrapped titles and the new limit in a real client | Superseded by the 0.4.21 local-world verification; the remaining compatible dedicated-server regression check is recorded in `docs/internal/TESTING.md` |
 
 ## Version 0.4.16 - Borderless Task List
 
@@ -726,6 +726,6 @@ The order of the versions is in the [roadmap overview](docs/ROADMAP.md).
 
 | Version | Item |
 | --- | --- |
-| Now, with Kiln 0.2.0-dev.33.42 | Finish checking the translated settings, including the launcher ([D1 to D3](docs/TESTING.md#open-in-game-tests)) |
+| Now, with Kiln 0.2.0-dev.33.42 | Finish checking the translated settings, including the launcher ([D1 to D3](docs/internal/TESTING.md#open-in-game-tests)) |
 | 0.8.19, published on 2026-12-29 | Mirror a shared recipe in the player's own list instead of moving it, so that the coloured people mark it there (owner's wish) |
 | 0.8, next | Count only certain places, such as the harvest chests, in one or several bases (owner's idea, first for the owner's server). Chests have a position, so an area can select them; whether zones made in Kilnwarden can be read through `Gameplay.Zones` is not confirmed. Areas of our own are the alternative |

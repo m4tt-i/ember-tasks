@@ -6,6 +6,24 @@
 
 Package: `bin/Release/ember-tasks-0.8.26.kiln` or `.zip`. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
 
+### H. HUD mouse of Kiln 1.0 (0.9.0-beta.1, test build)
+
+Package: `bin/Release/ember-tasks-0.9.0-beta.1.kiln` or `.zip`. **Result on 2026-12-30:** the owner went through this list in the game and reported that everything works as intended. No individual remarks or logs were recorded.
+
+On Kiln 1.0 (beta):
+
+- [x] **H1** (2026-12-30, 0.9.0-beta.1) Holding F2 shows the mouse pointer, and a click ticks off the right task and the right recipe, also the last one and after the HUD was moved or its text size changed. Releasing F2 returns the mouse to the camera.
+- [x] **H2** (2026-12-30, 0.9.0-beta.1) The character can be moved with the keyboard while F2 is held.
+- [x] **H3** (2026-12-30, 0.9.0-beta.1) With `Switch to toggle` on Kiln's key page, one press starts and another one ends it.
+- [x] **H4** (2026-12-30, 0.9.0-beta.1) Another key chosen for `Use HUD panels` works. The key left of `1` does nothing any more, and Kiln's key page has no pointer key of Ember Tasks.
+- [x] **H5** (2026-12-30, 0.9.0-beta.1) The hint that Kiln draws beside the HUD does not cover anything important, and disappears together with the HUD.
+- [x] **H6** (2026-12-30, 0.9.0-beta.1) With a controller, LS+RS opens the task window as before and its controls work normally, both with holding and with `Switch to toggle`. After it is closed, the game reacts normally.
+- [x] **H7** (2026-12-30, 0.9.0-beta.1) Nothing invisible blocks the mouse when no task or recipe is shown, in menus, and in the task window.
+
+On Kiln 0.2.0-dev, with the same package:
+
+- [x] **H8** (2026-12-30, 0.9.0-beta.1) The mod loads (a warning about a newer Kiln in `kiln.log` is expected), tasks and settings are unchanged, and the key left of `1` ticks off entries as before.
+
 ### A. Alone: new in 0.8.12 to 0.8.23
 
 Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: A5 to A8, A10, A12 (by A24), A35 and A36 (by A38 and A39). Done on 2026-12-29 with 0.8.17: **A24**, **A25**, **A26**. Done on 2026-12-29 with 0.8.18: **A27** to **A34**; with 0.8.19: **A37**.
@@ -41,7 +59,7 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 ### B. Alone: older points
 
 - [ ] **B1** Outside a base that belongs to the player, and with no base chosen, `Share` shows a message asking to go to a base or to choose one. With a chosen base, sharing works from anywhere.
-- [ ] **B2** The server settings take effect: `allowBaseChestCounting` off stops chest counting, and `allowChoosingBases` off removes the choice of bases. While connected they are read-only; change them in the launcher or in the file ([known issues](KNOWN_ISSUES.md)), or in an own world.
+- [ ] **B2** The server settings take effect: `allowBaseChestCounting` off stops chest counting, and `allowChoosingBases` off removes the choice of bases. While connected they are read-only; change them in the launcher or in the file ([known issues](../KNOWN_ISSUES.md)), or in an own world.
 - [ ] **B3** More than 100 server tasks are all shown in F8. With about 250, also check whether `Kiln menu > Server > Ember Tasks` still opens.
 - [ ] **B4** A short press on Y on a controller ticks or reopens the selected task; holding it for about half a second closes F8 without changing a task; it does nothing on a heading.
 - [ ] **B5** LS held, then RS opens F8 in building mode too, and for a player who had changed the F8 key before.
@@ -208,7 +226,7 @@ In development. It contains the corrections after the owner's test of 0.8.8 and 
 
 In development. On 2026-12-28, the local Release build, packaging, and tests succeeded: 168 passed, 0 failed, 1 skipped. New tests check that every setting has a name and description in all languages and that the English description equals the setting's `[Comment]`. Others cover the limits, rights, storage, message size, and HUD order of shared recipes. TestKit has no bases or recipes, so sharing itself, counting, the channel, and the display are untested.
 
-**Result on 2026-12-28 (owner):** The server (Kiln 0.2.0-dev.33.30) loaded 0.8.8 without errors. Confirmed: counting ordinary and Magic chests, unchanged sums after moving items, counts outside and in another base, `countBaseChests`, listing and summing several bases also after a restart, sharing with counts of chests only, and shared recipes after a server restart. Also confirmed from earlier versions: holding `-` and `+`, recipes after a restart, the message at a seed bed, `showRecipes`, readability, `showHudEffects`, the filters, all languages and switching them, local tasks after leaving a server, the update through Kilnwarden, and the launcher's update check. Problems: server settings could not be changed while connected (by design of Kiln, see [known issues](KNOWN_ISSUES.md)); returning to the last visited base outside a base counted nothing; shared recipes were on the HUD only when ready; ready recipes did not light up. The last three were changed in 0.8.9. The missing light was not reproduced; that it ended behind the closing menu is an assumption.
+**Result on 2026-12-28 (owner):** The server (Kiln 0.2.0-dev.33.30) loaded 0.8.8 without errors. Confirmed: counting ordinary and Magic chests, unchanged sums after moving items, counts outside and in another base, `countBaseChests`, listing and summing several bases also after a restart, sharing with counts of chests only, and shared recipes after a server restart. Also confirmed from earlier versions: holding `-` and `+`, recipes after a restart, the message at a seed bed, `showRecipes`, readability, `showHudEffects`, the filters, all languages and switching them, local tasks after leaving a server, the update through Kilnwarden, and the launcher's update check. Problems: server settings could not be changed while connected (by design of Kiln, see [known issues](../KNOWN_ISSUES.md)); returning to the last visited base outside a base counted nothing; shared recipes were on the HUD only when ready; ready recipes did not light up. The last three were changed in 0.8.9. The missing light was not reproduced; that it ended behind the closing menu is an assumption.
 
 Still open: [B1, B2, B9, C1 to C5, C13, and D](#open-in-game-tests). The translated settings need Kiln 0.2.0-dev.33.42 or later.
 
@@ -271,7 +289,7 @@ On 2026-12-27, the local Release build, packaging, and tests succeeded: 131 pass
 
 ## Version 0.8.1 scope
 
-**Result on 2026-12-27 (owner):** The HUD hides at the flame, all section pins work, and both effects work. At a seed bed, `F` notes only the recipe the station is set to, not the one selected in the game's `change recipe` list; see [known issues](KNOWN_ISSUES.md). The other points were not reported.
+**Result on 2026-12-27 (owner):** The HUD hides at the flame, all section pins work, and both effects work. At a seed bed, `F` notes only the recipe the station is set to, not the one selected in the game's `change recipe` list; see [known issues](../KNOWN_ISSUES.md). The other points were not reported.
 
 On 2026-12-27, build, packaging, and tests succeeded locally and on [GitHub Actions](https://github.com/m4tt-i/ember-tasks/actions/runs/52126542368): 131 passed, 0 failed, 1 skipped. New tests cover when an effect starts and ends, not its drawing. Not yet seen in the game. Check that:
 
