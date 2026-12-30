@@ -87,5 +87,8 @@ Nothing here is decided. If one is implemented, credit the player in the changel
 - [ ] **Fade the parchment again:** the player used it at 50 percent and misses the setting. Wish: one opacity for both
   backgrounds, or one for each. This conflicts with the [decision of 2026-12-30](DECISIONS.md) to keep the parchment solid,
   because its dark ink was hard to read in front of the world.
-- [ ] **Subtotals and a grand total together:** show for every ingredient what each recipe needs and what all need. The player
-  calls it redundant and expects it to take much space. Partly there: the number in brackets, and the setting `Ingredients on the HUD` with one list.
+- [ ] **Subtotals and a grand total together:** the comment says "the Sub-Total per item and the Grand Total" and calls it a
+  redundancy that could take much space. The meaning is unclear; ask the player before planning anything.
+  - Likely: the ingredients below each recipe and the combined list at the same time. Today, the setting
+    `Ingredients on the HUD` offers only one or the other.
+  - Also possible: the combined list shows for each ingredient how much of it each recipe needs.
