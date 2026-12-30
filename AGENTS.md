@@ -9,6 +9,7 @@ The repository is this directory, not its parent folder. Before every task, read
 - Communicate with Matthias in German, clearly and step by step. Write all files in English, including documentation, source code, identifiers, comments, configuration, logs, commit messages, and default in-game text. This rule replaces the earlier German documentation rule.
 - Work only on Ember Tasks. Leave other projects untouched unless explicitly instructed otherwise.
 - Make small, traceable changes; respect the existing architecture and data. Obtain explicit approval before major architectural changes, pushes, and publication. Approvals apply only to the scope in which they were given.
+- Never implement entries of `docs/internal/NEXT_VERSION.md` or saved ideas without confirmation from Matthias.
 - Do not document or commit credentials, private log data, or unnecessary build artifacts. Do not delete or overwrite files or data without clear consent.
 
 ## Development

@@ -11,5 +11,4 @@ After a release, remove what it contains; the [changelog](../../CHANGELOG.md) re
 ## Set Aside
 
 - [ ] **Names of recipes from other mods** (2026-12-29): show the real name instead of `Unknown item`, for example for the
-  `Glazier` of Clearspan Glass. The cause and the planned fix were analysed
-  earlier, but are not recorded in this repository. Starting point: `Kiln/Crafting/RecipeReader.cs`.
+  `Glazier` of Clearspan Glass. [Cause and planned fix](../KNOWN_ISSUES.md).
