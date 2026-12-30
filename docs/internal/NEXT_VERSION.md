@@ -8,6 +8,15 @@ ask which entries to include. Implement only those that the owner confirms then.
 
 After a release, remove what it contains; the [changelog](../../CHANGELOG.md) records it. Entries that were not chosen stay.
 
+## Order
+
+Agreed with the owner on 2026-12-30. These entries do not all belong in one version, and each version is still confirmed first.
+
+1. Next version: the finished HUD mouse for Kiln 1.0 and the small entries (names of recipes, undo, removing completed tasks,
+   automatic pins, amounts with Shift, Enter for a new task).
+2. After that: scrolling the HUD and text entry with a controller.
+3. Last: collection tasks, which need the text entry for controllers and fill the HUD further.
+
 ## Set Aside
 
 - [ ] **Names of recipes from other mods** (2026-12-29): show the real name instead of `Unknown item`, for example for the
@@ -33,3 +42,20 @@ After a release, remove what it contains; the [changelog](../../CHANGELOG.md) re
     Its `Text` can be set from outside, so a row of our own buttons could add the special letters of the player's language.
     Whether a controller reaches that row well must be tried.
   - Also needed for the item search of the collection tasks.
+- [ ] **Undo deleting** (2026-12-30): `x` deletes at once. For a few seconds, a line at the bottom of F8 offers to undo it.
+  Own tasks first; a task on a server or a shared one must be restored by the server.
+- [ ] **Remove completed tasks** (2026-12-30): a small control removes all completed tasks of a section at once. Undo should
+  cover it too.
+- [ ] **Pin new tasks automatically** (2026-12-30): a client setting, off by default.
+- [ ] **Change amounts faster** (2026-12-30): with Shift held, the controls of a recipe change the amount by 5 instead of 1.
+- [ ] **New task with Enter** (2026-12-30): while F8 is open and no text is being entered, Enter starts a new personal task.
+  Check that the Enter that saves a title does not start the next one, and that Enter still activates an entry selected with
+  the keyboard. A key that opens F8 directly with a new task was not wanted.
+- [ ] **Scroll the HUD without the mouse pointer** (2026-12-30): the HUD shows at most five tasks and as many recipes as fit;
+  the rest is only counted (`+3 more`). Proposal, nothing is implemented or tried:
+  - `Ctrl` + mouse wheel moves through tasks and recipes as one list; the size of the HUD stays the same. Both directions are
+    key bindings, so players can change them.
+  - The count of hidden entries stands above or below, and the HUD returns to the top after about ten seconds.
+  - **Kiln, from the documentation:** key bindings accept `Ctrl+WheelUp` and `Ctrl+WheelDown` and keep a taken press from the
+    game. When everything fits, the press should be left to the game.
+  - **Check:** whether the game or other mods use this combination, and players who crouch with `Ctrl`.
