@@ -24,7 +24,7 @@ The owner approved this order on 2026-12-26 and the steps from 0.8.10 on 2026-12
 | 0.10 | Map markers for tasks, boss and crafting objectives |
 | 1.0 | Tested, stable, with an installation guide |
 
-Open decisions: whether progress may decrease when items are used up, and how several players contribute to a shared collection task. Free text is never interpreted as an objective.
+Open decision: how several players contribute to a shared collection task. Progress may decrease when items are used up ([draft](internal/NEXT_VERSION.md)). Free text is never interpreted as an objective.
 
 Requests from players, with their names for the credits, are collected in [FEATURE_REQUESTS.md](FEATURE_REQUESTS.md).
 

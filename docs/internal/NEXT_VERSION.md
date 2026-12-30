@@ -12,3 +12,24 @@ After a release, remove what it contains; the [changelog](../../CHANGELOG.md) re
 
 - [ ] **Names of recipes from other mods** (2026-12-29): show the real name instead of `Unknown item`, for example for the
   `Glazier` of Clearspan Glass. [Cause and planned fix](../KNOWN_ISSUES.md).
+- [ ] **Collection tasks with progress** (2026-12-30), such as `Stone 349 / 500`. Draft for a first, small version; nothing is
+  implemented or tried. [Earlier considerations](FUTURE_IDEAS.md#tracked-collection-objectives).
+  - Looks like a normal task row with an item icon and a counter, in F8 and on the HUD, like an ingredient of a recipe.
+  - Created with the existing `+`: a small item button beside the title opens a search and asks for the amount. Whoever
+    ignores it creates a plain task as before.
+  - The search offers only items that someone in the world has already found (decided by the owner on 2026-12-30).
+  - Counts like recipes: the bag, and the chests of the base if that is switched on. Personal tasks only at first.
+  - Turns green when the amount is reached; the player ticks it off.
+  - The number shows the current stock, so it goes down again when items are used up (decided by the owner on 2026-12-30).
+  - **Kiln, from the documentation:** `UiItemPicker` is a ready item search with a `Filter` (experimental, `KILNX033`). The
+    game records found items as knowledge under the item's id, and `LocalJournal` (since 0.2.0-dev.33.17) reads the client's
+    copy, also on a joined server, for the player or the world. Which value means "found" must be checked in a prototype.
+- [ ] **Text entry with a controller** (2026-12-30): create and rename tasks without a keyboard. Nothing is implemented or tried.
+  - **Kiln, from its source:** `UiLetterBoard` (experimental, `KILNX033`) is a ready board of letters that is drawn into a
+    window, with X to delete, Y for a space, LT for capitals, Start to finish, and B to cancel. A keyboard can type into it too.
+  - It would open instead of `DrawInlineTaskTitleField` when the title is entered with a controller. Mouse and keyboard stay as
+    they are.
+  - **Limit:** the board has only A to Z, 0 to 9, and `. , ! ?`, so no umlauts or accents.
+    Its `Text` can be set from outside, so a row of our own buttons could add the special letters of the player's language.
+    Whether a controller reaches that row well must be tried.
+  - Also needed for the item search of the collection tasks.
