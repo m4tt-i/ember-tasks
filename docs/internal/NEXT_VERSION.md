@@ -88,4 +88,4 @@ Nothing here is decided. If one is implemented, credit the player in the changel
   backgrounds, or one for each. This conflicts with the [decision of 2026-12-30](DECISIONS.md) to keep the parchment solid,
   because its dark ink was hard to read in front of the world.
 - [ ] **Subtotals and a grand total together:** show for every ingredient what each recipe needs and what all need. The player
-  calls it redundant and expects it to take much space. Partly there: the number in brackets, and `HUD ingredients` as one list.
+  calls it redundant and expects it to take much space. Partly there: the number in brackets, and the setting `Ingredients on the HUD` with one list.
