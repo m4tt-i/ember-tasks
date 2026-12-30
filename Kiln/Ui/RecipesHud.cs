@@ -242,7 +242,7 @@ internal sealed class RecipesHud
         exampleLayout = CreateExampleLayout((line, size, isBold) => canvas.MeasureWidth(ui, line, size, isBold));
 
     /// <summary>Provides one invisible click area for each shown recipe on the pointer screen.</summary>
-    public void DrawPointerAreas(UiDraw ui)
+    public void DrawPointerAreas(UiDraw ui, float originX = 0, float originY = 0)
     {
         if (layout is not { } shown)
         {
@@ -253,7 +253,9 @@ internal sealed class RecipesHud
 
         foreach (var row in shown.Rows.Where(row => row.Item.CanComplete))
         {
-            ui.SetCursor(area.X, area.Y + ((motion.GetTop(row.Item.Id, row.Top) - (PinnedTasksLayout.RowGap / 2)) * scale));
+            ui.SetCursor(
+                area.X - originX,
+                area.Y - originY + ((motion.GetTop(row.Item.Id, row.Top) - (PinnedTasksLayout.RowGap / 2)) * scale));
 
             if (ui.Button(
                 $"##hud-recipe-{row.Item.Id}",

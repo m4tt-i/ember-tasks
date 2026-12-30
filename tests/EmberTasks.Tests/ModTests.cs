@@ -1,3 +1,4 @@
+using System.Reflection;
 using Kiln;
 using Kiln.TestKit;
 using Xunit;
@@ -11,7 +12,9 @@ public sealed class ModTests
 {
     // The project file is the only place that defines the version, so this test needs no change for a release.
     private static string ExpectedVersion =>
-        typeof(EmberTasks.EmberTasksMod).Assembly.GetName().Version!.ToString(3);
+        // The informational version keeps the suffix of a test build. A build may append its commit after a plus sign.
+        typeof(EmberTasks.EmberTasksMod).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion.Split('+')[0];
 
     [Fact]
     public void The_mod_loads_and_writes_its_runtime_diagnostic()

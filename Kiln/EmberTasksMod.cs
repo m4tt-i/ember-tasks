@@ -261,7 +261,7 @@ public sealed class EmberTasksMod : Mod
         Events.On<RenderFrameEvent>(frame => pinnedTasksHud?.Draw(frame));
     }
 
-    /// <summary>Registers the two HUD keys, replacing earlier registrations.</summary>
+    /// <summary>Registers the HUD keys, replacing earlier registrations.</summary>
     private void RegisterHudKeys(ClientSettings settings)
     {
         toggleHudBinding?.Dispose();
@@ -274,6 +274,12 @@ public sealed class EmberTasksMod : Mod
             settings.ToggleHud,
             Text("key.toggleHud"),
             Text("key.category"));
+
+        // Kiln 1.0 has one key for the HUDs of all mods, F2 by default. A second one would only confuse.
+        if (pinnedTasksHud?.NeedsPointerKey != true)
+        {
+            return;
+        }
 
         // "Backquote" is the key left of 1 on every keyboard layout, for example ^ on a German one.
         hudPointerBinding = KeyBindings.Register(

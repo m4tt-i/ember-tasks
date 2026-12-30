@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0-beta.1 - test build, not published
+
+### Changed
+
+- On Kiln 1.0, the HUD is clicked with Kiln's shared HUD key (F2 by default), which works for the panels of all participating mods. The keyboard keeps controlling the character meanwhile. The key, and whether it is held or pressed once, are chosen under `Use HUD panels` on Kiln's key page. Kiln shows a hint with the key beside the HUD.
+- On Kiln 1.0, Ember Tasks no longer has a pointer key of its own (the key left of `1`). On Kiln 0.2 it stays as it was.
+- Built with the SDK of Kiln 1.0.1-beta.1. The same package still declares and supports Kiln 0.2.0-dev.33.27 or later. Kiln 0.2 logs a warning that the mod was built for a newer Kiln.
+
 ## 0.8.26 - 2026-12-30
 
 ### Changed

@@ -16,7 +16,7 @@
          WorldConcurrent's task-thread reads and writes need no opt-in from dev.30.7 (mod API 0.2.16). -->
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Kiln.TestKit" Version="0.2.0-dev.33.27" />
+    <PackageReference Include="Kiln.TestKit" Version="1.0.1-beta.1" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit.v3" Version="3.1.0" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
