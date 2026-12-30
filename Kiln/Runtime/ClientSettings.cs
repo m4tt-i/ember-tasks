@@ -93,7 +93,7 @@ internal sealed class ClientSettings
     /// <summary>Gets whether changes of the runtime are written to the log.</summary>
     public bool LogsRuntimeDiagnostics => logsRuntimeDiagnostics;
 
-    /// <summary>Gets how opaque the HUD's background is, from 0 to 1.</summary>
+    /// <summary>Gets how opaque the HUD's black background is, from 0 to 1.</summary>
     public float HudSheetOpacity => hudSheetOpacity;
 
     /// <summary>Gets what is drawn behind the texts on the HUD.</summary>

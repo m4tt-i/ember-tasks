@@ -2,9 +2,9 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-30 (0.8.25). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-30 (0.8.26). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Package: `bin/Release/ember-tasks-0.8.25.kiln` or `.zip`. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+Package: `bin/Release/ember-tasks-0.8.26.kiln` or `.zip`. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
 
 ### A. Alone: new in 0.8.12 to 0.8.23
 
@@ -21,11 +21,14 @@ Done on 2026-12-28 with 0.8.11: **A3**, **A4**, **A9**. Replaced by new points: 
 - [ ] **A18** The HUD is where the task panel was before, also when it had been moved, and `Kiln menu > HUD` offers one Ember Tasks panel that moves both parts.
 - [ ] **A38** A shared recipe stays in the own list, its people turn blue and yellow, and it does not appear among the shared recipes too, neither in F8 nor on the HUD. The number and the check mark can still be changed in F8, on the HUD, and with the note key, and are kept after a restart. A refused share changes nothing. (New in 0.8.19.) The client log then says `Shared recipes: 1 in this world` and `mirrored in this player's own list`. With personal recipes turned off in the settings, the recipe appears among the shared ones, as other players see it.
 - [ ] **A39** A click on the coloured people makes them dark again and keeps the recipe. Deleting a shared recipe leaves no shared one behind. Below its ingredients, the bases that count for the others can be chosen. (New in 0.8.19.) The client log then says `Shared recipes: none in this world`.
-- [ ] **A47** Without headings, the HUD is easy to survey: a thin line between the groups, none above the first one, and the people behind every shared entry. They do not cover titles, `+N`, or shortages, and are recognisable on parchment, black, white, and at 0 percent opacity. `HUD headings` in the settings brings the headings back. (New in 0.8.25.)
+- [ ] **A47** Without headings, the HUD is easy to survey: a thin line between the groups, none above the first one, and the people behind every shared entry. They do not cover titles, `+N`, or shortages, and are recognisable on parchment, black, and at 0 percent opacity. `HUD headings` in the settings brings the headings back. (New in 0.8.25.)
 - [ ] **A48** In an own world, the people beside a personal task turn blue and yellow after a click. The task stays in the personal list only, and `World Tasks` has no `+` and is hidden while it is empty. Rename, priority, check mark (also on the HUD), and a restart keep both equal. Clicking again keeps the own task; deleting it leaves no world task behind. (New in 0.8.25.)
 - [ ] **A49** The same on the server as an admin. (New in 0.8.25.)
 - [ ] **A50** With personal tasks turned off in the settings, own shared tasks appear among the shared ones. (New in 0.8.25.)
 - [ ] **A51** With `One list`, recipes that others share show only their names and one ingredient list below them, also after personal recipes were turned off in the settings. (New in 0.8.25.)
+- [ ] **A52** `HUD background` offers only parchment and black. The parchment is solid whatever the opacity says; the opacity still changes the black background at once. (New in 0.8.26.)
+- [ ] **A54** With reset settings, the HUD is black at 35 percent opacity and readable by day and night. (New in 0.8.26.)
+- [ ] **A53** After the update, a chosen parchment stays, and all other settings are unchanged. (New in 0.8.26.)
 - [ ] **A23** After a game start, F8 opens in the centre the first time. A moved window stays where it is when it is closed and opened again. (New in 0.8.16.)
 - [x] **A40** (2026-12-29, 0.8.23) `HUD background` changes at once between parchment, black, and white. Text, priority marks, and checkboxes are readable on each; missing, ochre, and green are easy to tell apart. Parchment at 80 percent looks as before. (New in 0.8.20.)
 - [x] **A41** (2026-12-29, 0.8.23) `HUD text size` changes text and symbols within about a second, with both backgrounds. At 150 percent nothing leaves the sheet or the screen; at 80 percent nothing touches the torn edges. Ticking off with the mouse still hits the right row. (New in 0.8.20.)
@@ -76,7 +79,15 @@ Kiln itself has tested these texts only outside a running game. Ember Tasks 0.8.
 - [ ] **D3** The launcher's Configs window shows the same texts in the launcher's language.
 - [ ] **D2** All settings from before the update are kept.
 
+## Version 0.8.26 scope
+
+On 2026-12-30, the local Release build, packaging, and tests succeeded: 246 passed, 0 failed, 1 skipped. The tests cover that only the black background can fade out, that a stored `White` becomes black without changing other settings, and that a stored parchment is kept; not the drawing.
+
+**Result on 2026-12-30 (owner):** The tests look good. The single points A52 to A54 were not reported separately and stay open.
+
 ## Version 0.8.25 scope
+
+**Partial result on 2026-12-30 (owner's screenshots):** F8 shows the new name and the symbol of two people beside tasks and recipes. The HUD shows a line between tasks and recipes, no headings, and the people behind shared recipes, on black and on solid parchment. A translucent parchment and the white background are hard to read, which led to 0.8.26. Sharing a task, `One list` with recipes of others, and a second player are not shown.
 
 On 2026-12-30, the local Release build, packaging, and tests succeeded: 241 passed, 0 failed, 1 skipped. The tests cover the HUD positions without headings, the rights to share and change tasks, their storage, the connection of own and shared tasks, answers of older servers, and the ingredient list of shared recipes; not the drawing, the F8 controls, or a real network. Open in the game: A47 to A51, C15, C16, and the points of 0.8.24.
 

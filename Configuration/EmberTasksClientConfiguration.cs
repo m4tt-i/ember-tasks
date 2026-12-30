@@ -94,31 +94,28 @@ public sealed class HudSettings
     public bool ShowHudHeadings { get; set; }
 
     /// <summary>Gets or sets what is drawn behind the texts on the HUD.</summary>
-    [Comment("What tasks and recipes on the screen stand on: parchment, or a plain black or white background.")]
-    public HudBackground HudBackground { get; set; } = HudBackground.Parchment;
+    [Comment("What tasks and recipes on the screen stand on: parchment, or a plain black background whose opacity you can change.")]
+    public HudBackground HudBackground { get; set; } = HudBackground.Black;
 
     /// <summary>Gets or sets how large the contents of the HUD are, in percent. The width of the HUD stays the same.</summary>
     [Comment("How large the text and symbols on the screen are, in percent. The width stays the same, so larger text wraps earlier.")]
     [Range(80, 150, 5)]
     public int HudTextSize { get; set; } = 100;
 
-    /// <summary>Gets or sets how opaque the background of the HUD is, in percent. The name is older than the other backgrounds.</summary>
-    [Comment("How solid the background on the screen is, in percent. Lower values show more of the world behind it, and 0 leaves only the text. Below 30, the text is light and bold with a dark outline.")]
+    /// <summary>Gets or sets how opaque the black background of the HUD is, in percent. The name is from a time when it applied to the parchment.</summary>
+    [Comment("How solid the black background on the screen is, in percent. Lower values show more of the world behind it, and 0 leaves only the text. Below 30, the text is bold with a dark outline. The parchment is always solid.")]
     [Range(0, 100, 5)]
-    public int HudParchmentOpacity { get; set; } = 80;
+    public int HudParchmentOpacity { get; set; } = 35;
 }
 
 /// <summary>Names what can be drawn behind the texts on the HUD.</summary>
 public enum HudBackground
 {
-    /// <summary>A translucent parchment sheet with dark ink.</summary>
+    /// <summary>A solid parchment sheet with dark ink.</summary>
     Parchment,
 
     /// <summary>A plain black background with light texts.</summary>
-    Black,
-
-    /// <summary>A plain white background with dark texts.</summary>
-    White
+    Black
 }
 
 /// <summary>Contains the settings that help to find problems.</summary>

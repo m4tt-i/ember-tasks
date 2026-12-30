@@ -2,6 +2,13 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.8.26
+
+- Changed: The list on your screen now has a light black background by default that lets the world shine through. If you already use the mod, your look stays as it is. You can switch at any time in the settings.
+- Changed: The parchment on your screen is now always solid, so that you can read it well. Would you rather see more of the world? Choose the black background, which you can make as transparent as you like.
+- Removed: The white background, because it was hard to read. If you used it, you now see the black one.
+- Your existing tasks and recipes are kept.
+
 ## 0.8.25
 
 - New: Share your tasks just like your recipes: click the two people next to a task. It stays in your list, everyone else sees it too, and changes apply to all of you. Click again to stop sharing.

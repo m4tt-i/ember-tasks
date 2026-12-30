@@ -240,11 +240,10 @@
       },
       "hudBackground": {
         "name": "HUD-Hintergrund",
-        "description": "Worauf Aufgaben und Rezepte auf dem Bildschirm stehen: auf Pergament oder auf einem einfachen schwarzen oder weißen Hintergrund.",
+        "description": "Worauf Aufgaben und Rezepte auf dem Bildschirm stehen: auf Pergament oder auf einem einfachen schwarzen Hintergrund, dessen Deckkraft du ändern kannst.",
         "options": {
           "Parchment": "Pergament",
-          "Black": "Schwarz",
-          "White": "Weiß"
+          "Black": "Schwarz"
         }
       },
       "hudTextSize": {
@@ -252,8 +251,8 @@
         "description": "Wie groß Schrift und Symbole auf dem Bildschirm sind, in Prozent. Die Breite bleibt gleich, größere Schrift bricht also früher um."
       },
       "hudParchmentOpacity": {
-        "name": "Deckkraft des HUD-Hintergrunds",
-        "description": "Wie deckend der Hintergrund auf dem Bildschirm ist, in Prozent. Bei niedrigeren Werten siehst du mehr von der Welt dahinter, bei 0 bleibt nur die Schrift. Unter 30 wird sie hell und fett mit dunklem Rand."
+        "name": "Deckkraft des schwarzen HUDs",
+        "description": "Wie deckend der schwarze Hintergrund auf dem Bildschirm ist, in Prozent. Bei niedrigeren Werten siehst du mehr von der Welt dahinter, bei 0 bleibt nur die Schrift. Unter 30 wird sie fett mit dunklem Rand. Das Pergament ist immer voll deckend."
       }
     },
     "troubleshooting": {

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.26 - 2026-12-30
+
+### Changed
+
+- New installations show the HUD on the black background at 35 percent opacity instead of the parchment at 80 percent. Stored values are kept.
+- The parchment on the HUD is always solid, because its dark ink is hard to read when the world shines through. `hudParchmentOpacity` now applies only to the black background and keeps its name, so that chosen values are kept. Players who had faded out the parchment see it solid again and can choose `Black` instead.
+
+### Removed
+
+- The white HUD background (`White`), which was hard to read when it was translucent. Kiln replaces a stored `White` with the default, black; all other settings are kept.
+
 ## 0.8.25 - 2026-12-30
 
 ### Added

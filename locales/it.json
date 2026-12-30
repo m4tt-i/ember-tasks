@@ -240,11 +240,10 @@
       },
       "hudBackground": {
         "name": "Sfondo dell'HUD",
-        "description": "Su cosa appaiono attività e ricette sullo schermo: pergamena, oppure uno sfondo semplice nero o bianco.",
+        "description": "Su cosa appaiono attività e ricette sullo schermo: pergamena, oppure uno sfondo nero semplice di cui puoi cambiare l'opacità.",
         "options": {
           "Parchment": "Pergamena",
-          "Black": "Nero",
-          "White": "Bianco"
+          "Black": "Nero"
         }
       },
       "hudTextSize": {
@@ -252,8 +251,8 @@
         "description": "Dimensione del testo e dei simboli sullo schermo, in percentuale. La larghezza resta uguale, quindi un testo più grande va a capo prima."
       },
       "hudParchmentOpacity": {
-        "name": "Opacità dello sfondo dell'HUD",
-        "description": "Opacità dello sfondo sullo schermo, in percentuale. Con valori più bassi si vede meglio il mondo dietro; con 0 resta solo il testo. Sotto 30, il testo è chiaro e in grassetto con un contorno scuro."
+        "name": "Opacità dell'HUD nero",
+        "description": "Opacità dello sfondo nero sullo schermo, in percentuale. Con valori più bassi si vede meglio il mondo dietro; con 0 resta solo il testo. Sotto 30, il testo è in grassetto con un contorno scuro. La pergamena è sempre opaca."
       }
     },
     "troubleshooting": {

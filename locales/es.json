@@ -240,11 +240,10 @@
       },
       "hudBackground": {
         "name": "Fondo del HUD",
-        "description": "Sobre qué aparecen las tareas y recetas en pantalla: pergamino o un fondo liso negro o blanco.",
+        "description": "Sobre qué aparecen las tareas y recetas en pantalla: pergamino o un fondo negro liso cuya opacidad puedes cambiar.",
         "options": {
           "Parchment": "Pergamino",
-          "Black": "Negro",
-          "White": "Blanco"
+          "Black": "Negro"
         }
       },
       "hudTextSize": {
@@ -252,8 +251,8 @@
         "description": "Tamaño del texto y los símbolos en pantalla, en porcentaje. El ancho no cambia, así que un texto más grande ocupa más líneas."
       },
       "hudParchmentOpacity": {
-        "name": "Opacidad del fondo del HUD",
-        "description": "Opacidad del fondo en pantalla, en porcentaje. Con valores más bajos se ve mejor el mundo que hay detrás; con 0 solo queda el texto. Por debajo de 30, el texto es claro y en negrita con borde oscuro."
+        "name": "Opacidad del HUD negro",
+        "description": "Opacidad del fondo negro en pantalla, en porcentaje. Con valores más bajos se ve mejor el mundo que hay detrás; con 0 solo queda el texto. Por debajo de 30, el texto aparece en negrita con borde oscuro. El pergamino siempre es opaco."
       }
     },
     "troubleshooting": {

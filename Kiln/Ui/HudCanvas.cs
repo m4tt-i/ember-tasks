@@ -5,7 +5,7 @@ using Kiln;
 namespace EmberTasks.Kiln.Ui;
 
 /// <summary>
-/// Draws the HUD panels in the game's own font on translucent parchment, or on a plain black or white background. The fainter the background, the stronger the outline around the texts.
+/// Draws the HUD panels in the game's own font on solid parchment, or on a plain black background that can fade out. The fainter it is, the stronger the outline around the texts.
 /// When it is barely visible, all texts are bold and light, like in subtitles.
 /// </summary>
 /// <remarks>
@@ -30,18 +30,21 @@ internal sealed class HudCanvas(ParchmentStyle parchment, ClientSettings setting
     public float FlashOpacity => Palette.IsLight ? Opacity * 0.4f : Opacity;
 
     /// <summary>Gets whether the background is so faint that the texts must be readable without it.</summary>
-    private bool IsClear => IsClearAt(settings.HudSheetOpacity);
+    private bool IsClear => IsClearAt(SheetOpacity);
+
+    /// <summary>Gets how opaque the background is. Dark ink needs a solid sheet, so only the black background can fade out.</summary>
+    private float SheetOpacity => GetSheetOpacity(settings.HudBackground, settings.HudSheetOpacity);
 
     /// <summary>Gets the colours for the background that the player chose.</summary>
-    public HudPalette Palette => IsClear ? HudPalette.Clear : settings.HudBackground switch
-    {
-        HudBackground.Black => HudPalette.Black,
-        HudBackground.White => HudPalette.White,
-        _ => HudPalette.Parchment
-    };
+    public HudPalette Palette => settings.HudBackground != HudBackground.Black
+        ? HudPalette.Parchment
+        : IsClear ? HudPalette.Clear : HudPalette.Black;
 
     /// <summary>Gets how strong the outline of texts and symbols is, from 0 to 1.</summary>
-    public float OutlineStrength => GetOutlineStrength(settings.HudSheetOpacity);
+    public float OutlineStrength => GetOutlineStrength(SheetOpacity);
+
+    /// <summary>Returns how opaque a background is when the player chose this opacity.</summary>
+    internal static float GetSheetOpacity(HudBackground background, float chosenOpacity) => background == HudBackground.Black ? chosenOpacity : 1;
 
     /// <summary>Returns no outline for a background that is solid enough, and a full one for a barely visible one.</summary>
     internal static float GetOutlineStrength(float sheetOpacity) => IsClearAt(sheetOpacity) ? 1 : Math.Clamp((0.6f - sheetOpacity) / 0.4f, 0, 1);
@@ -55,25 +58,23 @@ internal sealed class HudCanvas(ParchmentStyle parchment, ClientSettings setting
     /// <summary>Draws the background over an area. The opacity is a share of the one that the player chose.</summary>
     public void DrawSheet(RenderDraw draw, HudArea area, float opacity)
     {
-        opacity *= settings.HudSheetOpacity * Opacity;
+        opacity *= SheetOpacity * Opacity;
 
-        if (settings.HudBackground is HudBackground.Black or HudBackground.White)
+        if (settings.HudBackground == HudBackground.Black)
         {
-            var color = settings.HudBackground == HudBackground.Black ? new Color(0, 0, 0) : new Color(255, 255, 255);
-            parchment.DrawSoftSheet(draw, area, HudDrawing.Fade(color, opacity));
+            parchment.DrawSoftSheet(draw, area, HudDrawing.Fade(new Color(0, 0, 0), opacity));
             return;
         }
 
         parchment.DrawHudSheet(draw, area, opacity);
     }
 
-    /// <summary>Draws the icon of an item. Dark icons get a grey box unless the background is light and solid.</summary>
+    /// <summary>Draws the icon of an item. Dark icons get a grey box on the black background.</summary>
     public void DrawIcon(RenderDraw draw, UiImage icon, float left, float top, float size, float opacity)
     {
         opacity *= Opacity;
-        var boxStrength = Palette.IsLight ? 1 : OutlineStrength;
 
-        if (boxStrength > 0)
+        if (Palette.IsLight)
         {
             var edge = size * 0.025f;
             draw.FillRect(
@@ -81,7 +82,7 @@ internal sealed class HudCanvas(ParchmentStyle parchment, ClientSettings setting
                 top - edge,
                 left + size + edge,
                 top + size + edge,
-                HudDrawing.Fade(new Color(150, 147, 140, 150), opacity * boxStrength),
+                HudDrawing.Fade(new Color(150, 147, 140, 150), opacity),
                 size * 0.2f);
         }
 
@@ -97,7 +98,7 @@ internal sealed class HudCanvas(ParchmentStyle parchment, ClientSettings setting
         top += (PinnedTasksLayout.LineHeight - size) / 2 * scale;
         var outlineOpacity = opacity * OutlineStrength;
 
-        if (outlineOpacity > 0 && Palette.IsLight)
+        if (outlineOpacity > 0)
         {
             var distance = MathF.Max(1, 1.2f * scale);
 
@@ -111,11 +112,6 @@ internal sealed class HudCanvas(ParchmentStyle parchment, ClientSettings setting
                     }
                 }
             }
-        }
-        else if (outlineOpacity > 0)
-        {
-            // The picture cannot be tinted lighter, so a light spot replaces the outline.
-            draw.FillRect(left, top, right, top + (size * scale), HudDrawing.Fade(Palette.Outline, outlineOpacity * 0.6f), size / 4 * scale);
         }
 
         parchment.DrawHudPeople(draw, left, top, size * scale, opacity);

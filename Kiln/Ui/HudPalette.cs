@@ -37,18 +37,6 @@ internal sealed record HudPalette(
         new Color(244, 224, 184),
         IsLight: false);
 
-    /// <summary>Gets the dark colours for the white background.</summary>
-    public static HudPalette White { get; } = new(
-        new Color(24, 24, 26),
-        new Color(82, 82, 88),
-        new Color(82, 82, 88, 130),
-        new Color(20, 104, 36),
-        new Color(170, 84, 0),
-        new Color(0, 0, 0, 35),
-        new Color(255, 255, 255),
-        new Color(255, 255, 255),
-        IsLight: false);
-
     /// <summary>Gets the light colours for the black background.</summary>
     public static HudPalette Black { get; } = new(
         new Color(250, 244, 230),
@@ -61,7 +49,7 @@ internal sealed record HudPalette(
         new Color(35, 35, 38),
         IsLight: true);
 
-    /// <summary>Gets the light colours for texts that stand almost directly in front of the world, whatever the background is.</summary>
+    /// <summary>Gets the light colours for texts that stand almost directly in front of the world.</summary>
     public static HudPalette Clear { get; } = Black with
     {
         Ink = new Color(255, 255, 255),

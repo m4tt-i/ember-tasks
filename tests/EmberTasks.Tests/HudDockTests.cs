@@ -1,3 +1,4 @@
+using EmberTasks.Configuration;
 using EmberTasks.Kiln.Ui;
 using Xunit;
 
@@ -84,6 +85,22 @@ public sealed class HudDockTests
     [InlineData(0, 1)]
     public void A_fainter_background_strengthens_the_outline(float opacity, float strength) =>
         Assert.Equal(strength, HudCanvas.GetOutlineStrength(opacity), 0.01f);
+
+    [Theory]
+    [InlineData(HudBackground.Parchment, 1)]
+    [InlineData(HudBackground.Black, 0.2f)]
+    public void Only_the_black_background_can_fade_out(HudBackground background, float opacity) =>
+        Assert.Equal(opacity, HudCanvas.GetSheetOpacity(background, 0.2f));
+
+    [Fact]
+    public void The_default_background_is_faint_black_with_normal_texts()
+    {
+        var settings = new HudSettings();
+
+        Assert.Equal(HudBackground.Black, settings.HudBackground);
+        Assert.Equal(35, settings.HudParchmentOpacity);
+        Assert.False(HudCanvas.IsClearAt(settings.HudParchmentOpacity / 100f));
+    }
 
     [Fact]
     public void Texts_become_clear_only_below_thirty_percent()

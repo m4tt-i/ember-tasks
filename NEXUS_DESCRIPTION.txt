@@ -12,7 +12,7 @@ Write down what you want to do next, note the recipes you want to craft, and see
 [list]
 [*][b]Parchment task window:[/b] Press [b]F8[/b] to add, rename, tick off, and delete tasks.
 [*][b]Tasks on your screen:[/b] Pin a task to see it while playing. You can move, resize, or hide the list.
-[*][b]Your look:[/b] Choose parchment, black, or white behind your list, make it as transparent as you like, and set the text size.
+[*][b]Your look:[/b] Choose a black background that you can make as transparent as you like, or parchment, and set the text size.
 [*][b]Recipes:[/b] Note any number of recipes from the crafting menus. Ember Tasks lists the ingredients and counts what you carry and what is in the chests of your base.
 [*][b]Shared recipes:[/b] Share a recipe with everyone in your world and gather for it together.
 [*][b]Three priorities:[/b] [color=#5fa8d3]Low[/color], [color=#e0b25c]Normal[/color], and [color=#e06c5a]High[/color].

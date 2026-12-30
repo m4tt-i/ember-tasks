@@ -4,6 +4,7 @@ As of 2026-12-30. Start with [AGENTS.md](../AGENTS.md); load further details onl
 
 - **Repository:** `development/` is the Git root; branch `main`, remote `m4tt-i/ember-tasks`. Recheck the Git status and remote state before working. There is no blanket approval to push or release.
 - **Working state:** 0.8.25, which includes the test build 0.8.24, is on `main` and published on GitHub and Nexus Mods.
+- **0.8.26 (committed, publication in progress):** The HUD is black at 35 percent opacity by default, the white background is gone, and the parchment is always solid (`GetSheetOpacity` in `Kiln/Ui/HudCanvas.cs`). The owner tested it before the release and was satisfied. [Test points](TESTING.md#version-0826-scope).
 - **0.8.25 (published):** Tasks are shared like recipes, by every player; the HUD has lines instead of headings; `One list` covers recipes of others. Built, packaged, and tested automatically; not yet seen in the game. The owner's server needs it too, so that other players can share. [Test points](TESTING.md#version-0825-scope).
 - **0.8.24 (local test build, never published):** The displayed name is Ember Tasks & Recipes; the id `ember-tasks` and all data stay. Not yet seen in the game. [Test points](TESTING.md#version-0824-scope).
 - **0.8.23 (published):** The whole HUD uses the game's font through Kiln (`SelectFont` in `Kiln/Ui/HudCanvas.cs`); F8 keeps the bundled fonts. Longer soft left edge. Confirmed by the owner in the game, together with 0.8.20 to 0.8.22. [Test points](TESTING.md#version-0823-scope).

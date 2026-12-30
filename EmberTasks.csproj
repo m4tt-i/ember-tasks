@@ -7,7 +7,7 @@
 
     <KilnModId>ember-tasks</KilnModId>
     <KilnModName>Ember Tasks &amp; Recipes</KilnModName>
-    <Version>0.8.25</Version>
+    <Version>0.8.26</Version>
     <Description>Tasks and noted recipes for Enshrouded, alone or together.</Description>
     <Authors>M4TT-i</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

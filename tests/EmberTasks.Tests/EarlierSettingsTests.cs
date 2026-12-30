@@ -77,6 +77,43 @@ public sealed class EarlierSettingsTests : IDisposable
     }
 
     [Fact]
+    public void The_former_white_background_becomes_the_default_and_keeps_the_other_settings()
+    {
+        using var kiln = new KilnHarness();
+        var path = Path.Combine(global::Kiln.Config.Directory, "ember-tasks-ember-tasks-client-client.json");
+        Directory.CreateDirectory(global::Kiln.Config.Directory);
+        File.WriteAllText(path, """
+            {
+              "tasks": { "usePriorities": false },
+              "hud": { "showHudEffects": false, "hudBackground": "White", "hudTextSize": 120, "hudParchmentOpacity": 40 }
+            }
+            """);
+        kiln.Load<EmberTasks.EmberTasksMod>();
+        kiln.Step();
+
+        var file = global::Kiln.Config.All.Single(item => item.FilePath == path);
+        Assert.Equal(HudBackground.Black.ToString(), file.Get("hud.hudBackground")?.ToString());
+        Assert.Equal(false, file.Get("tasks.usePriorities"));
+        Assert.Equal(false, file.Get("hud.showHudEffects"));
+        Assert.Equal(120, file.Get("hud.hudTextSize"));
+        Assert.Equal(40, file.Get("hud.hudParchmentOpacity"));
+    }
+
+    [Fact]
+    public void A_stored_parchment_background_is_kept_although_black_is_the_default()
+    {
+        using var kiln = new KilnHarness();
+        var path = Path.Combine(global::Kiln.Config.Directory, "ember-tasks-ember-tasks-client-client.json");
+        Directory.CreateDirectory(global::Kiln.Config.Directory);
+        File.WriteAllText(path, """{ "hud": { "hudBackground": "Parchment" } }""");
+        kiln.Load<EmberTasks.EmberTasksMod>();
+        kiln.Step();
+
+        var file = global::Kiln.Config.All.Single(item => item.FilePath == path);
+        Assert.Equal(HudBackground.Parchment.ToString(), file.Get("hud.hudBackground")?.ToString());
+    }
+
+    [Fact]
     public void Choices_are_kept_and_can_be_taken_back()
     {
         var store = new DisplayChoiceStore(directory);

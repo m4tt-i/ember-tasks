@@ -53,3 +53,4 @@ Dates describe states evidenced by commits or conversations, not decision times 
 - **2026-12-30:** With `One list`, recipes of others get a second list instead of being added to the own one. The server counts only chests for them, while the own list also counts what the player carries, so one common number would be wrong.
 
 Detailed changes over time: [CHANGELOG.md](../CHANGELOG.md); test evidence: [TESTING.md](TESTING.md).
+- **2026-12-30 (supersedes the three HUD backgrounds of 2026-12-29):** After seeing them in the game, the owner removed the white background, keeps the parchment solid, and made black at 35 percent opacity the default. Dark ink with a light outline is hard to read in front of the world; light text on black stays readable at every opacity.

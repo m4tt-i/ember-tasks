@@ -240,11 +240,10 @@
       },
       "hudBackground": {
         "name": "Fond du HUD",
-        "description": "Ce qui se trouve derrière les tâches et les recettes à l'écran : un parchemin, ou un fond uni noir ou blanc.",
+        "description": "Ce qui se trouve derrière les tâches et les recettes à l'écran : un parchemin, ou un fond noir uni dont vous pouvez changer l'opacité.",
         "options": {
           "Parchment": "Parchemin",
-          "Black": "Noir",
-          "White": "Blanc"
+          "Black": "Noir"
         }
       },
       "hudTextSize": {
@@ -252,8 +251,8 @@
         "description": "Taille du texte et des symboles à l'écran, en pourcentage. La largeur ne change pas, un texte plus grand passe donc plus tôt à la ligne."
       },
       "hudParchmentOpacity": {
-        "name": "Opacité du fond du HUD",
-        "description": "Opacité du fond à l'écran, en pourcentage. Une valeur plus basse laisse mieux voir le monde derrière ; à 0, il ne reste que le texte. En dessous de 30, le texte est clair et gras avec un contour sombre."
+        "name": "Opacité du HUD noir",
+        "description": "Opacité du fond noir à l'écran, en pourcentage. Une valeur plus basse laisse mieux voir le monde derrière ; à 0, il ne reste que le texte. En dessous de 30, le texte est gras avec un contour sombre. Le parchemin est toujours opaque."
       }
     },
     "troubleshooting": {

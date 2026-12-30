@@ -240,11 +240,10 @@
       },
       "hudBackground": {
         "name": "HUD background",
-        "description": "What tasks and recipes on the screen stand on: parchment, or a plain black or white background.",
+        "description": "What tasks and recipes on the screen stand on: parchment, or a plain black background whose opacity you can change.",
         "options": {
           "Parchment": "Parchment",
-          "Black": "Black",
-          "White": "White"
+          "Black": "Black"
         }
       },
       "hudTextSize": {
@@ -252,8 +251,8 @@
         "description": "How large the text and symbols on the screen are, in percent. The width stays the same, so larger text wraps earlier."
       },
       "hudParchmentOpacity": {
-        "name": "HUD background opacity",
-        "description": "How solid the background on the screen is, in percent. Lower values show more of the world behind it, and 0 leaves only the text. Below 30, the text is light and bold with a dark outline."
+        "name": "Opacity of the black HUD",
+        "description": "How solid the black background on the screen is, in percent. Lower values show more of the world behind it, and 0 leaves only the text. Below 30, the text is bold with a dark outline. The parchment is always solid."
       }
     },
     "troubleshooting": {
