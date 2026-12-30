@@ -6,6 +6,9 @@ Undecided ideas are in [FUTURE_IDEAS.md](FUTURE_IDEAS.md), and the order up to 1
 **Ask first:** An entry here is a reminder, not an approval. Before work on a new version starts, show the owner this list and
 ask which entries to include. Implement only those that the owner confirms then.
 
+**Pushing:** Since 2026-12-30, changes to this file alone may be committed and pushed to `main` without asking each time. This
+does not cover code, other documents, or publishing.
+
 After a release, remove what it contains; the [changelog](../../CHANGELOG.md) records it. Entries that were not chosen stay.
 
 ## Order
@@ -15,7 +18,9 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
 1. Next version: the finished HUD mouse for Kiln 1.0 and the small entries (names of recipes, undo, removing completed tasks,
    automatic pins, amounts with Shift, Enter for a new task).
 2. After that: scrolling the HUD and text entry with a controller.
-3. Last: collection tasks, which need the text entry for controllers and fill the HUD further.
+3. Collection tasks with the item search, and noting the recipe of an ingredient. They need the text entry for controllers
+   and fill the HUD further.
+4. Last: taking on a shared task and short notices, after tests with at least two players. Can move up if someone can help.
 
 ## Set Aside
 
@@ -59,3 +64,13 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
   - **Kiln, from the documentation:** key bindings accept `Ctrl+WheelUp` and `Ctrl+WheelDown` and keep a taken press from the
     game. When everything fits, the press should be left to the game.
   - **Check:** whether the game or other mods use this combination, and players who crouch with `Ctrl`.
+- [ ] **Take on a shared task** (2026-12-30, "I'll do it"): a player takes on a shared task, and everyone sees the name. It is
+  planned for 0.9 in the [roadmap](../ROADMAP.md), after tests with at least two players. The server must store and check who
+  took a task on. Open: whether several players may take on the same task, and what happens when someone leaves for good.
+- [ ] **Short notices** (2026-12-30): a message such as `Anna completed "Gather wood"` appears briefly when someone else
+  completes, shares, or takes on a shared task. Can be turned off. Several changes at once must not flood the screen.
+- [ ] **Note the recipe of an ingredient** (2026-12-30): a click on a missing ingredient that can be crafted, such as nails,
+  notes its recipe in the amount that is missing.
+  - Owner's idea: connect it with the item search of the collection tasks. After an item is chosen there, F8 could offer
+    `Collect` or, if it can be crafted, `Note recipe`. Both ways need the same step: finding the recipes that make an item.
+  - Open: several recipes for one item, recipes the player has not unlocked, and whether Kiln offers what is needed.
