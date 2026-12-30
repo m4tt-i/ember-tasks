@@ -28,6 +28,8 @@ Check `git status --short --branch` and preserve changes made by others. GitHub 
 2. After project-owner approval, run it again with **publish** on. It uploads the file to Nexus Mods and then creates the GitHub release `v<version>` with the same ZIP and the notes from `NEXUS_CHANGELOG.md`.
 3. Check the file, changelog, and review status on the mod page, and the [GitHub release](https://github.com/m4tt-i/ember-tasks/releases).
 
+The file on Nexus Mods is called `Ember Tasks and Recipes`, because file names there may contain only letters, digits, spaces, and `_'().-`; an ampersand is refused with error 422.
+
 With **github_only** also on, the workflow skips Nexus Mods and creates only the GitHub release. A later run for Nexus Mods leaves an existing release of that version unchanged.
 
 The Kiln launcher finds new versions through the GitHub release: `updates` in `kiln.mod.json` names the repository and the ZIP. The SDK properties `KilnUpdates...` have no effect here, because this project keeps its own `kiln.mod.json`. The tag must be `v<version>`, the ZIP must keep its name `ember-tasks-<version>.zip`, and drafts and pre-releases do not count. The launcher checks on **Check for updates** or, if the player turns it on, daily; it never downloads a version by itself.

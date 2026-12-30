@@ -143,7 +143,8 @@ jobs:
           mod_id: ${{ env.NEXUS_MOD_ID }}
           filename: ${{ steps.release.outputs.package }}
           version: ${{ steps.release.outputs.version }}
-          display_name: Ember Tasks & Recipes
+          # Nexus Mods refuses file names with an ampersand.
+          display_name: Ember Tasks and Recipes
           category: main
           archive_existing_version: ${{ inputs.archive_previous }}
           primary_mod_manager_download: true
