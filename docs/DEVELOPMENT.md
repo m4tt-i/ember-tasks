@@ -50,6 +50,20 @@ The Kiln launcher finds new versions through the GitHub release: `updates` in `k
 
 If a push of larger files over HTTPS stops with `HTTP 401`, repeat it with `git -c http.postBuffer=20971520 push origin main`. This worked for 0.7.1.
 
+#### Publishing on Kiln Nexus
+
+[Kiln Nexus](https://kiln.nexus/mods/ember-tasks) is the mod page of the Kiln team and not related to Nexus Mods. `.github/workflows/publish-kiln-nexus.yml` runs only when started by hand (**Actions > Publish on Kiln Nexus > Run workflow**) and uploads the package of an existing GitHub release, so publish there first. The notes come from `NEXUS_CHANGELOG.md`.
+
+1. **check** tests only whether the token works. It creates nothing, so any released version can be entered.
+2. **draft** uploads the version, but it stays hidden until the owner publishes it on the site.
+3. **publish** uploads it, and the site makes it public after its own checks. Needs project-owner approval.
+
+From 0.9.0 on, only the package for Kiln 1.0 is uploaded, because the site installs mods only with Kiln 1.0. The channel is `beta` by default, as for 0.8.26.
+
+**Experimental, not yet run on GitHub (2026-12-31):** The token page documents the header `Authorization: Bearer` and the permissions, but not the upload. `.github/scripts/upload-kiln-nexus.sh` therefore repeats the calls of the site's own upload page and was tested only against a local imitation.
+
+The token is stored only as the repository secret `KILN_NEXUS_TOKEN`. It is created and renewed on `https://kiln.nexus/me/tokens`, can expire, and needs `versions:write` and `projects:read`, for **publish** also `versions:publish`. **check** does not test `versions:publish`.
+
 #### Updating the page description
 
 `NEXUS_DESCRIPTION.txt` holds the complete Nexus page description in BBCode. The page loads its section banners and the sharing icon from `docs/images/nexus` on the `main` branch, so push them before the description and do not move or rename them. Screenshots are uploaded to the gallery of the Nexus page by hand. Edit this file instead of the page: the next run replaces the whole description. `.github/workflows/update-nexus-description.yml` also runs only when started by hand. With **publish** off, it shows the differences and saves the current description as the artifact `previous-nexus-description` (kept for 90 days). After project-owner approval, run it with **publish** on, then check the page. The Nexus endpoint (`PATCH /mods/{id}`) is marked experimental; the first real run on 2026-12-27 succeeded ([run](https://github.com/m4tt-i/ember-tasks/actions/runs/52114053811)).
