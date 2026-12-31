@@ -25,6 +25,8 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
 
 ## Set Aside
 
+- [ ] **No background behind the eyes in F8** (2026-12-31, found while testing 0.9.0-test.3): pointing at the eye of the tasks
+  or the recipes in the F8 window shows a background behind it. It must go; only the eye itself should react.
 - [ ] **Collection tasks with progress** (2026-12-30), such as `Stone 349 / 500`. Draft for a first, small version; nothing is
   implemented or tried. [Earlier considerations](FUTURE_IDEAS.md#tracked-collection-objectives).
   - Looks like a normal task row with an item icon and a counter, in F8 and on the HUD, like an ingredient of a recipe.
