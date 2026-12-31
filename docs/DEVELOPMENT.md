@@ -60,9 +60,9 @@ If a push of larger files over HTTPS stops with `HTTP 401`, repeat it with `git 
 
 From 0.9.0 on, only the package for Kiln 1.0 is uploaded, because the site installs mods only with Kiln 1.0. The channel is `beta` by default, as for 0.8.26.
 
-**Experimental, not yet run on GitHub (2026-12-31):** The token page documents the header `Authorization: Bearer` and the permissions, but not the upload. `.github/scripts/upload-kiln-nexus.sh` therefore repeats the calls of the site's own upload page and was tested only against a local imitation.
+**Experimental:** On 2026-12-31, **check** succeeded on GitHub ([run](https://github.com/m4tt-i/ember-tasks/actions/runs/52932177166)); no upload has been made yet. The token page documents the header `Authorization: Bearer` and the permissions, but not the upload. `.github/scripts/upload-kiln-nexus.sh` therefore repeats the calls of the site's own upload page and was otherwise tested only against a local imitation. Use **draft** for the first upload.
 
-The token is stored only as the repository secret `KILN_NEXUS_TOKEN`. It is created and renewed on `https://kiln.nexus/me/tokens`, can expire, and needs `versions:write` and `projects:read`, for **publish** also `versions:publish`. **check** does not test `versions:publish`.
+The token is stored only as the repository secret `KILN_NEXUS_TOKEN`. It is created and renewed on `https://kiln.nexus/me/tokens`, can expire, and needs `versions:write` and `projects:read`, for **publish** also `versions:publish`. **check** does not test `versions:publish`, which the token of 2026-12-31 has according to the owner.
 
 #### Updating the page description
 

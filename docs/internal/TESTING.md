@@ -12,20 +12,24 @@ Packages in `bin/Release/`: `ember-tasks-0.9.0-test.3.zip` and `ember-tasks-0.9.
 
 Packages:
 
-- [ ] **I1** On Kiln 0.2, the alpha package loads without the earlier warning about a newer Kiln, and the key left of `1` ticks off entries.
-- [ ] **I2** On Kiln 1.0, the package for 1.0 loads, and F2 ticks off entries as in H1.
-- [ ] **I3** On Kiln 1.0, the alpha package loads too, with the key left of `1` instead of F2.
-- [ ] **I4** Server on 0.2 with a player on 1.0, and the other way round: server tasks, shared recipes, and chest counts work, if the game lets them join.
-- [ ] **I5** After changing from one package to the other, tasks, recipes, pins, and settings are unchanged.
+- [x] **I1** (2026-12-31, 0.9.0-test.3) On Kiln 0.2, the alpha package loads without the earlier warning about a newer Kiln, and the key left of `1` ticks off entries. (The owner confirmed the key in the game. The missing warning was checked in the log of the server on 0.2.0-dev.33.46, not in the log of a client.)
+- [x] **I2** (2026-12-31, 0.9.0-test.3, client on Kiln 1.0, server on 0.2) On Kiln 1.0, the package for 1.0 loads, and F2 ticks off entries as in H1.
+- [x] **I3** (2026-12-31, 0.9.0-test.3) On Kiln 1.0, the alpha package loads too, with the key left of `1` instead of F2.
+- [x] **I4** (2026-12-31, 0.9.0-test.3) Server on 0.2 with a player on 1.0, and the other way round: server tasks, shared recipes, and chest counts work, if the game lets them join. (Confirmed in both directions.)
+- [x] **I5** (2026-12-31, 0.9.0-test.3) After changing from one package to the other, tasks, recipes, pins, and settings are unchanged.
 
 New functions, on either Kiln version:
 
-- [ ] **I6** The recipe of the `Glazier` from Clearspan Glass shows its real name in F8 and on the HUD, in an own world and on a server.
-- [ ] **I7** On `-` and `+` of a recipe: a click changes 1, Shift + left click 10, Shift + right click 100, a right click alone nothing. The amount stays between 1 and 999. Also with a shared recipe.
-- [ ] **I8** Enter in F8 starts a new task. Enter saves it and does not start another one. Escape cancels. Clicking a checkbox and then pressing Enter starts a task and does not tick the box again.
-- [ ] **I9** After moving with Tab or the arrow keys, Enter activates the selected entry instead.
-- [ ] **I10** With `Pin new tasks` on, a new task appears on the HUD at once, alone and on a server. With it off, it does not.
-- [ ] **I11** `Remove completed (n)` stands below the personal tasks only when some are completed. The first click asks, the second deletes exactly the completed ones; after five seconds or after closing F8 it asks again. Also on a server, and with a shared task, which then disappears for the others.
+- [x] **I6** (2026-12-31, 0.9.0-test.3) The recipe of the `Glazier` from Clearspan Glass shows its real name in F8 and on the HUD, in an own world and on a server. Any recipe that another mod adds will do; the owner no longer has Clearspan Glass. (The owner reported the right name in F8 and on the HUD. Only the notice after noting a recipe in the crafting menu still calls it unknown; set aside in [NEXT_VERSION.md](NEXT_VERSION.md).)
+- [x] **I7** (2026-12-31, 0.9.0-test.3, client on Kiln 1.0, server on 0.2) On `-` and `+` of a recipe: a click changes 1, Shift + left click 10, Shift + right click 100, a right click alone nothing. The amount stays between 1 and 999. Also with a shared recipe.
+- [x] **I8** (2026-12-31, 0.9.0-test.3, client on Kiln 1.0, server on 0.2) Enter in F8 starts a new task. Enter saves it and does not start another one. Escape cancels. Clicking a checkbox and then pressing Enter starts a task and does not tick the box again.
+- [x] **I9** (2026-12-31, 0.9.0-test.3, client on Kiln 1.0, server on 0.2) After moving with Tab or the arrow keys, Enter activates the selected entry instead. (A title cannot be opened for renaming this way; that needs a double click. Set aside in [NEXT_VERSION.md](NEXT_VERSION.md).)
+- [x] **I10** (2026-12-31, 0.9.0-test.3, client on Kiln 1.0, server on 0.2) With `Pin new tasks` on, a new task appears on the HUD at once, alone and on a server. With it off, it does not.
+- [x] **I11** (2026-12-31, 0.9.0-test.3, client on Kiln 1.0, server on 0.2) `Remove completed (n)` stands below the personal tasks only when some are completed. The first click asks, the second deletes exactly the completed ones; after five seconds or after closing F8 it asks again. Also on a server, and with a shared task, which then disappears for the others.
+
+Settled report:
+
+- [x] **I12** (2026-12-31, 0.9.0-test.3) Sharing a recipe on the server. On 2026-12-31 (client on Kiln 1.0, server on 0.2), the owner got `Go to a base, or choose one under Counted chests.` This is intended outside a base with none chosen (B1). The owner reported later that day that this is settled; the cause was not named.
 
 ### H. HUD mouse of Kiln 1.0 (0.9.0-beta.1, test build)
 
