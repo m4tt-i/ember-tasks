@@ -124,7 +124,7 @@ Get a mouse pointer to tick off tasks and recipes while playing[/center]
 No other mods are needed.[/center]
 
 [color=#e8893c][b]1.[/b][/color] Install the [url=https://frostdev.io/kiln/download]Kiln Launcher[/url] and let it find Enshrouded.
-[color=#e8893c][b]2.[/b][/color] Download the ZIP file from the Files tab.
+[color=#e8893c][b]2.[/b][/color] Download the ZIP file for your Kiln version from the Files tab: the one ending in [b]for-kiln-1.0[/b] for Kiln 1.0 (beta), or the other one for Kiln 0.2 (alpha).
 [color=#e8893c][b]3.[/b][/color] Drag the ZIP file onto the Kiln Launcher.
 [color=#e8893c][b]4.[/b][/color] Make sure Ember Tasks & Recipes is enabled and start the game through Kiln.
 

@@ -4,13 +4,27 @@
 
 ## Setup and verification
 
-Work in the repository root `development/`. `global.json` requires .NET SDK 10.0.405 with `latestFeature`; Git, Kiln SDK/TestKit 1.0.1-beta.1, and a compatible Kiln client or test server are required. The project-specific NuGet configurations obtain `Kiln.*` from the official versioned feed and other packages from nuget.org. The Kiln VSIX and C# Dev Kit are helpful VS Code extensions, not runtime requirements. If necessary, open projects with different Kiln SDKs in separate editor windows.
+Work in the repository root `development/`. `global.json` requires .NET SDK 10.0.405 with `latestFeature`; Git, the Kiln SDK/TestKit of both editions below, and a compatible Kiln client or test server are required. The project-specific NuGet configurations obtain `Kiln.*` from the official versioned feed and other packages from nuget.org. The Kiln VSIX and C# Dev Kit are helpful VS Code extensions, not runtime requirements. If necessary, open projects with different Kiln SDKs in separate editor windows.
 
 ```sh
 dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config
 dotnet build EmberTasks.csproj --configuration Release --target:KilnPack
 dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release
 ```
+
+### Two packages from one code
+
+These commands build the package for Kiln 0.2. Repeat all three with `-p:KilnEdition=1` for Kiln 1.0; both can run at the same time, because each edition has its own `bin` and `obj` folders.
+
+| | Kiln 0.2 (alpha) | Kiln 1.0 |
+|---|---|---|
+| Package | `ember-tasks-<version>` | `ember-tasks-<version>-for-kiln-1.0` |
+| SDK and TestKit | 0.2.0-dev.33.27 | 1.0.2-beta.1 |
+| Manifest | `kiln.mod.json` | `kiln1/kiln.mod.json` |
+
+- Put code that needs Kiln 1.0 between `#if KILN_1` and `#endif`. If it is missing, the build for Kiln 0.2 fails, so the mistake cannot reach a player.
+- For a new version, change `EmberTasks.csproj` and both manifests. `PackageTests` fails if the manifests differ in anything else than the Kiln version and the update file.
+- `apiVersion` 0.2.64 stays in the manifest for Kiln 0.2, so that players need no newer Kiln than before.
 
 The packages are in `bin/Release/`: `.kiln` for Kiln and `.zip` as the distribution archive. Client: add the ZIP or `.kiln` in the Kiln Launcher. Dedicated test server: extract the ZIP and place the contained `.kiln` in `kiln/mods`; do not extract the `.kiln`. Use a separate test server instead of a production world, and back up your own data.
 
@@ -25,14 +39,14 @@ Check `git status --short --branch` and preserve changes made by others. GitHub 
 `.github/workflows/publish-nexus.yml` runs only when started by hand on GitHub: **Actions > Publish > Run workflow**. It uses the version from `kiln.mod.json` and that version's section in `NEXUS_CHANGELOG.md`, so update both first. `NEXUS_CHANGELOG.md` holds short notes for players; `CHANGELOG.md` stays the complete technical history.
 
 1. Run it with **publish** off. This builds, tests, and checks the API key, the file ID, and that the version is new, without publishing anything.
-2. After project-owner approval, run it again with **publish** on. It uploads the file to Nexus Mods and then creates the GitHub release `v<version>` with the same ZIP and the notes from `NEXUS_CHANGELOG.md`.
+2. After project-owner approval, run it again with **publish** on. It uploads the file to Nexus Mods and then creates the GitHub release `v<version>` with the same ZIPs and the notes from `NEXUS_CHANGELOG.md`.
 3. Check the file, changelog, and review status on the mod page, and the [GitHub release](https://github.com/m4tt-i/ember-tasks/releases).
 
-The file on Nexus Mods is called `Ember Tasks and Recipes`, because file names there may contain only letters, digits, spaces, and `_'().-`; an ampersand is refused with error 422.
+Nexus Mods gets two files, `Ember Tasks and Recipes - Kiln 0.2 (alpha)` and `Ember Tasks and Recipes - Kiln 1.0`. **Before the first upload of 0.9.0**, the owner must create the second file once by hand; its ID then belongs into `NEXUS_KILN1_FILE_ID` in the workflow, which refuses to publish on Nexus Mods without it. The names contain no ampersand, because file names there may contain only letters, digits, spaces, and `_'().-`; an ampersand is refused with error 422.
 
 With **github_only** also on, the workflow skips Nexus Mods and creates only the GitHub release. A later run for Nexus Mods leaves an existing release of that version unchanged.
 
-The Kiln launcher finds new versions through the GitHub release: `updates` in `kiln.mod.json` names the repository and the ZIP. The SDK properties `KilnUpdates...` have no effect here, because this project keeps its own `kiln.mod.json`. The tag must be `v<version>`, the ZIP must keep its name `ember-tasks-<version>.zip`, and drafts and pre-releases do not count. The launcher checks on **Check for updates** or, if the player turns it on, daily; it never downloads a version by itself.
+The Kiln launcher finds new versions through the GitHub release: `updates` in `kiln.mod.json` names the repository and the ZIP. The SDK properties `KilnUpdates...` have no effect here, because this project keeps its own `kiln.mod.json`. The tag must be `v<version>`, the ZIPs must keep the names in the manifests, and drafts and pre-releases do not count. The package for Kiln 0.2 keeps the name `ember-tasks-<version>.zip`, because versions up to 0.8.26 look for it. Do not use `kiln publish`: its `kiln-release.json` can name only one ZIP, and the players of the other one would get no notice (KilnBot, 2026-12-31). The launcher checks on **Check for updates** or, if the player turns it on, daily; it never downloads a version by itself.
 
 If a push of larger files over HTTPS stops with `HTTP 401`, repeat it with `git -c http.postBuffer=20971520 push origin main`. This worked for 0.7.1.
 

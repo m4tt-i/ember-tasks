@@ -56,6 +56,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
     private readonly string versionNote;
     private readonly UiWindow window;
     private KeyBinding openBinding;
+    private KeyBinding craftsModifier;
 
     private volatile IReadOnlyList<EmberTask> displayedTasks = [];
     private TaskStorageLoadResult loadResult;
@@ -160,6 +161,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             });
 
         openBinding = RegisterOpenBinding();
+        craftsModifier = RegisterCraftsModifier();
 
         if (loadResult.CanRestore)
         {
@@ -289,6 +291,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
     public void Dispose()
     {
         openBinding.Dispose();
+        craftsModifier.Dispose();
         window.Dispose();
         parchment.Dispose();
         persistence.Dispose();
@@ -314,6 +317,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             return;
         }
 
+        HandleNewTaskKey(ui);
         ApplySizeFactor(ui);
         toggleFocusedTask = null;
         filter.OpenOnly = settings.ShowsOpenTasksOnly;
@@ -871,6 +875,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
         IReadOnlyList<ServerTaskSnapshotTask> tasks,
         bool isShared)
     {
+        var allTasks = tasks;
         var allTaskCount = tasks.Count;
         tasks = ApplyFilter(
             tasks,
@@ -927,8 +932,6 @@ internal sealed partial class LocalTasksWindow : IDisposable
         if (tasks.Count == 0)
         {
             ui.TextDisabled(Text(allTaskCount == 0 ? "list.empty" : "list.allHidden"));
-            ui.TreePop();
-            return;
         }
 
         foreach (var task in tasks)
@@ -1024,11 +1027,17 @@ internal sealed partial class LocalTasksWindow : IDisposable
             }
         }
 
+        if (!isShared && CanManageServerScope(isShared: false) && serverTaskActions.IsAvailable)
+        {
+            DrawRemoveCompleted(ui, allTasks.Count(task => task.Status == EmberTaskStatus.Completed), () => RemoveCompletedServerTasks(allTasks));
+        }
+
         ui.TreePop();
     }
 
     private void DrawTaskListSection(UiDraw ui, string heading, IReadOnlyList<EmberTask> tasks, bool isWorld)
     {
+        var allTasks = tasks;
         var allTaskCount = tasks.Count;
         tasks = ApplyFilter(
             tasks,
@@ -1164,6 +1173,11 @@ internal sealed partial class LocalTasksWindow : IDisposable
                 }
             }
 
+            if (!isWorld)
+            {
+                DrawRemoveCompleted(ui, allTasks.Count(task => task.Status == EmberTaskStatus.Completed), () => RemoveCompletedLocalTasks(allTasks));
+            }
+
             ui.TreePop();
         }
     }
@@ -1183,9 +1197,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             () =>
         {
             filter.ExpectNewTask(inlineTaskTitle);
-            var draft = new TaskDraft(inlineTaskTitle, null, TaskCategories.Other, TaskDraft.DefaultPriority);
-            var query = CreateQuery();
-            QueueTaskAction(isWorld: false, manager => manager.Create(draft, DateTimeOffset.UtcNow), query);
+            CreateLocalTask(new TaskDraft(inlineTaskTitle, null, TaskCategories.Other, TaskDraft.DefaultPriority));
             CancelInlineTaskCreation();
         },
             CancelInlineTaskCreation,
@@ -1208,6 +1220,7 @@ internal sealed partial class LocalTasksWindow : IDisposable
             () =>
         {
             filter.ExpectNewTask(inlineTaskTitle);
+            ExpectNewServerTaskToPin(inlineTaskTitle);
             QueueServerAction(
                 ServerTaskAction.Create,
                 isShared: false,
@@ -1570,6 +1583,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
         // Kiln takes the name only when a binding is registered.
         openBinding.Dispose();
         openBinding = RegisterOpenBinding();
+        craftsModifier.Dispose();
+        craftsModifier = RegisterCraftsModifier();
     }
 
     private KeyBinding RegisterOpenBinding()
@@ -1614,6 +1629,8 @@ internal sealed partial class LocalTasksWindow : IDisposable
         controllerButton.Reset();
         closeCombination.Reset();
         isFirstOpening = false;
+        removalConfirmation.Reset();
+        isSelectingWithKeyboard = false;
         window.Hide();
     }
 

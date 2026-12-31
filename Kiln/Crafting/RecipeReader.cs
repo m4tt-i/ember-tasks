@@ -15,7 +15,12 @@ namespace EmberTasks.Kiln.Crafting;
 /// </remarks>
 internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string, string> text, Action<string> log)
 {
+    private const long OutputRetryMilliseconds = 5000;
+
     private readonly ConcurrentDictionary<uint, RecipeResult> results = new();
+
+    // What recipes from other mods make. Without an item, the time says when to look again.
+    private readonly ConcurrentDictionary<uint, (uint? Item, long RetryAt)> outputs = new();
     private bool inventoryProblemWasLogged;
 
     /// <summary>A finished attempt to read a recipe: either its details or the reason why there are none.</summary>
@@ -40,10 +45,45 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
     /// <summary>
     /// Returns the recipe's name in the game's language. Any thread.
     /// </summary>
-    /// <remarks>Kiln may answer in English until the game's texts are loaded, so names must not be kept.</remarks>
+    /// <remarks>
+    /// Kiln may answer in English until the game's texts are loaded, so names must not be kept. It knows no names of
+    /// recipes that other mods add; those are named after what they make, as the game does with its own.
+    /// </remarks>
     public string GetRecipeName(uint recipeId)
     {
-        return Stations.RecipeName(recipeId) ?? text("recipes.unknownItem");
+        return Stations.RecipeName(recipeId)
+            ?? (GetOutput(recipeId) is { } item ? Items.DisplayName(new ItemId(item)) : null)
+            ?? text("recipes.unknownItem");
+    }
+
+    /// <summary>Returns the item a recipe makes, or null while it is not known. Reading it happens in the background.</summary>
+    private uint? GetOutput(uint recipeId)
+    {
+        var tickCount = Environment.TickCount64;
+
+        if (outputs.TryGetValue(recipeId, out var known) && (known.Item is not null || tickCount < known.RetryAt))
+        {
+            return known.Item;
+        }
+
+        // Names are asked for in every frame, but one attempt at a time is enough.
+        outputs[recipeId] = (null, tickCount + OutputRetryMilliseconds);
+        runOnWorldThread(() =>
+        {
+            try
+            {
+                if (WorldRecipeData.ReadFirstOutput(recipeId) is { } item)
+                {
+                    outputs[recipeId] = (item, 0);
+                    log($"Recipes: recipe 0x{recipeId:x8} is named after what it makes, item 0x{item:x8}.");
+                }
+            }
+            catch (Exception exception)
+            {
+                log($"Recipes: what recipe 0x{recipeId:x8} makes could not be read: {exception.Message}");
+            }
+        });
+        return null;
     }
 
     /// <summary>Returns the ingredient's name in the game's language. Any thread; must not be kept either.</summary>
@@ -65,6 +105,7 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
     public void Reset()
     {
         results.Clear();
+        outputs.Clear();
         inventoryProblemWasLogged = false;
     }
 

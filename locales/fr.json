@@ -55,7 +55,9 @@
     "stockUnknown": "Tes objets ne peuvent pas être comptés pour le moment.",
     "takeBackHint": "Partagée par toi. Clique pour la reprendre dans tes propres recettes. Les autres ne la verront plus.",
     "unshareHint": "Partagée avec tout le monde dans ce monde. Clique pour ne plus la partager ; la recette reste dans ta liste.",
-    "sharedMark": "Partagée avec tout le monde dans ce monde."
+    "sharedMark": "Partagée avec tout le monde dans ce monde.",
+    "leftClick": "clic gauche",
+    "rightClick": "clic droit"
   },
   "bases": {
     "counted": "Coffres comptés :",
@@ -71,7 +73,8 @@
     "openTasks": "Ouvrir Ember Tasks & Recipes",
     "toggleHud": "Afficher ou masquer le HUD d'Ember Tasks & Recipes",
     "hudPointer": "Cocher dans le HUD avec la souris (maintenir)",
-    "category": "Ember Tasks & Recipes"
+    "category": "Ember Tasks & Recipes",
+    "largerSteps": "Modifier les quantités par plus grands pas (maintenir)"
   },
   "storage": {
     "unavailable": "Les tâches locales n'ont pas pu être chargées en toute sécurité. Elles n'ont pas été modifiées."
@@ -86,7 +89,10 @@
     "sharedServerTasks": "Tâches communes du serveur",
     "shareHint": "Tout le monde dans ce monde voit cette tâche. Elle reste dans ta liste et les changements valent pour tous.",
     "unshareHint": "Partagée avec tout le monde dans ce monde. Clique pour ne plus la partager ; la tâche reste dans ta liste.",
-    "everythingOff": "Les tâches et les recettes sont désactivées. Tu peux les activer dans le menu Kiln, sous Paramètres > Ember Tasks & Recipes."
+    "everythingOff": "Les tâches et les recettes sont désactivées. Tu peux les activer dans le menu Kiln, sous Paramètres > Ember Tasks & Recipes.",
+    "removeCompleted": "Supprimer les tâches terminées",
+    "removeCompletedConfirm": "Cliquer encore pour supprimer",
+    "removeCompletedHint": "Supprime toutes les tâches terminées de cette section, même celles masquées par un filtre. Les tâches que vous partagez sont supprimées pour tous."
   },
   "editor": {
     "titleTooLong": "Ce titre est trop long. Raccourcis-le pour l'enregistrer. Caractères :",
@@ -199,6 +205,10 @@
       "usePriorities": {
         "name": "Priorités",
         "description": "Affiche les priorités des tâches et leurs filtres. Si cette option est désactivée, toutes les tâches ont le même aspect. Les priorités sont conservées."
+      },
+      "pinNewTasks": {
+        "name": "Épingler les nouvelles tâches",
+        "description": "Affiche aussitôt chaque nouvelle tâche à l'écran, sans cliquer sur son épingle. Cela concerne les tâches créées dans la fenêtre F8."
       }
     },
     "recipes": {

@@ -35,6 +35,8 @@ internal sealed partial class LocalTasksWindow
     /// <summary>Keeps the own tasks equal to their shared ones. Call it on every client tick; it does nothing until something changes.</summary>
     public void UpdateSharedTasks()
     {
+        PinNewServerTasks();
+
         if (!ShowsSharedTasks)
         {
             return;

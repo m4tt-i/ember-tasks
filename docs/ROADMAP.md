@@ -12,6 +12,7 @@ The owner approved this order on 2026-12-26 and the steps from 0.8.10 on 2026-12
 
 | Version | Content |
 | --- | --- |
+| 0.9.0, in test as 0.9.0-test.3 | HUD mouse of Kiln 1.0, a package for each Kiln version, faster recipe amounts, Enter for a new task, removing completed tasks, pinning new tasks, and names of recipes from other mods (all implemented, only the HUD mouse confirmed in the game) |
 | 0.8.23, published on 2026-12-29 (includes 0.8.20 to 0.8.22) | Black or white HUD background, opacity down to 0, and an adjustable HUD text size (player requests, implemented and confirmed in the game) |
 | 0.8.19, published on 2026-12-29 | A shared recipe is mirrored in the player's own list (implemented); finish confirming it in the game |
 | 0.8.18, published on 2026-12-29 | Share symbol in the recipe row, settings in categories, switches for whole parts of the mod, and the need of all noted recipes with one ingredient list as a second view of the HUD (all implemented) |
@@ -20,7 +21,7 @@ The owner approved this order on 2026-12-26 and the steps from 0.8.10 on 2026-12
 | 0.8, next | Count only certain places, such as the harvest chests: an administrator stands there and sets a name and a radius; first for the owner's server |
 | 0.8, last | Collection tasks with automatic progress in the window and on the HUD, independent of a recipe ([concept](internal/FUTURE_IDEAS.md)). Counting the bag and chests exists since 0.8.7 |
 | Before 0.9 | Tests with at least two players, covering privacy, permissions, and reconnecting, because taking on tasks builds on them; text entry with a controller |
-| 0.9 | One level of subtasks, recurring tasks, taking on a shared task |
+| After 0.9.0 | One level of subtasks, recurring tasks, taking on a shared task |
 | 0.10 | Map markers for tasks, boss and crafting objectives |
 | 1.0 | Tested, stable, with an installation guide |
 

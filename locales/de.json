@@ -55,7 +55,9 @@
     "stockUnknown": "Deine Gegenstände lassen sich gerade nicht zählen.",
     "takeBackHint": "Von dir geteilt. Klicke, um es zurück zu deinen eigenen Rezepten zu holen. Die anderen sehen es dann nicht mehr.",
     "unshareHint": "Mit allen in dieser Welt geteilt. Klicke, um das Teilen zu beenden; das Rezept bleibt in deiner Liste.",
-    "sharedMark": "Mit allen in dieser Welt geteilt."
+    "sharedMark": "Mit allen in dieser Welt geteilt.",
+    "leftClick": "Linksklick",
+    "rightClick": "Rechtsklick"
   },
   "bases": {
     "counted": "Gezählte Truhen:",
@@ -71,7 +73,8 @@
     "openTasks": "Ember Tasks & Recipes öffnen",
     "toggleHud": "HUD von Ember Tasks & Recipes ein-/ausblenden",
     "hudPointer": "HUD-Einträge mit der Maus abhaken (halten)",
-    "category": "Ember Tasks & Recipes"
+    "category": "Ember Tasks & Recipes",
+    "largerSteps": "Rezeptmengen in größeren Schritten ändern (halten)"
   },
   "storage": {
     "unavailable": "Die lokalen Aufgaben konnten nicht sicher geladen werden. Sie wurden nicht verändert."
@@ -86,7 +89,10 @@
     "sharedServerTasks": "Gemeinsame Serveraufgaben",
     "shareHint": "Alle in dieser Welt sehen diese Aufgabe. Sie bleibt in deiner Liste, und Änderungen gelten für alle.",
     "unshareHint": "Mit allen in dieser Welt geteilt. Klicke, um das Teilen zu beenden; die Aufgabe bleibt in deiner Liste.",
-    "everythingOff": "Aufgaben und Rezepte sind ausgeschaltet. Du kannst sie im Kiln-Menü unter Einstellungen > Ember Tasks & Recipes einschalten."
+    "everythingOff": "Aufgaben und Rezepte sind ausgeschaltet. Du kannst sie im Kiln-Menü unter Einstellungen > Ember Tasks & Recipes einschalten.",
+    "removeCompleted": "Erledigte entfernen",
+    "removeCompletedConfirm": "Zum Entfernen erneut klicken",
+    "removeCompletedHint": "Löscht alle erledigten Aufgaben dieses Abschnitts, auch vom Filter ausgeblendete. Von dir geteilte Aufgaben werden für alle gelöscht."
   },
   "editor": {
     "titleTooLong": "Dieser Titel ist zu lang. Kürze ihn, um zu speichern. Zeichen:",
@@ -199,6 +205,10 @@
       "usePriorities": {
         "name": "Prioritäten",
         "description": "Zeigt die Prioritäten der Aufgaben und ihre Filter. Ausgeschaltet sehen alle Aufgaben gleich aus. Die Prioritäten bleiben erhalten."
+      },
+      "pinNewTasks": {
+        "name": "Neue Aufgaben anpinnen",
+        "description": "Zeigt jede neue Aufgabe sofort auf dem Bildschirm, ohne Klick auf ihre Nadel. Das gilt für Aufgaben, die du im F8-Fenster anlegst."
       }
     },
     "recipes": {

@@ -275,12 +275,8 @@ public sealed class EmberTasksMod : Mod
             Text("key.toggleHud"),
             Text("key.category"));
 
-        // Kiln 1.0 has one key for the HUDs of all mods, F2 by default. A second one would only confuse.
-        if (pinnedTasksHud?.NeedsPointerKey != true)
-        {
-            return;
-        }
-
+#if !KILN_1
+        // Kiln 1.0 has one key for the HUDs of all mods, F2 by default. A second one would only confuse there.
         // "Backquote" is the key left of 1 on every keyboard layout, for example ^ on a German one.
         hudPointerBinding = KeyBindings.Register(
             "ember-tasks.hud-pointer",
@@ -289,6 +285,7 @@ public sealed class EmberTasksMod : Mod
             Text("key.hudPointer"),
             Text("key.category"));
         hudPointerBinding.OnRelease = () => pinnedTasksHud?.EndPointer();
+#endif
     }
 
     /// <summary>
@@ -307,8 +304,10 @@ public sealed class EmberTasksMod : Mod
 
         if (pinnedTasksHud is not null)
         {
+#if !KILN_1
             // A held pointer key would lose its release when its binding is replaced.
             pinnedTasksHud.EndPointer();
+#endif
             RegisterHudKeys(clientSettings!);
         }
     }

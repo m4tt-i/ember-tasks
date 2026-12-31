@@ -13,6 +13,9 @@ When a request is implemented, set its status to the version and credit the play
 | [Total of all noted recipes](#total-of-all-noted-recipes) | LynxKlaw | Nexus Mods comment | 2026-12-29 | Published in 0.8.18 |
 | [Text size on the HUD](#text-size-on-the-hud) | falloutbott | Nexus Mods comment | 2026-12-29 | Published in 0.8.23 |
 | [HUD without parchment](#hud-without-parchment) | falloutbott | Nexus Mods comment | 2026-12-29 | Published in 0.8.23 |
+| Change recipe amounts in larger steps | LynxKlaw | Nexus Mods comment | 2026-12-30 | Implemented in 0.9.0-test.3, not published: Shift + left click 10, Shift + right click 100 |
+| Ingredients per recipe and the combined list together | LynxKlaw | Nexus Mods comment | 2026-12-30 | Accepted as an option together with scrolling the HUD ([details](internal/NEXT_VERSION.md#player-feedback-to-decide)) |
+| Fade the parchment again | LynxKlaw | Nexus Mods comment | 2026-12-30 | Undecided ([details](internal/NEXT_VERSION.md#player-feedback-to-decide)) |
 
 ## Text Size on the HUD
 

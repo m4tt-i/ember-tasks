@@ -15,17 +15,16 @@ After a release, remove what it contains; the [changelog](../../CHANGELOG.md) re
 
 Agreed with the owner on 2026-12-30. These entries do not all belong in one version, and each version is still confirmed first.
 
-1. Next version: the finished HUD mouse for Kiln 1.0 and the small entries (names of recipes, undo, removing completed tasks,
-   automatic pins, amounts with Shift, Enter for a new task).
-2. After that: scrolling the HUD and text entry with a controller.
-3. Collection tasks with the item search, and noting the recipe of an ingredient. They need the text entry for controllers
+0.9.0 (in test as 0.9.0-test.3) contains the finished HUD mouse and the small entries except undo. After that:
+
+1. Scrolling the HUD together with showing the ingredients per recipe and as a list (decided on 2026-12-31), text entry with a
+   controller, and undo.
+2. Collection tasks with the item search, and noting the recipe of an ingredient. They need the text entry for controllers
    and fill the HUD further.
-4. Last: taking on a shared task and short notices, after tests with at least two players. Can move up if someone can help.
+3. Last: taking on a shared task and short notices, after tests with at least two players. Can move up if someone can help.
 
 ## Set Aside
 
-- [ ] **Names of recipes from other mods** (2026-12-29): show the real name instead of `Unknown item`, for example for the
-  `Glazier` of Clearspan Glass. [Cause and planned fix](../KNOWN_ISSUES.md).
 - [ ] **Collection tasks with progress** (2026-12-30), such as `Stone 349 / 500`. Draft for a first, small version; nothing is
   implemented or tried. [Earlier considerations](FUTURE_IDEAS.md#tracked-collection-objectives).
   - Looks like a normal task row with an item icon and a counter, in F8 and on the HUD, like an ingredient of a recipe.
@@ -52,19 +51,10 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
   (green). Open: one control for all or one for each section, and what happens to entries that others share.
 - [ ] **Undo deleting** (2026-12-30): `x` deletes at once. For a few seconds, a line at the bottom of F8 offers to undo it.
   Own tasks first; a task on a server or a shared one must be restored by the server.
-- [ ] **Remove completed tasks** (2026-12-30): a small control removes all completed tasks of a section at once. Undo should
-  cover it too.
-- [ ] **Pin new tasks automatically** (2026-12-30): a client setting, off by default.
-- [ ] **Change amounts faster** (2026-12-30): with Shift held, the controls of a recipe change the amount by 5 instead of 1.
-  - LynxKlaw asked for the same on Nexus Mods (2026-12-30) with larger steps: Shift 10, `Ctrl` 100, perhaps both 1,000. The
-    reason was a recipe for 128 crafts, which took 127 clicks. Open: steps of 5 or 10 with Shift, and whether `Ctrl` is added.
-  - Holding a control already repeats the change, but the player did not mention it. An amount ends at 999, so steps of 1,000
-    make no sense today.
-- [ ] **New task with Enter** (2026-12-30): while F8 is open and no text is being entered, Enter starts a new personal task.
-  Check that the Enter that saves a title does not start the next one, and that Enter still activates an entry selected with
-  the keyboard. A key that opens F8 directly with a new task was not wanted.
+  It should cover `Remove completed` of 0.9.0 too. Not chosen for 0.9.0 on 2026-12-31.
 - [ ] **Scroll the HUD without the mouse pointer** (2026-12-30): the HUD shows at most five tasks and as many recipes as fit;
   the rest is only counted (`+3 more`). Proposal, nothing is implemented or tried:
+  - Owner's idea of 2026-12-31: `Shift` + mouse wheel "or something like that" instead of the `Ctrl` below.
   - `Ctrl` + mouse wheel moves through tasks and recipes as one list; the size of the HUD stays the same. Both directions are
     key bindings, so players can change them.
   - The count of hidden entries stands above or below, and the HUD returns to the top after about ten seconds.
@@ -110,5 +100,5 @@ Nothing here is decided. If one is implemented, credit the player in the changel
 
   - Proposal: a third choice, such as `Both`, for the setting `Ingredients on the HUD`, which offers only one or the other today.
     The default stays.
-  - It needs much space, so it fits best together with or after scrolling the HUD.
+  - **Decided on 2026-12-31:** fine as an option, but only together with scrolling the HUD.
   - Open: whether the total in brackets at each recipe is left out in this view, because the list below already shows it.

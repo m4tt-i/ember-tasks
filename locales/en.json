@@ -55,7 +55,9 @@
     "stockUnknown": "Your items cannot be counted right now.",
     "takeBackHint": "Shared by you. Click to take it back to your own recipes. The others then no longer see it.",
     "unshareHint": "Shared with everyone in this world. Click to stop sharing; the recipe stays in your list.",
-    "sharedMark": "Shared with everyone in this world."
+    "sharedMark": "Shared with everyone in this world.",
+    "leftClick": "left click",
+    "rightClick": "right click"
   },
   "bases": {
     "counted": "Counted chests:",
@@ -71,7 +73,8 @@
     "openTasks": "Open Ember Tasks & Recipes",
     "toggleHud": "Show or hide the Ember Tasks & Recipes HUD",
     "hudPointer": "Tick off HUD entries with the mouse (hold)",
-    "category": "Ember Tasks & Recipes"
+    "category": "Ember Tasks & Recipes",
+    "largerSteps": "Change recipe amounts in larger steps (hold)"
   },
   "storage": {
     "unavailable": "Local task data could not be loaded safely. It has been left unchanged."
@@ -86,7 +89,10 @@
     "sharedServerTasks": "Shared Server Tasks",
     "shareHint": "Everyone in this world sees this task. It stays in your list, and changes apply to everyone.",
     "unshareHint": "Shared with everyone in this world. Click to stop sharing; the task stays in your list.",
-    "everythingOff": "Tasks and recipes are turned off. You can turn them on in the Kiln menu under Settings > Ember Tasks & Recipes."
+    "everythingOff": "Tasks and recipes are turned off. You can turn them on in the Kiln menu under Settings > Ember Tasks & Recipes.",
+    "removeCompleted": "Remove completed",
+    "removeCompletedConfirm": "Click again to remove",
+    "removeCompletedHint": "Deletes all completed tasks of this section, also those a filter hides. Tasks you share are deleted for everyone."
   },
   "editor": {
     "titleTooLong": "This title is too long. Shorten it to save. Characters:",
@@ -199,6 +205,10 @@
       "usePriorities": {
         "name": "Priorities",
         "description": "Shows the priorities of tasks and their filters. If this is off, all tasks look the same. The priorities are kept."
+      },
+      "pinNewTasks": {
+        "name": "Pin new tasks",
+        "description": "Shows every new task on the screen at once, without a click on its pin. It applies to tasks you create in the F8 window."
       }
     },
     "recipes": {

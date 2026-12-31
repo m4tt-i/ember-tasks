@@ -210,9 +210,9 @@ internal sealed partial class LocalTasksWindow
             if (row.ChangeCrafts is { } changeCrafts)
             {
                 PlaceRowControl(ui, titleStart, PriorityControlWidth + DeleteControlWidth);
-                DrawCraftsControl(ui, "-", "recipes.fewer", row.Id, () => changeCrafts(-1));
+                DrawCraftsControl(ui, "-", "recipes.fewer", row.Id, step => changeCrafts(-step));
                 PlaceRowControl(ui, titleStart, (PriorityControlWidth / 2) + DeleteControlWidth);
-                DrawCraftsControl(ui, "+", "recipes.more", row.Id, () => changeCrafts(1));
+                DrawCraftsControl(ui, "+", "recipes.more", row.Id, changeCrafts);
             }
         }
 
@@ -472,19 +472,46 @@ internal sealed partial class LocalTasksWindow
         ParchmentStyle.Tooltip(ui, isShared ? Text(hintKey) : $"{Text("recipes.share")}: {Text(hintKey)}");
     }
 
-    private void DrawCraftsControl(UiDraw ui, string symbol, string hintKey, Guid rowId, Action change)
+    /// <summary>Returns by how much one click changes the number of crafts, or 0 for a click without a use.</summary>
+    internal static int GetCraftsStep(bool isModifierHeld, bool isRightClick) => (isModifierHeld, isRightClick) switch
     {
-        if (ParchmentStyle.InkRepeatButton(
+        (true, true) => 100,
+        (true, false) => 10,
+        (false, false) => 1,
+        _ => 0
+    };
+
+    /// <summary>Registers the key that is held for larger steps. The player can choose another one on Kiln's key page.</summary>
+    private KeyBinding RegisterCraftsModifier() => KeyBindings.RegisterClickModifier(
+        "ember-tasks.larger-crafts-step",
+        "Shift",
+        Text("key.largerSteps"),
+        Text("key.category"));
+
+    private void DrawCraftsControl(UiDraw ui, string symbol, string hintKey, Guid rowId, Action<int> change)
+    {
+        var wasClicked = ParchmentStyle.InkRepeatButton(
             ui,
             $"{symbol}##crafts-{rowId}",
             PriorityControlWidth / 2 * ui.Scale,
-            ui.Cursor.FontSize + (8 * ui.Scale)))
+            ui.Cursor.FontSize + (8 * ui.Scale));
+        var wasRightClicked = !wasClicked && ui.ItemClicked(UiMouseButton.Right);
+
+        if (wasClicked || wasRightClicked)
         {
-            change();
+            var step = GetCraftsStep(craftsModifier.IsDown, wasRightClicked);
+
+            if (step > 0)
+            {
+                change(step);
+            }
         }
 
         isRowFocused |= ParchmentStyle.IsSelectedByController(ui.LastItem);
-        ParchmentStyle.Tooltip(ui, Text(hintKey));
+        var modifier = craftsModifier.KeyboardKey;
+        ParchmentStyle.Tooltip(ui, modifier.IsNone
+            ? Text(hintKey)
+            : $"{Text(hintKey)}\n{modifier} + {Text("recipes.leftClick")}: 10\n{modifier} + {Text("recipes.rightClick")}: 100");
     }
 
     /// <summary>Moves the cursor into the controls at the end of a row.</summary>

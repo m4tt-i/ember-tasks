@@ -2,9 +2,30 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-30 (0.8.26). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-31 (0.9.0-test.3). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Package: `bin/Release/ember-tasks-0.8.26.kiln` or `.zip`. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+Use the packages named in section I; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+
+### I. 0.9.0-test.3, test build
+
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.3.zip` and `ember-tasks-0.9.0-test.3-for-kiln-1.0.zip`. **Automated on 2026-12-31:** 256 passed, 0 failed, 1 skipped, for each edition with its own TestKit. Nothing was seen in the game yet.
+
+Packages:
+
+- [ ] **I1** On Kiln 0.2, the alpha package loads without the earlier warning about a newer Kiln, and the key left of `1` ticks off entries.
+- [ ] **I2** On Kiln 1.0, the package for 1.0 loads, and F2 ticks off entries as in H1.
+- [ ] **I3** On Kiln 1.0, the alpha package loads too, with the key left of `1` instead of F2.
+- [ ] **I4** Server on 0.2 with a player on 1.0, and the other way round: server tasks, shared recipes, and chest counts work, if the game lets them join.
+- [ ] **I5** After changing from one package to the other, tasks, recipes, pins, and settings are unchanged.
+
+New functions, on either Kiln version:
+
+- [ ] **I6** The recipe of the `Glazier` from Clearspan Glass shows its real name in F8 and on the HUD, in an own world and on a server.
+- [ ] **I7** On `-` and `+` of a recipe: a click changes 1, Shift + left click 10, Shift + right click 100, a right click alone nothing. The amount stays between 1 and 999. Also with a shared recipe.
+- [ ] **I8** Enter in F8 starts a new task. Enter saves it and does not start another one. Escape cancels. Clicking a checkbox and then pressing Enter starts a task and does not tick the box again.
+- [ ] **I9** After moving with Tab or the arrow keys, Enter activates the selected entry instead.
+- [ ] **I10** With `Pin new tasks` on, a new task appears on the HUD at once, alone and on a server. With it off, it does not.
+- [ ] **I11** `Remove completed (n)` stands below the personal tasks only when some are completed. The first click asks, the second deletes exactly the completed ones; after five seconds or after closing F8 it asks again. Also on a server, and with a shared task, which then disappears for the others.
 
 ### H. HUD mouse of Kiln 1.0 (0.9.0-beta.1, test build)
 

@@ -36,6 +36,7 @@ internal sealed class ClientSettings
     private readonly Action<string> log;
     private readonly Lock readLock = new();
     private volatile bool usesPriorities;
+    private volatile bool pinsNewTasks;
     private volatile bool showsHudEffects;
     private volatile bool showsHudHeadings;
     private volatile bool logsRuntimeDiagnostics;
@@ -77,6 +78,9 @@ internal sealed class ClientSettings
 
     /// <summary>Gets whether priorities are shown and can be changed.</summary>
     public bool UsesPriorities => usesPriorities;
+
+    /// <summary>Gets whether tasks created in the task window are pinned at once.</summary>
+    public bool PinsNewTasks => pinsNewTasks;
 
     /// <summary>Gets whether the chests of the player's base count for noted recipes.</summary>
     public bool CountsBaseChests => countsBaseChests;
@@ -155,6 +159,7 @@ internal sealed class ClientSettings
         {
             var values = configuration.Value;
             usesPriorities = values.Tasks.UsePriorities;
+            pinsNewTasks = values.Tasks.PinNewTasks;
             countsBaseChests = values.Recipes.CountBaseChests;
             showsOneIngredientList = values.Recipes.HudIngredients == HudIngredients.OneList;
             showsHudEffects = values.Hud.ShowHudEffects;

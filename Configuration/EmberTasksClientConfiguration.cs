@@ -46,6 +46,10 @@ public sealed class TaskSettings
     /// <summary>Gets or sets whether priorities are shown and can be changed and filtered.</summary>
     [Comment("Shows the priorities of tasks and their filters. If this is off, all tasks look the same. The priorities are kept.")]
     public bool UsePriorities { get; set; } = true;
+
+    /// <summary>Gets or sets whether a task created in the F8 window is pinned at once.</summary>
+    [Comment("Shows every new task on the screen at once, without a click on its pin. It applies to tasks you create in the F8 window.")]
+    public bool PinNewTasks { get; set; }
 }
 
 /// <summary>Contains the settings for recipes. A part that is turned off is only hidden; its recipes are kept.</summary>

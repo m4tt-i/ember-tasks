@@ -28,7 +28,10 @@ concurrency:
 
 env:
   NEXUS_MOD_ID: "24958054957606"
+  # The file for Kiln 0.2.
   NEXUS_FILE_ID: "8653941"
+  # The file for Kiln 1.0. Upload it once by hand on Nexus Mods and enter its ID here before publishing.
+  NEXUS_KILN1_FILE_ID: ""
 
 jobs:
   publish:
@@ -64,6 +67,7 @@ jobs:
           {
             echo "version=$version"
             echo "package=bin/Release/ember-tasks-$version.zip"
+            echo "package_kiln1=bin/Release/ember-tasks-$version-for-kiln-1.0.zip"
             echo "changelog<<CHANGELOG_END"
             echo "$changelog"
             echo "CHANGELOG_END"
@@ -75,29 +79,43 @@ jobs:
           printf '## Ember Tasks & Recipes %s\n\n%s\n' "$version" "$changelog" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Restore packages
-        run: dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config
+        run: |
+          for edition in 0.2 1; do
+            dotnet restore tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configfile NuGet.Config -p:KilnEdition=$edition
+          done
 
+      # One package for Kiln 0.2 and one for Kiln 1.0, see Directory.Build.props.
       - name: Build and package
-        run: dotnet build EmberTasks.csproj --configuration Release --no-restore --target:KilnPack
+        run: |
+          for edition in 0.2 1; do
+            dotnet build EmberTasks.csproj --configuration Release --no-restore --target:KilnPack -p:KilnEdition=$edition
+          done
 
       - name: Run automated tests
-        run: dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore
+        run: |
+          for edition in 0.2 1; do
+            dotnet test tests/EmberTasks.Tests/EmberTasks.Tests.csproj --configuration Release --no-restore -p:KilnEdition=$edition
+          done
 
-      - name: Check package
+      - name: Check packages
         env:
           PACKAGE: ${{ steps.release.outputs.package }}
+          PACKAGE_KILN1: ${{ steps.release.outputs.package_kiln1 }}
         run: |
           unzip -l "$PACKAGE"
-          # Without this entry the Kiln launcher cannot find new versions.
-          unzip -p "${PACKAGE%.zip}.kiln" '*kiln.mod.json' | jq -e '.updates'
+          unzip -l "$PACKAGE_KILN1"
+          # Each package must name its own file, or the Kiln launcher would not find new versions of it.
+          unzip -p "${PACKAGE%.zip}.kiln" '*kiln.mod.json' | jq -e '.updates.asset == "ember-tasks-{version}.zip"'
+          unzip -p "${PACKAGE_KILN1%.zip}.kiln" '*kiln.mod.json' | jq -e '.updates.asset == "ember-tasks-{version}-for-kiln-1.0.zip"'
 
-      # The GitHub release gets exactly the ZIP that was tested here and uploaded to Nexus Mods.
-      - name: Keep package for the GitHub release
+      # The GitHub release gets exactly the ZIPs that were tested here and uploaded to Nexus Mods.
+      - name: Keep packages for the GitHub release
         uses: actions/upload-artifact@v4
         with:
           name: release-package
           path: |
             ${{ steps.release.outputs.package }}
+            ${{ steps.release.outputs.package_kiln1 }}
             release-notes.md
           if-no-files-found: error
 
@@ -106,10 +124,19 @@ jobs:
         env:
           NEXUSMODS_API_KEY: ${{ secrets.NEXUSMODS_API_KEY }}
           VERSION: ${{ steps.release.outputs.version }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
           if [ -z "$NEXUSMODS_API_KEY" ]; then
             echo "::error::The repository secret NEXUSMODS_API_KEY is missing."
             exit 1
+          fi
+
+          if [ -z "$NEXUS_KILN1_FILE_ID" ]; then
+            if [ "$PUBLISH" = "true" ]; then
+              echo "::error::NEXUS_KILN1_FILE_ID is missing. Upload the file for Kiln 1.0 once by hand and enter its ID in this workflow."
+              exit 1
+            fi
+            echo "::warning::NEXUS_KILN1_FILE_ID is missing. It is needed before publishing on Nexus Mods."
           fi
 
           read_nexus() {
@@ -120,21 +147,23 @@ jobs:
           files=$(read_nexus "mods/$NEXUS_MOD_ID/files")
           echo "$files" | jq -r '.data.mod_files[] | "File \(.id): \(.name)"'
 
-          if ! echo "$files" | jq -e --arg id "$NEXUS_FILE_ID" 'any(.data.mod_files[]; .id == $id)' > /dev/null; then
-            echo "::error::File $NEXUS_FILE_ID does not belong to the Ember Tasks page. The valid IDs are listed above."
-            exit 1
-          fi
+          for file_id in "$NEXUS_FILE_ID" $NEXUS_KILN1_FILE_ID; do
+            if ! echo "$files" | jq -e --arg id "$file_id" 'any(.data.mod_files[]; .id == $id)' > /dev/null; then
+              echo "::error::File $file_id does not belong to the Ember Tasks page. The valid IDs are listed above."
+              exit 1
+            fi
 
-          versions=$(read_nexus "mod-files/$NEXUS_FILE_ID/versions")
-          echo "$versions" | jq -r '.data.versions[] | "Existing version: \(.version) (\(.category))"'
+            versions=$(read_nexus "mod-files/$file_id/versions")
+            echo "$versions" | jq -r --arg id "$file_id" '.data.versions[] | "Existing version of \($id): \(.version) (\(.category))"'
 
-          if echo "$versions" | jq -e --arg version "$VERSION" 'any(.data.versions[]; .version == $version)' > /dev/null; then
-            echo "::error::Version $VERSION already exists on Nexus Mods."
-            exit 1
-          fi
+            if echo "$versions" | jq -e --arg version "$VERSION" 'any(.data.versions[]; .version == $version)' > /dev/null; then
+              echo "::error::Version $VERSION of file $file_id already exists on Nexus Mods."
+              exit 1
+            fi
+          done
 
       # The action is pinned to a reviewed commit because it receives the API key.
-      - name: Upload to Nexus Mods
+      - name: Upload to Nexus Mods for Kiln 0.2
         if: ${{ inputs.publish && !inputs.github_only }}
         uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
         with:
@@ -144,12 +173,30 @@ jobs:
           filename: ${{ steps.release.outputs.package }}
           version: ${{ steps.release.outputs.version }}
           # Nexus Mods refuses file names with an ampersand.
-          display_name: Ember Tasks and Recipes
+          display_name: Ember Tasks and Recipes - Kiln 0.2 (alpha)
           category: main
           archive_existing_version: ${{ inputs.archive_previous }}
           primary_mod_manager_download: true
           allow_mod_manager_download: false
           update_mod_version: true
+          changelog: ${{ steps.release.outputs.changelog }}
+
+      - name: Upload to Nexus Mods for Kiln 1.0
+        if: ${{ inputs.publish && !inputs.github_only }}
+        uses: Nexus-Mods/upload-action@98532f7670c27cbecc78fae03fa3e278147827e2 # v1.0.0-beta.11
+        with:
+          api_key: ${{ secrets.NEXUSMODS_API_KEY }}
+          file_id: ${{ env.NEXUS_KILN1_FILE_ID }}
+          mod_id: ${{ env.NEXUS_MOD_ID }}
+          filename: ${{ steps.release.outputs.package_kiln1 }}
+          version: ${{ steps.release.outputs.version }}
+          # Nexus Mods refuses file names with an ampersand.
+          display_name: Ember Tasks and Recipes - Kiln 1.0
+          category: main
+          archive_existing_version: ${{ inputs.archive_previous }}
+          primary_mod_manager_download: false
+          allow_mod_manager_download: false
+          update_mod_version: false
           changelog: ${{ steps.release.outputs.changelog }}
 
       - name: Report result
@@ -195,7 +242,12 @@ jobs:
             exit 0
           fi
 
-          # The Kiln launcher looks for the tag v<version> and this file name.
-          gh release create "v$VERSION" "bin/Release/ember-tasks-$VERSION.zip" \
-            --target "$GITHUB_SHA" --title "Ember Tasks & Recipes $VERSION" --notes-file release-notes.md --latest
+          # The Kiln launcher looks for the tag v<version> and the file name in the manifest of the installed version.
+          cd bin/Release
+          {
+            echo
+            echo "**Which file?** \`ember-tasks-$VERSION-for-kiln-1.0.zip\` is for Kiln 1.0 (beta), \`ember-tasks-$VERSION.zip\` for Kiln 0.2 (alpha)."
+          } >> ../../release-notes.md
+          gh release create "v$VERSION" "ember-tasks-$VERSION-for-kiln-1.0.zip" "ember-tasks-$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "Ember Tasks & Recipes $VERSION" --notes-file ../../release-notes.md --latest
           echo "**Created the GitHub release v$VERSION.**" >> "$GITHUB_STEP_SUMMARY"

@@ -10,6 +10,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # One package for Kiln 0.2 and one for Kiln 1.0, see Directory.Build.props.
+        edition: ["0.2", "1"]
+    env:
+      # MSBuild reads this as the property of the same name.
+      KilnEdition: ${{ matrix.edition }}
 
     steps:
       - name: Check out source
@@ -32,8 +40,8 @@ jobs:
       - name: Upload packages
         uses: actions/upload-artifact@v4
         with:
-          name: ember-tasks-package
+          name: ember-tasks-package-kiln-${{ matrix.edition }}
           path: |
-            **/*.kiln
-            **/*.zip
+            bin/Release/*.kiln
+            bin/Release/*.zip
           if-no-files-found: error

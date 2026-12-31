@@ -1,0 +1,21 @@
+{
+  "id": "ember-tasks",
+  "name": "Ember Tasks & Recipes",
+  "version": "0.9.0-test.3",
+  "description": "Tasks and noted recipes for Enshrouded, alone or together.",
+  "authors": ["M4TT-i"],
+  "license": "MIT",
+  "apiVersion": "1.0",
+  "side": "both",
+  "clients": "none",
+  "entryAssembly": "EmberTasks.dll",
+  "gate": 1,
+  "dependencies": {
+    "kiln": ">=1.0.1-beta.1"
+  },
+  "updates": {
+    "provider": "github",
+    "repository": "m4tt-i/ember-tasks",
+    "asset": "ember-tasks-{version}-for-kiln-1.0.zip"
+  }
+}

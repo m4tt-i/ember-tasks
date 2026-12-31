@@ -1,0 +1,23 @@
+<Project>
+  <!--
+    Ember Tasks is built twice from the same code, because one package cannot safely use API that Kiln 0.2 lacks:
+
+      dotnet build -t:KilnPack                    Kiln 0.2 (alpha):  ember-tasks-<version>.zip
+      dotnet build -t:KilnPack -p:KilnEdition=1   Kiln 1.0:          ember-tasks-<version>-for-kiln-1.0.zip
+
+    Code for Kiln 1.0 stands between "#if KILN_1" and "#endif", so the other package does not contain it at all.
+    See docs/DEVELOPMENT.md.
+  -->
+  <PropertyGroup>
+    <KilnEdition Condition="'$(KilnEdition)' == ''">0.2</KilnEdition>
+  </PropertyGroup>
+
+  <!-- Every edition has folders of its own, so that one build never picks up files of the other. -->
+  <PropertyGroup Condition="'$(KilnEdition)' == '1'">
+    <BaseIntermediateOutputPath>obj/kiln1/</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin/kiln1/</BaseOutputPath>
+  </PropertyGroup>
+  <PropertyGroup>
+    <DefaultItemExcludes>$(DefaultItemExcludes);bin/**;obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+</Project>

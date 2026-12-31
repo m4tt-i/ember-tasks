@@ -1,10 +1,14 @@
 # Handover
 
-As of 2026-12-30. Start with [AGENTS.md](../../AGENTS.md); load further details only as a task requires.
+As of 2026-12-31. Start with [AGENTS.md](../../AGENTS.md); load further details only as a task requires.
 
 - **Repository:** `development/` is the Git root; branch `main`, remote `m4tt-i/ember-tasks`. Recheck the Git status and remote state before working. There is no blanket approval to push or release.
 - **Working state:** 0.8.26 is on `main` and published on GitHub and Nexus Mods.
-- **0.9.0-beta.1 (test build, not published):** Clicks the HUD with the shared HUD key of Kiln 1.0 (`Kiln/Ui/HudMouseWindow.cs`); Kiln 0.2 keeps the own pointer key. One package for both. The owner confirmed it in the game. The next version is 0.9.0 for everyone ([decision](DECISIONS.md)); ask the owner about the [changes set aside](NEXT_VERSION.md) first. [Test points](TESTING.md#open-in-game-tests).
+- **0.9.0-test.3 (local test build, not published, not yet seen in the game):** Two packages from one code ([how](../DEVELOPMENT.md#two-packages-from-one-code)). New in F8: larger steps for recipe amounts (`GetCraftsStep`), Enter for a new task, `Remove completed`, and pinning new tasks (`Kiln/Ui/LocalTasksWindow.NewTasks.cs`), and names for recipes from other mods. [Test points](TESTING.md#i-090-test3-test-build). Before publishing 0.9.0 on Nexus Mods, the owner must create the second file there. The workflows were changed but have not run yet.
+  - **State:** committed and pushed to `main` on 2026-12-31 with the owner's approval. Not released.
+  - **Next:** the owner tests I1 to I11. For the release, set the version to 0.9.0 in `EmberTasks.csproj` and both manifests, and head the changelog section `0.9.0`; `NEXUS_CHANGELOG.md` already has it.
+  - Test builds are called `-test.N`, not `-beta.N`.
+- **0.9.0-beta.1 (test build, not published):** Clicks the HUD with the shared HUD key of Kiln 1.0 (`Kiln/Ui/HudMouseWindow.cs`); Kiln 0.2 keeps the own pointer key. One package for both, replaced by 0.9.0-test.3. The owner confirmed it in the game. [Test points](TESTING.md#open-in-game-tests).
 - **0.8.26 (published):** The HUD is black at 35 percent opacity by default, the white background is gone, and the parchment is always solid (`GetSheetOpacity` in `Kiln/Ui/HudCanvas.cs`). The owner tested it before the release and was satisfied. [Test points](TESTING.md#version-0826-scope).
 - **0.8.25 (published):** Tasks are shared like recipes, by every player; the HUD has lines instead of headings; `One list` covers recipes of others. Built, packaged, and tested automatically; not yet seen in the game. The owner's server needs it too, so that other players can share. [Test points](TESTING.md#version-0825-scope).
 - **0.8.24 (local test build, never published):** The displayed name is Ember Tasks & Recipes; the id `ember-tasks` and all data stay. Not yet seen in the game. [Test points](TESTING.md#version-0824-scope).

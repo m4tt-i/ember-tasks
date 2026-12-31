@@ -1,4 +1,8 @@
-<Project Sdk="Kiln.Sdk/1.0.1-beta.1">
+<Project>
+  <!-- Directory.Build.props explains the two editions. An SDK version cannot come from there, because it is needed first. -->
+  <Import Project="Sdk.props" Sdk="Kiln.Sdk" Version="0.2.0-dev.33.27" Condition="'$(KilnEdition)' != '1'" />
+  <Import Project="Sdk.props" Sdk="Kiln.Sdk" Version="1.0.2-beta.1" Condition="'$(KilnEdition)' == '1'" />
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -7,7 +11,7 @@
 
     <KilnModId>ember-tasks</KilnModId>
     <KilnModName>Ember Tasks &amp; Recipes</KilnModName>
-    <Version>0.9.0-beta.1</Version>
+    <Version>0.9.0-test.3</Version>
     <Description>Tasks and noted recipes for Enshrouded, alone or together.</Description>
     <Authors>M4TT-i</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -18,7 +22,34 @@
     <KilnPackExclude>**/*.pdb</KilnPackExclude>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(KilnEdition)' == '1'">
+    <DefineConstants>$(DefineConstants);KILN_1</DefineConstants>
+    <!-- Differs from kiln.mod.json only in the required Kiln version and the file that updates are looked up by. -->
+    <KilnManifestSource>$(MSBuildProjectDirectory)/kiln1/kiln.mod.json</KilnManifestSource>
+  </PropertyGroup>
+
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
   </ItemGroup>
+
+  <Import Project="Sdk.targets" Sdk="Kiln.Sdk" Version="0.2.0-dev.33.27" Condition="'$(KilnEdition)' != '1'" />
+  <Import Project="Sdk.targets" Sdk="Kiln.Sdk" Version="1.0.2-beta.1" Condition="'$(KilnEdition)' == '1'" />
+
+  <!--
+    Kiln names every package after the mod and its version only. The one for Kiln 0.2 keeps that name, because installed
+    versions look for it. The one for Kiln 1.0 gets a name that says so, also for the .kiln inside the ZIP, and moves
+    beside the other one.
+  -->
+  <Target Name="NameKiln1Package" AfterTargets="KilnPack" Condition="'$(KilnEdition)' == '1'">
+    <PropertyGroup>
+      <_PlainPackage>$(KilnPackageOutputPath)ember-tasks-$(Version)</_PlainPackage>
+      <_NamedPackage>$(MSBuildProjectDirectory)/bin/$(Configuration)/ember-tasks-$(Version)-for-kiln-1.0</_NamedPackage>
+      <_ZipContents>$(IntermediateOutputPath)release-zip/</_ZipContents>
+    </PropertyGroup>
+    <RemoveDir Directories="$(_ZipContents)" />
+    <Move SourceFiles="$(_PlainPackage).kiln" DestinationFiles="$(_NamedPackage).kiln" />
+    <Copy SourceFiles="$(_NamedPackage).kiln" DestinationFolder="$(_ZipContents)" />
+    <ZipDirectory SourceDirectory="$(_ZipContents)" DestinationFile="$(_NamedPackage).zip" Overwrite="true" />
+    <Delete Files="$(_PlainPackage).zip" />
+  </Target>
 </Project>

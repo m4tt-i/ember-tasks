@@ -2,6 +2,17 @@
 
 Short, player-friendly release notes for the Nexus Mods page. The publishing workflow uses the section of the current version for Nexus Mods and for the GitHub release, one entry per line. The complete technical history is in [CHANGELOG.md](CHANGELOG.md).
 
+## 0.9.0
+
+- Important: There are now two files. Take the one whose name ends in for-kiln-1.0 if you play with Kiln 1.0 (beta), and the other one if you play with Kiln 0.2 (alpha).
+- New: With Kiln 1.0, tick off tasks and recipes on your screen while holding F2, the key Kiln uses for all mods. You can keep moving meanwhile.
+- New: Change recipe amounts faster: hold Shift and left-click - or + for steps of 10, or right-click for steps of 100. Thanks to LynxKlaw for the idea!
+- New: Press Enter in the F8 window to start a new task.
+- New: Remove all your completed tasks at once with the line below your list.
+- New: If you like, new tasks appear on your screen right away. Turn this on in the settings.
+- Fixed: Recipes from other mods now show their real name.
+- Your existing tasks, recipes, and settings are kept.
+
 ## 0.8.26
 
 - Changed: The list on your screen now has a light black background by default that lets the world shine through. If you already use the mod, your look stays as it is. You can switch at any time in the settings.

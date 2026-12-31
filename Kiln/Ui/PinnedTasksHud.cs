@@ -11,7 +11,7 @@ namespace EmberTasks.Kiln.Ui;
 /// <remarks>
 /// Kiln owns the position, size, and visibility chosen by the player on its own HUD page. This class only supplies the
 /// default placement and draws inside the panel.
-/// Since Kiln 1.0, <see cref="HudMouseWindow"/> lets the player click the HUD with Kiln's shared key. On Kiln 0.2, an
+/// In the package for Kiln 1.0, HudMouseWindow lets the player click the HUD with Kiln's shared key. In the one for 0.2, an
 /// invisible full-screen Kiln screen takes the mouse and keyboard while the player holds the pointer key of Ember Tasks.
 /// Both only contain the click areas; the panel itself is always drawn in the same place by <see cref="Draw"/>.
 /// </remarks>
@@ -36,14 +36,19 @@ internal sealed class PinnedTasksHud : IDisposable
     private readonly HudPanel panel;
     private readonly UiTheme pointerTheme;
 
-    // Exactly one of the two exists, depending on the running Kiln.
-    private readonly HudMouseWindow? hudMouse;
-    private readonly UiScreen? pointerScreen;
+    // Which one the package contains depends on the Kiln version it is made for, see Directory.Build.props.
+#if KILN_1
+    private readonly HudMouseWindow hudMouse;
+#else
+    private readonly UiScreen pointerScreen;
+#endif
 
     // Clicks whose result has not arrived yet, with the state they ask for. Used on the render thread only.
     private readonly Dictionary<Guid, (bool IsOpen, long ExpiresAt)> requestedStates = [];
     private long reportErrorsUntil;
+#if !KILN_1
     private volatile bool pointerWasSeen;
+#endif
 
     // Lets completed tasks light up and stay for a moment, or until the pointer key is released.
     private readonly CompletionEffects<Guid> effects = new();
@@ -105,28 +110,23 @@ internal sealed class PinnedTasksHud : IDisposable
 
         pointerTheme = KilnUi.Themes.Define("hud-pointer", CreatePointerThemeSpec());
 
-        if (HudMouseWindow.IsSupported)
+#if KILN_1
+        hudMouse = new HudMouseWindow(text("hud.title"), pointerTheme, (ui, window) => DrawClickAreas(ui, window.X, window.Y));
+#else
+        pointerScreen = KilnUi.Screen(text("hud.title"), DrawPointerScreen, new UiScreenOptions
         {
-            hudMouse = new HudMouseWindow(text("hud.title"), pointerTheme, (ui, window) => DrawClickAreas(ui, window.X, window.Y));
-        }
-        else
-        {
-            pointerScreen = KilnUi.Screen(text("hud.title"), DrawPointerScreen, new UiScreenOptions
-            {
-                FullScreen = true,
-                DimBackground = false,
-                TitleBar = false,
-                CloseButton = false,
-                Theme = pointerTheme
-            });
-        }
+            FullScreen = true,
+            DimBackground = false,
+            TitleBar = false,
+            CloseButton = false,
+            Theme = pointerTheme
+        });
+#endif
 
         KilnUi.Frame += WriteTexts;
     }
 
-    /// <summary>Gets whether the HUD needs a pointer key of its own, because the running Kiln has no shared one.</summary>
-    public bool NeedsPointerKey => pointerScreen is not null;
-
+#if !KILN_1
     /// <summary>
     /// Shows the mouse pointer, so that pinned tasks can be ticked off. Does nothing when the panel is not visible.
     /// </summary>
@@ -134,7 +134,7 @@ internal sealed class PinnedTasksHud : IDisposable
     public void BeginPointer()
     {
         // The task window already shows the pointer and has its own checkboxes.
-        if (pointerScreen is null || !panel.IsVisible || tasksWindow.IsOpenOnScreen || pointerScreen.IsOpen)
+        if (!panel.IsVisible || tasksWindow.IsOpenOnScreen || pointerScreen.IsOpen)
         {
             return;
         }
@@ -146,17 +146,22 @@ internal sealed class PinnedTasksHud : IDisposable
     /// <summary>Gives the mouse back to the game.</summary>
     public void EndPointer()
     {
-        pointerScreen?.Close();
+        pointerScreen.Close();
     }
+#endif
 
     /// <summary>Draws the panel for one frame.</summary>
     public void Draw(RenderFrameEvent frame)
     {
-        var isPointerShown = pointerScreen?.IsOpen ?? hudMouse?.IsActive ?? false;
-        DrawPanel(frame, isPointerShown);
+#if KILN_1
+        DrawPanel(frame, hudMouse.IsActive);
         PlaceHudMouse();
+#else
+        DrawPanel(frame, pointerScreen.IsOpen);
+#endif
     }
 
+#if KILN_1
     /// <summary>Offers the HUD to Kiln's shared key while it is shown, and only then.</summary>
     private void PlaceHudMouse()
     {
@@ -167,13 +172,14 @@ internal sealed class PinnedTasksHud : IDisposable
 
         if (isShown)
         {
-            hudMouse?.Show(sheetArea);
+            hudMouse.Show(sheetArea);
         }
         else
         {
-            hudMouse?.Hide();
+            hudMouse.Hide();
         }
     }
+#endif
 
     private void DrawPanel(RenderFrameEvent frame, bool isPointerShown)
     {
@@ -351,12 +357,16 @@ internal sealed class PinnedTasksHud : IDisposable
     public void Dispose()
     {
         KilnUi.Frame -= WriteTexts;
-        pointerScreen?.Dispose();
-        hudMouse?.Dispose();
+#if KILN_1
+        hudMouse.Dispose();
+#else
+        pointerScreen.Dispose();
+#endif
         pointerTheme.Dispose();
         panel.Dispose();
     }
 
+#if !KILN_1
     /// <summary>Contains the click areas while the pointer key is held on Kiln 0.2.</summary>
     private void DrawPointerScreen(UiDraw ui)
     {
@@ -373,6 +383,7 @@ internal sealed class PinnedTasksHud : IDisposable
         pointerWasSeen |= hasPointer;
         DrawClickAreas(ui, 0, 0);
     }
+#endif
 
     /// <summary>Provides one invisible click area for each task and recipe that this player may complete.</summary>
     /// <param name="ui">Draws the window or screen that contains the areas.</param>

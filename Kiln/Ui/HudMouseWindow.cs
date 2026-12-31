@@ -1,4 +1,4 @@
-using System.Runtime.CompilerServices;
+#if KILN_1
 using Kiln;
 using KilnUi = Kiln.Ui;
 
@@ -10,9 +10,7 @@ namespace EmberTasks.Kiln.Ui;
 /// <remarks>
 /// Only windows can take part in Kiln's shared key, but Ember Tasks draws its HUD in a panel. This invisible window
 /// therefore lies exactly above the panel and contains nothing but the click areas.
-/// This is the only class that uses API that Kiln 0.2 does not have. Check <see cref="IsSupported"/> before calling
-/// anything else here. The methods are never inlined, because .NET would otherwise look for the missing API while it
-/// prepares the calling method, and Ember Tasks would stop working on Kiln 0.2.
+/// Kiln 0.2 does not have this key, so only the package for Kiln 1.0 contains this class. See Directory.Build.props.
 /// </remarks>
 internal sealed class HudMouseWindow : IDisposable
 {
@@ -25,7 +23,6 @@ internal sealed class HudMouseWindow : IDisposable
     /// <param name="title">Names the window for the player.</param>
     /// <param name="theme">Makes the window and its buttons invisible.</param>
     /// <param name="drawClickAreas">Adds the click areas. Receives the position of the window on the screen.</param>
-    [MethodImpl(MethodImplOptions.NoInlining)]
     public HudMouseWindow(string title, UiTheme theme, Action<UiDraw, HudArea> drawClickAreas)
     {
         this.drawClickAreas = drawClickAreas ?? throw new ArgumentNullException(nameof(drawClickAreas));
@@ -43,19 +40,8 @@ internal sealed class HudMouseWindow : IDisposable
         });
     }
 
-    /// <summary>Gets whether the running Kiln has the shared HUD key.</summary>
-    public static bool IsSupported => HasSharedHudKey(Mods.RuntimeApiVersion);
-
     /// <summary>Gets whether the player can click the HUD now.</summary>
-    public bool IsActive
-    {
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        get => window.Open && Hud.MouseActive;
-    }
-
-    /// <summary>Reports whether a version of the Kiln mod API has the shared HUD key, which came with 1.0.</summary>
-    internal static bool HasSharedHudKey(string? apiVersion) =>
-        int.TryParse(apiVersion?.Split('.')[0], out var major) && major >= 1;
+    public bool IsActive => window.Open && Hud.MouseActive;
 
     /// <summary>Lays the window above the shown HUD.</summary>
     public void Show(HudArea hudArea)
@@ -100,3 +86,4 @@ internal sealed class HudMouseWindow : IDisposable
         }
     }
 }
+#endif

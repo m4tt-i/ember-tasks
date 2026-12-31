@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.0-test.3 - test build, not published
+
+### Added
+
+- In F8, holding Shift changes the amount of a recipe by 10 with a left click and by 100 with a right click on `-` and `+`. The key can be changed on Kiln's key page. LynxKlaw asked for faster changes on Nexus Mods.
+- Enter starts a new personal task while F8 is open and no title is being entered. After moving through the window with Tab or the arrow keys, Enter activates the selected entry as before.
+- The client setting `pinNewTasks` (default off) pins every task created in F8 at once, also on a server.
+- `Remove completed` below the personal tasks deletes all completed ones of that section after a second click, including those a filter hides. Of tasks the player shares, the shared ones are deleted too, if the player may change them. This cannot be undone.
+
+### Changed
+
+- There are two packages from the same code: `ember-tasks-<version>.zip` for Kiln 0.2, built with SDK 0.2.0-dev.33.27, and `ember-tasks-<version>-for-kiln-1.0.zip`, built with SDK 1.0.2-beta.1. The former contains no code for Kiln 1.0 at all; the latter requires Kiln 1.0.1-beta.1. Mod id, version, data, and network channels are the same. This replaces the single package of 0.9.0-beta.1.
+
+### Fixed
+
+- Recipes from other mods, such as the `Glazier` of Clearspan Glass, are named after what they make instead of `Unknown item`.
+
 ## 0.9.0-beta.1 - test build, not published
 
 ### Changed

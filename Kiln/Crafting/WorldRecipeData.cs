@@ -25,6 +25,10 @@ internal static class WorldRecipeData
         return [.. entry.Inputs.Select(input => new GameRecipeData.Input(input.Item.Value, input.Category, input.Count))];
     }
 
+    /// <summary>Returns the first item a recipe makes, or null when it is unknown.</summary>
+    public static uint? ReadFirstOutput(uint recipeId) =>
+        Capabilities.Is("kiln.content") && Content.Recipes.Get(recipeId)?.Outputs is { Count: > 0 } outputs ? outputs[0].Item.Value : null;
+
     /// <summary>Reads the items of an ingredient category. Works only on a server or while hosting.</summary>
     public static IReadOnlyList<MaterialOption> ReadCategory(uint categoryId)
     {

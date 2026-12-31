@@ -55,7 +55,9 @@
     "stockUnknown": "No momento não é possível contar seus itens.",
     "takeBackHint": "Compartilhada por você. Clique para trazê-la de volta às suas receitas. Os outros não a verão mais.",
     "unshareHint": "Compartilhada com todos neste mundo. Clique para parar de compartilhar; a receita continua na sua lista.",
-    "sharedMark": "Compartilhada com todos neste mundo."
+    "sharedMark": "Compartilhada com todos neste mundo.",
+    "leftClick": "clique esquerdo",
+    "rightClick": "clique direito"
   },
   "bases": {
     "counted": "Baús contados:",
@@ -71,7 +73,8 @@
     "openTasks": "Abrir Ember Tasks & Recipes",
     "toggleHud": "Mostrar ou ocultar o HUD do Ember Tasks & Recipes",
     "hudPointer": "Marcar no HUD com o mouse (segurar)",
-    "category": "Ember Tasks & Recipes"
+    "category": "Ember Tasks & Recipes",
+    "largerSteps": "Alterar quantidades em passos maiores (segurar)"
   },
   "storage": {
     "unavailable": "Não foi possível carregar as tarefas locais com segurança. Elas não foram alteradas."
@@ -86,7 +89,10 @@
     "sharedServerTasks": "Compartilhadas no servidor",
     "shareHint": "Todos neste mundo veem esta tarefa. Ela continua na sua lista, e as mudanças valem para todos.",
     "unshareHint": "Compartilhada com todos neste mundo. Clique para parar de compartilhar; a tarefa continua na sua lista.",
-    "everythingOff": "As tarefas e as receitas estão desativadas. Você pode ativá-las no menu do Kiln, em Configurações > Ember Tasks & Recipes."
+    "everythingOff": "As tarefas e as receitas estão desativadas. Você pode ativá-las no menu do Kiln, em Configurações > Ember Tasks & Recipes.",
+    "removeCompleted": "Remover concluídas",
+    "removeCompletedConfirm": "Clique novamente para remover",
+    "removeCompletedHint": "Exclui todas as tarefas concluídas desta seção, também as ocultas por um filtro. As tarefas que você compartilha são excluídas para todos."
   },
   "editor": {
     "titleTooLong": "Este título é longo demais. Encurte-o para salvar. Caracteres:",
@@ -199,6 +205,10 @@
       "usePriorities": {
         "name": "Prioridades",
         "description": "Mostra as prioridades das tarefas e seus filtros. Se estiver desativado, todas as tarefas têm a mesma aparência. As prioridades são mantidas."
+      },
+      "pinNewTasks": {
+        "name": "Fixar novas tarefas",
+        "description": "Mostra cada nova tarefa na tela imediatamente, sem clicar no alfinete. Vale para as tarefas criadas na janela F8."
       }
     },
     "recipes": {
