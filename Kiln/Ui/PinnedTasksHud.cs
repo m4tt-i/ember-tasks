@@ -1,3 +1,4 @@
+using EmberTasks.Configuration;
 using EmberTasks.Core.Tasks;
 using EmberTasks.Kiln.Runtime;
 using Kiln;
@@ -11,9 +12,10 @@ namespace EmberTasks.Kiln.Ui;
 /// <remarks>
 /// Kiln owns the position, size, and visibility chosen by the player on its own HUD page. This class only supplies the
 /// default placement and draws inside the panel.
-/// While the player holds the HUD key, <see cref="HudSelectionInput"/> receives the mouse, without a pointer.
-/// In the package for Kiln 1.0, HudMouseWindow also lets the player click the HUD with Kiln's shared key. It only contains
-/// the click areas; the panel itself is always drawn in the same place by <see cref="Draw"/>.
+/// The HUD key does what the player chose in the settings: an invisible full-screen Kiln screen takes the mouse and shows a
+/// pointer, or <see cref="HudSelectionInput"/> receives the mouse without one. In the package for Kiln 1.0, HudMouseWindow
+/// also lets the player click the HUD with Kiln's shared key. The screen and that window only contain the click areas; the
+/// panel itself is always drawn in the same place by <see cref="Draw"/>.
 /// </remarks>
 internal sealed class PinnedTasksHud : IDisposable
 {
@@ -29,6 +31,10 @@ internal sealed class PinnedTasksHud : IDisposable
     private const long LayoutRefreshMilliseconds = 1000;
     private const long AnswerTimeoutMilliseconds = 2000;
 
+    // Kiln's codes for one notch of the mouse wheel.
+    private const uint WheelUp = 0x100;
+    private const uint WheelDown = 0x101;
+
     private readonly Func<string, string> text;
     private readonly LocalTasksWindow tasksWindow;
     private readonly ClientSettings settings;
@@ -37,9 +43,16 @@ internal sealed class PinnedTasksHud : IDisposable
     private readonly HudSelectionInput selectionInput;
 
     // Which one the package contains depends on the Kiln version it is made for, see Directory.Build.props.
-#if KILN_1
     private readonly UiTheme pointerTheme;
+    private readonly UiScreen pointerScreen;
+    private readonly KeyListener mouseListener;
+    private volatile bool pointerWasSeen;
+
+#if KILN_1
     private readonly HudMouseWindow hudMouse;
+
+    // Kiln's shared key also shows the panels of other mods, which may use the wheel themselves.
+    private volatile bool isSharedPointerOnHud;
 #endif
 
     // Clicks whose result has not arrived yet, with the state they ask for. Used on the render thread only.
@@ -109,24 +122,53 @@ internal sealed class PinnedTasksHud : IDisposable
             PlayHudOnly = true
         });
 
-        selectionInput = new HudSelectionInput(scroll.Move, log);
+        selectionInput = new HudSelectionInput(scroll.Move, scroll.Scroll, log);
+        pointerTheme = KilnUi.Themes.Define("hud-pointer", CreatePointerThemeSpec());
+        pointerScreen = KilnUi.Screen(text("hud.title"), DrawPointerScreen, new UiScreenOptions
+        {
+            FullScreen = true,
+            DimBackground = false,
+            TitleBar = false,
+            CloseButton = false,
+            Theme = pointerTheme
+        });
 
 #if KILN_1
-        pointerTheme = KilnUi.Themes.Define("hud-pointer", CreatePointerThemeSpec());
-        hudMouse = new HudMouseWindow(text("hud.title"), pointerTheme, (ui, window) => DrawClickAreas(ui, window.X, window.Y));
+        hudMouse = new HudMouseWindow(text("hud.title"), pointerTheme, (ui, window) =>
+        {
+            isSharedPointerOnHud = ui.Pointer is { } pointer
+                && pointer.X >= window.X && pointer.X < window.X + window.Width
+                && pointer.Y >= window.Y && pointer.Y < window.Y + window.Height;
+            DrawClickAreas(ui, window.X, window.Y);
+        });
 #endif
+
+        mouseListener = KeyInput.Listen(OnMouseInput);
+
+        if (!mouseListener.Ok)
+        {
+            log($"The mouse wheel cannot scroll the HUD while a pointer is shown: {mouseListener.Reason}.");
+        }
 
         KilnUi.Frame += WriteTexts;
     }
 
+    /// <summary>Gets whether the wheel belongs to the HUD because a pointer is shown for it. Any thread.</summary>
+#if KILN_1
+    private bool IsPointerOnHud => pointerScreen.IsOpen || (hudMouse.IsActive && isSharedPointerOnHud);
+#else
+    private bool IsPointerOnHud => pointerScreen.IsOpen;
+#endif
+
     /// <summary>
-    /// Selects an entry until <see cref="EndSelection"/>: the mouse or its wheel moves the selection, and a left click ticks it off.
-    /// Does nothing while the panel is not visible. Any thread.
+    /// Lets the player tick off entries until <see cref="EndControl"/>, with a pointer or by moving the mouse, as chosen in the
+    /// settings. Does nothing while the panel is not visible. Any thread.
     /// </summary>
-    public void BeginSelection()
+    /// <remarks>With a pointer, Kiln takes the mouse and keyboard. A running character keeps running.</remarks>
+    public void BeginControl()
     {
         // The task window already shows the pointer and has its own checkboxes.
-        if (!panel.IsVisible || tasksWindow.IsOpenOnScreen)
+        if (!panel.IsVisible || tasksWindow.IsOpenOnScreen || pointerScreen.IsOpen)
         {
             return;
         }
@@ -139,20 +181,35 @@ internal sealed class PinnedTasksHud : IDisposable
         }
 #endif
 
-        selectionInput.Begin();
+        if (settings.HudControl == HudControl.MouseMovement)
+        {
+            selectionInput.Begin(settings.ScrollsHudWithWheel);
+        }
+        else if (!selectionInput.IsActive)
+        {
+            pointerWasSeen = false;
+            pointerScreen.Open();
+        }
     }
 
-    /// <summary>Gives the wheel and the mouse buttons back to the game. Any thread.</summary>
+    /// <summary>Gives the mouse back to the game. Any thread.</summary>
+    public void EndControl()
+    {
+        selectionInput.End();
+        pointerScreen.Close();
+    }
+
+    /// <summary>Gives the mouse back if the release of the HUD key was lost. The pointer notices that itself.</summary>
     public void EndSelection() => selectionInput.End();
 
     /// <summary>Draws the panel for one frame.</summary>
     public void Draw(RenderFrameEvent frame)
     {
 #if KILN_1
-        DrawPanel(frame, hudMouse.IsActive || selectionInput.IsActive);
+        DrawPanel(frame, hudMouse.IsActive || pointerScreen.IsOpen || selectionInput.IsActive);
         PlaceHudMouse();
 #else
-        DrawPanel(frame, selectionInput.IsActive);
+        DrawPanel(frame, pointerScreen.IsOpen || selectionInput.IsActive);
 #endif
 
         // Without a visible HUD, the wheel and the buttons would be taken from the game for nothing.
@@ -172,7 +229,7 @@ internal sealed class PinnedTasksHud : IDisposable
     {
         // The task window has its own checkboxes. Leaving Kiln's shared key also ends it if LS+RS, which opens the task
         // window, has started it at the same time.
-        var isShown = panel.Visible && panel.IsVisible && !panel.IsArranging && !tasksWindow.IsOpenOnScreen
+        var isShown = panel.Visible && panel.IsVisible && !panel.IsArranging && !tasksWindow.IsOpenOnScreen && !pointerScreen.IsOpen
             && sheetArea is { Width: > 0, Height: > 0 };
 
         if (isShown)
@@ -419,15 +476,33 @@ internal sealed class PinnedTasksHud : IDisposable
     public void Dispose()
     {
         KilnUi.Frame -= WriteTexts;
+        mouseListener.Dispose();
 #if KILN_1
         hudMouse.Dispose();
-        pointerTheme.Dispose();
 #endif
+        pointerScreen.Dispose();
+        pointerTheme.Dispose();
         selectionInput.Dispose();
         panel.Dispose();
     }
 
-#if KILN_1
+    /// <summary>Contains the click areas while the HUD key shows the pointer.</summary>
+    private void DrawPointerScreen(UiDraw ui)
+    {
+        // Switching to another program loses both the pointer and the key release. Without this check the game would
+        // stay blocked after the player returns.
+        var hasPointer = ui.Pointer is not null;
+
+        if (!panel.IsVisible || (pointerWasSeen && !hasPointer))
+        {
+            ui.CloseScreen();
+            return;
+        }
+
+        pointerWasSeen |= hasPointer;
+        DrawClickAreas(ui, 0, 0);
+    }
+
     /// <summary>Provides one invisible click area for each task and recipe that this player may complete.</summary>
     /// <param name="ui">Draws the window or screen that contains the areas.</param>
     /// <param name="originX">The left edge of that window on the screen, because positions in it start there.</param>
@@ -460,7 +535,17 @@ internal sealed class PinnedTasksHud : IDisposable
         }
     }
 
-#endif
+    /// <summary>Scrolls the HUD while a pointer is shown. Kiln runs no key bindings for the wheel then.</summary>
+    private bool OnMouseInput(KeyPress press)
+    {
+        if (press.VirtualKey is not (WheelUp or WheelDown) || !settings.ScrollsHudWithWheel || !IsPointerOnHud)
+        {
+            return false;
+        }
+
+        scroll.Scroll(press.VirtualKey == WheelUp ? -1 : 1);
+        return true;
+    }
 
     /// <summary>Ticks off the selected task or recipe, or reopens it. Ingredient lists have nothing to tick off.</summary>
     private void ToggleEntry(Guid id)
@@ -539,7 +624,6 @@ internal sealed class PinnedTasksHud : IDisposable
     private bool IsShownAsOpen(PinnedTask task) =>
         requestedStates.TryGetValue(task.Id, out var requested) ? requested.IsOpen : task.IsOpen;
 
-#if KILN_1
     private static UiThemeSpec CreatePointerThemeSpec() => new()
     {
         Base = UiStyle.Game,
@@ -561,7 +645,6 @@ internal sealed class PinnedTasksHud : IDisposable
             [UiStyleVar.FramePadding] = (0, 0)
         }
     };
-#endif
 
     private PinnedTasksLayout CreateExampleLayout(Func<string, bool> fits, Func<string, bool>? fitsBesidePeople = null)
     {

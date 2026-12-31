@@ -13,10 +13,15 @@ public sealed class HudScrollTests
     // Shows three entries at a time. The layout is the first one shown.
     private static int Fit(HudScroll scroll, int count, bool isSelecting = true) => Fit(scroll, Entries[..count], isSelecting);
 
-    private static int Fit(HudScroll scroll, Guid[] entries, bool isSelecting = true) => scroll.Fit(
+    private static int Fit(HudScroll scroll, Guid[] entries, bool isSelecting = true) => Fit(scroll, entries, isSelecting, !isSelecting);
+
+    // A pointer selects nothing, but nothing may move below it either.
+    private static int FitWithPointer(HudScroll scroll, int count) => Fit(scroll, Entries[..count], isSelecting: false, mayFillSpace: false);
+
+    private static int Fit(HudScroll scroll, Guid[] entries, bool isSelecting, bool mayFillSpace) => scroll.Fit(
         entries,
         isSelecting,
-        mayFillSpace: !isSelecting,
+        mayFillSpace,
         first => first,
         (first, id) => entries.Skip(first).Take(VisibleCount).Contains(id),
         first => first + VisibleCount < entries.Length);
@@ -54,7 +59,49 @@ public sealed class HudScrollTests
     }
 
     [Fact]
-    public void Below_the_last_entry_the_wheel_uncovers_what_did_not_fit()
+    public void The_wheel_moves_the_whole_list_and_selects_nothing()
+    {
+        var scroll = new HudScroll();
+        scroll.Scroll(1);
+        Assert.True(scroll.HasRequest);
+        Assert.Equal(1, FitWithPointer(scroll, 5));
+        Assert.False(scroll.HasRequest);
+        Assert.Null(scroll.SelectedId);
+
+        scroll.Scroll(10);
+        Assert.Equal(2, FitWithPointer(scroll, 5));
+        scroll.Scroll(-1);
+        Assert.Equal(1, FitWithPointer(scroll, 5));
+        scroll.Scroll(-10);
+        Assert.Equal(0, FitWithPointer(scroll, 5));
+
+        // Everything is visible, so there is nothing to scroll.
+        scroll.Scroll(1);
+        Assert.Equal(0, FitWithPointer(scroll, VisibleCount));
+    }
+
+    [Fact]
+    public void The_wheel_keeps_the_selected_entry_while_it_is_visible()
+    {
+        var scroll = new HudScroll();
+        scroll.Move(2);
+        Fit(scroll, 9);
+
+        scroll.Scroll(1);
+        Assert.Equal(1, Fit(scroll, 9));
+        Assert.Equal(Entries[2], scroll.SelectedId);
+
+        // Out of view, the nearest visible entry takes its place, above as well as below.
+        scroll.Scroll(4);
+        Assert.Equal(5, Fit(scroll, 9));
+        Assert.Equal(Entries[5], scroll.SelectedId);
+        scroll.Scroll(-4);
+        Assert.Equal(1, Fit(scroll, 9));
+        Assert.Equal(Entries[3], scroll.SelectedId);
+    }
+
+    [Fact]
+    public void Below_the_last_entry_going_down_uncovers_what_did_not_fit()
     {
         var scroll = new HudScroll();
 

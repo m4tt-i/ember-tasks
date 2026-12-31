@@ -280,10 +280,10 @@ public sealed class EmberTasksMod : Mod
         hudPointerBinding = KeyBindings.Register(
             "ember-tasks.hud-pointer",
             "Backquote",
-            () => pinnedTasksHud?.BeginSelection(),
+            () => pinnedTasksHud?.BeginControl(),
             Text("key.hudPointer"),
             Text("key.category"));
-        hudPointerBinding.OnRelease = () => pinnedTasksHud?.EndSelection();
+        hudPointerBinding.OnRelease = () => pinnedTasksHud?.EndControl();
     }
 
     /// <summary>Ends the selection on the HUD if the release of its key was lost, for example to another program.</summary>
@@ -312,12 +312,12 @@ public sealed class EmberTasksMod : Mod
         if (pinnedTasksHud is not null)
         {
             // A held key would lose its release when its binding is replaced.
-            pinnedTasksHud.EndSelection();
+            pinnedTasksHud.EndControl();
             RegisterHudKeys(clientSettings!);
         }
     }
 
-    /// <summary>Explains the HUD switch and names the key for scrolling and ticking off.</summary>
+    /// <summary>Explains the HUD switch and names the key for ticking off.</summary>
     private string GetHudHint()
     {
         var hint = Text("hud.switchHint");
@@ -328,7 +328,8 @@ public sealed class EmberTasksMod : Mod
         }
 
         var key = binding.KeyboardKey == binding.Default ? Text("hud.defaultPointerKey") : binding.KeyboardKey.ToString();
-        return $"{hint}\n{Text("hud.pointerHint")} {key}";
+        var usesPointer = clientSettings?.HudControl != HudControl.MouseMovement;
+        return $"{hint}\n{Text(usesPointer ? "hud.pointerHint" : "hud.movementHint")} {key}";
     }
 
     [Subscribe]

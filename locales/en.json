@@ -14,7 +14,8 @@
     "shared": "Shared Tasks",
     "switch": "HUD",
     "switchHint": "Show or hide the pinned tasks and recipes on the HUD.",
-    "pointerHint": "While playing, hold this key, move the mouse up or down to select, and tick off with a left click:",
+    "pointerHint": "To tick them off with a mouse pointer while playing, hold:",
+    "movementHint": "While playing, hold this key, move the mouse up or down to select, and tick off with a left click:",
     "defaultPointerKey": "the key left of 1",
     "more": "more",
     "exampleHigh": "Upgrade the Flame Altar",
@@ -72,7 +73,7 @@
     "noteRecipe": "Note the selected recipe",
     "openTasks": "Open Ember Tasks & Recipes",
     "toggleHud": "Show or hide the Ember Tasks & Recipes HUD",
-    "hudPointer": "HUD: select and tick off (hold)",
+    "hudPointer": "Tick off HUD entries with the mouse (hold)",
     "category": "Ember Tasks & Recipes",
     "largerSteps": "Change recipe amounts in larger steps (hold)"
   },
@@ -209,6 +210,14 @@
       "pinNewTasks": {
         "name": "Pin new tasks",
         "description": "Shows every new task on the screen at once, without a click on its pin. It applies to tasks you create in the F8 window."
+      },
+      "newTaskWithEnter": {
+        "name": "New task with Enter",
+        "description": "Starts a new personal task when you press Enter in the F8 window."
+      },
+      "offerRemoveCompleted": {
+        "name": "Remove completed tasks",
+        "description": "Shows a line below your personal tasks that removes all completed ones after a second click."
       }
     },
     "recipes": {
@@ -241,6 +250,18 @@
     },
     "hud": {
       "name": "HUD",
+      "hudControl": {
+        "name": "Ticking off on the HUD",
+        "description": "How you tick off tasks and recipes on the screen while you hold the HUD key. Pointer: click them with a mouse pointer. Mouse movement: no pointer; move the mouse up or down to highlight an entry and left-click. The view turns a little with it.",
+        "options": {
+          "Pointer": "Mouse pointer",
+          "MouseMovement": "Mouse movement"
+        }
+      },
+      "scrollHudWithWheel": {
+        "name": "Scroll the HUD with the wheel",
+        "description": "Scrolls the whole list on the screen with the mouse wheel while you hold the HUD key. If this is off, the wheel does nothing with a mouse pointer and belongs to the game without one."
+      },
       "showHudEffects": {
         "name": "HUD effects",
         "description": "Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places."

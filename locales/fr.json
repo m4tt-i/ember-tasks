@@ -14,7 +14,8 @@
     "shared": "Tâches communes",
     "switch": "HUD",
     "switchHint": "Afficher ou masquer les tâches et recettes épinglées dans le HUD.",
-    "pointerHint": "En jouant, maintiens cette touche, sélectionne en bougeant la souris vers le haut ou le bas et coche avec un clic gauche :",
+    "pointerHint": "Pour les cocher avec un pointeur en jouant, maintiens :",
+    "movementHint": "En jouant, maintiens cette touche, sélectionne en bougeant la souris vers le haut ou le bas et coche avec un clic gauche :",
     "defaultPointerKey": "la touche à gauche du 1",
     "more": "de plus",
     "exampleHigh": "Améliorer l'autel de la flamme",
@@ -72,7 +73,7 @@
     "noteRecipe": "Noter la recette sélectionnée",
     "openTasks": "Ouvrir Ember Tasks & Recipes",
     "toggleHud": "Afficher ou masquer le HUD d'Ember Tasks & Recipes",
-    "hudPointer": "HUD : sélectionner et cocher (maintenir)",
+    "hudPointer": "Cocher dans le HUD avec la souris (maintenir)",
     "category": "Ember Tasks & Recipes",
     "largerSteps": "Modifier les quantités par plus grands pas (maintenir)"
   },
@@ -209,6 +210,14 @@
       "pinNewTasks": {
         "name": "Épingler les nouvelles tâches",
         "description": "Affiche aussitôt chaque nouvelle tâche à l'écran, sans cliquer sur son épingle. Cela concerne les tâches créées dans la fenêtre F8."
+      },
+      "newTaskWithEnter": {
+        "name": "Nouvelle tâche avec Entrée",
+        "description": "Commence une nouvelle tâche personnelle quand vous appuyez sur Entrée dans la fenêtre F8."
+      },
+      "offerRemoveCompleted": {
+        "name": "Supprimer les tâches terminées",
+        "description": "Affiche sous vos tâches personnelles une ligne qui supprime toutes les tâches terminées après un second clic."
       }
     },
     "recipes": {
@@ -241,6 +250,18 @@
     },
     "hud": {
       "name": "HUD",
+      "hudControl": {
+        "name": "Cocher dans le HUD",
+        "description": "Comment vous cochez les tâches et les recettes à l'écran en maintenant la touche du HUD. Pointeur : vous cliquez dessus. Mouvement de la souris : sans pointeur ; bougez la souris vers le haut ou le bas pour mettre une entrée en évidence, puis faites un clic gauche. La vue tourne un peu en même temps.",
+        "options": {
+          "Pointer": "Pointeur de la souris",
+          "MouseMovement": "Mouvement de la souris"
+        }
+      },
+      "scrollHudWithWheel": {
+        "name": "Faire défiler le HUD avec la molette",
+        "description": "Fait défiler toute la liste à l'écran avec la molette pendant que vous maintenez la touche du HUD. Si cette option est désactivée, la molette ne fait rien avec un pointeur et reste au jeu sans pointeur."
+      },
       "showHudEffects": {
         "name": "Effets du HUD",
         "description": "Illumine à l'écran les tâches terminées et les recettes prêtes, joue un son pour les recettes prêtes, et fait apparaître et glisser les entrées en douceur."

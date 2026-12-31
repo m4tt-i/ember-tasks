@@ -14,7 +14,8 @@
     "shared": "Gemeinsame Aufgaben",
     "switch": "HUD",
     "switchHint": "Angepinnte Aufgaben und Rezepte im HUD ein- oder ausblenden.",
-    "pointerHint": "Beim Spielen halten, mit der Maus nach oben oder unten auswählen und mit Linksklick abhaken:",
+    "pointerHint": "Zum Abhaken mit dem Mauszeiger beim Spielen gedrückt halten:",
+    "movementHint": "Beim Spielen halten, mit der Maus nach oben oder unten auswählen und mit Linksklick abhaken:",
     "defaultPointerKey": "die Taste links neben der 1",
     "more": "weitere",
     "exampleHigh": "Flammenaltar verbessern",
@@ -72,7 +73,7 @@
     "noteRecipe": "Ausgewähltes Rezept merken",
     "openTasks": "Ember Tasks & Recipes öffnen",
     "toggleHud": "HUD von Ember Tasks & Recipes ein-/ausblenden",
-    "hudPointer": "HUD: auswählen und abhaken (halten)",
+    "hudPointer": "HUD-Einträge mit der Maus abhaken (halten)",
     "category": "Ember Tasks & Recipes",
     "largerSteps": "Rezeptmengen in größeren Schritten ändern (halten)"
   },
@@ -209,6 +210,14 @@
       "pinNewTasks": {
         "name": "Neue Aufgaben anpinnen",
         "description": "Zeigt jede neue Aufgabe sofort auf dem Bildschirm, ohne Klick auf ihre Nadel. Das gilt für Aufgaben, die du im F8-Fenster anlegst."
+      },
+      "newTaskWithEnter": {
+        "name": "Neue Aufgabe mit Enter",
+        "description": "Beginnt eine neue persönliche Aufgabe, wenn du im F8-Fenster Enter drückst."
+      },
+      "offerRemoveCompleted": {
+        "name": "Erledigte Aufgaben entfernen",
+        "description": "Zeigt unter deinen persönlichen Aufgaben eine Zeile, die nach einem zweiten Klick alle erledigten entfernt."
       }
     },
     "recipes": {
@@ -241,6 +250,18 @@
     },
     "hud": {
       "name": "HUD",
+      "hudControl": {
+        "name": "Abhaken im HUD",
+        "description": "Wie du Aufgaben und Rezepte auf dem Bildschirm abhakst, während du die HUD-Taste hältst. Mauszeiger: Du klickst sie an. Mausbewegung: Es erscheint kein Zeiger; du bewegst die Maus nach oben oder unten, um einen Eintrag hervorzuheben, und klickst links. Die Sicht dreht sich dabei etwas mit.",
+        "options": {
+          "Pointer": "Mauszeiger",
+          "MouseMovement": "Mausbewegung"
+        }
+      },
+      "scrollHudWithWheel": {
+        "name": "HUD mit dem Mausrad scrollen",
+        "description": "Scrollt die ganze Liste auf dem Bildschirm mit dem Mausrad, während du die HUD-Taste hältst. Wenn das aus ist, tut das Mausrad mit Mauszeiger nichts und gehört ohne Zeiger dem Spiel."
+      },
       "showHudEffects": {
         "name": "HUD-Effekte",
         "description": "Lässt erledigte Aufgaben und fertige Rezepte auf dem Bildschirm aufleuchten, spielt bei fertigen Rezepten einen Ton und lässt Einträge sanft einblenden und an ihren Platz gleiten."

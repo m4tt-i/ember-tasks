@@ -37,6 +37,10 @@ internal sealed class ClientSettings
     private readonly Lock readLock = new();
     private volatile bool usesPriorities;
     private volatile bool pinsNewTasks;
+    private volatile bool startsTaskWithEnter;
+    private volatile bool offersRemoveCompleted;
+    private volatile bool scrollsHudWithWheel;
+    private volatile HudControl hudControl;
     private volatile bool showsHudEffects;
     private volatile bool showsHudHeadings;
     private volatile bool logsRuntimeDiagnostics;
@@ -81,6 +85,18 @@ internal sealed class ClientSettings
 
     /// <summary>Gets whether tasks created in the task window are pinned at once.</summary>
     public bool PinsNewTasks => pinsNewTasks;
+
+    /// <summary>Gets whether Enter starts a new task in the task window.</summary>
+    public bool StartsTaskWithEnter => startsTaskWithEnter;
+
+    /// <summary>Gets whether the task window offers to remove all completed personal tasks.</summary>
+    public bool OffersRemoveCompleted => offersRemoveCompleted;
+
+    /// <summary>Gets how entries on the HUD are ticked off while the HUD key is held.</summary>
+    public HudControl HudControl => hudControl;
+
+    /// <summary>Gets whether the mouse wheel scrolls the HUD while the HUD key is held.</summary>
+    public bool ScrollsHudWithWheel => scrollsHudWithWheel;
 
     /// <summary>Gets whether the chests of the player's base count for noted recipes.</summary>
     public bool CountsBaseChests => countsBaseChests;
@@ -160,6 +176,10 @@ internal sealed class ClientSettings
             var values = configuration.Value;
             usesPriorities = values.Tasks.UsePriorities;
             pinsNewTasks = values.Tasks.PinNewTasks;
+            startsTaskWithEnter = values.Tasks.NewTaskWithEnter;
+            offersRemoveCompleted = values.Tasks.OfferRemoveCompleted;
+            hudControl = values.Hud.HudControl;
+            scrollsHudWithWheel = values.Hud.ScrollHudWithWheel;
             countsBaseChests = values.Recipes.CountBaseChests;
             hudIngredients = values.Recipes.HudIngredients;
             showsHudEffects = values.Hud.ShowHudEffects;

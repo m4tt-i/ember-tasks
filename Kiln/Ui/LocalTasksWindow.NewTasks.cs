@@ -34,7 +34,7 @@ internal sealed partial class LocalTasksWindow
 
         UpdateKeyboardSelection(ui);
 
-        if (isSelectingWithKeyboard || !CanCreateTask)
+        if (!settings.StartsTaskWithEnter || isSelectingWithKeyboard || !CanCreateTask)
         {
             return;
         }
@@ -136,7 +136,7 @@ internal sealed partial class LocalTasksWindow
     /// <summary>Draws the control below the own tasks that removes the completed ones after a second click.</summary>
     private void DrawRemoveCompleted(UiDraw ui, int completedCount, Action remove)
     {
-        if (completedCount == 0)
+        if (completedCount == 0 || !settings.OffersRemoveCompleted)
         {
             return;
         }

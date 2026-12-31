@@ -50,6 +50,14 @@ public sealed class TaskSettings
     /// <summary>Gets or sets whether a task created in the F8 window is pinned at once.</summary>
     [Comment("Shows every new task on the screen at once, without a click on its pin. It applies to tasks you create in the F8 window.")]
     public bool PinNewTasks { get; set; }
+
+    /// <summary>Gets or sets whether Enter starts a new task in the F8 window.</summary>
+    [Comment("Starts a new personal task when you press Enter in the F8 window.")]
+    public bool NewTaskWithEnter { get; set; } = true;
+
+    /// <summary>Gets or sets whether the control that removes all completed personal tasks is shown.</summary>
+    [Comment("Shows a line below your personal tasks that removes all completed ones after a second click.")]
+    public bool OfferRemoveCompleted { get; set; } = true;
 }
 
 /// <summary>Contains the settings for recipes. A part that is turned off is only hidden; its recipes are kept.</summary>
@@ -92,6 +100,14 @@ public enum HudIngredients
 /// <summary>Contains the settings for the look of the HUD.</summary>
 public sealed class HudSettings
 {
+    /// <summary>Gets or sets how the player ticks off entries on the HUD while the HUD key is held.</summary>
+    [Comment("How you tick off tasks and recipes on the screen while you hold the HUD key. Pointer: click them with a mouse pointer. Mouse movement: no pointer; move the mouse up or down to highlight an entry and left-click. The view turns a little with it.")]
+    public HudControl HudControl { get; set; } = HudControl.Pointer;
+
+    /// <summary>Gets or sets whether the mouse wheel scrolls the HUD while the HUD key is held.</summary>
+    [Comment("Scrolls the whole list on the screen with the mouse wheel while you hold the HUD key. If this is off, the wheel does nothing with a mouse pointer and belongs to the game without one.")]
+    public bool ScrollHudWithWheel { get; set; } = true;
+
     /// <summary>Gets or sets whether entries on the HUD light up when they are done, fade in, and glide to their places.</summary>
     [Comment("Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places.")]
     public bool ShowHudEffects { get; set; } = true;
@@ -113,6 +129,16 @@ public sealed class HudSettings
     [Comment("How solid the black background on the screen is, in percent. Lower values show more of the world behind it, and 0 leaves only the text. Below 30, the text is bold with a dark outline. The parchment is always solid.")]
     [Range(0, 100, 5)]
     public int HudParchmentOpacity { get; set; } = 35;
+}
+
+/// <summary>Names the ways to tick off entries on the HUD.</summary>
+public enum HudControl
+{
+    /// <summary>A mouse pointer appears, and entries are clicked.</summary>
+    Pointer,
+
+    /// <summary>Without a pointer, moving the mouse up or down highlights an entry, and a click ticks it off.</summary>
+    MouseMovement
 }
 
 /// <summary>Names what can be drawn behind the texts on the HUD.</summary>

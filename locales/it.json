@@ -14,7 +14,8 @@
     "shared": "Attività condivise",
     "switch": "HUD",
     "switchHint": "Mostra o nascondi le attività e le ricette fissate nell'HUD.",
-    "pointerHint": "Mentre giochi, tieni premuto questo tasto, seleziona muovendo il mouse su o giù e spunta con un clic sinistro:",
+    "pointerHint": "Per spuntarle con il puntatore mentre giochi, tieni premuto:",
+    "movementHint": "Mentre giochi, tieni premuto questo tasto, seleziona muovendo il mouse su o giù e spunta con un clic sinistro:",
     "defaultPointerKey": "il tasto a sinistra dell'1",
     "more": "in più",
     "exampleHigh": "Migliorare l'altare della fiamma",
@@ -72,7 +73,7 @@
     "noteRecipe": "Annota la ricetta selezionata",
     "openTasks": "Apri Ember Tasks & Recipes",
     "toggleHud": "Mostra o nascondi l'HUD di Ember Tasks & Recipes",
-    "hudPointer": "HUD: seleziona e spunta (tieni premuto)",
+    "hudPointer": "Spunta nell'HUD con il mouse (tieni premuto)",
     "category": "Ember Tasks & Recipes",
     "largerSteps": "Cambia le quantità a passi più grandi (tieni premuto)"
   },
@@ -209,6 +210,14 @@
       "pinNewTasks": {
         "name": "Fissa le nuove attività",
         "description": "Mostra subito ogni nuova attività sullo schermo, senza fare clic sulla sua puntina. Vale per le attività create nella finestra F8."
+      },
+      "newTaskWithEnter": {
+        "name": "Nuova attività con Invio",
+        "description": "Inizia una nuova attività personale quando premi Invio nella finestra F8."
+      },
+      "offerRemoveCompleted": {
+        "name": "Rimuovi le attività completate",
+        "description": "Mostra sotto le tue attività personali una riga che rimuove tutte quelle completate dopo un secondo clic."
       }
     },
     "recipes": {
@@ -241,6 +250,18 @@
     },
     "hud": {
       "name": "HUD",
+      "hudControl": {
+        "name": "Spuntare nell'HUD",
+        "description": "Come spunti attività e ricette sullo schermo mentre tieni premuto il tasto dell'HUD. Puntatore: ci fai clic sopra. Movimento del mouse: senza puntatore; muovi il mouse su o giù per evidenziare una voce e fai clic sinistro. La visuale gira un po' insieme.",
+        "options": {
+          "Pointer": "Puntatore del mouse",
+          "MouseMovement": "Movimento del mouse"
+        }
+      },
+      "scrollHudWithWheel": {
+        "name": "Scorri l'HUD con la rotellina",
+        "description": "Scorre l'intero elenco sullo schermo con la rotellina mentre tieni premuto il tasto dell'HUD. Se è disattivato, la rotellina non fa nulla con il puntatore e resta al gioco senza."
+      },
       "showHudEffects": {
         "name": "Effetti dell'HUD",
         "description": "Illumina sullo schermo le attività completate e le ricette pronte, riproduce un suono per le ricette pronte e fa apparire e scorrere le voci in modo fluido."

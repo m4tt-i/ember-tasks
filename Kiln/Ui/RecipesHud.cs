@@ -270,8 +270,7 @@ internal sealed class RecipesHud
         }
     }
 
-#if KILN_1
-    /// <summary>Provides one invisible click area for each shown recipe in the window for Kiln's shared key.</summary>
+    /// <summary>Provides one invisible click area for each shown recipe while a pointer is shown.</summary>
     public void DrawPointerAreas(UiDraw ui, float originX = 0, float originY = 0)
     {
         if (layout is not { } shown)
@@ -296,7 +295,6 @@ internal sealed class RecipesHud
             }
         }
     }
-#endif
 
     /// <summary>Contains a noted or a shared recipe that belongs on the HUD, or neither for the common ingredient list.</summary>
     /// <param name="List">The ingredients, if this is the list of the recipes that others share.</param>

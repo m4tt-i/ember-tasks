@@ -19,7 +19,7 @@ These commands build the package for Kiln 0.2. Repeat all three with `-p:KilnEdi
 | | Kiln 0.2 (alpha) | Kiln 1.0 |
 |---|---|---|
 | Package | `ember-tasks-<version>` | `ember-tasks-<version>-for-kiln-1.0` |
-| SDK and TestKit | 0.2.0-dev.33.27 | 1.0.2-beta.1 |
+| SDK and TestKit | 0.2.0-dev.33.27 | 1.0.3-beta.1 |
 | Manifest | `kiln.mod.json` | `kiln1/kiln.mod.json` |
 
 - Put code that needs Kiln 1.0 between `#if KILN_1` and `#endif`. If it is missing, the build for Kiln 0.2 fails, so the mistake cannot reach a player.

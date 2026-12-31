@@ -5,9 +5,9 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 ## 0.9.0
 
 - Important: There are now two files. Take the one whose name ends in for-kiln-1.0 if you play with Kiln 1.0 (beta), and the other one if you play with Kiln 0.2 (alpha).
-- New: Tick off tasks and recipes on your screen without a mouse pointer. Hold the key left of 1, move the mouse up or down to choose an entry, and left-click. You can keep walking meanwhile.
-- New: Too much on your list? The tasks and recipes on your screen scroll along while you choose. The mouse wheel works too.
-- New: With Kiln 1.0, you can also click them with a mouse pointer while holding F2, the key Kiln uses for all mods.
+- New: Tick off tasks and recipes on your screen without a mouse pointer, if you like. Choose Mouse movement in the settings, hold the key left of 1, move the mouse up or down to choose an entry, and left-click. You can keep walking meanwhile.
+- New: Too much on your list? Hold the key left of 1 and scroll through the tasks and recipes on your screen with the mouse wheel.
+- New: With Kiln 1.0, F2 works too, the key Kiln uses for the panels of all mods.
 - New: See the ingredients of each recipe and the total of all recipes at the same time. Choose this in the settings. Thanks to LynxKlaw for the idea!
 - New: Change recipe amounts faster: hold Shift and left-click - or + for steps of 10, or right-click for steps of 100. Thanks to LynxKlaw for the idea!
 - New: Press Enter in the F8 window to start a new task.

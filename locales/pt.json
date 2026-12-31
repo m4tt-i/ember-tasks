@@ -14,7 +14,8 @@
     "shared": "Tarefas compartilhadas",
     "switch": "HUD",
     "switchHint": "Mostrar ou ocultar as tarefas e receitas fixadas no HUD.",
-    "pointerHint": "Enquanto joga, segure esta tecla, selecione movendo o mouse para cima ou para baixo e marque com um clique esquerdo:",
+    "pointerHint": "Para marcá-las com o ponteiro enquanto joga, segure:",
+    "movementHint": "Enquanto joga, segure esta tecla, selecione movendo o mouse para cima ou para baixo e marque com um clique esquerdo:",
     "defaultPointerKey": "a tecla à esquerda do 1",
     "more": "a mais",
     "exampleHigh": "Melhorar o altar da chama",
@@ -72,7 +73,7 @@
     "noteRecipe": "Anotar a receita selecionada",
     "openTasks": "Abrir Ember Tasks & Recipes",
     "toggleHud": "Mostrar ou ocultar o HUD do Ember Tasks & Recipes",
-    "hudPointer": "HUD: selecionar e marcar (segurar)",
+    "hudPointer": "Marcar no HUD com o mouse (segurar)",
     "category": "Ember Tasks & Recipes",
     "largerSteps": "Alterar quantidades em passos maiores (segurar)"
   },
@@ -209,6 +210,14 @@
       "pinNewTasks": {
         "name": "Fixar novas tarefas",
         "description": "Mostra cada nova tarefa na tela imediatamente, sem clicar no alfinete. Vale para as tarefas criadas na janela F8."
+      },
+      "newTaskWithEnter": {
+        "name": "Nova tarefa com Enter",
+        "description": "Começa uma nova tarefa pessoal quando você pressiona Enter na janela F8."
+      },
+      "offerRemoveCompleted": {
+        "name": "Remover tarefas concluídas",
+        "description": "Mostra abaixo das suas tarefas pessoais uma linha que remove todas as concluídas após um segundo clique."
       }
     },
     "recipes": {
@@ -241,6 +250,18 @@
     },
     "hud": {
       "name": "HUD",
+      "hudControl": {
+        "name": "Marcar no HUD",
+        "description": "Como você marca tarefas e receitas na tela enquanto segura a tecla do HUD. Ponteiro: você clica nelas. Movimento do mouse: sem ponteiro; mova o mouse para cima ou para baixo para destacar uma entrada e clique com o botão esquerdo. A visão gira um pouco junto.",
+        "options": {
+          "Pointer": "Ponteiro do mouse",
+          "MouseMovement": "Movimento do mouse"
+        }
+      },
+      "scrollHudWithWheel": {
+        "name": "Rolar o HUD com a roda",
+        "description": "Rola a lista inteira na tela com a roda do mouse enquanto você segura a tecla do HUD. Se estiver desativado, a roda não faz nada com o ponteiro e pertence ao jogo sem ele."
+      },
       "showHudEffects": {
         "name": "Efeitos do HUD",
         "description": "Ilumina na tela as tarefas concluídas e as receitas prontas, toca um som para as receitas prontas e faz as entradas aparecerem e deslizarem suavemente."
