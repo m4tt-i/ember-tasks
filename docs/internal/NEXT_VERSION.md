@@ -51,6 +51,10 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
 - [ ] **Remove everything completed** (2026-12-31, missed again by the owner while testing 0.9.0-test.3): `Remove completed`, planned for 0.9.0 for personal tasks only, should cover
   everything, so ticked-off recipes too. Only recipes the player ticked off by hand count, not those that are merely ready
   (green). Open: one control for all or one for each section, and what happens to entries that others share.
+- [ ] **Name of a recipe from another mod in the notice** (2026-12-31, found while testing 0.9.0-test.3): when such a recipe is
+  noted in the crafting menu, the notice calls it unknown, while F8 and the HUD show the right name. Likely cause, not yet
+  confirmed: the name is read in the background (`GetOutput` in `Kiln/Crafting/RecipeReader.cs`) and is not there yet when the
+  notice appears. The owner decided that this can wait until after 0.9.0, like the eyes above.
 - [ ] **Rename a task with the keyboard** (2026-12-31, found while testing 0.9.0-test.3): after moving to a title with Tab or the
   arrow keys, Enter should open it for renaming. Today that needs a double click with the mouse.
 - [ ] **Undo deleting** (2026-12-30): `x` deletes at once. For a few seconds, a line at the bottom of F8 offers to undo it.
