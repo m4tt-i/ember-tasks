@@ -49,12 +49,11 @@ internal sealed class RecipeReader(Action<Action> runOnWorldThread, Func<string,
     /// Kiln may answer in English until the game's texts are loaded, so names must not be kept. It knows no names of
     /// recipes that other mods add; those are named after what they make, as the game does with its own.
     /// </remarks>
-    public string GetRecipeName(uint recipeId)
-    {
-        return Stations.RecipeName(recipeId)
-            ?? (GetOutput(recipeId) is { } item ? Items.DisplayName(new ItemId(item)) : null)
-            ?? text("recipes.unknownItem");
-    }
+    public string GetRecipeName(uint recipeId) => FindRecipeName(recipeId) ?? text("recipes.unknownItem");
+
+    /// <summary>Returns the same name, or null while it is not known. Asking starts looking for it. Any thread.</summary>
+    public string? FindRecipeName(uint recipeId) => Stations.RecipeName(recipeId)
+        ?? (GetOutput(recipeId) is { } item ? Items.DisplayName(new ItemId(item)) : null);
 
     /// <summary>Returns the item a recipe makes, or null while it is not known. Reading it happens in the background.</summary>
     private uint? GetOutput(uint recipeId)

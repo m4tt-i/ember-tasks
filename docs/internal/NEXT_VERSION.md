@@ -15,18 +15,16 @@ After a release, remove what it contains; the [changelog](../../CHANGELOG.md) re
 
 Agreed with the owner on 2026-12-30. These entries do not all belong in one version, and each version is still confirmed first.
 
-0.9.0 (in test as 0.9.0-test.3) contains the finished HUD mouse and the small entries except undo. After that:
+0.9.0 (in test as 0.9.0-test.4) contains the finished HUD mouse, the small entries except undo, and, moved forward by the owner
+on 2026-12-31, scrolling the HUD and the ingredients per recipe together with their total. After that:
 
-1. Scrolling the HUD together with showing the ingredients per recipe and as a list (decided on 2026-12-31), text entry with a
-   controller, and undo.
+1. Text entry with a controller, and undo.
 2. Collection tasks with the item search, and noting the recipe of an ingredient. They need the text entry for controllers
    and fill the HUD further.
 3. Last: taking on a shared task and short notices, after tests with at least two players. Can move up if someone can help.
 
 ## Set Aside
 
-- [ ] **No background behind the eyes in F8** (2026-12-31, found while testing 0.9.0-test.3): pointing at the eye of the tasks
-  or the recipes in the F8 window shows a background behind it. It must go; only the eye itself should react.
 - [ ] **Collection tasks with progress** (2026-12-30), such as `Stone 349 / 500`. Draft for a first, small version; nothing is
   implemented or tried. [Earlier considerations](FUTURE_IDEAS.md#tracked-collection-objectives).
   - Looks like a normal task row with an item icon and a counter, in F8 and on the HUD, like an ingredient of a recipe.
@@ -51,24 +49,11 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
 - [ ] **Remove everything completed** (2026-12-31, missed again by the owner while testing 0.9.0-test.3): `Remove completed`, planned for 0.9.0 for personal tasks only, should cover
   everything, so ticked-off recipes too. Only recipes the player ticked off by hand count, not those that are merely ready
   (green). Open: one control for all or one for each section, and what happens to entries that others share.
-- [ ] **Name of a recipe from another mod in the notice** (2026-12-31, found while testing 0.9.0-test.3): when such a recipe is
-  noted in the crafting menu, the notice calls it unknown, while F8 and the HUD show the right name. Likely cause, not yet
-  confirmed: the name is read in the background (`GetOutput` in `Kiln/Crafting/RecipeReader.cs`) and is not there yet when the
-  notice appears. The owner decided that this can wait until after 0.9.0, like the eyes above.
 - [ ] **Rename a task with the keyboard** (2026-12-31, found while testing 0.9.0-test.3): after moving to a title with Tab or the
   arrow keys, Enter should open it for renaming. Today that needs a double click with the mouse.
 - [ ] **Undo deleting** (2026-12-30): `x` deletes at once. For a few seconds, a line at the bottom of F8 offers to undo it.
   Own tasks first; a task on a server or a shared one must be restored by the server.
   It should cover `Remove completed` of 0.9.0 too. Not chosen for 0.9.0 on 2026-12-31.
-- [ ] **Scroll the HUD without the mouse pointer** (2026-12-30): the HUD shows at most five tasks and as many recipes as fit;
-  the rest is only counted (`+3 more`). Proposal, nothing is implemented or tried:
-  - Owner's idea of 2026-12-31: `Shift` + mouse wheel "or something like that" instead of the `Ctrl` below.
-  - `Ctrl` + mouse wheel moves through tasks and recipes as one list; the size of the HUD stays the same. Both directions are
-    key bindings, so players can change them.
-  - The count of hidden entries stands above or below, and the HUD returns to the top after about ten seconds.
-  - **Kiln, from the documentation:** key bindings accept `Ctrl+WheelUp` and `Ctrl+WheelDown` and keep a taken press from the
-    game. When everything fits, the press should be left to the game.
-  - **Check:** whether the game or other mods use this combination, and players who crouch with `Ctrl`.
 - [ ] **Take on a shared task** (2026-12-30, "I'll do it"): a player takes on a shared task, and everyone sees the name. It is
   planned for 0.9 in the [roadmap](../ROADMAP.md), after tests with at least two players. The server must store and check who
   took a task on. Open: whether several players may take on the same task, and what happens when someone leaves for good.
@@ -88,25 +73,3 @@ Nothing here is decided. If one is implemented, credit the player in the changel
 - [ ] **Fade the parchment again:** the player used it at 50 percent and misses the setting. Wish: one opacity for both
   backgrounds, or one for each. This conflicts with the [decision of 2026-12-30](DECISIONS.md) to keep the parchment solid,
   because its dark ink was hard to read in front of the world.
-- [ ] **Ingredients per recipe and the combined list together:** the player confirmed on 2026-12-30 what was meant by subtotals
-  and a grand total: a detailed view with the ingredients below each recipe, and the total of all recipes below them, "just as a
-  way to see what's going toward what and their grand totals". Shortened example from the player:
-
-  ```text
-  5x Flame Altar
-    15/25 Stone
-  1x Axe
-    4/4 Twigs
-    15/1 Stone
-    0/1 String
-
-  Ingredients
-    15/26 Stone
-    4/4 Twigs
-    0/1 String
-  ```
-
-  - Proposal: a third choice, such as `Both`, for the setting `Ingredients on the HUD`, which offers only one or the other today.
-    The default stays.
-  - **Decided on 2026-12-31:** fine as an option, but only together with scrolling the HUD.
-  - Open: whether the total in brackets at each recipe is left out in this view, because the list below already shows it.

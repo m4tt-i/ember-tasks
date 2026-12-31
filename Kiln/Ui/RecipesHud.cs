@@ -1,3 +1,4 @@
+using EmberTasks.Configuration;
 using EmberTasks.Core.Crafting;
 using EmberTasks.Kiln.Crafting;
 using EmberTasks.Kiln.Networking;
@@ -37,7 +38,7 @@ internal sealed class RecipesHud
     private HashSet<Guid> foldedIds = [];
     private readonly HudMotion<Guid> motion = new();
     private (object? Items, object? Stock, object? WatchedIds, object? ReadyIds) layoutSource;
-    private (object? Noted, object? Shared, object? HiddenIds, object? Sections, bool HasList) entriesSource;
+    private (object? Noted, object? Shared, object? HiddenIds, object? Sections, HudIngredients Ingredients) entriesSource;
     private IReadOnlyList<Entry> entries = [];
 
     // Set when a shared recipe was ticked off here, because the reason for a refusal is otherwise shown only in F8.
@@ -48,8 +49,9 @@ internal sealed class RecipesHud
     // The recipes that must be laid out again. The mod's fonts can only be measured while texts are written.
     private IReadOnlyList<RecipeHudItem>? itemsToLayOut;
     private IReadOnlyList<RecipeHudItem> laidOutItems = [];
-    private float laidOutSpace;
-    private int omittedNameCount;
+
+    // Whether all recipes disappeared since they were laid out.
+    private bool wasEmptied;
     private List<Entry> shownNow = [];
     private RecipesLayout exampleLayout;
     private HudArea area;
@@ -104,6 +106,8 @@ internal sealed class RecipesHud
         {
             motion.Reset();
             layout = null;
+            wasEmptied |= laidOutItems.Count > 0;
+            laidOutItems = [];
         }
 
         return shownNow.Count > 0;
@@ -140,21 +144,16 @@ internal sealed class RecipesHud
 
             // A recipe that is ticked off keeps its size, so that nothing moves under the mouse pointer.
             var totals = recipes.Totals;
-            var hasList = settings.ShowsOneIngredientList;
+            var showsNamesOnly = settings.HudIngredients == HudIngredients.OneList;
             foldedIds = shownNow
-                .Where(item => hasList && item.IsRecipe || (item.IsCompleted
+                .Where(item => showsNamesOnly && item.IsRecipe || (item.IsCompleted
                     ? foldedIds.Contains(item.Id)
                     : IsReady(item, stock) && !readyWatched.Contains(item.Id)))
                 .Select(item => item.Id)
                 .ToHashSet();
 
             // Folded recipes stand last in their section, so that they do not push out those with missing ingredients.
-            var names = hasList
-                ? shownNow.Where(item => item.IsRecipe).GroupBy(item => item.IsFromOthers).SelectMany(group => group.Skip(MaximumNamesAboveList)).ToHashSet()
-                : [];
-            omittedNameCount = names.Count;
             itemsToLayOut = shownNow
-                .Where(item => !names.Contains(item))
                 .Select(item => CreateItem(item, totals) with { IsFolded = foldedIds.Contains(item.Id) })
                 .OrderBy(item => item.IsShared)
                 .ThenBy(item => item.IsList)
@@ -210,32 +209,52 @@ internal sealed class RecipesHud
     private float GetLeavingOpacity(RecipeHudItem item, bool isPointerShown, long tickCount) =>
         isPointerShown || item.IsOpen ? 1 : completionEffects.GetOpacity(item.Id, isDone: true, tickCount);
 
-    /// <summary>Prepares changed recipes for the next frame.</summary>
-    /// <param name="space">The height that the tasks leave for the recipes.</param>
-    public void UpdateLayout(UiDraw ui, HudCanvas canvas, float space)
+    /// <summary>Gets how many recipes and ingredient lists the player can scroll through.</summary>
+    public int ItemCount => laidOutItems.Count;
+
+    /// <summary>Takes over changed recipes. Returns whether there are any, so that the HUD must be laid out again.</summary>
+    public bool TakeChanges()
     {
-        if (itemsToLayOut is null && (layout is null || space == laidOutSpace))
-        {
-            return;
-        }
-
+        var hasChanged = itemsToLayOut is not null || wasEmptied;
         laidOutItems = itemsToLayOut ?? laidOutItems;
-        laidOutSpace = space;
-        var spaceForItems = omittedNameCount > 0 ? space - PinnedTasksLayout.LineHeight : space;
-        layout = CreateLayout(laidOutItems, (line, size, isBold) => canvas.MeasureWidth(ui, line, size, isBold), spaceForItems, settings.HudTextScale);
+        itemsToLayOut = null;
+        wasEmptied = false;
+        return hasChanged;
+    }
 
-        if (omittedNameCount > 0)
+    /// <summary>Creates the layout for one place in the list, or null when there are no recipes.</summary>
+    /// <param name="space">The height that the tasks leave for the recipes.</param>
+    /// <param name="first">How many recipes the player scrolled past.</param>
+    /// <param name="hiddenAbove">How many entries a note above the recipes names, or 0 while tasks stand there.</param>
+    public RecipesLayout? CreateLayout(UiDraw ui, HudCanvas canvas, float space, int first, int hiddenAbove)
+    {
+        var remaining = laidOutItems.Skip(first).ToList();
+
+        if (remaining.Count == 0)
         {
-            // The note about hidden recipes is there already when others did not fit either.
-            layout = layout with
-            {
-                HiddenRecipeCount = layout.HiddenRecipeCount + omittedNameCount,
-                Height = layout.Height + (layout.HiddenRecipeCount == 0 ? PinnedTasksLayout.LineHeight : 0)
-            };
+            return null;
         }
 
-        itemsToLayOut = null;
+        var omitted = settings.HudIngredients == HudIngredients.OneList
+            ? remaining.Where(item => !item.IsList).GroupBy(item => item.IsShared).SelectMany(group => group.Skip(MaximumNamesAboveList)).ToHashSet()
+            : [];
+        var created = CreateLayout(
+            [.. remaining.Where(item => !omitted.Contains(item))],
+            (line, size, isBold) => canvas.MeasureWidth(ui, line, size, isBold),
+            omitted.Count > 0 ? space - PinnedTasksLayout.LineHeight : space,
+            settings.HudTextScale,
+            hiddenAbove);
+
+        // The note about hidden recipes is there already when others did not fit either.
+        return omitted.Count == 0 ? created : created with
+        {
+            HiddenRecipeCount = created.HiddenRecipeCount + omitted.Count,
+            Height = created.Height + (created.HiddenRecipeCount == 0 ? PinnedTasksLayout.LineHeight : 0)
+        };
     }
+
+    /// <summary>Shows a layout from the next frame on.</summary>
+    public void Show(RecipesLayout? created) => layout = created;
 
     /// <summary>Measures the example again, because the player can change the text size.</summary>
     public void UpdateExample(UiDraw ui, HudCanvas canvas) =>
@@ -278,22 +297,19 @@ internal sealed class RecipesHud
     {
         /// <summary>Gets whether this is a recipe, not a common ingredient list.</summary>
         public bool IsRecipe => Noted is not null || Shared is not null;
-
-        /// <summary>Gets whether it belongs below the player's own recipes.</summary>
-        public bool IsFromOthers => Shared is not null || List is not null;
     }
 
     /// <summary>Returns the recipes of the shown sections. The same list is returned until something changes.</summary>
     private IReadOnlyList<Entry> GetEntries()
     {
         var shared = sharedRecipes.View;
-        var source = (recipes.Items, shared, sharedRecipes.HiddenIds, settings.HudSections, settings.ShowsOneIngredientList);
+        var source = (recipes.Items, shared, sharedRecipes.HiddenIds, settings.HudSections, settings.HudIngredients);
 
         if (ReferenceEquals(entriesSource.Noted, source.Items)
             && ReferenceEquals(entriesSource.Shared, shared)
             && ReferenceEquals(entriesSource.HiddenIds, source.HiddenIds)
             && ReferenceEquals(entriesSource.Sections, source.HudSections)
-            && entriesSource.HasList == source.ShowsOneIngredientList)
+            && entriesSource.Ingredients == source.HudIngredients)
         {
             return entries;
         }
@@ -309,13 +325,21 @@ internal sealed class RecipesHud
                 .ToList()
             : [];
 
+        // Below recipes that show their own ingredients, a total helps only from the second one on.
+        var recipesForList = source.HudIngredients switch
+        {
+            HudIngredients.OneList => 1,
+            HudIngredients.Both => 2,
+            _ => int.MaxValue
+        };
+
         // The list counts recipes without a pin too, so it can stand alone.
-        IEnumerable<Entry> list = showsNoted && source.ShowsOneIngredientList && source.Items.Any(item => !item.IsCompleted && item.Recipe.Materials.Any())
+        IEnumerable<Entry> list = showsNoted && source.Items.Count(item => !item.IsCompleted && item.Recipe.Materials.Any()) >= recipesForList
             ? [new Entry(ListId, false, null, null)]
             : [];
 
         // A player cannot remove a recipe of others from a list except by taking it from the HUD, so only those on it count.
-        var sharedMaterials = source.ShowsOneIngredientList ? SharedMaterialTotals.Create(others.Select(item => item.Shared!)) : [];
+        var sharedMaterials = others.Count(item => !item.IsCompleted) >= recipesForList ? SharedMaterialTotals.Create(others.Select(item => item.Shared!)) : [];
         IEnumerable<Entry> sharedList = sharedMaterials.Count > 0 ? [new Entry(SharedListId, false, null, null, sharedMaterials)] : [];
         entries = [.. noted, .. list, .. others, .. sharedList];
         entriesSource = source;
@@ -442,21 +466,23 @@ internal sealed class RecipesHud
             recipes.GetName(entry.Noted.Recipe.Id),
             entry.Noted.Crafts,
             !entry.IsCompleted,
-            [.. entry.Noted.Recipe.Materials.Select(material => CreateLine(material, totals.GetNeed(material, entry.Noted.Crafts)))],
-            ShowsShortages: !settings.ShowsOneIngredientList,
+            [.. entry.Noted.Recipe.Materials.Select(material => CreateLine(material, totals.GetNeed(material, entry.Noted.Crafts), showsTotal: settings.HudIngredients != HudIngredients.Both))],
+            ShowsShortages: settings.HudIngredients == HudIngredients.PerRecipe,
             HasSharedMark: sharedRecipes.FindShared(entry.Noted) is not null);
 
-    private RecipeHudLine CreateLine(RecipeMaterial material, MaterialNeed need) =>
-        new(recipes.GetMaterialName(material), need.Text, need.IsEnough, material.IsCountable ? material.Options[0].ItemId : 0, need.Supply == MaterialSupply.EnoughForOne ? need.MissingForAll : 0);
+    /// <param name="showsTotal">Whether the need of all recipes stands behind the count, because no list below shows it.</param>
+    private RecipeHudLine CreateLine(RecipeMaterial material, MaterialNeed need, bool showsTotal = true) =>
+        new(recipes.GetMaterialName(material), showsTotal ? need.Text : (need with { NeededByAll = 0 }).Text, need.IsEnough, material.IsCountable ? material.Options[0].ItemId : 0, need.Supply == MaterialSupply.EnoughForOne ? need.MissingForAll : 0);
 
-    private RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, bool, float> measure, float space, float textScale) =>
+    private RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, bool, float> measure, float space, float textScale, int hiddenAbove = 0) =>
         RecipesLayout.Create(
             items,
             line => measure(line, PinnedTasksHud.TextSize, true),
             line => measure(line, IngredientTextSize, false),
             PinnedTasksLayout.GetTextWidth(textScale),
             space,
-            settings.ShowsHudHeadings);
+            settings.ShowsHudHeadings,
+            hiddenAbove);
 
     private RecipesLayout CreateExampleLayout(Func<string, float, bool, float> measure)
     {
@@ -494,11 +520,19 @@ internal sealed class RecipesHud
             ? 1
             : MathF.Min(motion.GetSheetOpacity(tickCount), GetLeavingOpacity(isPointerShown));
 
+        var top = area.Y + (PinnedTasksLayout.Padding * scale);
+
+        if (contents.HiddenAbove > 0)
+        {
+            canvas.Write(textLeft, top, $"+{contents.HiddenAbove} {text("hud.more")}", HudDrawing.Fade(palette.FadedInk, headingOpacity), PinnedTasksHud.HintTextSize * scale);
+            top += PinnedTasksLayout.LineHeight * scale;
+        }
+
         if (settings.ShowsHudHeadings)
         {
             canvas.Write(
                 left,
-                area.Y + (PinnedTasksLayout.Padding * scale),
+                top,
                 text(contents.Rows.Count > 0 && contents.Rows[0].Item.IsShared ? "recipes.sharedTitle" : recipes.TitleKey),
                 HudDrawing.Fade(palette.FadedInk, headingOpacity),
                 PinnedTasksHud.HeadingTextSize * scale,

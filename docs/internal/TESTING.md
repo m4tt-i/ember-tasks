@@ -2,9 +2,21 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-31 (0.9.0-test.3). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-31 (0.9.0-test.4). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Use the packages named in section I; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+Use the packages named in section J; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+
+### J. 0.9.0-test.4, test build
+
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.4.zip` and `ember-tasks-0.9.0-test.4-for-kiln-1.0.zip`. **Automated on 2026-12-31:** 264 passed, 0 failed, 1 skipped, for each edition. Nothing was seen in the game yet.
+
+- [ ] **J1** With more on the HUD than fits, Shift + mouse wheel moves through tasks and recipes. `+N more` stands above and below, the HUD does not grow, and the last entry can be reached.
+- [ ] **J2** The place stays, also after opening a menu. It moves back only when entries disappear and there would be empty space.
+- [ ] **J3** When everything fits, Shift + mouse wheel changes the slot of the action bar as usual. While something is hidden, it does not. Building mode with the wheel, Alt, and Ctrl works as before.
+- [ ] **J4** After scrolling, ticking off with F2 (Kiln 1.0) or the key left of `1` (Kiln 0.2) hits the right entry.
+- [ ] **J5** `Ingredients on the HUD` offers `Recipe and total`: ingredients below each recipe, and from two open recipes on, a list with the total. The other two choices look as before.
+- [ ] **J6** Pointing at and clicking the eyes in F8 shows no background, for tasks and recipes.
+- [ ] **J7** Noting a recipe from another mod in the crafting menu names it in the notice.
 
 ### I. 0.9.0-test.3, test build
 

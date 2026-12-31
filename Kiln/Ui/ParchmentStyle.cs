@@ -317,7 +317,15 @@ internal sealed class ParchmentStyle : IDisposable
     public bool EyeButton(UiDraw ui, string id, float width, float height, bool isOpen, EyeMotion motion)
     {
         var start = ui.Cursor;
-        var clicked = InkButton(ui, eyes is null ? $"{(isOpen ? "o" : "-")}{id}" : id, width, height);
+        bool clicked;
+
+        // Only the eye itself answers to the pointer, so the button shows no background.
+        using (ui.PushColor(UiColorSlot.ButtonHovered, Transparent))
+        using (ui.PushColor(UiColorSlot.ButtonActive, Transparent))
+        {
+            clicked = InkButton(ui, eyes is null ? $"{(isOpen ? "o" : "-")}{id}" : id, width, height);
+        }
+
         var item = ui.LastItem;
         IsLastControlFocused = IsSelectedByController(item);
         motion.Update(isOpen, item.Hovered || IsLastControlFocused, Environment.TickCount64);

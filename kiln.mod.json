@@ -1,7 +1,7 @@
 {
   "id": "ember-tasks",
   "name": "Ember Tasks & Recipes",
-  "version": "0.9.0",
+  "version": "0.9.0-test.4",
   "description": "Tasks and noted recipes for Enshrouded, alone or together.",
   "authors": ["M4TT-i"],
   "license": "MIT",

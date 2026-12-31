@@ -6,6 +6,8 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 
 - Important: There are now two files. Take the one whose name ends in for-kiln-1.0 if you play with Kiln 1.0 (beta), and the other one if you play with Kiln 0.2 (alpha).
 - New: With Kiln 1.0, tick off tasks and recipes on your screen while holding F2, the key Kiln uses for all mods. You can keep moving meanwhile.
+- New: Too much on your list? Scroll through the tasks and recipes on your screen with Shift and the mouse wheel.
+- New: See the ingredients of each recipe and the total of all recipes at the same time. Choose this in the settings. Thanks to LynxKlaw for the idea!
 - New: Change recipe amounts faster: hold Shift and left-click - or + for steps of 10, or right-click for steps of 100. Thanks to LynxKlaw for the idea!
 - New: Press Enter in the F8 window to start a new task.
 - New: Remove all your completed tasks at once with the line below your list.

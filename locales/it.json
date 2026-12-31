@@ -15,6 +15,8 @@
     "switch": "HUD",
     "switchHint": "Mostra o nascondi le attività e le ricette fissate nell'HUD.",
     "pointerHint": "Per spuntarle mentre giochi, tieni premuto:",
+    "scrollHint": "Per vedere altre attività e ricette mentre giochi:",
+    "defaultScrollKeys": "Maiusc + rotellina del mouse",
     "defaultPointerKey": "il tasto a sinistra dell'1",
     "more": "in più",
     "exampleHigh": "Migliorare l'altare della fiamma",
@@ -72,6 +74,8 @@
     "noteRecipe": "Annota la ricetta selezionata",
     "openTasks": "Apri Ember Tasks & Recipes",
     "toggleHud": "Mostra o nascondi l'HUD di Ember Tasks & Recipes",
+    "hudScrollUp": "Scorri l'HUD verso l'alto",
+    "hudScrollDown": "Scorri l'HUD verso il basso",
     "hudPointer": "Spunta nell'HUD con il mouse (tieni premuto)",
     "category": "Ember Tasks & Recipes",
     "largerSteps": "Cambia le quantità a passi più grandi (tieni premuto)"
@@ -231,10 +235,11 @@
       },
       "hudIngredients": {
         "name": "Ingredienti nell'HUD",
-        "description": "Mostra sullo schermo gli ingredienti sotto ogni ricetta, oppure quelli di tutte le ricette insieme in un unico elenco. Le ricette condivise da altri hanno un elenco proprio.",
+        "description": "Mostra sullo schermo gli ingredienti sotto ogni ricetta, quelli di tutte le ricette insieme in un unico elenco, oppure entrambi. Le ricette condivise da altri hanno un elenco proprio.",
         "options": {
           "PerRecipe": "Per ricetta",
-          "OneList": "Un unico elenco"
+          "OneList": "Un unico elenco",
+          "Both": "Per ricetta e totale"
         }
       }
     },

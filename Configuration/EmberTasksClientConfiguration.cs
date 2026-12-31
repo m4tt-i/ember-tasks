@@ -72,7 +72,7 @@ public sealed class RecipeSettings
     public bool CountBaseChests { get; set; } = true;
 
     /// <summary>Gets or sets how the HUD shows the ingredients of noted recipes.</summary>
-    [Comment("Shows the ingredients on the screen below each recipe, or those of all recipes together in one list. Recipes that others share have a list of their own.")]
+    [Comment("Shows the ingredients on the screen below each recipe, those of all recipes together in one list, or both. Recipes that others share have a list of their own.")]
     public HudIngredients HudIngredients { get; set; } = HudIngredients.PerRecipe;
 }
 
@@ -83,7 +83,10 @@ public enum HudIngredients
     PerRecipe,
 
     /// <summary>One list adds up the ingredients of all open recipes.</summary>
-    OneList
+    OneList,
+
+    /// <summary>Every recipe lists its own ingredients, and a list below adds them up.</summary>
+    Both
 }
 
 /// <summary>Contains the settings for the look of the HUD.</summary>

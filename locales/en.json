@@ -15,6 +15,8 @@
     "switch": "HUD",
     "switchHint": "Show or hide the pinned tasks and recipes on the HUD.",
     "pointerHint": "To tick them off while playing, hold:",
+    "scrollHint": "To see more tasks and recipes while playing:",
+    "defaultScrollKeys": "Shift + mouse wheel",
     "defaultPointerKey": "the key left of 1",
     "more": "more",
     "exampleHigh": "Upgrade the Flame Altar",
@@ -72,6 +74,8 @@
     "noteRecipe": "Note the selected recipe",
     "openTasks": "Open Ember Tasks & Recipes",
     "toggleHud": "Show or hide the Ember Tasks & Recipes HUD",
+    "hudScrollUp": "Scroll the HUD up",
+    "hudScrollDown": "Scroll the HUD down",
     "hudPointer": "Tick off HUD entries with the mouse (hold)",
     "category": "Ember Tasks & Recipes",
     "largerSteps": "Change recipe amounts in larger steps (hold)"
@@ -231,10 +235,11 @@
       },
       "hudIngredients": {
         "name": "Ingredients on the HUD",
-        "description": "Shows the ingredients on the screen below each recipe, or those of all recipes together in one list. Recipes that others share have a list of their own.",
+        "description": "Shows the ingredients on the screen below each recipe, those of all recipes together in one list, or both. Recipes that others share have a list of their own.",
         "options": {
           "PerRecipe": "Per recipe",
-          "OneList": "One list"
+          "OneList": "One list",
+          "Both": "Recipe and total"
         }
       }
     },

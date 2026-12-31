@@ -40,6 +40,8 @@ public sealed class EmberTasksMod : Mod
     private RecipeNotes? recipeNotes;
     private KeyBinding? toggleHudBinding;
     private KeyBinding? hudPointerBinding;
+    private KeyBinding? hudScrollUpBinding;
+    private KeyBinding? hudScrollDownBinding;
     private DateTimeOffset nextCapabilityRefreshAt;
     private ClientSettings? clientSettings;
     private string? keyNameLanguage;
@@ -98,6 +100,10 @@ public sealed class EmberTasksMod : Mod
 
         hudPointerBinding?.Dispose();
         hudPointerBinding = null;
+        hudScrollUpBinding?.Dispose();
+        hudScrollUpBinding = null;
+        hudScrollDownBinding?.Dispose();
+        hudScrollDownBinding = null;
         toggleHudBinding?.Dispose();
         toggleHudBinding = null;
         pinnedTasksHud?.Dispose();
@@ -145,6 +151,7 @@ public sealed class EmberTasksMod : Mod
     {
         LogRuntimeIfChanged();
         RefreshKeyNames();
+        UpdateScrollKeys();
         baseChoice?.Update();
         recipeNotes?.Update();
         sharedRecipes?.Update();
@@ -266,6 +273,8 @@ public sealed class EmberTasksMod : Mod
     {
         toggleHudBinding?.Dispose();
         hudPointerBinding?.Dispose();
+        hudScrollUpBinding?.Dispose();
+        hudScrollDownBinding?.Dispose();
 
         // Unassigned by default, so it cannot conflict with a key the player already uses.
         toggleHudBinding = KeyBindings.Register(
@@ -274,6 +283,22 @@ public sealed class EmberTasksMod : Mod
             settings.ToggleHud,
             Text("key.toggleHud"),
             Text("key.category"));
+
+        // Alt switches the action bar when it is released, and the building mode uses the wheel with Alt and with Ctrl. The
+        // key lists that were consulted name nothing for Shift with the wheel.
+        hudScrollUpBinding = KeyBindings.Register(
+            "ember-tasks.hud-scroll-up",
+            "Shift+WheelUp",
+            () => pinnedTasksHud?.Scroll(-1),
+            Text("key.hudScrollUp"),
+            Text("key.category"));
+        hudScrollDownBinding = KeyBindings.Register(
+            "ember-tasks.hud-scroll-down",
+            "Shift+WheelDown",
+            () => pinnedTasksHud?.Scroll(1),
+            Text("key.hudScrollDown"),
+            Text("key.category"));
+        UpdateScrollKeys();
 
 #if !KILN_1
         // Kiln 1.0 has one key for the HUDs of all mods, F2 by default. A second one would only confuse there.
@@ -286,6 +311,15 @@ public sealed class EmberTasksMod : Mod
             Text("key.category"));
         hudPointerBinding.OnRelease = () => pinnedTasksHud?.EndPointer();
 #endif
+    }
+
+    /// <summary>Leaves the wheel to the game while everything on the HUD is visible, so that a sprinting player can change the slot.</summary>
+    private void UpdateScrollKeys()
+    {
+        if (hudScrollUpBinding is { } up && hudScrollDownBinding is { } down)
+        {
+            up.Consume = down.Consume = pinnedTasksHud?.CanScroll == true;
+        }
     }
 
     /// <summary>
@@ -312,10 +346,18 @@ public sealed class EmberTasksMod : Mod
         }
     }
 
-    /// <summary>Explains the HUD switch and names the key that shows the mouse pointer.</summary>
+    /// <summary>Explains the HUD switch and names the keys for scrolling and for the mouse pointer.</summary>
     private string GetHudHint()
     {
         var hint = Text("hud.switchHint");
+
+        if (hudScrollUpBinding is { } up && hudScrollDownBinding is { } down && !up.KeyboardKey.IsNone && !down.KeyboardKey.IsNone)
+        {
+            var keys = up.KeyboardKey == up.Default && down.KeyboardKey == down.Default
+                ? Text("hud.defaultScrollKeys")
+                : $"{up.KeyboardKey}, {down.KeyboardKey}";
+            hint = $"{hint}\n{Text("hud.scrollHint")} {keys}";
+        }
 
         if (hudPointerBinding is not { } binding || binding.KeyboardKey.IsNone)
         {

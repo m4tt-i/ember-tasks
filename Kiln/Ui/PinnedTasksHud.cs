@@ -60,6 +60,7 @@ internal sealed class PinnedTasksHud : IDisposable
     private readonly HudMotion<int> dockMotion = new();
     private readonly GameHudWatcher gameHud;
     private readonly HudFade fade = new();
+    private readonly HudScroll scroll = new();
     private readonly HudCanvas canvas;
     private PinnedTasksLayout exampleLayout;
     private IReadOnlyList<PinnedTask>? layoutTasks;
@@ -69,6 +70,10 @@ internal sealed class PinnedTasksHud : IDisposable
 
     // The tasks whose titles must be wrapped again. The mod's fonts can only be measured while texts are written.
     private IReadOnlyList<PinnedTask>? tasksToLayOut;
+
+    // Whether the last task disappeared, so that the recipes get its space.
+    private bool wasEmptied;
+    private bool isPointerShownNow;
     private HudArea area;
 
     // The part of the panel that is really covered by the sheet in this frame.
@@ -125,6 +130,12 @@ internal sealed class PinnedTasksHud : IDisposable
 
         KilnUi.Frame += WriteTexts;
     }
+
+    /// <summary>Gets whether entries are hidden that the player can reach by scrolling. Any thread.</summary>
+    public bool CanScroll => scroll.CanScroll;
+
+    /// <summary>Scrolls through tasks and recipes, down for a positive number of entries. Any thread.</summary>
+    public void Scroll(int steps) => scroll.Move(steps);
 
 #if !KILN_1
     /// <summary>
@@ -186,6 +197,7 @@ internal sealed class PinnedTasksHud : IDisposable
         sheetArea = default;
         canvas.Clear();
         tasksToLayOut = null;
+        isPointerShownNow = isPointerShown;
         gameHud.Update(frame.Screen);
 
         if (frame.Screen.InGame)
@@ -210,12 +222,15 @@ internal sealed class PinnedTasksHud : IDisposable
         if (!frame.Screen.InGame)
         {
             effects.Reset();
+            scroll.Reset();
         }
 
         if (tasks.Count == 0)
         {
             motion.Reset();
             layout = null;
+            wasEmptied |= layoutTasks is { Count: > 0 };
+            layoutTasks = [];
 
             if (!hasRecipes)
             {
@@ -225,6 +240,8 @@ internal sealed class PinnedTasksHud : IDisposable
 
         if (panel.IsArranging)
         {
+            scroll.Suspend();
+
             // Examples show the player where the panel is, even when nothing is pinned.
             if (panel.Scale > 0)
             {
@@ -237,7 +254,9 @@ internal sealed class PinnedTasksHud : IDisposable
         if (!panel.Visible || !panel.IsVisible)
         {
             layout = null;
+            layoutTasks = null;
             recipesHud.Hide();
+            scroll.Suspend();
             return;
         }
 
@@ -261,7 +280,7 @@ internal sealed class PinnedTasksHud : IDisposable
             keepsDone: isPointerShown);
 
         // The regular refresh also replaces a layout that was measured before Kiln had loaded the font.
-        if (layout is null || !ReferenceEquals(layoutTasks, tasks) || layoutTextScale != settings.HudTextScale || tickCount >= layoutExpiresAt)
+        if (!ReferenceEquals(layoutTasks, tasks) || layoutTextScale != settings.HudTextScale || tickCount >= layoutExpiresAt)
         {
             tasksToLayOut = tasks;
         }
@@ -269,7 +288,7 @@ internal sealed class PinnedTasksHud : IDisposable
         if (layout is not null)
         {
             motion.Update(
-                layout.Headings.Select(heading => (((PinnedTaskScope?)heading.Scope, Guid.Empty), heading.Top))
+                layout.Headings.Select(heading => (GetMotionId(heading), heading.Top))
                     .Concat(layout.Rows.Select(row => (((PinnedTaskScope?)null, row.Task.Id), row.Top))),
                 layout.Height,
                 tickCount,
@@ -293,10 +312,10 @@ internal sealed class PinnedTasksHud : IDisposable
         area = HudDrawing.GetArea(panel);
         var scale = HudDrawing.GetScale(area, settings.HudTextScale);
 
-        // The sheet disappears together with its last entry.
+        // The sheet disappears together with its last entry, but not while others are only hidden.
         var opacity = MathF.Min(
             dockMotion.GetSheetOpacity(tickCount),
-            MathF.Max(
+            scroll.CanScroll ? 1 : MathF.Max(
                 layout is null ? 0 : GetLeavingOpacity(layout.Rows, isPointerShown, tickCount),
                 recipesHud.GetLeavingOpacity(isPointerShown)));
         sheetArea = area with { Height = dockMotion.Height * scale };
@@ -341,17 +360,47 @@ internal sealed class PinnedTasksHud : IDisposable
             recipesHud.UpdateExample(ui, canvas);
         }
 
-        if (tasksToLayOut is { } tasks)
+        var hasChanged = recipesHud.TakeChanges() || wasEmptied || scroll.HasRequest;
+        wasEmptied = false;
+
+        if (tasksToLayOut is not null)
         {
-            layout = PinnedTasksLayout.Create(tasks, Fits, settings.ShowsHudHeadings, FitsBesidePeople);
-            layoutTasks = tasks;
+            layoutTasks = tasksToLayOut;
             layoutTextScale = textScale;
             layoutExpiresAt = Environment.TickCount64 + LayoutRefreshMilliseconds;
             tasksToLayOut = null;
+            hasChanged = true;
         }
 
-        recipesHud.UpdateLayout(ui, canvas, HudDock.GetRecipeSpace(layout?.Height ?? 0, textScale, settings.ShowsHudHeadings));
+        // Without tasks that were found in this frame, the HUD is hidden.
+        if (!hasChanged || layoutTasks is not { } tasks)
+        {
+            return;
+        }
+
+        // Tasks and recipes are one list: once the player scrolled past all tasks, the recipes have the sheet for themselves.
+        (PinnedTasksLayout? Tasks, RecipesLayout? Recipes) LayOut(int first)
+        {
+            var tasksLayout = first < tasks.Count
+                ? PinnedTasksLayout.Create(tasks, Fits, settings.ShowsHudHeadings, FitsBesidePeople, first)
+                : null;
+            var space = HudDock.GetRecipeSpace(tasksLayout?.Height ?? 0, textScale, settings.ShowsHudHeadings);
+            return (tasksLayout, recipesHud.CreateLayout(ui, canvas, space, Math.Max(0, first - tasks.Count), tasksLayout is null ? first : 0));
+        }
+
+        // Nothing may move under the mouse pointer without the player's doing.
+        var (shownTasks, shownRecipes) = scroll.Fit(
+            tasks.Count + recipesHud.ItemCount,
+            mayFillSpace: !isPointerShownNow,
+            LayOut,
+            shown => shown.Tasks?.HiddenTaskCount > 0 || shown.Recipes?.HidesEntries == true);
+        layout = shownTasks;
+        recipesHud.Show(shownRecipes);
     }
+
+    /// <summary>Tells the headings of one list apart, which can have several groups.</summary>
+    private static (PinnedTaskScope? Heading, Guid Task) GetMotionId(PinnedTaskHeading heading) =>
+        (heading.Scope, new Guid(heading.Occurrence, 0, 0, new byte[8]));
 
     /// <inheritdoc />
     public void Dispose()
@@ -533,9 +582,14 @@ internal sealed class PinnedTasksHud : IDisposable
 
         var y = area.Y + (PinnedTasksLayout.Padding * scale);
 
+        if (contents.HiddenAbove > 0)
+        {
+            canvas.Write(titleLeft, y, $"+{contents.HiddenAbove} {text("hud.more")}", palette.FadedInk, HintTextSize * scale);
+        }
+
         foreach (var heading in contents.Headings)
         {
-            var id = ((PinnedTaskScope?)heading.Scope, Guid.Empty);
+            var id = GetMotionId(heading);
 
             // A heading disappears together with its last task.
             var headingOpacity = isExample

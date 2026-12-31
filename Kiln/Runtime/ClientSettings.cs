@@ -41,7 +41,7 @@ internal sealed class ClientSettings
     private volatile bool showsHudHeadings;
     private volatile bool logsRuntimeDiagnostics;
     private volatile bool countsBaseChests;
-    private volatile bool showsOneIngredientList;
+    private volatile HudIngredients hudIngredients;
     private volatile float hudSheetOpacity;
     private volatile float hudTextScale = 1;
     private volatile HudBackground hudBackground;
@@ -85,8 +85,8 @@ internal sealed class ClientSettings
     /// <summary>Gets whether the chests of the player's base count for noted recipes.</summary>
     public bool CountsBaseChests => countsBaseChests;
 
-    /// <summary>Gets whether the HUD adds up the ingredients of all noted recipes in one list.</summary>
-    public bool ShowsOneIngredientList => showsOneIngredientList;
+    /// <summary>Gets how the HUD shows the ingredients of recipes.</summary>
+    public HudIngredients HudIngredients => hudIngredients;
 
     /// <summary>Gets whether entries on the HUD light up when they are done, fade in, and glide.</summary>
     public bool ShowsHudEffects => showsHudEffects;
@@ -161,7 +161,7 @@ internal sealed class ClientSettings
             usesPriorities = values.Tasks.UsePriorities;
             pinsNewTasks = values.Tasks.PinNewTasks;
             countsBaseChests = values.Recipes.CountBaseChests;
-            showsOneIngredientList = values.Recipes.HudIngredients == HudIngredients.OneList;
+            hudIngredients = values.Recipes.HudIngredients;
             showsHudEffects = values.Hud.ShowHudEffects;
             showsHudHeadings = values.Hud.ShowHudHeadings;
             logsRuntimeDiagnostics = values.Troubleshooting.EnableRuntimeDiagnostics;

@@ -15,6 +15,8 @@
     "switch": "HUD",
     "switchHint": "Afficher ou masquer les tâches et recettes épinglées dans le HUD.",
     "pointerHint": "Pour les cocher en jouant, maintiens :",
+    "scrollHint": "Pour voir d'autres tâches et recettes en jouant :",
+    "defaultScrollKeys": "Maj + molette",
     "defaultPointerKey": "la touche à gauche du 1",
     "more": "de plus",
     "exampleHigh": "Améliorer l'autel de la flamme",
@@ -72,6 +74,8 @@
     "noteRecipe": "Noter la recette sélectionnée",
     "openTasks": "Ouvrir Ember Tasks & Recipes",
     "toggleHud": "Afficher ou masquer le HUD d'Ember Tasks & Recipes",
+    "hudScrollUp": "Faire défiler le HUD vers le haut",
+    "hudScrollDown": "Faire défiler le HUD vers le bas",
     "hudPointer": "Cocher dans le HUD avec la souris (maintenir)",
     "category": "Ember Tasks & Recipes",
     "largerSteps": "Modifier les quantités par plus grands pas (maintenir)"
@@ -231,10 +235,11 @@
       },
       "hudIngredients": {
         "name": "Ingrédients dans le HUD",
-        "description": "Affiche à l'écran les ingrédients sous chaque recette, ou ceux de toutes les recettes dans une seule liste. Les recettes partagées par d'autres ont leur propre liste.",
+        "description": "Affiche à l'écran les ingrédients sous chaque recette, ceux de toutes les recettes dans une seule liste, ou les deux. Les recettes partagées par d'autres ont leur propre liste.",
         "options": {
           "PerRecipe": "Par recette",
-          "OneList": "Une seule liste"
+          "OneList": "Une seule liste",
+          "Both": "Par recette et total"
         }
       }
     },

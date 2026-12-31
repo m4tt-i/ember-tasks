@@ -4,7 +4,8 @@ As of 2026-12-31. Start with [AGENTS.md](../../AGENTS.md); load further details 
 
 - **Repository:** `development/` is the Git root; branch `main`, remote `m4tt-i/ember-tasks`. Recheck the Git status and remote state before working. There is no blanket approval to push or release.
 - **Working state:** 0.8.26 is on `main` and published on GitHub and Nexus Mods.
-- **0.9.0 (prepared locally on 2026-12-31, not published):** Same code as 0.9.0-test.3, which the owner tested in the game ([results](TESTING.md#i-090-test3-test-build)); only the version changed. Two packages from one code ([how](../DEVELOPMENT.md#two-packages-from-one-code)). For each edition, 256 tests passed, 0 failed, 1 skipped. The packages named 0.9.0 themselves were not started in the game.
+- **0.9.0-test.4 (local test build, not published, not yet seen in the game):** Adds to 0.9.0-test.3, which the owner tested completely: scrolling the HUD (`Kiln/Ui/HudScroll.cs`; `WriteTexts` in `Kiln/Ui/PinnedTasksHud.cs` lays out tasks and recipes together), `HudIngredients.Both`, eyes without a background, and the name in the notice of a noted recipe. Two packages from one code ([how](../DEVELOPMENT.md#two-packages-from-one-code)).
+  - **Next:** the owner tests [J1 to J7](TESTING.md#j-090-test4-test-build). Then set the version to 0.9.0 in `EmberTasks.csproj` and both manifests, and head the changelog section `0.9.0`.
   - **Before publishing:** the owner creates the second file on Nexus Mods by hand, its ID goes into `NEXUS_KILN1_FILE_ID`, and the owner approves the push and the release. The changed publishing workflow has not run yet; run it with **publish** off first.
   - **After publishing:** update the status here, in the roadmap, and in [FEATURE_REQUESTS.md](../FEATURE_REQUESTS.md).
   - Test builds are called `-test.N`, not `-beta.N`.

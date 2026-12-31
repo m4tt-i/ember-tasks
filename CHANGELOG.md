@@ -1,9 +1,11 @@
 # Changelog
 
-## 0.9.0 - 2026-12-31
+## 0.9.0-test.4 - test build, not published
 
 ### Added
 
+- Shift + mouse wheel scrolls the tasks and recipes on the HUD as one list while something is hidden. The size of the HUD stays the same, notes above and below count hidden entries, and the place stays until the player scrolls again. Both directions can be changed on Kiln's key page. While everything is visible, the wheel belongs to the game. Alt was ruled out because the game uses it for the action bar and, with the wheel, in building mode.
+- `Both` for the client setting `hudIngredients` shows the ingredients below each recipe and, from the second open recipe on, a list with the total below them. LynxKlaw asked for this on Nexus Mods.
 - In F8, holding Shift changes the amount of a recipe by 10 with a left click and by 100 with a right click on `-` and `+`. The key can be changed on Kiln's key page. LynxKlaw asked for faster changes on Nexus Mods.
 - Enter starts a new personal task while F8 is open and no title is being entered. After moving through the window with Tab or the arrow keys, Enter activates the selected entry as before.
 - The client setting `pinNewTasks` (default off) pins every task created in F8 at once, also on a server.
@@ -17,7 +19,8 @@
 
 ### Fixed
 
-- Recipes from other mods, such as the `Glazier` of Clearspan Glass, are named after what they make instead of `Unknown item` in F8 and on the HUD. The notice after noting such a recipe in the crafting menu can still call it unknown.
+- Recipes from other mods, such as the `Glazier` of Clearspan Glass, are named after what they make instead of `Unknown item` in F8 and on the HUD. The notice after noting such a recipe in the crafting menu waits up to a second for the name.
+- The eyes in F8 no longer show a background when they are pointed at.
 
 ## 0.8.26 - 2026-12-30
 

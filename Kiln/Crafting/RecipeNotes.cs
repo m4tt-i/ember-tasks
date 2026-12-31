@@ -19,6 +19,9 @@ internal sealed class RecipeNotes : IDisposable
     private const string DefaultNoteKey = "F";
     private const long StockIntervalMilliseconds = 500;
 
+    // How long the notice about a noted recipe waits for the name of a recipe from another mod.
+    private const long NameWaitMilliseconds = 1000;
+
     private readonly Func<string, string> text;
     private readonly ClientSettings settings;
     private readonly RecipeReader reader;
@@ -36,6 +39,7 @@ internal sealed class RecipeNotes : IDisposable
     private uint pendingRecipeId;
     private int pendingCrafts;
     private PendingReturn? pendingReturn;
+    private (uint RecipeId, int Crafts, long ExpiresAt)? pendingNotice;
 
     // Written on the main thread and read on the render thread; replaced as a whole and only when something changed.
     private volatile IReadOnlyDictionary<uint, int>? stock;
@@ -136,6 +140,7 @@ internal sealed class RecipeNotes : IDisposable
             worldSession = Client.ClientWorldSession;
             pendingRecipeId = 0;
             pendingReturn = null;
+            pendingNotice = null;
             stock = null;
             carried = null;
             baseStock.Reset();
@@ -143,6 +148,7 @@ internal sealed class RecipeNotes : IDisposable
         }
 
         SelectStore();
+        ShowPendingNotice();
 
         if (!IsEnabled || !Client.InGame)
         {
@@ -356,7 +362,21 @@ internal sealed class RecipeNotes : IDisposable
         Noted?.Invoke(before, noted);
         nextStockReadAt = 0;
         baseStock.RefreshSoon();
-        Hud.Toast($"{text("recipes.noted")} {GetTitle(noted.Recipe.Id, noted.Crafts)}", ToastKind.Success, 2.5);
+        pendingNotice = (noted.Recipe.Id, noted.Crafts, Environment.TickCount64 + NameWaitMilliseconds);
+        ShowPendingNotice();
         return true;
+    }
+
+    /// <summary>Tells the player what was noted. Names of recipes from other mods are read in the background first.</summary>
+    private void ShowPendingNotice()
+    {
+        if (pendingNotice is not { } notice
+            || (reader.FindRecipeName(notice.RecipeId) is null && Environment.TickCount64 < notice.ExpiresAt))
+        {
+            return;
+        }
+
+        pendingNotice = null;
+        Hud.Toast($"{text("recipes.noted")} {GetTitle(notice.RecipeId, notice.Crafts)}", ToastKind.Success, 2.5);
     }
 }

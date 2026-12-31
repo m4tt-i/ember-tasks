@@ -59,8 +59,13 @@ internal sealed record RecipeHudRow(
 /// <summary>
 /// Decides which noted and shared recipes fit into their space on the HUD. All sizes are panel units at scale 1.
 /// </summary>
-internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int HiddenRecipeCount, float Height)
+/// <param name="HiddenRecipeCount">How many further recipes are not shown.</param>
+/// <param name="HiddenAbove">How many entries the player scrolled past, if no task stands above. A note names them.</param>
+internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int HiddenRecipeCount, float Height, int HiddenAbove = 0)
 {
+    /// <summary>Gets whether scrolling down would show more recipes or missing ingredients.</summary>
+    public bool HidesEntries => HiddenRecipeCount > 0 || Rows.Any(row => row.HiddenLineCount > 0);
+
     /// <summary>The space for recipes below the tallest tasks at the normal text size.</summary>
     public const float SmallestSpace = 340;
 
@@ -93,16 +98,18 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
     /// <param name="textWidth">The width available beside the number of crafts.</param>
     /// <param name="space">The height that must not be exceeded.</param>
     /// <param name="showsHeadings">Whether the lists have headings. Otherwise only a line separates them.</param>
+    /// <param name="hiddenAbove">How many entries the note above the recipes names. There is none for 0.</param>
     public static RecipesLayout Create(
         IReadOnlyList<RecipeHudItem> items,
         Func<string, float> measureTitle,
         Func<string, float> measureIngredient,
         float textWidth,
         float space = SmallestSpace,
-        bool showsHeadings = true)
+        bool showsHeadings = true,
+        int hiddenAbove = 0)
     {
         RecipesLayout CreateWith(Func<RecipeHudItem, IEnumerable<RecipeHudLine>> select) =>
-            Create(items, select, measureTitle, measureIngredient, textWidth, space, showsHeadings);
+            Create(items, select, measureTitle, measureIngredient, textWidth, space, showsHeadings, hiddenAbove);
 
         Func<RecipeHudItem, IEnumerable<RecipeHudLine>>[] selections =
         [
@@ -162,10 +169,13 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
         Func<string, float> measureIngredient,
         float textWidth,
         float space,
-        bool showsHeadings)
+        bool showsHeadings,
+        int hiddenAbove)
     {
         var rows = new List<RecipeHudRow>();
-        var top = PinnedTasksLayout.Padding + (showsHeadings ? PinnedTasksLayout.ScopeHeadingHeight : 0);
+        var top = PinnedTasksLayout.Padding
+            + (hiddenAbove > 0 ? PinnedTasksLayout.LineHeight : 0)
+            + (showsHeadings ? PinnedTasksLayout.ScopeHeadingHeight : 0);
         var changeHeight = showsHeadings ? PinnedTasksLayout.ScopeHeadingHeight : PinnedTasksLayout.SeparatorHeight;
 
         foreach (var item in items)
@@ -209,7 +219,8 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
         return new RecipesLayout(
             rows,
             hiddenCount,
-            top + (hiddenCount > 0 ? PinnedTasksLayout.LineHeight : 0) + PinnedTasksLayout.Padding);
+            top + (hiddenCount > 0 ? PinnedTasksLayout.LineHeight : 0) + PinnedTasksLayout.Padding,
+            hiddenAbove);
     }
 
     /// <summary>Places the greatest shortages of a folded recipe beside each other and returns the width they take.</summary>
