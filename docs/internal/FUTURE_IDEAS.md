@@ -116,6 +116,17 @@ exists already (`ember-tasks.toggle-hud`), but has no key by default. Proposal f
   was picked up, a recipe became ready, a task changed, or a chest or crafting menu was closed. The pointer key would show
   it as long as it is held.
 
+## A HUD With Depth
+
+**Idea of the owner on 2026-12-31, undecided:** While `^` is held, the camera turns with the mouse. This reminded the owner of
+Borderlands, whose menus seem to stand in the room. A HUD with a 3D effect would give the moving camera a purpose.
+
+- **Simple version:** The HUD shifts a little against the movement of the camera and glides back. Ember Tasks places all parts
+  itself, so this needs no new function of Kiln.
+- **Full version:** The sheet is tilted in perspective. Whether Kiln can draw tilted text and pictures is not checked.
+- **Open:** Only while the key is held or always, a switch to turn it off (moving displays make some players feel sick), and
+  whether the idea still fits if Kiln can hold the camera still one day.
+
 ## Recipes as a Mod of Their Own
 
 **Not pursued:** On 2026-12-30, the owner decided to keep the recipes here and to rename the mod to Ember Tasks & Recipes
