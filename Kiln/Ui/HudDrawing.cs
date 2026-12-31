@@ -22,6 +22,13 @@ internal static class HudDrawing
     /// <summary>Makes a colour more transparent.</summary>
     public static Color Fade(Color color, float opacity) => new(color.R, color.G, color.B, (byte)(color.A * opacity));
 
+    /// <summary>Marks the selected row in the colour of a row under the mouse pointer.</summary>
+    public static void DrawSelection(HudArea sheet, float top, float height, float scale, Color color, RenderDraw draw)
+    {
+        const float halfGap = PinnedTasksLayout.RowGap / 2;
+        draw.FillRect(sheet.X, top - (halfGap * scale), sheet.X + sheet.Width, top + ((height + halfGap) * scale), color, 4 * scale);
+    }
+
     /// <summary>Lets a white flash burst out of a row and beyond the edges of its sheet.</summary>
     public static void DrawFlash(float progress, HudArea sheet, float top, float height, float scale, float opacity, RenderDraw draw)
     {

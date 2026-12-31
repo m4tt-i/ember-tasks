@@ -8,71 +8,111 @@ public sealed class HudScrollTests
 {
     private const int VisibleCount = 3;
 
+    private static readonly Guid[] Entries = [.. Enumerable.Range(1, 9).Select(index => new Guid(index, 0, 0, new byte[8]))];
+
     // Shows three entries at a time. The layout is the first one shown.
-    private static int Fit(HudScroll scroll, int count, bool mayFillSpace = true) =>
-        scroll.Fit(count, mayFillSpace, first => first, first => first + VisibleCount < count);
+    private static int Fit(HudScroll scroll, int count, bool isSelecting = true) => Fit(scroll, Entries[..count], isSelecting);
+
+    private static int Fit(HudScroll scroll, Guid[] entries, bool isSelecting = true) => scroll.Fit(
+        entries,
+        isSelecting,
+        mayFillSpace: !isSelecting,
+        first => first,
+        (first, id) => entries.Skip(first).Take(VisibleCount).Contains(id),
+        first => first + VisibleCount < entries.Length);
 
     [Fact]
-    public void Scrolling_ends_when_the_last_entry_is_visible_and_the_place_stays()
+    public void The_hud_scrolls_only_when_the_selection_leaves_it_and_the_place_stays()
     {
         var scroll = new HudScroll();
         Assert.Equal(0, Fit(scroll, 5));
-        Assert.True(scroll.CanScroll);
+        Assert.Equal(Entries[0], scroll.SelectedId);
+        Assert.True(scroll.HidesEntries);
+
+        scroll.Move(2);
+        Assert.True(scroll.HasRequest);
+        Assert.Equal(0, Fit(scroll, 5));
+        Assert.False(scroll.HasRequest);
+        Assert.Equal(Entries[2], scroll.SelectedId);
 
         scroll.Move(1);
-        Assert.True(scroll.HasRequest);
         Assert.Equal(1, Fit(scroll, 5));
-        Assert.False(scroll.HasRequest);
-        Assert.Equal(1, Fit(scroll, 5));
-
         scroll.Move(10);
         Assert.Equal(2, Fit(scroll, 5));
-        scroll.Move(-1);
-        Assert.Equal(1, Fit(scroll, 5));
+        Assert.Equal(Entries[4], scroll.SelectedId);
+
+        // The key is released and held again: the HUD stays, and its first visible entry is selected.
+        scroll.ClearSelection();
+        Assert.Equal(2, Fit(scroll, 5, isSelecting: false));
+        Assert.Null(scroll.SelectedId);
+        Assert.Equal(2, Fit(scroll, 5));
+        Assert.Equal(Entries[2], scroll.SelectedId);
+
         scroll.Move(-10);
         Assert.Equal(0, Fit(scroll, 5));
+        Assert.Equal(Entries[0], scroll.SelectedId);
     }
 
     [Fact]
-    public void The_wheel_belongs_to_the_game_while_everything_is_visible()
+    public void Below_the_last_entry_the_wheel_uncovers_what_did_not_fit()
     {
         var scroll = new HudScroll();
-        Fit(scroll, VisibleCount);
 
-        Assert.False(scroll.CanScroll);
+        // All three entries are visible, but the last one hides ingredients until it stands alone.
+        int FitTall() => scroll.Fit(Entries[..3], true, false, first => first, (_, _) => true, first => first < 2);
+
+        scroll.Move(2);
+        Assert.Equal(0, FitTall());
         scroll.Move(1);
-        Assert.False(scroll.HasRequest);
-        Assert.Equal(0, Fit(scroll, 0));
+        Assert.Equal(1, FitTall());
+        scroll.Move(5);
+        Assert.Equal(2, FitTall());
+        Assert.Equal(Entries[2], scroll.SelectedId);
     }
 
     [Fact]
-    public void Removed_entries_leave_no_empty_space_unless_the_pointer_is_shown()
+    public void The_selection_follows_its_entry_and_moves_to_the_neighbour_when_it_is_gone()
     {
         var scroll = new HudScroll();
-        Fit(scroll, 8);
-        scroll.Move(5);
+        scroll.Move(1);
+        Fit(scroll, 3);
+
+        Fit(scroll, [Entries[1], Entries[0], Entries[2]]);
+        Assert.Equal(Entries[1], scroll.SelectedId);
+
+        Fit(scroll, [Entries[0], Entries[2]]);
+        Assert.Equal(Entries[0], scroll.SelectedId);
+
+        Fit(scroll, []);
+        Assert.Null(scroll.SelectedId);
+    }
+
+    [Fact]
+    public void Removed_entries_leave_no_empty_space_once_the_key_is_released()
+    {
+        var scroll = new HudScroll();
+        scroll.Move(7);
         Assert.Equal(5, Fit(scroll, 8));
 
-        Assert.Equal(5, Fit(scroll, 7, mayFillSpace: false));
-        Assert.Equal(4, Fit(scroll, 7));
-        Assert.Equal(0, Fit(scroll, 2));
-        Assert.False(scroll.CanScroll);
+        Assert.Equal(5, Fit(scroll, 7));
+        Assert.Equal(4, Fit(scroll, 7, isSelecting: false));
+        Assert.Equal(0, Fit(scroll, 2, isSelecting: false));
+        Assert.False(scroll.HidesEntries);
     }
 
     [Fact]
     public void A_hidden_hud_keeps_its_place_and_another_world_starts_at_the_top()
     {
         var scroll = new HudScroll();
-        Fit(scroll, 5);
-        scroll.Move(1);
-        Fit(scroll, 5);
-
-        scroll.Suspend();
-        Assert.False(scroll.CanScroll);
+        scroll.Move(3);
         Assert.Equal(1, Fit(scroll, 5));
 
+        scroll.Suspend();
+        Assert.False(scroll.HidesEntries);
+        Assert.Equal(1, Fit(scroll, 5, isSelecting: false));
+
         scroll.Reset();
-        Assert.Equal(0, Fit(scroll, 5));
+        Assert.Equal(0, Fit(scroll, 5, isSelecting: false));
     }
 
     [Theory]

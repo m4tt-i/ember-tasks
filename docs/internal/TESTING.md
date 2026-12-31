@@ -2,21 +2,24 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-31 (0.9.0-test.4). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-31 (0.9.0-test.5). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
 Use the packages named in section J; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
 
-### J. 0.9.0-test.4, test build
+### J. 0.9.0-test.5, test build
 
-Packages in `bin/Release/`: `ember-tasks-0.9.0-test.4.zip` and `ember-tasks-0.9.0-test.4-for-kiln-1.0.zip`. **Automated on 2026-12-31:** 264 passed, 0 failed, 1 skipped, for each edition. Nothing was seen in the game yet.
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.5.zip` and `ember-tasks-0.9.0-test.5-for-kiln-1.0.zip`. **Automated on 2026-12-31:** 268 passed, 0 failed, 1 skipped, for each edition. Nothing was seen in the game yet. J1 to J4 of 0.9.0-test.4 (Shift + mouse wheel) were dropped untested, because the controls changed.
 
-- [ ] **J1** With more on the HUD than fits, Shift + mouse wheel moves through tasks and recipes. `+N more` stands above and below, the HUD does not grow, and the last entry can be reached.
-- [ ] **J2** The place stays, also after opening a menu. It moves back only when entries disappear and there would be empty space.
-- [ ] **J3** When everything fits, Shift + mouse wheel changes the slot of the action bar as usual. While something is hidden, it does not. Building mode with the wheel, Alt, and Ctrl works as before.
-- [ ] **J4** After scrolling, ticking off with F2 (Kiln 1.0) or the key left of `1` (Kiln 0.2) hits the right entry.
 - [ ] **J5** `Ingredients on the HUD` offers `Recipe and total`: ingredients below each recipe, and from two open recipes on, a list with the total. The other two choices look as before.
 - [ ] **J6** Pointing at and clicking the eyes in F8 shows no background, for tasks and recipes.
 - [ ] **J7** Noting a recipe from another mod in the crafting menu names it in the notice.
+- [ ] **J8** Holding the key left of `1` highlights an entry on the HUD, without a mouse pointer. Moving the mouse up and down highlights the next ones at a comfortable speed.
+- [ ] **J9** With more on the HUD than fits, it scrolls along, `+N more` stands above and below, the HUD does not grow, and the last entry can be reached. The wheel does the same.
+- [ ] **J10** A left click ticks off exactly the highlighted task or recipe, and a second one reopens it. The character does not attack, and the slot of the action bar does not change.
+- [ ] **J11** Walking goes on meanwhile. After the key is released, the mouse, the wheel, and the attack work as before, also after opening a menu or Alt+Tab with the key held.
+- [ ] **J12** The camera turns slowly on Kiln 1.0 while the key is held, and at its normal speed afterwards. On Kiln 0.2 it turns as usual; is that acceptable?
+- [ ] **J13** The place stays after the key is released and after opening a menu. It moves back only when entries disappear and there would be empty space.
+- [ ] **J14** On Kiln 1.0, F2 still shows the pointer and hits the right entry, also after scrolling.
 
 ### I. 0.9.0-test.3, test build
 

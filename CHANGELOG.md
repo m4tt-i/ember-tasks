@@ -1,10 +1,10 @@
 # Changelog
 
-## 0.9.0-test.4 - test build, not published
+## 0.9.0-test.5 - test build, not published
 
 ### Added
 
-- Shift + mouse wheel scrolls the tasks and recipes on the HUD as one list while something is hidden. The size of the HUD stays the same, notes above and below count hidden entries, and the place stays until the player scrolls again. Both directions can be changed on Kiln's key page. While everything is visible, the wheel belongs to the game. Alt was ruled out because the game uses it for the action bar and, with the wheel, in building mode.
+- Holding the key left of `1` (`^` on a German keyboard) highlights one task or recipe on the HUD, on both Kiln versions and without a mouse pointer. Moving the mouse up or down, or turning the wheel, highlights another one; a left click ticks it off or reopens it. Tasks and recipes are one list: the HUD scrolls when the highlight reaches its edge, keeps its size, and counts hidden entries above and below. The place stays until the player scrolls again. Walking goes on meanwhile. The camera turns with the mouse, on Kiln 1.0 at a quarter of its speed.
 - `Both` for the client setting `hudIngredients` shows the ingredients below each recipe and, from the second open recipe on, a list with the total below them. LynxKlaw asked for this on Nexus Mods.
 - In F8, holding Shift changes the amount of a recipe by 10 with a left click and by 100 with a right click on `-` and `+`. The key can be changed on Kiln's key page. LynxKlaw asked for faster changes on Nexus Mods.
 - Enter starts a new personal task while F8 is open and no title is being entered. After moving through the window with Tab or the arrow keys, Enter activates the selected entry as before.
@@ -14,8 +14,8 @@
 ### Changed
 
 - There are two packages from the same code: `ember-tasks-<version>.zip` for Kiln 0.2, built with SDK 0.2.0-dev.33.27, and `ember-tasks-<version>-for-kiln-1.0.zip`, built with SDK 1.0.2-beta.1. The former contains no code for Kiln 1.0 at all; the latter requires Kiln 1.0.1-beta.1. Mod id, version, data, and network channels are the same.
-- On Kiln 1.0, the HUD is clicked with Kiln's shared HUD key (F2 by default), which works for the panels of all participating mods. The keyboard keeps controlling the character meanwhile. The key, and whether it is held or pressed once, are chosen under `Use HUD panels` on Kiln's key page. Kiln shows a hint with the key beside the HUD.
-- On Kiln 1.0, Ember Tasks no longer has a pointer key of its own (the key left of `1`). On Kiln 0.2 it stays as it was.
+- On Kiln 1.0, the HUD can also be clicked with a mouse pointer and Kiln's shared HUD key (F2 by default), which works for the panels of all participating mods. The keyboard keeps controlling the character meanwhile. The key, and whether it is held or pressed once, are chosen under `Use HUD panels` on Kiln's key page. Kiln shows a hint with the key beside the HUD.
+- The key left of `1` no longer shows a mouse pointer. A key chosen for it on Kiln's key page is kept.
 
 ### Fixed
 

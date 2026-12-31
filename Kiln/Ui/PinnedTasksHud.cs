@@ -11,9 +11,9 @@ namespace EmberTasks.Kiln.Ui;
 /// <remarks>
 /// Kiln owns the position, size, and visibility chosen by the player on its own HUD page. This class only supplies the
 /// default placement and draws inside the panel.
-/// In the package for Kiln 1.0, HudMouseWindow lets the player click the HUD with Kiln's shared key. In the one for 0.2, an
-/// invisible full-screen Kiln screen takes the mouse and keyboard while the player holds the pointer key of Ember Tasks.
-/// Both only contain the click areas; the panel itself is always drawn in the same place by <see cref="Draw"/>.
+/// While the player holds the HUD key, <see cref="HudSelectionInput"/> receives the mouse, without a pointer.
+/// In the package for Kiln 1.0, HudMouseWindow also lets the player click the HUD with Kiln's shared key. It only contains
+/// the click areas; the panel itself is always drawn in the same place by <see cref="Draw"/>.
 /// </remarks>
 internal sealed class PinnedTasksHud : IDisposable
 {
@@ -34,23 +34,19 @@ internal sealed class PinnedTasksHud : IDisposable
     private readonly ClientSettings settings;
     private readonly RecipesHud recipesHud;
     private readonly HudPanel panel;
-    private readonly UiTheme pointerTheme;
+    private readonly HudSelectionInput selectionInput;
 
     // Which one the package contains depends on the Kiln version it is made for, see Directory.Build.props.
 #if KILN_1
+    private readonly UiTheme pointerTheme;
     private readonly HudMouseWindow hudMouse;
-#else
-    private readonly UiScreen pointerScreen;
 #endif
 
     // Clicks whose result has not arrived yet, with the state they ask for. Used on the render thread only.
     private readonly Dictionary<Guid, (bool IsOpen, long ExpiresAt)> requestedStates = [];
     private long reportErrorsUntil;
-#if !KILN_1
-    private volatile bool pointerWasSeen;
-#endif
 
-    // Lets completed tasks light up and stay for a moment, or until the pointer key is released.
+    // Lets completed tasks light up and stay for a moment, or until the HUD key is released.
     private readonly CompletionEffects<Guid> effects = new();
 
     // Moves the rows and the headings. A heading has a list and no task.
@@ -113,63 +109,61 @@ internal sealed class PinnedTasksHud : IDisposable
             PlayHudOnly = true
         });
 
-        pointerTheme = KilnUi.Themes.Define("hud-pointer", CreatePointerThemeSpec());
+        selectionInput = new HudSelectionInput(scroll.Move, log);
 
 #if KILN_1
+        pointerTheme = KilnUi.Themes.Define("hud-pointer", CreatePointerThemeSpec());
         hudMouse = new HudMouseWindow(text("hud.title"), pointerTheme, (ui, window) => DrawClickAreas(ui, window.X, window.Y));
-#else
-        pointerScreen = KilnUi.Screen(text("hud.title"), DrawPointerScreen, new UiScreenOptions
-        {
-            FullScreen = true,
-            DimBackground = false,
-            TitleBar = false,
-            CloseButton = false,
-            Theme = pointerTheme
-        });
 #endif
 
         KilnUi.Frame += WriteTexts;
     }
 
-    /// <summary>Gets whether entries are hidden that the player can reach by scrolling. Any thread.</summary>
-    public bool CanScroll => scroll.CanScroll;
-
-    /// <summary>Scrolls through tasks and recipes, down for a positive number of entries. Any thread.</summary>
-    public void Scroll(int steps) => scroll.Move(steps);
-
-#if !KILN_1
     /// <summary>
-    /// Shows the mouse pointer, so that pinned tasks can be ticked off. Does nothing when the panel is not visible.
+    /// Selects an entry until <see cref="EndSelection"/>: the mouse or its wheel moves the selection, and a left click ticks it off.
+    /// Does nothing while the panel is not visible. Any thread.
     /// </summary>
-    /// <remarks>Kiln takes the mouse and keyboard until <see cref="EndPointer"/>. A running character keeps running.</remarks>
-    public void BeginPointer()
+    public void BeginSelection()
     {
         // The task window already shows the pointer and has its own checkboxes.
-        if (!panel.IsVisible || tasksWindow.IsOpenOnScreen || pointerScreen.IsOpen)
+        if (!panel.IsVisible || tasksWindow.IsOpenOnScreen)
         {
             return;
         }
 
-        pointerWasSeen = false;
-        pointerScreen.Open();
+#if KILN_1
+        // The pointer of Kiln's shared key needs the buttons itself.
+        if (hudMouse.IsActive)
+        {
+            return;
+        }
+#endif
+
+        selectionInput.Begin();
     }
 
-    /// <summary>Gives the mouse back to the game.</summary>
-    public void EndPointer()
-    {
-        pointerScreen.Close();
-    }
-#endif
+    /// <summary>Gives the wheel and the mouse buttons back to the game. Any thread.</summary>
+    public void EndSelection() => selectionInput.End();
 
     /// <summary>Draws the panel for one frame.</summary>
     public void Draw(RenderFrameEvent frame)
     {
 #if KILN_1
-        DrawPanel(frame, hudMouse.IsActive);
+        DrawPanel(frame, hudMouse.IsActive || selectionInput.IsActive);
         PlaceHudMouse();
 #else
-        DrawPanel(frame, pointerScreen.IsOpen);
+        DrawPanel(frame, selectionInput.IsActive);
 #endif
+
+        // Without a visible HUD, the wheel and the buttons would be taken from the game for nothing.
+        if (selectionInput.IsActive && (!panel.Visible || !panel.IsVisible || tasksWindow.IsOpenOnScreen))
+        {
+            selectionInput.End();
+        }
+
+        // Kiln ends the selection itself when a menu opens.
+        selectionInput.CleanUpIfEnded();
+        selectionInput.FollowCamera(frame.Camera);
     }
 
 #if KILN_1
@@ -315,7 +309,7 @@ internal sealed class PinnedTasksHud : IDisposable
         // The sheet disappears together with its last entry, but not while others are only hidden.
         var opacity = MathF.Min(
             dockMotion.GetSheetOpacity(tickCount),
-            scroll.CanScroll ? 1 : MathF.Max(
+            scroll.HidesEntries ? 1 : MathF.Max(
                 layout is null ? 0 : GetLeavingOpacity(layout.Rows, isPointerShown, tickCount),
                 recipesHud.GetLeavingOpacity(isPointerShown)));
         sheetArea = area with { Height = dockMotion.Height * scale };
@@ -327,7 +321,7 @@ internal sealed class PinnedTasksHud : IDisposable
         }
 
         var recipesTop = dockMotion.GetTop(0, dock.RecipesTop);
-        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (recipesTop * scale) }, isPointerShown, isBelowTasks: layout is not null);
+        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (recipesTop * scale) }, isPointerShown, isBelowTasks: layout is not null, selectedId: scroll.SelectedId);
     }
 
     private void DrawExample(RenderFrameEvent frame)
@@ -348,7 +342,24 @@ internal sealed class PinnedTasksHud : IDisposable
     private void WriteTexts(UiDraw ui)
     {
         canvas.Flush(ui);
+        var isSelecting = selectionInput.IsActive;
 
+        if (!isSelecting)
+        {
+            scroll.ClearSelection();
+        }
+
+        UpdateLayout(ui, isSelecting);
+
+        // After the wheel was applied, so that a click hits the entry that was selected last.
+        if (selectionInput.TakeClick() && isSelecting && scroll.SelectedId is { } id)
+        {
+            ToggleEntry(id);
+        }
+    }
+
+    private void UpdateLayout(UiDraw ui, bool isSelecting)
+    {
         var textScale = settings.HudTextScale;
         var titleWidth = PinnedTasksLayout.GetTextWidth(textScale);
         bool Fits(string line) => canvas.MeasureWidth(ui, line, TextSize) <= titleWidth;
@@ -360,7 +371,7 @@ internal sealed class PinnedTasksHud : IDisposable
             recipesHud.UpdateExample(ui, canvas);
         }
 
-        var hasChanged = recipesHud.TakeChanges() || wasEmptied || scroll.HasRequest;
+        var hasChanged = recipesHud.TakeChanges() || wasEmptied || scroll.HasRequest || (isSelecting && scroll.SelectedId is null);
         wasEmptied = false;
 
         if (tasksToLayOut is not null)
@@ -388,11 +399,13 @@ internal sealed class PinnedTasksHud : IDisposable
             return (tasksLayout, recipesHud.CreateLayout(ui, canvas, space, Math.Max(0, first - tasks.Count), tasksLayout is null ? first : 0));
         }
 
-        // Nothing may move under the mouse pointer without the player's doing.
+        // Nothing may move under the mouse pointer or the selection without the player's doing.
         var (shownTasks, shownRecipes) = scroll.Fit(
-            tasks.Count + recipesHud.ItemCount,
+            [.. PinnedTasksLayout.Order(tasks).Select(task => task.Id), .. recipesHud.ItemIds],
+            isSelecting,
             mayFillSpace: !isPointerShownNow,
             LayOut,
+            (shown, id) => shown.Tasks?.Rows.Any(row => row.Task.Id == id) == true || shown.Recipes?.Rows.Any(row => row.Item.Id == id) == true,
             shown => shown.Tasks?.HiddenTaskCount > 0 || shown.Recipes?.HidesEntries == true);
         layout = shownTasks;
         recipesHud.Show(shownRecipes);
@@ -408,32 +421,13 @@ internal sealed class PinnedTasksHud : IDisposable
         KilnUi.Frame -= WriteTexts;
 #if KILN_1
         hudMouse.Dispose();
-#else
-        pointerScreen.Dispose();
-#endif
         pointerTheme.Dispose();
+#endif
+        selectionInput.Dispose();
         panel.Dispose();
     }
 
-#if !KILN_1
-    /// <summary>Contains the click areas while the pointer key is held on Kiln 0.2.</summary>
-    private void DrawPointerScreen(UiDraw ui)
-    {
-        // Switching to another program loses both the pointer and the key release. Without this check the game would
-        // stay blocked after the player returns.
-        var hasPointer = ui.Pointer is not null;
-
-        if (!panel.IsVisible || (pointerWasSeen && !hasPointer))
-        {
-            ui.CloseScreen();
-            return;
-        }
-
-        pointerWasSeen |= hasPointer;
-        DrawClickAreas(ui, 0, 0);
-    }
-#endif
-
+#if KILN_1
     /// <summary>Provides one invisible click area for each task and recipe that this player may complete.</summary>
     /// <param name="ui">Draws the window or screen that contains the areas.</param>
     /// <param name="originX">The left edge of that window on the screen, because positions in it start there.</param>
@@ -463,6 +457,21 @@ internal sealed class PinnedTasksHud : IDisposable
             {
                 ToggleTask(row.Task);
             }
+        }
+    }
+
+#endif
+
+    /// <summary>Ticks off the selected task or recipe, or reopens it. Ingredient lists have nothing to tick off.</summary>
+    private void ToggleEntry(Guid id)
+    {
+        if (layout?.Rows.FirstOrDefault(row => row.Task.Id == id) is not { } row)
+        {
+            recipesHud.Toggle(id);
+        }
+        else if (row.Task.CanComplete)
+        {
+            ToggleTask(row.Task);
         }
     }
 
@@ -530,6 +539,7 @@ internal sealed class PinnedTasksHud : IDisposable
     private bool IsShownAsOpen(PinnedTask task) =>
         requestedStates.TryGetValue(task.Id, out var requested) ? requested.IsOpen : task.IsOpen;
 
+#if KILN_1
     private static UiThemeSpec CreatePointerThemeSpec() => new()
     {
         Base = UiStyle.Game,
@@ -551,6 +561,7 @@ internal sealed class PinnedTasksHud : IDisposable
             [UiStyleVar.FramePadding] = (0, 0)
         }
     };
+#endif
 
     private PinnedTasksLayout CreateExampleLayout(Func<string, bool> fits, Func<string, bool>? fitsBesidePeople = null)
     {
@@ -621,12 +632,17 @@ internal sealed class PinnedTasksHud : IDisposable
             var titleColor = HudDrawing.Fade(isOpen ? palette.Ink : palette.FadedInk, opacity);
             y = area.Y + (GetTop((null, row.Task.Id), row.Top) * scale);
 
+            if (!isExample && scroll.SelectedId == row.Task.Id)
+            {
+                HudDrawing.DrawSelection(area, y, row.Height, scale, palette.Hover, draw);
+            }
+
             if (effects.GetGlowProgress(row.Task.Id, tickCount) is { } progress)
             {
                 HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.FlashOpacity, draw);
             }
 
-            // While the pointer is shown, and for a completed task, a checkbox in the priority's colour replaces the marks.
+            // While tasks can be ticked off, and for a completed one, a checkbox in the priority's colour replaces the marks.
             if (!settings.UsesPriorities)
             {
                 DrawRoundCheckbox(HudDrawing.Fade(palette.FadedInk, opacity * canvas.Opacity), !isOpen, left, y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale), scale, draw, palette, canvas.OutlineStrength);

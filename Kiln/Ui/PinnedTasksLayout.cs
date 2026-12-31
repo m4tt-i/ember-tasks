@@ -111,7 +111,7 @@ internal sealed record PinnedTasksLayout(
     /// The most important tasks are chosen before grouping, so one long list cannot push out the other. The rest follows
     /// in groups of its own, so that scrolling always removes the uppermost task.
     /// </remarks>
-    private static IEnumerable<PinnedTask> Order(IReadOnlyList<PinnedTask> tasks) =>
+    public static IEnumerable<PinnedTask> Order(IReadOnlyList<PinnedTask> tasks) =>
         tasks.Take(MaximumTasks).OrderBy(task => task.Scope).Concat(tasks.Skip(MaximumTasks).OrderBy(task => task.Scope));
 
     private static IReadOnlyList<string> Shorten(IReadOnlyList<string> lines, Func<string, bool> fits)

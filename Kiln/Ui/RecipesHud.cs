@@ -192,12 +192,13 @@ internal sealed class RecipesHud
     /// <param name="isPointerShown">Whether recipes can be ticked off now.</param>
     /// <param name="isBelowTasks">Whether tasks stand above the recipes.</param>
     /// <param name="isExample">Whether the example is drawn.</param>
-    public void Draw(RenderFrameEvent frame, HudCanvas canvas, HudArea place, bool isPointerShown, bool isBelowTasks, bool isExample = false)
+    /// <param name="selectedId">The entry that a click ticks off, if any.</param>
+    public void Draw(RenderFrameEvent frame, HudCanvas canvas, HudArea place, bool isPointerShown, bool isBelowTasks, bool isExample = false, Guid? selectedId = null)
     {
         if ((isExample ? exampleLayout : layout) is { } contents)
         {
             area = place;
-            DrawContents(contents, frame, canvas, isPointerShown, isBelowTasks, isExample);
+            DrawContents(contents, frame, canvas, isPointerShown, isBelowTasks, isExample, selectedId);
         }
     }
 
@@ -209,8 +210,8 @@ internal sealed class RecipesHud
     private float GetLeavingOpacity(RecipeHudItem item, bool isPointerShown, long tickCount) =>
         isPointerShown || item.IsOpen ? 1 : completionEffects.GetOpacity(item.Id, isDone: true, tickCount);
 
-    /// <summary>Gets how many recipes and ingredient lists the player can scroll through.</summary>
-    public int ItemCount => laidOutItems.Count;
+    /// <summary>Gets the recipes and ingredient lists that the player can scroll through, in display order.</summary>
+    public IEnumerable<Guid> ItemIds => laidOutItems.Select(item => item.Id);
 
     /// <summary>Takes over changed recipes. Returns whether there are any, so that the HUD must be laid out again.</summary>
     public bool TakeChanges()
@@ -260,7 +261,17 @@ internal sealed class RecipesHud
     public void UpdateExample(UiDraw ui, HudCanvas canvas) =>
         exampleLayout = CreateExampleLayout((line, size, isBold) => canvas.MeasureWidth(ui, line, size, isBold));
 
-    /// <summary>Provides one invisible click area for each shown recipe on the pointer screen.</summary>
+    /// <summary>Ticks off a shown recipe, or reopens it. Does nothing for an ingredient list or without the permission.</summary>
+    public void Toggle(Guid id)
+    {
+        if (layout?.Rows.FirstOrDefault(row => row.Item.Id == id) is { Item.CanComplete: true } row)
+        {
+            SetCompleted(row.Item);
+        }
+    }
+
+#if KILN_1
+    /// <summary>Provides one invisible click area for each shown recipe in the window for Kiln's shared key.</summary>
     public void DrawPointerAreas(UiDraw ui, float originX = 0, float originY = 0)
     {
         if (layout is not { } shown)
@@ -285,6 +296,7 @@ internal sealed class RecipesHud
             }
         }
     }
+#endif
 
     /// <summary>Contains a noted or a shared recipe that belongs on the HUD, or neither for the common ingredient list.</summary>
     /// <param name="List">The ingredients, if this is the list of the recipes that others share.</param>
@@ -501,7 +513,8 @@ internal sealed class RecipesHud
         HudCanvas canvas,
         bool isPointerShown,
         bool isBelowTasks,
-        bool isExample)
+        bool isExample,
+        Guid? selectedId)
     {
         var draw = frame.Draw;
         var palette = canvas.Palette;
@@ -564,6 +577,11 @@ internal sealed class RecipesHud
                     isBold: true);
             }
 
+            if (selectedId == item.Id)
+            {
+                HudDrawing.DrawSelection(area, y, row.Height, scale, palette.Hover, draw);
+            }
+
             if (item.IsOpen && readyEffects.GetGlowProgress(item.Id, tickCount) is { } readyProgress)
             {
                 HudDrawing.DrawFlash(readyProgress, area, y, row.Height, scale, canvas.FlashOpacity, draw);
@@ -573,7 +591,7 @@ internal sealed class RecipesHud
                 HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.FlashOpacity, draw);
             }
 
-            // While the pointer is shown, and for a completed recipe, a checkbox replaces the number of crafts.
+            // While recipes can be ticked off, and for a completed one, a checkbox replaces the number of crafts.
             if ((isPointerShown && item.CanComplete) || !item.IsOpen)
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - PinnedTasksHud.CheckboxSize) / 2) * scale);
