@@ -47,6 +47,9 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
     Its `Text` can be set from outside, so a row of our own buttons could add the special letters of the player's language.
     Whether a controller reaches that row well must be tried.
   - Also needed for the item search of the collection tasks.
+- [ ] **Remove everything completed** (2026-12-31): `Remove completed`, planned for 0.9.0 for personal tasks only, should cover
+  everything, so ticked-off recipes too. Only recipes the player ticked off by hand count, not those that are merely ready
+  (green). Open: one control for all or one for each section, and what happens to entries that others share.
 - [ ] **Undo deleting** (2026-12-30): `x` deletes at once. For a few seconds, a line at the bottom of F8 offers to undo it.
   Own tasks first; a task on a server or a shared one must be restored by the server.
 - [ ] **Remove completed tasks** (2026-12-30): a small control removes all completed tasks of a section at once. Undo should
