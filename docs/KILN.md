@@ -2,7 +2,7 @@
 
 ## Project state
 
-Since 0.9.0-test.3, two packages are built from the same code, with `Kiln.Sdk` and `Kiln.TestKit` 0.2.0-dev.33.27 and 1.0.2-beta.1; see [DEVELOPMENT.md](DEVELOPMENT.md#two-packages-from-one-code). 0.5.0 state: `Kiln.Sdk` and `Kiln.TestKit` `0.2.0-dev.33.27`, .NET 10; manifest `apiVersion` 0.2.64 and an explicit runtime dependency `>=0.2.0-dev.33.27`. The SDK build reports API 0.2.73; the minimum API version and the runtime dependency are different declarations. Version 0.4.23 used SDK 33.8. The authoritative sources are `EmberTasks.csproj`, `kiln.mod.json`, `NuGet.Config`, and the test project.
+Since 0.9.0, two packages are built from the same code, with `Kiln.Sdk` and `Kiln.TestKit` 0.2.0-dev.33.27 and 1.0.2-beta.1; see [DEVELOPMENT.md](DEVELOPMENT.md#two-packages-from-one-code). 0.5.0 state: `Kiln.Sdk` and `Kiln.TestKit` `0.2.0-dev.33.27`, .NET 10; manifest `apiVersion` 0.2.64 and an explicit runtime dependency `>=0.2.0-dev.33.27`. The SDK build reports API 0.2.73; the minimum API version and the runtime dependency are different declarations. Version 0.4.23 used SDK 33.8. The authoritative sources are `EmberTasks.csproj`, `kiln.mod.json`, `NuGet.Config`, and the test project.
 
 Services used: Blocks, Chat, Client, Network, Permissions, Players, Saves, and Ui. Details and limits: [ARCHITECTURE.md](ARCHITECTURE.md), [API.md](API.md). `side=both`, `clients=none`; the provider works authoritatively on the server tick, not as a network RPC.
 
