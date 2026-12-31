@@ -48,9 +48,11 @@ Agreed with the owner on 2026-12-30. These entries do not all belong in one vers
     Its `Text` can be set from outside, so a row of our own buttons could add the special letters of the player's language.
     Whether a controller reaches that row well must be tried.
   - Also needed for the item search of the collection tasks.
-- [ ] **Remove everything completed** (2026-12-31): `Remove completed`, planned for 0.9.0 for personal tasks only, should cover
+- [ ] **Remove everything completed** (2026-12-31, missed again by the owner while testing 0.9.0-test.3): `Remove completed`, planned for 0.9.0 for personal tasks only, should cover
   everything, so ticked-off recipes too. Only recipes the player ticked off by hand count, not those that are merely ready
   (green). Open: one control for all or one for each section, and what happens to entries that others share.
+- [ ] **Rename a task with the keyboard** (2026-12-31, found while testing 0.9.0-test.3): after moving to a title with Tab or the
+  arrow keys, Enter should open it for renaming. Today that needs a double click with the mouse.
 - [ ] **Undo deleting** (2026-12-30): `x` deletes at once. For a few seconds, a line at the bottom of F8 offers to undo it.
   Own tasks first; a task on a server or a shared one must be restored by the server.
   It should cover `Remove completed` of 0.9.0 too. Not chosen for 0.9.0 on 2026-12-31.
