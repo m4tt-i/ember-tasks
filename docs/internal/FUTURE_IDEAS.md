@@ -123,7 +123,14 @@ Borderlands, whose menus seem to stand in the room. A HUD with a 3D effect would
 
 - **Simple version:** The HUD shifts a little against the movement of the camera and glides back. Ember Tasks places all parts
   itself, so this needs no new function of Kiln.
-- **Full version:** The sheet is tilted in perspective. Whether Kiln can draw tilted text and pictures is not checked.
+- **Full version:** The sheet is tilted in perspective.
+- **Several panels around the player** (owner, 2026-12-31): While the key is held, panels stand side by side, for example tasks,
+  recipes, and shared entries. Turning left or right brings the next one into view, and up and down chooses an entry as today.
+  Kiln reports the compass heading of the camera, so flat panels could slide past like this. Not tried. It would need the
+  normal camera speed to the sides, and a way to see which panels exist beside the visible one.
+- **From Kiln's documentation (not tried):** Pictures can be drawn tilted (`RenderDraw.ImageQuad`); nothing similar was found
+  for text. Mods can read and hide the parts of the game's own HUD, but no way was found to move them, so an effect for the
+  whole HUD would need a new function of Kiln, and would belong in a mod of its own.
 - **Open:** Only while the key is held or always, a switch to turn it off (moving displays make some players feel sick), and
   whether the idea still fits if Kiln can hold the camera still one day.
 
