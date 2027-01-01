@@ -2,16 +2,22 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.9). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.10). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Use the packages named in section M; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+Use the packages named in section N; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
 
-### M. 0.9.0-test.9, test build
+### N. 0.9.0-test.10, test build
 
-Packages in `bin/Release/`: `ember-tasks-0.9.0-test.9.zip` and `ember-tasks-0.9.0-test.9-for-kiln-1.0.zip`. **Automated on 2027-01-01:** 278 passed (Kiln 0.2) and 279 passed (Kiln 1.0), 0 failed, 1 skipped each. Nothing of test.9 was seen in the game yet.
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.10.zip` and `ember-tasks-0.9.0-test.10-for-kiln-1.0.zip`. **Automated on 2027-01-01:** 278 passed (Kiln 0.2) and 279 passed (Kiln 1.0), 0 failed, 1 skipped each. Nothing new in test.10 was seen in the game yet. M3 and M4 below are still open and can be tested with it.
 
-- [ ] **M1** (Kiln 1.0) With `Mouse movement (experimental)`, the camera turns evenly without stopping, and the highlight passes the entries one after the other.
-- [ ] **M2** With more on the HUD than fits, holding the key left of `1` or F2 opens the whole list. From then on, every step of the wheel only moves everything up by the uppermost entry, and no entry moves down. Released at the beginning, the overview returns.
+- [ ] **N1** When a recipe on the HUD has no space for all ingredients, its `+N` also counts the green ones, with `Per recipe` and `Recipe and total`.
+
+### M. 0.9.0-test.9, test build (replaced by test.10)
+
+**Automated on 2027-01-01:** 278 passed (Kiln 0.2) and 279 passed (Kiln 1.0), 0 failed, 1 skipped each. The owner confirmed M1 and M2 in the game on 2027-01-01.
+
+- [x] **M1** (2027-01-01, 0.9.0-test.9, Kiln 1.0) With `Mouse movement (experimental)`, the camera turns evenly without stopping, and the highlight passes the entries one after the other.
+- [x] **M2** (2027-01-01, 0.9.0-test.9) With more on the HUD than fits, holding the key left of `1` or F2 opens the whole list. From then on, every step of the wheel only moves everything up by the uppermost entry, and no entry moves down. Released at the beginning, the overview returns.
 - [ ] **M3** If everything fits on the HUD, nothing moves when the key is pressed.
 - [ ] **M4** (Kiln 0.2) The setting for mouse movement is gone, and holding the key left of `1` shows the pointer. (Was L4.)
 

@@ -14,6 +14,7 @@ Short, player-friendly release notes for the Nexus Mods page. The publishing wor
 - New: Press Enter in the F8 window to start a new task.
 - New: Remove all your completed tasks at once with the line below your list.
 - New: If you like, new tasks appear on your screen right away. Turn this on in the settings.
+- Changed: If a recipe on your screen has no space for all ingredients, the + number now also counts the ones you already have.
 - Fixed: Recipes from other mods now show their real name.
 - Your existing tasks, recipes, and settings are kept.
 

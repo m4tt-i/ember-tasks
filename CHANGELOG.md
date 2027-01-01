@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0-test.9 - test build, not published
+## 0.9.0-test.10 - test build, not published
 
 ### Added
 
@@ -18,6 +18,8 @@
 
 - There are two packages from the same code: `ember-tasks-<version>.zip` for Kiln 0.2, built with SDK 0.2.0-dev.33.27, and `ember-tasks-<version>-for-kiln-1.0.zip`, built with SDK 1.0.3-beta.1. The former contains no code for Kiln 1.0 at all; the latter requires Kiln 1.0.1-beta.1. Mod id, version, data, and network channels are the same.
 - On Kiln 1.0, the HUD can also be clicked with Kiln's shared HUD key (F2 by default), which works for the panels of all participating mods. The keyboard keeps controlling the character meanwhile. The key, and whether it is held or pressed once, are chosen under `Use HUD panels` on Kiln's key page. Kiln shows a hint with the key beside the HUD.
+
+- The `+N` beside a recipe on the HUD counts all ingredients that are left out for lack of space, including those the player already has. Before, it counted only missing ones.
 
 ### Fixed
 

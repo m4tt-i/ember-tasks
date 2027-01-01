@@ -276,7 +276,7 @@ public sealed class CraftingTests : IDisposable
         Assert.Equal(0, layout.HiddenRecipeCount);
         Assert.True(layout.Rows[1].HasHeading);
         Assert.All(layout.Rows, row => Assert.NotEmpty(row.Lines));
-        Assert.All(layout.Rows, row => Assert.Equal(row.Item.Lines.Count(line => !line.IsEnough), row.Lines.Count + row.HiddenLineCount));
+        Assert.All(layout.Rows, row => Assert.Equal(row.Item.Lines.Count, row.Lines.Count + row.HiddenLineCount));
         Assert.True(layout.Height <= RecipesLayout.SmallestSpace);
     }
 

@@ -45,7 +45,7 @@ internal sealed record RecipeHudShortage(uint ItemId, string Text, float Right, 
 
 /// <summary>Contains one shown recipe and its position below the panel's top edge.</summary>
 /// <param name="HasHeading">Whether the heading of the shared recipes, or the line in its place, stands above it, below the player's own ones.</param>
-/// <param name="HiddenLineCount">How many ingredients are not listed because space is short. The overview counts only missing ones.</param>
+/// <param name="HiddenLineCount">How many ingredients are not listed because space is short, including those that are complete. A folded recipe counts none.</param>
 internal sealed record RecipeHudRow(
     RecipeHudItem Item,
     string Title,
@@ -63,7 +63,7 @@ internal sealed record RecipeHudRow(
 /// <param name="HiddenAbove">How many entries the player scrolled past, if no task stands above. A note names them.</param>
 internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int HiddenRecipeCount, float Height, int HiddenAbove = 0)
 {
-    /// <summary>Gets whether scrolling down would show more recipes or missing ingredients.</summary>
+    /// <summary>Gets whether scrolling down would show more recipes or ingredients.</summary>
     public bool HidesEntries => HiddenRecipeCount > 0 || Rows.Any(row => row.HiddenLineCount > 0);
 
     /// <summary>The space for recipes below the tallest tasks at the normal text size.</summary>
@@ -92,7 +92,7 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
     /// <summary>Creates the overview of the given recipes, which are already in display order.</summary>
     /// <remarks>
     /// When space is short, ingredients are left out before a whole recipe is: first those of ready recipes, then all
-    /// that are complete, and finally missing ones beyond a limit, which the row then counts. Space that is left then goes
+    /// that are complete, and finally missing ones beyond a limit. The row counts what it leaves out. Space that is left then goes
     /// to the upper recipes, one ingredient after the other.
     /// </remarks>
     /// <param name="items">The recipes to show.</param>
@@ -221,7 +221,6 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
             var reserved = PinnedTasksLayout.Padding + PinnedTasksLayout.RowGap
                 + (rows.Count == items.Count - 1 ? 0 : PinnedTasksLayout.LineHeight);
             var lines = item.IsFolded ? [] : selectLines(item).ToList();
-            var allLineCount = lines.Count;
 
             // At the top of the sheet, a recipe must appear in any case. Elsewhere, a name without any ingredient says too little.
             var isForced = isScrolled && rows.Count == 0 && !isBelowTasks;
@@ -243,9 +242,7 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
                 break;
             }
 
-            var hiddenLineCount = item.IsFolded ? 0
-                : isScrolled ? allLineCount - lines.Count
-                : item.Lines.Count(line => !line.IsEnough) - lines.Count(line => !line.IsEnough);
+            var hiddenLineCount = item.IsFolded ? 0 : item.Lines.Count - lines.Count;
             var (shortages, shortagesWidth) = CreateShortages(item, measureIngredient);
             var titleWidth = textWidth - (item.HasSharedMark ? PinnedTasksLayout.SharedMarkWidth : 0) - shortagesWidth - (hiddenLineCount > 0 ? measureIngredient($"+{hiddenLineCount}") + CountGap : 0);
             rows.Add(new RecipeHudRow(
