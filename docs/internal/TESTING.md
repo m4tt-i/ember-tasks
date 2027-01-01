@@ -2,19 +2,25 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.14). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Use the packages named in section P; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+Use the packages named in section Q; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+
+### Q. 0.9.0, final build
+
+Packages in `bin/Release/`: `ember-tasks-0.9.0.zip` and `ember-tasks-0.9.0-for-kiln-1.0.zip`. The code is that of test.14; the one for Kiln 1.0 is now built with SDK 1.0.5-beta.1. **Automated on 2027-01-01:** 284 passed (Kiln 0.2) and 285 passed (Kiln 1.0), 0 failed, 1 skipped each. Neither package was seen in the game yet.
+
+- [ ] **Q1** (Kiln 1.0.5-beta.1) The package loads, and tasks, recipes, F8, and the HUD with the key left of `1` work as before.
 
 ### P. 0.9.0-test.14, test build
 
-Packages in `bin/Release/`: `ember-tasks-0.9.0-test.14.zip` and `ember-tasks-0.9.0-test.14-for-kiln-1.0.zip`. The one for Kiln 0.2 needs Kiln 0.2.0-dev.33.42 or later on the client and the server. **Automated on 2027-01-01:** 284 passed (Kiln 0.2) and 285 passed (Kiln 1.0), 0 failed, 1 skipped each. Neither test.13 nor test.14 was seen in the game yet.
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.14.zip` and `ember-tasks-0.9.0-test.14-for-kiln-1.0.zip`. The one for Kiln 0.2 needs Kiln 0.2.0-dev.33.42 or later on the client and the server. **Automated on 2027-01-01:** 284 passed (Kiln 0.2) and 285 passed (Kiln 1.0), 0 failed, 1 skipped each. **In the game on 2027-01-01:** the owner confirmed P1 to P5. On a server, the sound of a task comes slightly later than that of an own recipe; this is set aside in [NEXT_VERSION.md](NEXT_VERSION.md).
 
-- [ ] **P1** (Kiln 1.0) The setting for Kiln's HUD key is gone, and F2 does nothing on the HUD. The key left of `1` still works with the pointer and with mouse movement.
-- [ ] **P2** (Kiln 0.2 and 1.0) On Kiln's settings page, the opacity is there only with the black background, and the sound only while the effects are on.
-- [ ] **P3** (Kiln 0.2 and 1.0) With `Show tasks` or `Show recipes` off, the other settings of that group disappear. Turned on again, they return with their earlier values.
-- [ ] **P4** (Kiln 1.0) With `Mouse movement (experimental)`, the setting for the wheel disappears.
-- [ ] **P5** (Kiln 0.2) The package loads on the client and the server, and tasks, recipes, and the HUD work as before.
+- [x] **P1** (2027-01-01, 0.9.0-test.14) (Kiln 1.0) The setting for Kiln's HUD key is gone, and F2 does nothing on the HUD. The key left of `1` still works with the pointer and with mouse movement.
+- [x] **P2** (2027-01-01, 0.9.0-test.14) (Kiln 0.2 and 1.0) On Kiln's settings page, the opacity is there only with the black background, and the sound only while the effects are on.
+- [x] **P3** (2027-01-01, 0.9.0-test.14) (Kiln 0.2 and 1.0) With `Show tasks` or `Show recipes` off, the other settings of that group disappear. Turned on again, they return with their earlier values.
+- [x] **P4** (2027-01-01, 0.9.0-test.14) (Kiln 1.0) With `Mouse movement (experimental)`, the setting for the wheel disappears.
+- [x] **P5** (2027-01-01, 0.9.0-test.14) (Kiln 0.2) The package loads on the client and the server, and tasks, recipes, and the HUD work as before.
 
 ### O. 0.9.0-test.12, test build (replaced by test.14)
 

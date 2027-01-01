@@ -19,7 +19,7 @@
   <ItemGroup>
     <!-- The same version as the Kiln.Sdk of the tested edition, see Directory.Build.props. -->
     <PackageReference Include="Kiln.TestKit" Version="0.2.0-dev.33.42" Condition="'$(KilnEdition)' != '1'" />
-    <PackageReference Include="Kiln.TestKit" Version="1.0.3-beta.1" Condition="'$(KilnEdition)' == '1'" />
+    <PackageReference Include="Kiln.TestKit" Version="1.0.5-beta.1" Condition="'$(KilnEdition)' == '1'" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="xunit.v3" Version="3.1.0" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />

@@ -51,7 +51,7 @@ The title search is case-insensitive and must find exactly one task. If several 
 
 - .NET SDK 10.0.405 or a compatible later feature-band SDK.
 - Kiln runtime 0.2.0-dev.33.42 or later for the package `ember-tasks-<version>`, or 1.0.1-beta.1 or later for `ember-tasks-<version>-for-kiln-1.0`.
-- Kiln SDK 0.2.0-dev.33.42 and 1.0.3-beta.1, which the build downloads.
+- Kiln SDK 0.2.0-dev.33.42 and 1.0.5-beta.1, which the build downloads.
 
 Use the same Kiln runtime build on the client and dedicated server for multiplayer testing. Ember Tasks requires Kiln 0.2.0-dev.33.42 or later.
 

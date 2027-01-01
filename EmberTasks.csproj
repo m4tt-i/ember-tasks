@@ -1,7 +1,7 @@
 <Project>
   <!-- Directory.Build.props explains the two editions. An SDK version cannot come from there, because it is needed first. -->
   <Import Project="Sdk.props" Sdk="Kiln.Sdk" Version="0.2.0-dev.33.42" Condition="'$(KilnEdition)' != '1'" />
-  <Import Project="Sdk.props" Sdk="Kiln.Sdk" Version="1.0.3-beta.1" Condition="'$(KilnEdition)' == '1'" />
+  <Import Project="Sdk.props" Sdk="Kiln.Sdk" Version="1.0.5-beta.1" Condition="'$(KilnEdition)' == '1'" />
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -11,7 +11,7 @@
 
     <KilnModId>ember-tasks</KilnModId>
     <KilnModName>Ember Tasks &amp; Recipes</KilnModName>
-    <Version>0.9.0-test.14</Version>
+    <Version>0.9.0</Version>
     <Description>Tasks and noted recipes for Enshrouded, alone or together.</Description>
     <Authors>M4TT-i</Authors>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -33,7 +33,7 @@
   </ItemGroup>
 
   <Import Project="Sdk.targets" Sdk="Kiln.Sdk" Version="0.2.0-dev.33.42" Condition="'$(KilnEdition)' != '1'" />
-  <Import Project="Sdk.targets" Sdk="Kiln.Sdk" Version="1.0.3-beta.1" Condition="'$(KilnEdition)' == '1'" />
+  <Import Project="Sdk.targets" Sdk="Kiln.Sdk" Version="1.0.5-beta.1" Condition="'$(KilnEdition)' == '1'" />
 
   <!--
     Kiln names every package after the mod and its version only. The one for Kiln 0.2 keeps that name, because installed

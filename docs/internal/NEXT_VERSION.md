@@ -15,7 +15,7 @@ After a release, remove what it contains; the [changelog](../../CHANGELOG.md) re
 
 Agreed with the owner on 2026-12-30. These entries do not all belong in one version, and each version is still confirmed first.
 
-0.9.0 (in test as 0.9.0-test.14) contains the small entries except undo, and, moved forward by the owner
+0.9.0 (built, not published) contains the small entries except undo, and, moved forward by the owner
 on 2026-12-31, scrolling the HUD and the ingredients per recipe together with their total. After that:
 
 1. Text entry with a controller, and undo.
@@ -72,6 +72,19 @@ on 2026-12-31, scrolling the HUD and the ingredients per recipe together with th
   - The notification appears either only for entries that are not pinned, or always. This could be a setting, with an off choice.
   - Open: where the notification appears, which Kiln service fits, and whether a recipe that is merely ready (green) counts too.
   - Belongs together with the short notices above: one kind of notification for both, and the same limit against flooding.
+- [ ] **Tick off server tasks at once** (2027-01-01, noticed by the owner with 0.9.0-test.14): on a server, the check mark, light,
+  and sound of a task come slightly later than those of an own recipe. They should come with the click, in F8 and on the HUD.
+  - Cause, from the code: the change goes to the server, its notice comes back, and only then is the list requested. These are
+    two round trips; a shared recipe needs one, and an own recipe none. The delay was not measured.
+  - The client would show the new state at once and take it back, with the reason, if the server refuses or does not answer.
+  - Fits together with the sound for entries that are not pinned.
+- [ ] **Store noted recipes on the server** (2027-01-01, owner's question): like the personal tasks, so that the list is the same on
+  another computer and is part of the server's backup. Nothing is decided.
+  - There is no technical obstacle. Recipes were planned per computer on 2026-12-27; no reason is recorded. Lists are already
+    separate for each server.
+  - Keep the copy on the computer: it reacts at once, and it is needed on servers without the mod or with an older version.
+  - Open: which side wins after changes on two computers, moving existing lists without losing any, a limit for each player, and
+    that the server's owner could then read the lists.
 - [ ] **Note the recipe of an ingredient** (2026-12-30): a click on a missing ingredient that can be crafted, such as nails,
   notes its recipe in the amount that is missing.
   - Owner's idea: connect it with the item search of the collection tasks. After an item is chosen there, F8 could offer
