@@ -121,7 +121,7 @@ Get a mouse pointer to tick off tasks and recipes while playing, and scroll with
 
 [center][img]https://raw.githubusercontent.com/m4tt-i/ember-tasks/main/docs/images/nexus/banner-installation.jpg[/img][/center]
 
-[center][color=#e06c5a][b]Requires Kiln 0.2.0-dev.33.27 or newer, on your PC and on the server.[/b][/color]
+[center][color=#e06c5a][b]Requires Kiln 0.2.0-dev.33.42 or newer, on your PC and on the server.[/b][/color]
 No other mods are needed.[/center]
 
 [color=#e8893c][b]1.[/b][/color] Install the [url=https://frostdev.io/kiln/download]Kiln Launcher[/url] and let it find Enshrouded.

@@ -15,7 +15,7 @@ After a release, remove what it contains; the [changelog](../../CHANGELOG.md) re
 
 Agreed with the owner on 2026-12-30. These entries do not all belong in one version, and each version is still confirmed first.
 
-0.9.0 (in test as 0.9.0-test.13) contains the small entries except undo, and, moved forward by the owner
+0.9.0 (in test as 0.9.0-test.14) contains the small entries except undo, and, moved forward by the owner
 on 2026-12-31, scrolling the HUD and the ingredients per recipe together with their total. After that:
 
 1. Text entry with a controller, and undo.
@@ -51,6 +51,13 @@ on 2026-12-31, scrolling the HUD and the ingredients per recipe together with th
   (green). Open: one control for all or one for each section, and what happens to entries that others share.
 - [ ] **Rename a task with the keyboard** (2026-12-31, found while testing 0.9.0-test.3): after moving to a title with Tab or the
   arrow keys, Enter should open it for renaming. Today that needs a double click with the mouse.
+- [ ] **Own settings page in the Kiln menu** (2027-01-01): a page in the look of Ember Tasks, for after 0.9.0. A gear in the F8
+  window could open it with a click. Nothing is implemented or tried.
+  - **Kiln, from the documentation:** `Ui.AddMenuSection` adds up to two pages of a mod to the left side of the Kiln menu, and
+    `Ui.OpenMenuSection` opens one (experimental, `KILNX033`). The mod draws the content itself; the frame stays Kiln's.
+  - Switches, sliders, and the use with a controller would be our own work. The automatic page stays beside it, and Kiln advises
+    against replacing it, so the own page needs a clear benefit, such as a preview of the HUD.
+  - The automatic page already hides settings without an effect; the own one can use `ConfigFile.IsUsed` for the same.
 - [ ] **Undo deleting** (2026-12-30): `x` deletes at once. For a few seconds, a line at the bottom of F8 offers to undo it.
   Own tasks first; a task on a server or a shared one must be restored by the server.
   It should cover `Remove completed` of 0.9.0 too. Not chosen for 0.9.0 on 2026-12-31.

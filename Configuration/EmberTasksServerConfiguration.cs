@@ -23,6 +23,7 @@ public sealed class EmberTasksServerConfiguration
     /// Gets or sets whether players may choose the bases whose chests count, also while they are somewhere else.
     /// </summary>
     [Comment("Lets players choose the bases whose chests count, also from far away. If this is off, only the base they stand in counts.")]
+    [ShowWhen(nameof(AllowBaseChestCounting))]
     public bool AllowChoosingBases { get; set; } = true;
 
     /// <summary>

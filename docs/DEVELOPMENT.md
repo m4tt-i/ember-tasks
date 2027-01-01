@@ -19,12 +19,12 @@ These commands build the package for Kiln 0.2. Repeat all three with `-p:KilnEdi
 | | Kiln 0.2 (alpha) | Kiln 1.0 |
 |---|---|---|
 | Package | `ember-tasks-<version>` | `ember-tasks-<version>-for-kiln-1.0` |
-| SDK and TestKit | 0.2.0-dev.33.27 | 1.0.3-beta.1 |
+| SDK and TestKit | 0.2.0-dev.33.42 | 1.0.3-beta.1 |
 | Manifest | `kiln.mod.json` | `kiln1/kiln.mod.json` |
 
 - Put code that needs Kiln 1.0 between `#if KILN_1` and `#endif`. If it is missing, the build for Kiln 0.2 fails, so the mistake cannot reach a player.
 - For a new version, change `EmberTasks.csproj` and both manifests. `PackageTests` fails if the manifests differ in anything else than the Kiln version and the update file.
-- `apiVersion` 0.2.64 stays in the manifest for Kiln 0.2, so that players need no newer Kiln than before.
+- The manifest for Kiln 0.2 requires 0.2.0-dev.33.42 and `apiVersion` 0.2.82, because `[ShowWhen]` on settings exists only since then.
 
 The packages are in `bin/Release/`: `.kiln` for Kiln and `.zip` as the distribution archive. Client: add the ZIP or `.kiln` in the Kiln Launcher. Dedicated test server: extract the ZIP and place the contained `.kiln` in `kiln/mods`; do not extract the `.kiln`. Use a separate test server instead of a production world, and back up your own data.
 

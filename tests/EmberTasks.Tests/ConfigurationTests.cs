@@ -1,3 +1,4 @@
+using System.Reflection;
 using EmberTasks.Configuration;
 using Kiln;
 using Xunit;
@@ -21,6 +22,25 @@ public sealed class ConfigurationTests
         Assert.Equal(HudControl.Pointer, new HudSettings().HudControl);
     }
 #endif
+
+    [Theory]
+    [InlineData(typeof(TaskSettings))]
+    [InlineData(typeof(RecipeSettings))]
+    [InlineData(typeof(HudSettings))]
+    [InlineData(typeof(EmberTasksServerConfiguration))]
+    public void Hidden_settings_depend_on_an_existing_setting_and_are_visible_by_default(Type section)
+    {
+        // Kiln only writes a warning to the log for a wrong condition and shows the setting anyway.
+        var defaults = Activator.CreateInstance(section);
+        var conditions = section.GetProperties().Select(property => property.GetCustomAttribute<ShowWhenAttribute>()).OfType<ShowWhenAttribute>().ToList();
+
+        Assert.NotEmpty(conditions);
+        Assert.All(conditions, condition =>
+        {
+            var value = section.GetProperty(condition.Setting)!.GetValue(defaults);
+            Assert.Contains(value, condition.Values is { Count: > 0 } values ? values : [true]);
+        });
+    }
 
     [Theory]
     [InlineData(typeof(EmberTasksClientConfiguration))]

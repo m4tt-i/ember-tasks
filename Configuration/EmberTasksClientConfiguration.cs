@@ -8,6 +8,7 @@ namespace EmberTasks.Configuration;
 /// <remarks>
 /// Each property is a category on Kiln's settings page and in its launcher. Switches the player uses while playing, such as
 /// the eyes in the F8 window, are not settings; see <see cref="Core.Storage.DisplayChoiceStore"/>.
+/// <see cref="ShowWhenAttribute"/> only hides a setting on these pages while it has no effect. Its value is kept.
 /// </remarks>
 public sealed class EmberTasksClientConfiguration
 {
@@ -37,26 +38,32 @@ public sealed class TaskSettings
 
     /// <summary>Gets or sets whether personal tasks are shown.</summary>
     [Comment("Shows your personal tasks. If this is off, they are hidden but kept.")]
+    [ShowWhen(nameof(ShowTasks))]
     public bool ShowPersonalTasks { get; set; } = true;
 
     /// <summary>Gets or sets whether world tasks and the shared tasks of a server are shown.</summary>
     [Comment("Shows world tasks and the shared tasks of a server. If this is off, they are hidden only for you.")]
+    [ShowWhen(nameof(ShowTasks))]
     public bool ShowSharedTasks { get; set; } = true;
 
     /// <summary>Gets or sets whether priorities are shown and can be changed and filtered.</summary>
     [Comment("Shows the priorities of tasks and their filters. If this is off, all tasks look the same. The priorities are kept.")]
+    [ShowWhen(nameof(ShowTasks))]
     public bool UsePriorities { get; set; } = true;
 
     /// <summary>Gets or sets whether a task created in the F8 window is pinned at once.</summary>
     [Comment("Shows every new task on the screen at once, without a click on its pin. It applies to tasks you create in the F8 window.")]
+    [ShowWhen(nameof(ShowTasks))]
     public bool PinNewTasks { get; set; }
 
     /// <summary>Gets or sets whether Enter starts a new task in the F8 window.</summary>
     [Comment("Starts a new personal task when you press Enter in the F8 window.")]
+    [ShowWhen(nameof(ShowPersonalTasks))]
     public bool NewTaskWithEnter { get; set; } = true;
 
     /// <summary>Gets or sets whether the control that removes all completed personal tasks is shown.</summary>
     [Comment("Shows a line below your personal tasks that removes all completed ones after a second click.")]
+    [ShowWhen(nameof(ShowPersonalTasks))]
     public bool OfferRemoveCompleted { get; set; } = true;
 }
 
@@ -69,18 +76,22 @@ public sealed class RecipeSettings
 
     /// <summary>Gets or sets whether the player can note recipes and sees them.</summary>
     [Comment("Shows the recipes you noted. If this is off, F belongs to the game, and you cannot share recipes.")]
+    [ShowWhen(nameof(ShowRecipes))]
     public bool ShowPersonalRecipes { get; set; } = true;
 
     /// <summary>Gets or sets whether recipes shared by the players of a world are shown.</summary>
     [Comment("Shows recipes that players share with everyone in the world.")]
+    [ShowWhen(nameof(ShowRecipes))]
     public bool ShowSharedRecipes { get; set; } = true;
 
     /// <summary>Gets or sets whether the chests of the player's base count for noted recipes.</summary>
     [Comment("Counts the chests of the base you are in, or were in last, for your noted recipes. On a server this works only if the server also runs Ember Tasks & Recipes.")]
+    [ShowWhen(nameof(ShowRecipes))]
     public bool CountBaseChests { get; set; } = true;
 
     /// <summary>Gets or sets how the HUD shows the ingredients of noted recipes.</summary>
     [Comment("Shows the ingredients on the screen below each recipe, those of all recipes together in one list, or both. Recipes that others share have a list of their own.")]
+    [ShowWhen(nameof(ShowRecipes))]
     public HudIngredients HudIngredients { get; set; } = HudIngredients.PerRecipe;
 }
 
@@ -109,6 +120,9 @@ public sealed class HudSettings
 #endif
     /// <summary>Gets or sets whether the mouse wheel scrolls the HUD while a pointer is shown for it.</summary>
     [Comment("Scrolls the whole list on the screen with the mouse wheel while the mouse pointer is shown for it.")]
+#if KILN_1
+    [ShowWhen(nameof(HudControl), HudControl.Pointer)]
+#endif
     public bool ScrollHudWithWheel { get; set; } = true;
 
     /// <summary>Gets or sets whether entries on the HUD light up when they are done, fade in, and glide to their places.</summary>
@@ -117,6 +131,7 @@ public sealed class HudSettings
 
     /// <summary>Gets or sets whether a sound plays when an entry on the HUD is done. It belongs to the light, so it needs the effects.</summary>
     [Comment("Plays a sound when a task or recipe on the screen is completed, and when you have everything for a recipe. Works only while the HUD effects are on.")]
+    [ShowWhen(nameof(ShowHudEffects))]
     public bool PlayHudSounds { get; set; } = true;
 
     /// <summary>Gets or sets whether every group on the HUD has a heading instead of a line above it.</summary>
@@ -135,6 +150,7 @@ public sealed class HudSettings
     /// <summary>Gets or sets how opaque the black background of the HUD is, in percent. The name is from a time when it applied to the parchment.</summary>
     [Comment("How solid the black background on the screen is, in percent. Lower values show more of the world behind it, and 0 leaves only the text. Below 30, the text is bold with a dark outline. The parchment is always solid.")]
     [Range(0, 100, 5)]
+    [ShowWhen(nameof(HudBackground), HudBackground.Black)]
     public int HudParchmentOpacity { get; set; } = 35;
 }
 

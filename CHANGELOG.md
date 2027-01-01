@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0-test.13 - test build, not published
+## 0.9.0-test.14 - test build, not published
 
 ### Added
 
@@ -16,7 +16,9 @@
 
 ### Changed
 
-- There are two packages from the same code: `ember-tasks-<version>.zip` for Kiln 0.2, built with SDK 0.2.0-dev.33.27, and `ember-tasks-<version>-for-kiln-1.0.zip`, built with SDK 1.0.3-beta.1. The former contains no code for Kiln 1.0 at all; the latter requires Kiln 1.0.1-beta.1. Mod id, version, data, and network channels are the same.
+- There are two packages from the same code: `ember-tasks-<version>.zip` for Kiln 0.2, built with SDK 0.2.0-dev.33.42, and `ember-tasks-<version>-for-kiln-1.0.zip`, built with SDK 1.0.3-beta.1. The former contains no code for Kiln 1.0 at all; the latter requires Kiln 1.0.1-beta.1. Mod id, version, data, and network channels are the same.
+- The package for Kiln 0.2 requires Kiln 0.2.0-dev.33.42 or later on the client and the server, instead of 0.2.0-dev.33.27.
+- The settings page hides settings while they have no effect, for example the opacity while the parchment is chosen, or everything about tasks while tasks are off. Hidden settings keep their values.
 - The `+N` beside a recipe on the HUD counts all ingredients that are left out for lack of space, including those the player already has. Before, it counted only missing ones.
 
 ### Fixed
