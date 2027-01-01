@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Really publish this version on Nexus Mods and GitHub (leave off for a trial run)
+        description: Really publish this version on Nexus Mods, GitHub, and Kiln Nexus (leave off for a trial run)
         type: boolean
         default: false
       github_only:
@@ -17,6 +17,11 @@ on:
         description: Move the previous version to the archived files on Nexus Mods
         type: boolean
         default: false
+
+      kiln_nexus:
+        description: Also publish on Kiln Nexus (a trial run only tests its token)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -251,3 +256,15 @@ jobs:
           gh release create "v$VERSION" "ember-tasks-$VERSION-for-kiln-1.0.zip" "ember-tasks-$VERSION.zip" \
             --target "$GITHUB_SHA" --title "Ember Tasks & Recipes $VERSION" --notes-file ../../release-notes.md --latest
           echo "**Created the GitHub release v$VERSION.**" >> "$GITHUB_STEP_SUMMARY"
+
+  # Last, because it uploads the package of the GitHub release. The launcher offers only one current version of a mod, so
+  # only the package for Kiln 1.0 goes there.
+  kiln-nexus:
+    needs: [publish, github-release]
+    if: ${{ !cancelled() && inputs.kiln_nexus && needs.publish.result == 'success' && (!inputs.publish || needs.github-release.result == 'success') }}
+    uses: ./.github/workflows/publish-kiln-nexus.yml
+    with:
+      version: ${{ needs.publish.outputs.version }}
+      mode: ${{ inputs.publish && 'publish' || 'check' }}
+    secrets:
+      KILN_NEXUS_TOKEN: ${{ secrets.KILN_NEXUS_TOKEN }}

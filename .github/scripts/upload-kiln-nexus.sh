@@ -8,7 +8,7 @@
 # The token needs the permissions versions:write and projects:read, and for "publish" also versions:publish.
 #
 # Usage: upload-kiln-nexus.sh check|draft|publish PACKAGE VERSION CHANNEL CHANGELOG_FILE
-#   check    asks whether the token may upload to the project; creates nothing
+#   check    asks whether the token may upload to the project; creates nothing and needs no package
 #   draft    uploads the version, but it stays hidden until the owner publishes it on the site
 #   publish  uploads the version, and the site publishes it once its own checks have passed
 set -euo pipefail
@@ -22,7 +22,7 @@ fail() { echo "::error::$*"; exit 1; }
 
 case $mode in check|draft|publish) ;; *) fail "Unknown mode: $mode" ;; esac
 [ -n "${KILN_NEXUS_TOKEN:-}" ] || fail "The repository secret KILN_NEXUS_TOKEN is missing."
-[ -s "$package" ] || fail "The package $package is missing or empty."
+[ "$mode" = check ] || [ -s "$package" ] || fail "The package $package is missing or empty."
 
 answer=$(mktemp)
 trap 'rm -f "$answer"' EXIT
@@ -54,11 +54,13 @@ fi
 
 # With the token, the list also contains drafts. Only a finished version blocks a new upload, because an earlier upload that
 # was interrupted must not. Kiln Nexus itself decides about all other states.
+# The packages for Kiln 0.2 and 1.0 share a version number, so the mod API in the manifest tells them apart.
+api_version=$(unzip -p "$package" '*kiln.mod.json' | jq -er .apiVersion) || fail "The manifest in $package names no apiVersion."
 call GET "projects/$KILN_NEXUS_PROJECT_ID/versions"
 [ "$status" = 200 ] || refused "The versions could not be read"
-existing=$(jq -r --arg version "$version" '[.versions[] | select(.version == $version) | .state] | join(" ")' "$answer")
+existing=$(jq -r --arg version "$version" --arg api "$api_version" '[.versions[] | select(.version == $version and .api == $api) | .state] | join(" ")' "$answer")
 case " $existing " in
-  *" published "*|*" ready "*) fail "Version $version already exists on Kiln Nexus (state: $existing)." ;;
+  *" published "*|*" ready "*) fail "Version $version for mod API $api_version already exists on Kiln Nexus (state: $existing)." ;;
   "  ") ;;
   *) echo "::notice::An unfinished version $version already exists on Kiln Nexus (state: $existing)." ;;
 esac

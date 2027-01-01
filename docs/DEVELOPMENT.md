@@ -52,15 +52,15 @@ If a push of larger files over HTTPS stops with `HTTP 401`, repeat it with `git 
 
 #### Publishing on Kiln Nexus
 
-[Kiln Nexus](https://kiln.nexus/mods/ember-tasks) is the mod page of the Kiln team and not related to Nexus Mods. `.github/workflows/publish-kiln-nexus.yml` runs only when started by hand (**Actions > Publish on Kiln Nexus > Run workflow**) and uploads the package of an existing GitHub release, so publish there first. The notes come from `NEXUS_CHANGELOG.md`.
+[Kiln Nexus](https://kiln.nexus/mods/ember-tasks) is the mod page of the Kiln team and not related to Nexus Mods. Since 2027-01-01, the workflow **Publish** ends with it, unless **kiln_nexus** is off: a trial run tests the token, and a real one publishes the package for Kiln 1.0. `.github/workflows/publish-kiln-nexus.yml` can also be started alone (**Actions > Publish on Kiln Nexus > Run workflow**). It uploads the package of an existing GitHub release, so that must come first. The notes come from `NEXUS_CHANGELOG.md`.
 
-1. **check** tests only whether the token works. It creates nothing, so any released version can be entered.
+1. **check** tests only whether the token works. It creates nothing, and the version does not matter.
 2. **draft** uploads the version, but it stays hidden until the owner publishes it on the site.
 3. **publish** uploads it, and the site makes it public after its own checks. Needs project-owner approval.
 
-From 0.9.0 on, only the package for Kiln 1.0 is uploaded, because the site installs mods only with Kiln 1.0. The channel is `beta` by default, as for 0.8.26.
+From 0.9.0 on, **Publish** uploads only the package for Kiln 1.0. **package** in the single workflow also offers the one for Kiln 0.2. Publish that only with care: the launcher knows one current version of a mod, the one in the channel `release` or otherwise `beta` (Kiln source 1.0.5-beta.1, `feed.rs`), so the package for Kiln 0.2 could be offered to everyone. Whether the site accepts the same version number twice is not known yet; **draft** shows it without risk. The channel is `beta` by default, as for 0.8.26.
 
-**Experimental:** On 2026-12-31, **check** succeeded on GitHub ([run](https://github.com/m4tt-i/ember-tasks/actions/runs/52932177166)); no upload has been made yet. The token page documents the header `Authorization: Bearer` and the permissions, but not the upload. `.github/scripts/upload-kiln-nexus.sh` therefore repeats the calls of the site's own upload page and was otherwise tested only against a local imitation. Use **draft** for the first upload.
+**Experimental:** On 2026-12-31, **check** succeeded on GitHub ([run](https://github.com/m4tt-i/ember-tasks/actions/runs/52932177166)); and on 2027-01-01, **publish** uploaded 0.9.0 ([run](https://github.com/m4tt-i/ember-tasks/actions/runs/53123698795)). The token page documents the header `Authorization: Bearer` and the permissions, but not the upload. `.github/scripts/upload-kiln-nexus.sh` therefore repeats the calls of the site's own upload page, so it can stop working when the site changes.
 
 The token is stored only as the repository secret `KILN_NEXUS_TOKEN`. It is created and renewed on `https://kiln.nexus/me/tokens`, can expire, and needs `versions:write` and `projects:read`, for **publish** also `versions:publish`. **check** does not test `versions:publish`, which the token of 2026-12-31 has according to the owner.
 

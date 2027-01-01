@@ -1,6 +1,7 @@
 name: Publish on Kiln Nexus
 
-# This workflow never runs on its own. Start it on GitHub under Actions > Publish on Kiln Nexus > Run workflow.
+# This workflow never runs on its own. The workflow "Publish" calls it, or start it on GitHub under
+# Actions > Publish on Kiln Nexus > Run workflow.
 # It uploads the package of an existing GitHub release, so players get the same tested file everywhere.
 on:
   workflow_dispatch:
@@ -19,6 +20,28 @@ on:
         type: choice
         options: [beta, release]
         default: beta
+      package:
+        description: Which package to upload
+        type: choice
+        options: [kiln-1.0, kiln-0.2]
+        default: kiln-1.0
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
+      mode:
+        type: string
+        required: true
+      channel:
+        type: string
+        default: beta
+      package:
+        type: string
+        default: kiln-1.0
+    secrets:
+      KILN_NEXUS_TOKEN:
+        required: true
 
 permissions:
   contents: read
@@ -40,14 +63,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Get package from the GitHub release
+        if: inputs.mode != 'check'
         env:
           GH_TOKEN: ${{ github.token }}
+          EDITION: ${{ inputs.package }}
         run: |
           gh release download "v$VERSION" --dir release --pattern '*.zip'
 
-          # Kiln Nexus installs mods only with Kiln 1.0, so it gets that package. Versions before 0.9.0 have only one.
+          # Versions before 0.9.0 have only one package.
           zip="release/ember-tasks-$VERSION-for-kiln-1.0.zip"
-          [ -f "$zip" ] || zip="release/ember-tasks-$VERSION.zip"
+          if [ "$EDITION" = kiln-0.2 ] || [ ! -f "$zip" ]; then zip="release/ember-tasks-$VERSION.zip"; fi
           mkdir package
           unzip -j "$zip" '*.kiln' -d package
           package=$(ls package/*.kiln)
@@ -56,6 +81,7 @@ jobs:
           unzip -p "$package" '*kiln.mod.json' | jq -e --arg version "$VERSION" '.id == "ember-tasks" and .version == $version'
 
       - name: Read changelog
+        if: inputs.mode != 'check'
         run: |
           awk -v version="$VERSION" '
             /^## / { inside = ($2 == version); next }
@@ -73,4 +99,4 @@ jobs:
           KILN_NEXUS_PROJECT_ID: prj_xt2y4fcq263jdth3ba2d7e2lhb
           MODE: ${{ inputs.mode }}
           CHANNEL: ${{ inputs.channel }}
-        run: .github/scripts/upload-kiln-nexus.sh "$MODE" "$PACKAGE" "$VERSION" "$CHANNEL" changelog.md
+        run: .github/scripts/upload-kiln-nexus.sh "$MODE" "${PACKAGE:-}" "$VERSION" "$CHANNEL" changelog.md
