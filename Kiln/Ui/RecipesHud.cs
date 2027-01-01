@@ -234,21 +234,28 @@ internal sealed class RecipesHud
     /// <param name="ui">Measures the texts.</param>
     /// <param name="canvas">Knows the font of the texts.</param>
     /// <param name="space">The height that the tasks leave for the recipes.</param>
-    public RecipesLayout? CreateLayout(UiDraw ui, HudCanvas canvas, float space)
+    /// <param name="first">How many recipes the player scrolled past.</param>
+    /// <param name="hiddenAbove">How many entries a note above the recipes names. There is none for 0.</param>
+    /// <param name="isScrolled">Whether any entry is hidden above. Complete ingredients are then always left out.</param>
+    public RecipesLayout? CreateLayout(UiDraw ui, HudCanvas canvas, float space, int first = 0, int hiddenAbove = 0, bool isScrolled = false)
     {
-        if (laidOutItems.Count == 0)
+        var remaining = laidOutItems.Skip(first).ToList();
+
+        if (remaining.Count == 0)
         {
             return null;
         }
 
         var omitted = settings.HudIngredients == HudIngredients.OneList
-            ? laidOutItems.Where(item => !item.IsList).GroupBy(item => item.IsShared).SelectMany(group => group.Skip(MaximumNamesAboveList)).ToHashSet()
+            ? remaining.Where(item => !item.IsList).GroupBy(item => item.IsShared).SelectMany(group => group.Skip(MaximumNamesAboveList)).ToHashSet()
             : [];
         var created = CreateLayout(
-            [.. laidOutItems.Where(item => !omitted.Contains(item))],
+            [.. remaining.Where(item => !omitted.Contains(item))],
             (line, size, isBold) => canvas.MeasureWidth(ui, line, size, isBold),
             omitted.Count > 0 ? space - PinnedTasksLayout.LineHeight : space,
-            settings.HudTextScale);
+            settings.HudTextScale,
+            hiddenAbove,
+            isScrolled);
 
         // The note about hidden recipes is there already when others did not fit either.
         return omitted.Count == 0 ? created : created with
@@ -492,14 +499,16 @@ internal sealed class RecipesHud
     private RecipeHudLine CreateLine(RecipeMaterial material, MaterialNeed need, bool showsTotal = true) =>
         new(recipes.GetMaterialName(material), showsTotal ? need.Text : (need with { NeededByAll = 0 }).Text, need.IsEnough, material.IsCountable ? material.Options[0].ItemId : 0, need.Supply == MaterialSupply.EnoughForOne ? need.MissingForAll : 0);
 
-    private RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, bool, float> measure, float space, float textScale) =>
+    private RecipesLayout CreateLayout(IReadOnlyList<RecipeHudItem> items, Func<string, float, bool, float> measure, float space, float textScale, int hiddenAbove = 0, bool hidesComplete = false) =>
         RecipesLayout.Create(
             items,
             line => measure(line, PinnedTasksHud.TextSize, true),
             line => measure(line, IngredientTextSize, false),
             PinnedTasksLayout.GetTextWidth(textScale),
             space,
-            settings.ShowsHudHeadings);
+            settings.ShowsHudHeadings,
+            hiddenAbove,
+            hidesComplete);
 
     private RecipesLayout CreateExampleLayout(Func<string, float, bool, float> measure)
     {

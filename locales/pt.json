@@ -258,6 +258,10 @@
           "MouseMovement": "Movimento do mouse (experimental)"
         }
       },
+      "useSharedHudKey": {
+        "name": "Usar também a tecla de HUD do Kiln",
+        "description": "Também permite clicar em tarefas e receitas na tela com a tecla comum do Kiln para os painéis de todos os mods (F2 por padrão). O Kiln mostra então essa tecla junto à lista. Funciona apenas com o ponteiro do mouse."
+      },
       "scrollHudWithWheel": {
         "name": "Rolar o HUD com a roda",
         "description": "Rola a lista inteira na tela com a roda do mouse enquanto o ponteiro é exibido."

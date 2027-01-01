@@ -42,6 +42,7 @@ internal sealed class ClientSettings
     private volatile bool scrollsHudWithWheel;
 #if KILN_1
     private volatile HudControl hudControl;
+    private volatile bool usesSharedHudKey;
 #endif
     private volatile bool showsHudEffects;
     private volatile bool playsHudSounds;
@@ -98,6 +99,9 @@ internal sealed class ClientSettings
     /// <summary>Gets how entries on the HUD are ticked off while the HUD key is held. Kiln 0.2 offers only the pointer.</summary>
 #if KILN_1
     public HudControl HudControl => hudControl;
+
+    /// <summary>Gets whether the HUD also takes part in Kiln's shared HUD key.</summary>
+    public bool UsesSharedHudKey => usesSharedHudKey;
 #else
     public HudControl HudControl => HudControl.Pointer;
 #endif
@@ -190,6 +194,7 @@ internal sealed class ClientSettings
             offersRemoveCompleted = values.Tasks.OfferRemoveCompleted;
 #if KILN_1
             hudControl = values.Hud.HudControl;
+            usesSharedHudKey = values.Hud.UseSharedHudKey;
 #endif
             scrollsHudWithWheel = values.Hud.ScrollHudWithWheel;
             countsBaseChests = values.Recipes.CountBaseChests;

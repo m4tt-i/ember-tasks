@@ -101,16 +101,23 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
     /// <param name="textWidth">The width available beside the number of crafts.</param>
     /// <param name="space">The height that must not be exceeded.</param>
     /// <param name="showsHeadings">Whether the lists have headings. Otherwise only a line separates them.</param>
+    /// <param name="hiddenAbove">How many entries the note above the recipes names. There is none for 0.</param>
+    /// <param name="hidesComplete">
+    /// Whether complete ingredients are left out even if there is space. After scrolling, recipes would otherwise look
+    /// different from those at the beginning of the same list.
+    /// </param>
     public static RecipesLayout Create(
         IReadOnlyList<RecipeHudItem> items,
         Func<string, float> measureTitle,
         Func<string, float> measureIngredient,
         float textWidth,
         float space = SmallestSpace,
-        bool showsHeadings = true)
+        bool showsHeadings = true,
+        int hiddenAbove = 0,
+        bool hidesComplete = false)
     {
         RecipesLayout CreateWith(Func<RecipeHudItem, IEnumerable<RecipeHudLine>> select) =>
-            Create(items, select, measureTitle, measureIngredient, textWidth, space, showsHeadings);
+            Create(items, select, measureTitle, measureIngredient, textWidth, space, showsHeadings, hiddenAbove);
 
         Func<RecipeHudItem, IEnumerable<RecipeHudLine>>[] selections =
         [
@@ -119,7 +126,7 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
             item => item.Lines.Where(line => !line.IsEnough)
         ];
 
-        foreach (var select in selections)
+        foreach (var select in hidesComplete ? selections[^1..] : selections)
         {
             if (CreateWith(select) is { HiddenRecipeCount: 0 } complete)
             {

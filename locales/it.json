@@ -258,6 +258,10 @@
           "MouseMovement": "Movimento del mouse (sperimentale)"
         }
       },
+      "useSharedHudKey": {
+        "name": "Usa anche il tasto HUD di Kiln",
+        "description": "Ti permette di fare clic su attività e ricette sullo schermo anche con il tasto comune di Kiln per i pannelli di tutte le mod (F2 per impostazione predefinita). Kiln mostra allora questo tasto accanto all'elenco. Funziona solo con il puntatore del mouse."
+      },
       "scrollHudWithWheel": {
         "name": "Scorri l'HUD con la rotellina",
         "description": "Scorre l'intero elenco sullo schermo con la rotellina mentre è visibile il puntatore del mouse."

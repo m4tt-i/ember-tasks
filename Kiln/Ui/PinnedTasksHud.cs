@@ -234,9 +234,12 @@ internal sealed class PinnedTasksHud : IDisposable
     /// <summary>Offers the HUD to Kiln's shared key while it is shown, and only then.</summary>
     private void PlaceHudMouse()
     {
+        // Kiln draws a hint with its key beside every panel that takes part, which a mod cannot change. So Ember Tasks takes part
+        // only if the player wants that, and not beside mouse movement, which is meant to work without a pointer.
         // The task window has its own checkboxes. Leaving Kiln's shared key also ends it if LS+RS, which opens the task
         // window, has started it at the same time.
-        var isShown = panel.Visible && panel.IsVisible && !panel.IsArranging && !tasksWindow.IsOpenOnScreen && !pointerScreen.IsOpen
+        var isShown = settings.UsesSharedHudKey && settings.HudControl == HudControl.Pointer
+            && panel.Visible && panel.IsVisible && !panel.IsArranging && !tasksWindow.IsOpenOnScreen && !pointerScreen.IsOpen
             && !selectionInput.IsActive && sheetArea is { Width: > 0, Height: > 0 };
 
         if (isShown)
@@ -499,6 +502,20 @@ internal sealed class PinnedTasksHud : IDisposable
             return (scrolledRecipes is { Rows.Count: > 0 } ? scrolledTasks : scrolledTasks.HideRecipes(recipeIds.Length, fullHeight), scrolledRecipes);
         }
 
+        (PinnedTasksLayout? Tasks, RecipesLayout? Recipes) LayOutOverview(int first)
+        {
+            // Recipes keep space for one name at least, as at the beginning.
+            var tasksSpace = fullHeight - (recipeIds.Length > 0 ? RecipesLayout.SpaceForOneName - PinnedTasksLayout.Padding : 0);
+            var shownTasks = first < tasks.Count
+                ? PinnedTasksLayout.CreateScrolledOverview(orderedTasks, first, tasksSpace, Fits, settings.ShowsHudHeadings, FitsBesidePeople)
+                : null;
+            var space = HudDock.GetScrolledRecipeSpace(shownTasks?.Height ?? 0, fullHeight, settings.ShowsHudHeadings);
+            var shownRecipes = recipesHud.CreateLayout(ui, canvas, space, Math.Max(0, first - tasks.Count), shownTasks is null ? first : 0, isScrolled: true);
+
+            // On a very low sheet, not even one name may fit. The long form always shows something and counts the rest.
+            return shownRecipes is { Rows.Count: 0 } ? LayOut(first) : (shownTasks, shownRecipes);
+        }
+
         // Nothing may move under the mouse pointer or the selection without the player's doing.
         var (shownTasks, shownRecipes) = scroll.Fit(
             [.. orderedTasks.Select(task => task.Id), .. recipeIds],
@@ -507,6 +524,13 @@ internal sealed class PinnedTasksHud : IDisposable
             LayOut,
             (shown, id) => shown.Tasks?.Rows.Any(row => row.Task.Id == id) == true || shown.Recipes?.Rows.Any(row => row.Item.Id == id) == true,
             shown => shown.Tasks?.HiddenCount > 0 || shown.Recipes?.HidesEntries == true);
+
+        // Without the key, the same place shows the short form of the overview again. The sheet and the uppermost entry stay.
+        if (scroll.IsScrolled && !isListOpen)
+        {
+            (shownTasks, shownRecipes) = LayOutOverview(scroll.First);
+        }
+
         layout = shownTasks;
         recipesHud.Show(shownRecipes);
         scrolledHeight = scroll.IsScrolled || isListOpen ? fullHeight : 0;

@@ -18,6 +18,9 @@ internal sealed class HudScroll
     /// <summary>Gets whether entries are hidden above or below.</summary>
     public bool HidesEntries { get; private set; }
 
+    /// <summary>Gets how many entries are hidden above.</summary>
+    public int First => first;
+
     /// <summary>Gets whether entries are hidden above.</summary>
     public bool IsScrolled => first > 0;
 

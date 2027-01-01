@@ -207,6 +207,36 @@ public sealed class HudScrollTests
     }
 
     [Fact]
+    public void After_the_release_a_scrolled_place_leaves_out_complete_ingredients_even_with_space()
+    {
+        var items = CreateRecipes(2, lineCount: 5);
+
+        var layout = RecipesLayout.Create(items, _ => 0, _ => 0, 160, 600, hiddenAbove: 3, hidesComplete: true);
+
+        Assert.Equal(3, layout.HiddenAbove);
+        Assert.All(layout.Rows, row => Assert.Equal((2, 3), (row.Lines.Count, row.HiddenLineCount)));
+        Assert.Equal(2, layout.Rows.Count);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void After_the_release_a_scrolled_place_shows_few_tasks_from_the_same_one_on(bool showsHeadings)
+    {
+        var tasks = PinnedTasksLayout.Order(CreateTasks(12));
+
+        for (var first = 1; first < tasks.Count; first++)
+        {
+            var layout = PinnedTasksLayout.CreateScrolledOverview(tasks, first, 320, line => line.Length <= 12, showsHeadings);
+
+            Assert.Equal(tasks.Skip(first).Take(layout.Rows.Count), layout.Rows.Select(row => row.Task));
+            Assert.InRange(layout.Rows.Count, 1, PinnedTasksLayout.MaximumTasks);
+            Assert.Equal(tasks.Count, layout.HiddenAbove + layout.Rows.Count + layout.HiddenCount);
+            Assert.True(layout.Height <= 320);
+        }
+    }
+
+    [Fact]
     public void Without_space_for_a_recipe_only_the_top_of_the_sheet_shows_one()
     {
         var items = CreateRecipes(2, lineCount: 5);

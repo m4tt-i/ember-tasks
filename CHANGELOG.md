@@ -1,11 +1,11 @@
 # Changelog
 
-## 0.9.0-test.11 - test build, not published
+## 0.9.0-test.12 - test build, not published
 
 ### Added
 
 - On Kiln 1.0, the client setting `hudControl` chooses what holding the key left of `1` (`^` on a German keyboard) does. `Pointer` (default, and the only way on Kiln 0.2) shows a mouse pointer to click entries on the HUD, as before. `MouseMovement` is experimental and shows none: moving the mouse up or down highlights one task or recipe after the other, the HUD scrolls when the highlight reaches its edge, and a left click ticks it off or reopens it. No checkboxes appear, and the wheel stays with the game. Walking goes on meanwhile, and the camera turns with the mouse at a quarter of its speed.
-- While a pointer is shown for the HUD, with that key or, on Kiln 1.0, with the shared HUD key, the mouse wheel scrolls the whole list of tasks and recipes. While playing, the HUD shows an overview of the most important entries as before. If that leaves something out, holding the key opens one continuous list of tasks and recipes at the same height: every list appears once, every recipe shows all its ingredients, and one note above and one below count the hidden entries. The overview returns when the key is released at the beginning of the list. Otherwise, the place stays until the player scrolls again. The client setting `scrollHudWithWheel` (default on) turns this off.
+- While a pointer is shown for the HUD, with that key or, on Kiln 1.0, with the shared HUD key, the mouse wheel scrolls the whole list of tasks and recipes. While playing, the HUD shows an overview of the most important entries as before. If that leaves something out, holding the key opens one continuous list of tasks and recipes at the same height: every list appears once, every recipe shows all its ingredients, and one note above and one below count the hidden entries. When the key is released, the overview returns at the place that was scrolled to, with few lines for each recipe and without complete ingredients. The place stays until the player scrolls again. The client setting `scrollHudWithWheel` (default on) turns this off.
 - A sound plays when a task or recipe on the HUD is completed, as for a ready recipe before. The client setting `playHudSounds` (default on) turns both off.
 - The client settings `newTaskWithEnter` and `offerRemoveCompleted` (both default on) turn off starting a task with Enter and the line `Remove completed` in F8.
 - `Both` for the client setting `hudIngredients` shows the ingredients below each recipe and, from the second open recipe on, a list with the total below them. LynxKlaw asked for this on Nexus Mods.
@@ -17,7 +17,7 @@
 ### Changed
 
 - There are two packages from the same code: `ember-tasks-<version>.zip` for Kiln 0.2, built with SDK 0.2.0-dev.33.27, and `ember-tasks-<version>-for-kiln-1.0.zip`, built with SDK 1.0.3-beta.1. The former contains no code for Kiln 1.0 at all; the latter requires Kiln 1.0.1-beta.1. Mod id, version, data, and network channels are the same.
-- On Kiln 1.0, the HUD can also be clicked with Kiln's shared HUD key (F2 by default), which works for the panels of all participating mods. The keyboard keeps controlling the character meanwhile. The key, and whether it is held or pressed once, are chosen under `Use HUD panels` on Kiln's key page. Kiln shows a hint with the key beside the HUD.
+- On Kiln 1.0, the client setting `useSharedHudKey` (default off) lets the HUD also be clicked with Kiln's shared HUD key (F2 by default), which works for the panels of all participating mods. The keyboard keeps controlling the character meanwhile. The key, and whether it is held or pressed once, are chosen under `Use HUD panels` on Kiln's key page. Kiln then shows a hint with the key beside the HUD, which a mod cannot hide or change. The setting has no effect with `MouseMovement`.
 
 - The `+N` beside a recipe on the HUD counts all ingredients that are left out for lack of space, including those the player already has. Before, it counted only missing ones.
 

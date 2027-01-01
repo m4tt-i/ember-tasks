@@ -95,6 +95,27 @@ internal sealed record PinnedTasksLayout(
         return created.HiddenCount > 0 ? created.HideRecipes(recipeCount, sheetHeight) : created;
     }
 
+    /// <summary>Creates the overview from a place the player scrolled to, which is shown once the key is released.</summary>
+    /// <param name="tasks">The open pinned tasks in the order of <see cref="Order"/>.</param>
+    /// <param name="first">How many tasks the player scrolled past.</param>
+    /// <param name="space">The height that the tasks may take on the sheet.</param>
+    /// <param name="fits">Reports whether one line of text fits the width available for titles.</param>
+    /// <param name="showsHeadings">Whether every list has a heading. Otherwise only a line separates the lists.</param>
+    /// <param name="fitsBesideMark">Reports the same for a title beside the people of a shared task.</param>
+    public static PinnedTasksLayout CreateScrolledOverview(
+        IReadOnlyList<PinnedTask> tasks,
+        int first,
+        float space,
+        Func<string, bool> fits,
+        bool showsHeadings = true,
+        Func<string, bool>? fitsBesideMark = null)
+    {
+        ArgumentNullException.ThrowIfNull(tasks);
+        ArgumentNullException.ThrowIfNull(fits);
+
+        return Create([.. tasks.Skip(first).Take(MaximumTasks)], tasks.Count - first, fits, showsHeadings, fitsBesideMark ?? fits, first, space);
+    }
+
     /// <summary>Counts the recipes in the note below the tasks, which stands at the lower edge of the sheet.</summary>
     public PinnedTasksLayout HideRecipes(int recipeCount, float sheetHeight) =>
         this with { HiddenCount = HiddenCount + recipeCount, Height = MathF.Max(Height, sheetHeight) };

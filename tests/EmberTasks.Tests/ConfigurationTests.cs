@@ -19,6 +19,7 @@ public sealed class ConfigurationTests
     public void The_hud_is_used_with_a_pointer_unless_the_player_chooses_otherwise()
     {
         Assert.Equal(HudControl.Pointer, new HudSettings().HudControl);
+        Assert.False(new HudSettings().UseSharedHudKey);
     }
 #endif
 
