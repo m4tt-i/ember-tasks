@@ -252,10 +252,10 @@
       "name": "HUD",
       "hudControl": {
         "name": "Abhaken im HUD",
-        "description": "Wie du Aufgaben und Rezepte auf dem Bildschirm abhakst, während du die HUD-Taste hältst. Mauszeiger: Du klickst sie an. Mausbewegung: Es erscheint kein Zeiger; du bewegst die Maus nach oben oder unten, um einen Eintrag hervorzuheben, und klickst links. Die Sicht dreht sich dabei etwas mit.",
+        "description": "Wie du Aufgaben und Rezepte auf dem Bildschirm abhakst, während du die HUD-Taste hältst. Mauszeiger: Du klickst sie an. Mausbewegung (experimentell): Es erscheint kein Zeiger; du bewegst die Maus nach oben oder unten, um einen Eintrag hervorzuheben, und klickst links. Die Sicht dreht sich dabei etwas mit.",
         "options": {
           "Pointer": "Mauszeiger",
-          "MouseMovement": "Mausbewegung"
+          "MouseMovement": "Mausbewegung (experimentell)"
         }
       },
       "scrollHudWithWheel": {

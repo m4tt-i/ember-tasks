@@ -262,8 +262,9 @@ internal sealed class RecipesHud
     /// <param name="canvas">Knows the font of the texts.</param>
     /// <param name="space">The height that the tasks leave on the sheet.</param>
     /// <param name="first">How many recipes the player scrolled past.</param>
-    /// <param name="hiddenAbove">How many entries a note above the recipes names, or 0 while tasks stand there.</param>
-    public RecipesLayout? CreateScrolledLayout(UiDraw ui, HudCanvas canvas, float space, int first, int hiddenAbove) => laidOutItems.Count == 0
+    /// <param name="hiddenAbove">How many entries a note above the recipes names. There is none for 0.</param>
+    /// <param name="isBelowTasks">Whether tasks stand above the recipes.</param>
+    public RecipesLayout? CreateScrolledLayout(UiDraw ui, HudCanvas canvas, float space, int first, int hiddenAbove, bool isBelowTasks) => laidOutItems.Count == 0
         ? null
         : RecipesLayout.CreateScrolled(
             [.. laidOutItems.Skip(first)],
@@ -272,7 +273,8 @@ internal sealed class RecipesHud
             PinnedTasksLayout.GetTextWidth(settings.HudTextScale),
             space,
             settings.ShowsHudHeadings,
-            hiddenAbove);
+            hiddenAbove,
+            isBelowTasks);
 
     /// <summary>Shows a layout from the next frame on.</summary>
     public void Show(RecipesLayout? created) => layout = created;

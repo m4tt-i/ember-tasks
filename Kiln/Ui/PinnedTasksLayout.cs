@@ -51,7 +51,7 @@ internal sealed record PinnedTasksLayout(
     /// <summary>Returns the width for texts beside the marks. Larger text leaves fewer units, because the panel keeps its width.</summary>
     public static float GetTextWidth(float textScale) => (PanelWidth / textScale) - (2 * SidePadding) - PinnedTasksHud.MarksWidth;
 
-    /// <summary>Creates the overview of the most important tasks, which is shown until the player scrolls.</summary>
+    /// <summary>Creates the overview of the most important tasks, which is shown until the player opens the whole list.</summary>
     /// <param name="tasks">The open pinned tasks, the most important ones first.</param>
     /// <param name="fits">Reports whether one line of text fits the width available for titles.</param>
     /// <param name="showsHeadings">Whether every list has a heading. Otherwise only a line separates the lists.</param>
@@ -69,7 +69,7 @@ internal sealed record PinnedTasksLayout(
         return Create([.. tasks.Take(MaximumTasks).OrderBy(task => task.Scope)], tasks.Count, fits, showsHeadings, fitsBesideMark ?? fits);
     }
 
-    /// <summary>Creates the part of the whole list that is shown after scrolling. It contains as many tasks as fit.</summary>
+    /// <summary>Creates the visible part of the whole list. It contains as many tasks as fit.</summary>
     /// <param name="tasks">The open pinned tasks in the order of <see cref="Order"/>.</param>
     /// <param name="first">How many tasks the player scrolled past.</param>
     /// <param name="sheetHeight">The height that the sheet keeps while the player scrolls.</param>

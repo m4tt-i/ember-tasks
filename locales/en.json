@@ -252,10 +252,10 @@
       "name": "HUD",
       "hudControl": {
         "name": "Ticking off on the HUD",
-        "description": "How you tick off tasks and recipes on the screen while you hold the HUD key. Pointer: click them with a mouse pointer. Mouse movement: no pointer; move the mouse up or down to highlight an entry and left-click. The view turns a little with it.",
+        "description": "How you tick off tasks and recipes on the screen while you hold the HUD key. Pointer: click them with a mouse pointer. Mouse movement (experimental): no pointer; move the mouse up or down to highlight an entry and left-click. The view turns a little with it.",
         "options": {
           "Pointer": "Mouse pointer",
-          "MouseMovement": "Mouse movement"
+          "MouseMovement": "Mouse movement (experimental)"
         }
       },
       "scrollHudWithWheel": {

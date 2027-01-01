@@ -84,7 +84,11 @@ internal sealed class PinnedTasksHud : IDisposable
     private bool wasEmptied;
     private bool isPointerShownNow;
 
-    // The height that the sheet keeps while the player has scrolled down, or 0 at the beginning of the list.
+    // Whether the whole list replaces the overview while entries can be ticked off, and for which state it was laid out.
+    private bool isListOpen;
+    private bool wasPointerShown;
+
+    // The height that the sheet keeps while it shows the whole list, or 0 for the overview.
     private float scrolledHeight;
     private HudArea area;
 
@@ -436,7 +440,8 @@ internal sealed class PinnedTasksHud : IDisposable
             recipesHud.UpdateExample(ui, canvas);
         }
 
-        var hasChanged = recipesHud.TakeChanges() || wasEmptied || scroll.HasRequest || (isSelecting && scroll.SelectedId is null);
+        var hasChanged = recipesHud.TakeChanges() || wasEmptied || scroll.HasRequest || (isSelecting && scroll.SelectedId is null)
+            || isPointerShownNow != wasPointerShown;
         wasEmptied = false;
 
         if (tasksToLayOut is not null)
@@ -454,24 +459,29 @@ internal sealed class PinnedTasksHud : IDisposable
             return;
         }
 
-        // At the beginning, an overview shows the most important entries of both parts. After scrolling, tasks and recipes are
-        // one long list instead, in which every entry keeps its form. Only the sheet keeps the height of the overview.
+        // While playing, an overview shows the most important entries of both parts. Tasks and recipes become one long list, in
+        // which every entry keeps its form, as soon as the player can scroll, and not with the first step: otherwise, tasks
+        // that the overview left out would push the recipes down while the player scrolls down. The sheet keeps its height.
         var overviewTasks = tasks.Count > 0 ? PinnedTasksLayout.Create(tasks, Fits, settings.ShowsHudHeadings, FitsBesidePeople) : null;
         var overviewRecipes = recipesHud.CreateLayout(ui, canvas, HudDock.GetRecipeSpace(overviewTasks?.Height ?? 0, textScale, settings.ShowsHudHeadings));
         var fullHeight = HudDock.Create(overviewTasks?.Height ?? 0, overviewRecipes?.Height ?? 0, settings.ShowsHudHeadings).Height;
         var orderedTasks = PinnedTasksLayout.Order(tasks);
         Guid[] recipeIds = [.. recipesHud.ItemIds];
+        wasPointerShown = isPointerShownNow;
+        isListOpen = isPointerShownNow
+            && (isSelecting || settings.ScrollsHudWithWheel)
+            && (isListOpen || overviewTasks?.HiddenCount > 0 || overviewRecipes?.HidesEntries == true);
 
         (PinnedTasksLayout? Tasks, RecipesLayout? Recipes) LayOut(int first)
         {
-            if (first == 0)
+            if (first == 0 && !isListOpen)
             {
                 return (overviewTasks, overviewRecipes);
             }
 
             if (first >= tasks.Count)
             {
-                return (null, recipesHud.CreateScrolledLayout(ui, canvas, fullHeight, first - tasks.Count, first));
+                return (null, recipesHud.CreateScrolledLayout(ui, canvas, fullHeight, first - tasks.Count, first, isBelowTasks: false));
             }
 
             var scrolledTasks = PinnedTasksLayout.CreateScrolled(orderedTasks, first, fullHeight, recipeIds.Length, Fits, settings.ShowsHudHeadings, FitsBesidePeople);
@@ -482,7 +492,7 @@ internal sealed class PinnedTasksHud : IDisposable
             }
 
             var space = HudDock.GetScrolledRecipeSpace(scrolledTasks.Height, fullHeight, settings.ShowsHudHeadings);
-            var scrolledRecipes = recipesHud.CreateScrolledLayout(ui, canvas, space, 0, 0);
+            var scrolledRecipes = recipesHud.CreateScrolledLayout(ui, canvas, space, 0, 0, isBelowTasks: true);
             return (scrolledRecipes is { Rows.Count: > 0 } ? scrolledTasks : scrolledTasks.HideRecipes(recipeIds.Length, fullHeight), scrolledRecipes);
         }
 
@@ -496,7 +506,7 @@ internal sealed class PinnedTasksHud : IDisposable
             shown => shown.Tasks?.HiddenCount > 0 || shown.Recipes?.HidesEntries == true);
         layout = shownTasks;
         recipesHud.Show(shownRecipes);
-        scrolledHeight = scroll.IsScrolled ? fullHeight : 0;
+        scrolledHeight = scroll.IsScrolled || isListOpen ? fullHeight : 0;
     }
 
     private static (PinnedTaskScope? Heading, Guid Task) GetMotionId(PinnedTaskHeading heading) => (heading.Scope, Guid.Empty);

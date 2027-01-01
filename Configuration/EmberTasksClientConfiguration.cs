@@ -103,7 +103,7 @@ public sealed class HudSettings
 #if KILN_1
     /// <summary>Gets or sets how the player ticks off entries on the HUD while the HUD key is held.</summary>
     /// <remarks>Kiln 0.2 cannot hold the camera, which would turn far too much with the mouse. It always shows the pointer.</remarks>
-    [Comment("How you tick off tasks and recipes on the screen while you hold the HUD key. Pointer: click them with a mouse pointer. Mouse movement: no pointer; move the mouse up or down to highlight an entry and left-click. The view turns a little with it.")]
+    [Comment("How you tick off tasks and recipes on the screen while you hold the HUD key. Pointer: click them with a mouse pointer. Mouse movement (experimental): no pointer; move the mouse up or down to highlight an entry and left-click. The view turns a little with it.")]
     public HudControl HudControl { get; set; } = HudControl.Pointer;
 
 #endif

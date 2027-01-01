@@ -252,10 +252,10 @@
       "name": "HUD",
       "hudControl": {
         "name": "Cocher dans le HUD",
-        "description": "Comment vous cochez les tâches et les recettes à l'écran en maintenant la touche du HUD. Pointeur : vous cliquez dessus. Mouvement de la souris : sans pointeur ; bougez la souris vers le haut ou le bas pour mettre une entrée en évidence, puis faites un clic gauche. La vue tourne un peu en même temps.",
+        "description": "Comment vous cochez les tâches et les recettes à l'écran en maintenant la touche du HUD. Pointeur : vous cliquez dessus. Mouvement de la souris (expérimental) : sans pointeur ; bougez la souris vers le haut ou le bas pour mettre une entrée en évidence, puis faites un clic gauche. La vue tourne un peu en même temps.",
         "options": {
           "Pointer": "Pointeur de la souris",
-          "MouseMovement": "Mouvement de la souris"
+          "MouseMovement": "Mouvement de la souris (expérimental)"
         }
       },
       "scrollHudWithWheel": {

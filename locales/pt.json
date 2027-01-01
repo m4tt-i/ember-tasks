@@ -252,10 +252,10 @@
       "name": "HUD",
       "hudControl": {
         "name": "Marcar no HUD",
-        "description": "Como você marca tarefas e receitas na tela enquanto segura a tecla do HUD. Ponteiro: você clica nelas. Movimento do mouse: sem ponteiro; mova o mouse para cima ou para baixo para destacar uma entrada e clique com o botão esquerdo. A visão gira um pouco junto.",
+        "description": "Como você marca tarefas e receitas na tela enquanto segura a tecla do HUD. Ponteiro: você clica nelas. Movimento do mouse (experimental): sem ponteiro; mova o mouse para cima ou para baixo para destacar uma entrada e clique com o botão esquerdo. A visão gira um pouco junto.",
         "options": {
           "Pointer": "Ponteiro do mouse",
-          "MouseMovement": "Movimento do mouse"
+          "MouseMovement": "Movimento do mouse (experimental)"
         }
       },
       "scrollHudWithWheel": {

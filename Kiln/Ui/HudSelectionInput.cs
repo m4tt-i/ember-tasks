@@ -8,7 +8,7 @@ namespace EmberTasks.Kiln.Ui;
 /// <remarks>
 /// Moving the mouse up and down chooses an entry, which <see cref="PitchSteps"/> reads from the camera. The game does not get
 /// the mouse buttons meanwhile, and the wheel only if it is not meant for the HUD, but everything else, such as walking.
-/// Only the package for Kiln 1.0 offers this, because Kiln 0.2 cannot slow the camera down or hold it.
+/// Only the package for Kiln 1.0 offers this, because Kiln 0.2 cannot slow the camera down.
 /// Kiln's documentation says that these sessions were not checked in a real game yet (mod API 0.2.44).
 /// </remarks>
 internal sealed class HudSelectionInput : IDisposable
@@ -21,11 +21,7 @@ internal sealed class HudSelectionInput : IDisposable
 #if KILN_1
     // Slow enough to keep the view, but not still, because the camera is what tells how the mouse moves.
     private const float CameraSpeed = 0.25f;
-
-    // While the selection rests on an entry, the camera stands still. That feels like sticking to it and turns no view away.
-    private const long RestMilliseconds = 140;
     private volatile GameInputShare? cameraBrake;
-    private bool isCameraHeld;
 #endif
 
     // Both are used on the render thread only.
@@ -158,36 +154,17 @@ internal sealed class HudSelectionInput : IDisposable
         {
             observedSession = current;
             pitchSteps.Reset();
-#if KILN_1
-            isCameraHeld = false;
-#endif
         }
 
-        var tickCount = Environment.TickCount64;
         var speed = 1f;
-        var rest = 0L;
 #if KILN_1
-        var brake = cameraBrake;
-
-        if (brake?.Active == true)
-        {
-            (speed, rest) = (CameraSpeed, RestMilliseconds);
-        }
+        speed = cameraBrake?.Active == true ? CameraSpeed : 1;
 #endif
 
-        if (pitchSteps.Take((float)camera.Pitch, DegreesPerStep * speed, tickCount, rest) is not 0 and var steps)
+        if (pitchSteps.Take((float)camera.Pitch, DegreesPerStep * speed, Environment.TickCount64) is not 0 and var steps)
         {
             move(steps);
         }
-
-#if KILN_1
-        // If the share has just ended, the camera is free anyway.
-        if (pitchSteps.IsResting(tickCount) != isCameraHeld
-            && brake?.Set(new GameInputFilter { MouseLook = isCameraHeld ? CameraSpeed : 0 }) == true)
-        {
-            isCameraHeld = !isCameraHeld;
-        }
-#endif
     }
 
     /// <summary>Returns whether the player clicked since the last call.</summary>

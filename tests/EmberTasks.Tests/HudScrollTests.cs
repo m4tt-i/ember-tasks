@@ -171,7 +171,7 @@ public sealed class HudScrollTests
         var tasks = PinnedTasksLayout.Order(CreateTasks(12));
         PinnedTasksLayout Create(int first) => PinnedTasksLayout.CreateScrolled(tasks, first, sheetHeight, 2, line => line.Length <= 12, showsHeadings);
 
-        for (var first = 1; first < tasks.Count; first++)
+        for (var first = 0; first < tasks.Count; first++)
         {
             var layout = Create(first);
             var isEnd = first + layout.Rows.Count == tasks.Count;
@@ -182,6 +182,13 @@ public sealed class HudScrollTests
             Assert.True(isEnd ? layout.Height <= sheetHeight : layout.Height == sheetHeight, $"First {first}, height {layout.Height}");
             Assert.All(layout.Rows.Zip(layout.Rows.Skip(1)), pair => Assert.True(pair.First.Top + pair.First.Height < pair.Second.Top));
             Assert.Equal(layout.Headings.Count, layout.Headings.Select(heading => heading.Scope).Distinct().Count());
+
+            // Scrolling down must never move an entry down.
+            if (first + 1 < tasks.Count)
+            {
+                var next = Create(first + 1);
+                Assert.All(layout.Rows.Skip(1).Zip(next.Rows), pair => Assert.True(pair.Second.Top < pair.First.Top));
+            }
         }
     }
 
@@ -224,12 +231,13 @@ public sealed class HudScrollTests
     {
         var items = CreateRecipes(2, lineCount: 5);
 
-        Assert.Same(RecipesLayout.Empty, CreateScrolledRecipes(items, 60, true, hiddenAbove: 0));
+        Assert.Same(RecipesLayout.Empty, CreateScrolledRecipes(items, 60, true, hiddenAbove: 0, isBelowTasks: true));
         Assert.Equal(5, Assert.Single(CreateScrolledRecipes(items, 60, true, hiddenAbove: 4).Rows).HiddenLineCount);
+        Assert.Single(CreateScrolledRecipes(items, 60, true, hiddenAbove: 0).Rows);
     }
 
-    private static RecipesLayout CreateScrolledRecipes(IReadOnlyList<RecipeHudItem> items, float space, bool showsHeadings, int hiddenAbove) =>
-        RecipesLayout.CreateScrolled(items, _ => 0, _ => 0, 160, space, showsHeadings, hiddenAbove);
+    private static RecipesLayout CreateScrolledRecipes(IReadOnlyList<RecipeHudItem> items, float space, bool showsHeadings, int hiddenAbove, bool isBelowTasks = false) =>
+        RecipesLayout.CreateScrolled(items, _ => 0, _ => 0, 160, space, showsHeadings, hiddenAbove, isBelowTasks);
 
     // Every second ingredient is complete, which the overview could leave out.
     private static RecipeHudItem[] CreateRecipes(int count, int lineCount) =>

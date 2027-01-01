@@ -12,7 +12,7 @@ The owner approved this order on 2026-12-26 and the steps from 0.8.10 on 2026-12
 
 | Version | Content |
 | --- | --- |
-| 0.9.0, in test as 0.9.0-test.8 | HUD mouse of Kiln 1.0, a package for each Kiln version, faster recipe amounts, Enter for a new task, removing completed tasks, pinning new tasks, names of recipes from other mods, and choosing and ticking off on the HUD without a pointer, scrolling the HUD with the wheel, settings for the new functions, and ingredients per recipe with their total (confirmed in the game) |
+| 0.9.0, in test as 0.9.0-test.9 | HUD mouse of Kiln 1.0, a package for each Kiln version, faster recipe amounts, Enter for a new task, removing completed tasks, pinning new tasks, names of recipes from other mods, and choosing and ticking off on the HUD without a pointer, scrolling the HUD with the wheel, settings for the new functions, and ingredients per recipe with their total (confirmed in the game) |
 | 0.8.23, published on 2026-12-29 (includes 0.8.20 to 0.8.22) | Black or white HUD background, opacity down to 0, and an adjustable HUD text size (player requests, implemented and confirmed in the game) |
 | 0.8.19, published on 2026-12-29 | A shared recipe is mirrored in the player's own list (implemented); finish confirming it in the game |
 | 0.8.18, published on 2026-12-29 | Share symbol in the recipe row, settings in categories, switches for whole parts of the mod, and the need of all noted recipes with one ingredient list as a second view of the HUD (all implemented) |

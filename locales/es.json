@@ -252,10 +252,10 @@
       "name": "HUD",
       "hudControl": {
         "name": "Marcar en el HUD",
-        "description": "Cómo marcas tareas y recetas en pantalla mientras mantienes pulsada la tecla del HUD. Puntero: haces clic en ellas. Movimiento del ratón: sin puntero; mueve el ratón arriba o abajo para resaltar una entrada y haz clic izquierdo. La vista gira un poco a la vez.",
+        "description": "Cómo marcas tareas y recetas en pantalla mientras mantienes pulsada la tecla del HUD. Puntero: haces clic en ellas. Movimiento del ratón (experimental): sin puntero; mueve el ratón arriba o abajo para resaltar una entrada y haz clic izquierdo. La vista gira un poco a la vez.",
         "options": {
           "Pointer": "Puntero del ratón",
-          "MouseMovement": "Movimiento del ratón"
+          "MouseMovement": "Movimiento del ratón (experimental)"
         }
       },
       "scrollHudWithWheel": {

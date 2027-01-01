@@ -174,7 +174,8 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
     /// <param name="textWidth">The width available beside the number of crafts.</param>
     /// <param name="space">The height that the tasks leave on the sheet.</param>
     /// <param name="showsHeadings">Whether the lists have headings. Otherwise only a line separates them.</param>
-    /// <param name="hiddenAbove">How many entries the note above the recipes names, or 0 while tasks stand there.</param>
+    /// <param name="hiddenAbove">How many entries the note above the recipes names. There is none for 0.</param>
+    /// <param name="isBelowTasks">Whether tasks stand above. Otherwise, at least one recipe is shown in any case.</param>
     public static RecipesLayout CreateScrolled(
         IReadOnlyList<RecipeHudItem> items,
         Func<string, float> measureTitle,
@@ -182,9 +183,10 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
         float textWidth,
         float space,
         bool showsHeadings,
-        int hiddenAbove)
+        int hiddenAbove,
+        bool isBelowTasks)
     {
-        var created = Create(items, item => item.Lines, measureTitle, measureIngredient, textWidth, space, showsHeadings, hiddenAbove, isScrolled: true);
+        var created = Create(items, item => item.Lines, measureTitle, measureIngredient, textWidth, space, showsHeadings, hiddenAbove, isScrolled: true, isBelowTasks);
 
         return created.Rows.Count == 0 ? Empty
             : created.HiddenRecipeCount > 0 ? created with { Height = MathF.Max(created.Height, space) }
@@ -200,7 +202,8 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
         float space,
         bool showsHeadings,
         int hiddenAbove = 0,
-        bool isScrolled = false)
+        bool isScrolled = false,
+        bool isBelowTasks = false)
     {
         var rows = new List<RecipeHudRow>();
         var top = PinnedTasksLayout.Padding
@@ -221,7 +224,7 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
             var allLineCount = lines.Count;
 
             // At the top of the sheet, a recipe must appear in any case. Elsewhere, a name without any ingredient says too little.
-            var isForced = isScrolled && rows.Count == 0 && hiddenAbove > 0;
+            var isForced = isScrolled && rows.Count == 0 && !isBelowTasks;
 
             if (isScrolled)
             {

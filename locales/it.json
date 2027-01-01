@@ -252,10 +252,10 @@
       "name": "HUD",
       "hudControl": {
         "name": "Spuntare nell'HUD",
-        "description": "Come spunti attività e ricette sullo schermo mentre tieni premuto il tasto dell'HUD. Puntatore: ci fai clic sopra. Movimento del mouse: senza puntatore; muovi il mouse su o giù per evidenziare una voce e fai clic sinistro. La visuale gira un po' insieme.",
+        "description": "Come spunti attività e ricette sullo schermo mentre tieni premuto il tasto dell'HUD. Puntatore: ci fai clic sopra. Movimento del mouse (sperimentale): senza puntatore; muovi il mouse su o giù per evidenziare una voce e fai clic sinistro. La visuale gira un po' insieme.",
         "options": {
           "Pointer": "Puntatore del mouse",
-          "MouseMovement": "Movimento del mouse"
+          "MouseMovement": "Movimento del mouse (sperimentale)"
         }
       },
       "scrollHudWithWheel": {
