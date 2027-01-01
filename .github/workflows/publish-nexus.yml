@@ -173,7 +173,7 @@ jobs:
           filename: ${{ steps.release.outputs.package }}
           version: ${{ steps.release.outputs.version }}
           # Nexus Mods refuses file names with an ampersand.
-          display_name: Ember Tasks and Recipes - Kiln 0.2 (alpha)
+          display_name: Ember Tasks and Recipes - Kiln 0.2 (Alpha)
           category: main
           archive_existing_version: ${{ inputs.archive_previous }}
           primary_mod_manager_download: true
@@ -191,7 +191,7 @@ jobs:
           filename: ${{ steps.release.outputs.package_kiln1 }}
           version: ${{ steps.release.outputs.version }}
           # Nexus Mods refuses file names with an ampersand.
-          display_name: Ember Tasks and Recipes - Kiln 1.0
+          display_name: Ember Tasks and Recipes - Kiln 1.0 (Beta)
           category: main
           archive_existing_version: ${{ inputs.archive_previous }}
           primary_mod_manager_download: false

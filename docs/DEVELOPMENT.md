@@ -42,7 +42,7 @@ Check `git status --short --branch` and preserve changes made by others. GitHub 
 2. After project-owner approval, run it again with **publish** on. It uploads the file to Nexus Mods and then creates the GitHub release `v<version>` with the same ZIPs and the notes from `NEXUS_CHANGELOG.md`.
 3. Check the file, changelog, and review status on the mod page, and the [GitHub release](https://github.com/m4tt-i/ember-tasks/releases).
 
-Nexus Mods gets two files, `Ember Tasks and Recipes - Kiln 0.2 (alpha)` and `Ember Tasks and Recipes - Kiln 1.0`. **Before the first upload of 0.9.0**, the owner must create the second file once by hand; its ID then belongs into `NEXUS_KILN1_FILE_ID` in the workflow, which refuses to publish on Nexus Mods without it. The names contain no ampersand, because file names there may contain only letters, digits, spaces, and `_'().-`; an ampersand is refused with error 422.
+Nexus Mods gets two files, `Ember Tasks and Recipes - Kiln 0.2 (Alpha)` and `Ember Tasks and Recipes - Kiln 1.0 (Beta)`. The owner created the second one by hand on 2027-01-01 with 0.9.0-test.14, because the upload action can only add versions to an existing file; its ID belongs into `NEXUS_KILN1_FILE_ID` in the workflow, which refuses to publish on Nexus Mods without it. The names contain no ampersand, because file names there may contain only letters, digits, spaces, and `_'().-`; an ampersand is refused with error 422.
 
 With **github_only** also on, the workflow skips Nexus Mods and creates only the GitHub release. A later run for Nexus Mods leaves an existing release of that version unchanged.
 
