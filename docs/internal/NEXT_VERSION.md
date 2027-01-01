@@ -15,7 +15,7 @@ After a release, remove what it contains; the [changelog](../../CHANGELOG.md) re
 
 Agreed with the owner on 2026-12-30. These entries do not all belong in one version, and each version is still confirmed first.
 
-0.9.0 (built, not published) contains the small entries except undo, and, moved forward by the owner
+0.9.0 (published on 2027-01-01) contains the small entries except undo, and, moved forward by the owner
 on 2026-12-31, scrolling the HUD and the ingredients per recipe together with their total. After that:
 
 1. Text entry with a controller, and undo.
