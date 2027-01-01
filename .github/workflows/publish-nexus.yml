@@ -30,8 +30,8 @@ env:
   NEXUS_MOD_ID: "24958054957606"
   # The file for Kiln 0.2.
   NEXUS_FILE_ID: "8653941"
-  # The file for Kiln 1.0. Upload it once by hand on Nexus Mods and enter its ID here before publishing.
-  NEXUS_KILN1_FILE_ID: ""
+  # The file for Kiln 1.0, created by hand with 0.9.0-test.14.
+  NEXUS_KILN1_FILE_ID: "8784297"
 
 jobs:
   publish:
