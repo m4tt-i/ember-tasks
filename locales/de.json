@@ -260,7 +260,7 @@
       },
       "scrollHudWithWheel": {
         "name": "HUD mit dem Mausrad scrollen",
-        "description": "Scrollt die ganze Liste auf dem Bildschirm mit dem Mausrad, während du die HUD-Taste hältst. Wenn das aus ist, tut das Mausrad mit Mauszeiger nichts und gehört ohne Zeiger dem Spiel."
+        "description": "Scrollt die ganze Liste auf dem Bildschirm mit dem Mausrad, während der Mauszeiger dafür erscheint."
       },
       "showHudEffects": {
         "name": "HUD-Effekte",

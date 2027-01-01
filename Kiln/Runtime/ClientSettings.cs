@@ -102,7 +102,7 @@ internal sealed class ClientSettings
     public HudControl HudControl => HudControl.Pointer;
 #endif
 
-    /// <summary>Gets whether the mouse wheel scrolls the HUD while the HUD key is held.</summary>
+    /// <summary>Gets whether the mouse wheel scrolls the HUD while a pointer is shown for it.</summary>
     public bool ScrollsHudWithWheel => scrollsHudWithWheel;
 
     /// <summary>Gets whether the chests of the player's base count for noted recipes.</summary>

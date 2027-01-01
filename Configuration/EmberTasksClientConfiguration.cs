@@ -107,8 +107,8 @@ public sealed class HudSettings
     public HudControl HudControl { get; set; } = HudControl.Pointer;
 
 #endif
-    /// <summary>Gets or sets whether the mouse wheel scrolls the HUD while the HUD key is held.</summary>
-    [Comment("Scrolls the whole list on the screen with the mouse wheel while you hold the HUD key. If this is off, the wheel does nothing with a mouse pointer and belongs to the game without one.")]
+    /// <summary>Gets or sets whether the mouse wheel scrolls the HUD while a pointer is shown for it.</summary>
+    [Comment("Scrolls the whole list on the screen with the mouse wheel while the mouse pointer is shown for it.")]
     public bool ScrollHudWithWheel { get; set; } = true;
 
     /// <summary>Gets or sets whether entries on the HUD light up when they are done, fade in, and glide to their places.</summary>

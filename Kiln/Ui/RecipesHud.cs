@@ -198,13 +198,14 @@ internal sealed class RecipesHud
     /// <param name="isPointerShown">Whether recipes can be ticked off now.</param>
     /// <param name="isBelowTasks">Whether tasks stand above the recipes.</param>
     /// <param name="isExample">Whether the example is drawn.</param>
+    /// <param name="showsCheckboxes">Whether open recipes get a checkbox, because a pointer is shown.</param>
     /// <param name="selectedId">The entry that a click ticks off, if any.</param>
-    public void Draw(RenderFrameEvent frame, HudCanvas canvas, HudArea place, bool isPointerShown, bool isBelowTasks, bool isExample = false, Guid? selectedId = null)
+    public void Draw(RenderFrameEvent frame, HudCanvas canvas, HudArea place, bool isPointerShown, bool isBelowTasks, bool isExample = false, bool showsCheckboxes = false, Guid? selectedId = null)
     {
         if ((isExample ? exampleLayout : layout) is { Rows.Count: > 0 } contents)
         {
             area = place;
-            DrawContents(contents, frame, canvas, isPointerShown, isBelowTasks, isExample, selectedId);
+            DrawContents(contents, frame, canvas, isPointerShown, isBelowTasks, isExample, showsCheckboxes, selectedId);
         }
     }
 
@@ -518,6 +519,7 @@ internal sealed class RecipesHud
         bool isPointerShown,
         bool isBelowTasks,
         bool isExample,
+        bool showsCheckboxes,
         Guid? selectedId)
     {
         var draw = frame.Draw;
@@ -595,8 +597,8 @@ internal sealed class RecipesHud
                 HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.FlashOpacity, draw);
             }
 
-            // While recipes can be ticked off, and for a completed one, a checkbox replaces the number of crafts.
-            if ((isPointerShown && item.CanComplete) || !item.IsOpen)
+            // While a pointer can tick off recipes, and for a completed one, a checkbox replaces the number of crafts.
+            if ((showsCheckboxes && item.CanComplete) || !item.IsOpen)
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - PinnedTasksHud.CheckboxSize) / 2) * scale);
                 PinnedTasksHud.DrawCheckbox(HudDrawing.Fade(palette.FadedInk, opacity * canvas.Opacity), !item.IsOpen, left, boxTop, scale, draw, palette, canvas.OutlineStrength);

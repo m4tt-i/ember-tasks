@@ -260,7 +260,7 @@
       },
       "scrollHudWithWheel": {
         "name": "Scroll the HUD with the wheel",
-        "description": "Scrolls the whole list on the screen with the mouse wheel while you hold the HUD key. If this is off, the wheel does nothing with a mouse pointer and belongs to the game without one."
+        "description": "Scrolls the whole list on the screen with the mouse wheel while the mouse pointer is shown for it."
       },
       "showHudEffects": {
         "name": "HUD effects",

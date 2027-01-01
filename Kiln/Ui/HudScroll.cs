@@ -4,7 +4,7 @@ namespace EmberTasks.Kiln.Ui;
 /// Remembers which entry of the HUD the player selected and how far the HUD is scrolled.
 /// </summary>
 /// <remarks>
-/// Tasks and recipes count as one list. The wheel moves the whole list. Without a pointer, the movement of the mouse moves a
+/// Tasks and recipes count as one list. With a pointer, the wheel moves the whole list. Without one, the movement of the mouse moves a
 /// selection, which the list follows. The place stays until the player scrolls again; it moves back only when entries
 /// disappeared and there would otherwise be empty space. The input arrives on another thread than the drawing.
 /// </remarks>
@@ -89,20 +89,7 @@ internal sealed class HudScroll
 
         if (isSelecting && entries.Count > 0)
         {
-            var wanted = FindSelected(entries, last);
-
-            // The wheel can move the selected entry out of view. The nearest visible one takes its place.
-            if (notches != 0)
-            {
-                wanted = Math.Max(wanted, first);
-
-                while (wanted > first && !isShown(layout, entries[wanted]))
-                {
-                    wanted--;
-                }
-            }
-
-            wanted += steps;
+            var wanted = FindSelected(entries, last) + steps;
             selectedIndex = Math.Clamp(wanted, 0, last);
             SelectedId = entries[selectedIndex];
 

@@ -260,7 +260,7 @@
       },
       "scrollHudWithWheel": {
         "name": "Rolar o HUD com a roda",
-        "description": "Rola a lista inteira na tela com a roda do mouse enquanto você segura a tecla do HUD. Se estiver desativado, a roda não faz nada com o ponteiro e pertence ao jogo sem ele."
+        "description": "Rola a lista inteira na tela com a roda do mouse enquanto o ponteiro é exibido."
       },
       "showHudEffects": {
         "name": "Efeitos do HUD",

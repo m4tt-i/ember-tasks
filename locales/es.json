@@ -260,7 +260,7 @@
       },
       "scrollHudWithWheel": {
         "name": "Desplazar el HUD con la rueda",
-        "description": "Desplaza toda la lista en pantalla con la rueda del ratón mientras mantienes pulsada la tecla del HUD. Si está desactivado, la rueda no hace nada con puntero y pertenece al juego sin él."
+        "description": "Desplaza toda la lista en pantalla con la rueda del ratón mientras se muestra el puntero."
       },
       "showHudEffects": {
         "name": "Efectos del HUD",

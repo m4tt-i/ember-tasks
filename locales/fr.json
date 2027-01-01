@@ -260,7 +260,7 @@
       },
       "scrollHudWithWheel": {
         "name": "Faire défiler le HUD avec la molette",
-        "description": "Fait défiler toute la liste à l'écran avec la molette pendant que vous maintenez la touche du HUD. Si cette option est désactivée, la molette ne fait rien avec un pointeur et reste au jeu sans pointeur."
+        "description": "Fait défiler toute la liste à l'écran avec la molette pendant que le pointeur de la souris est affiché pour elle."
       },
       "showHudEffects": {
         "name": "Effets du HUD",

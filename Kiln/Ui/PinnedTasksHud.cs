@@ -129,7 +129,7 @@ internal sealed class PinnedTasksHud : IDisposable
             PlayHudOnly = true
         });
 
-        selectionInput = new HudSelectionInput(scroll.Move, scroll.Scroll, log);
+        selectionInput = new HudSelectionInput(scroll.Move, log);
         pointerTheme = KilnUi.Themes.Define("hud-pointer", CreatePointerThemeSpec());
         pointerScreen = KilnUi.Screen(text("hud.title"), DrawPointerScreen, new UiScreenOptions
         {
@@ -190,7 +190,7 @@ internal sealed class PinnedTasksHud : IDisposable
 
         if (settings.HudControl == HudControl.MouseMovement)
         {
-            selectionInput.Begin(settings.ScrollsHudWithWheel);
+            selectionInput.Begin();
         }
         else if (!selectionInput.IsActive)
         {
@@ -237,7 +237,7 @@ internal sealed class PinnedTasksHud : IDisposable
         // The task window has its own checkboxes. Leaving Kiln's shared key also ends it if LS+RS, which opens the task
         // window, has started it at the same time.
         var isShown = panel.Visible && panel.IsVisible && !panel.IsArranging && !tasksWindow.IsOpenOnScreen && !pointerScreen.IsOpen
-            && sheetArea is { Width: > 0, Height: > 0 };
+            && !selectionInput.IsActive && sheetArea is { Width: > 0, Height: > 0 };
 
         if (isShown)
         {
@@ -359,6 +359,9 @@ internal sealed class PinnedTasksHud : IDisposable
         }
     }
 
+    /// <summary>Gets whether entries get checkboxes now. Without a pointer, there is nothing to aim at: the highlight is enough.</summary>
+    private bool ShowsCheckboxes => isPointerShownNow && !selectionInput.IsActive;
+
     /// <summary>Draws the common sheet, the tasks on it, and the recipes below them.</summary>
     private void DrawSheet(RenderFrameEvent frame, bool isPointerShown)
     {
@@ -390,7 +393,7 @@ internal sealed class PinnedTasksHud : IDisposable
         }
 
         var recipesTop = dockMotion.GetTop(0, dock.RecipesTop);
-        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (recipesTop * scale) }, isPointerShown, isBelowTasks: layout is not null, selectedId: scroll.SelectedId);
+        recipesHud.Draw(frame, canvas, area with { Y = area.Y + (recipesTop * scale) }, isPointerShown, isBelowTasks: layout is not null, showsCheckboxes: ShowsCheckboxes, selectedId: scroll.SelectedId);
     }
 
     private void DrawExample(RenderFrameEvent frame)
@@ -764,12 +767,12 @@ internal sealed class PinnedTasksHud : IDisposable
                 HudDrawing.DrawFlash(progress, area, y, row.Height, scale, canvas.FlashOpacity, draw);
             }
 
-            // While tasks can be ticked off, and for a completed one, a checkbox in the priority's colour replaces the marks.
+            // While a pointer can tick off tasks, and for a completed one, a checkbox in the priority's colour replaces the marks.
             if (!settings.UsesPriorities)
             {
                 DrawRoundCheckbox(HudDrawing.Fade(palette.FadedInk, opacity * canvas.Opacity), !isOpen, left, y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale), scale, draw, palette, canvas.OutlineStrength);
             }
-            else if (!isOpen || (isPointerShown && row.Task.CanComplete))
+            else if (!isOpen || (ShowsCheckboxes && row.Task.CanComplete))
             {
                 var boxTop = y + (((PinnedTasksLayout.LineHeight - CheckboxSize) / 2) * scale);
                 DrawCheckbox(HudDrawing.Fade(palette.GetPriority(row.Task.Priority), opacity * canvas.Opacity), !isOpen, left, boxTop, scale, draw, palette, canvas.OutlineStrength);

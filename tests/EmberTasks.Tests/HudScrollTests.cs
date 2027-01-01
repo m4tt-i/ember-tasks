@@ -81,26 +81,6 @@ public sealed class HudScrollTests
     }
 
     [Fact]
-    public void The_wheel_keeps_the_selected_entry_while_it_is_visible()
-    {
-        var scroll = new HudScroll();
-        scroll.Move(2);
-        Fit(scroll, 9);
-
-        scroll.Scroll(1);
-        Assert.Equal(1, Fit(scroll, 9));
-        Assert.Equal(Entries[2], scroll.SelectedId);
-
-        // Out of view, the nearest visible entry takes its place, above as well as below.
-        scroll.Scroll(4);
-        Assert.Equal(5, Fit(scroll, 9));
-        Assert.Equal(Entries[5], scroll.SelectedId);
-        scroll.Scroll(-4);
-        Assert.Equal(1, Fit(scroll, 9));
-        Assert.Equal(Entries[3], scroll.SelectedId);
-    }
-
-    [Fact]
     public void Below_the_last_entry_going_down_uncovers_what_did_not_fit()
     {
         var scroll = new HudScroll();

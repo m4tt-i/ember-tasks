@@ -2,17 +2,19 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.10). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.11). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
 Use the packages named in section N; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
 
-### N. 0.9.0-test.10, test build
+### N. 0.9.0-test.11, test build
 
-Packages in `bin/Release/`: `ember-tasks-0.9.0-test.10.zip` and `ember-tasks-0.9.0-test.10-for-kiln-1.0.zip`. **Automated on 2027-01-01:** 278 passed (Kiln 0.2) and 279 passed (Kiln 1.0), 0 failed, 1 skipped each. Nothing new in test.10 was seen in the game yet. M3 and M4 below are still open and can be tested with it.
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.11.zip` and `ember-tasks-0.9.0-test.11-for-kiln-1.0.zip`. **Automated on 2027-01-01:** 277 passed (Kiln 0.2) and 278 passed (Kiln 1.0), 0 failed, 1 skipped each. Nothing new in test.10 and test.11 was seen in the game yet. M3 and M4 below are still open and can be tested with it.
 
 - [ ] **N1** When a recipe on the HUD has no space for all ingredients, its `+N` also counts the green ones, with `Per recipe` and `Recipe and total`.
+- [ ] **N2** (Kiln 1.0) With `Mouse movement (experimental)`, holding the key left of `1` shows only the highlight and no checkboxes on open entries. The wheel does not scroll the HUD and works in the game as usual. A completed entry still shows its ticked box.
+- [ ] **N3** With the pointer, by the key left of `1` or F2, checkboxes appear and the wheel scrolls.
 
-### M. 0.9.0-test.9, test build (replaced by test.10)
+### M. 0.9.0-test.9, test build (replaced by test.11)
 
 **Automated on 2027-01-01:** 278 passed (Kiln 0.2) and 279 passed (Kiln 1.0), 0 failed, 1 skipped each. The owner confirmed M1 and M2 in the game on 2027-01-01.
 

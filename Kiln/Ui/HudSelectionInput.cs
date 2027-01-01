@@ -7,7 +7,7 @@ namespace EmberTasks.Kiln.Ui;
 /// </summary>
 /// <remarks>
 /// Moving the mouse up and down chooses an entry, which <see cref="PitchSteps"/> reads from the camera. The game does not get
-/// the mouse buttons meanwhile, and the wheel only if it is not meant for the HUD, but everything else, such as walking.
+/// the mouse buttons meanwhile, but everything else, such as walking and the wheel.
 /// Only the package for Kiln 1.0 offers this, because Kiln 0.2 cannot slow the camera down.
 /// Kiln's documentation says that these sessions were not checked in a real game yet (mod API 0.2.44).
 /// </remarks>
@@ -31,7 +31,6 @@ internal sealed class HudSelectionInput : IDisposable
     // The key begins and ends the selection on the game's window thread, and the drawing can end it too.
     private readonly Lock gate = new();
     private readonly Action<int> move;
-    private readonly Action<int> scroll;
     private readonly Action<string> log;
     private volatile ToolInputSession? session;
     private string? lastProblem;
@@ -39,12 +38,10 @@ internal sealed class HudSelectionInput : IDisposable
 
     /// <summary>Prepares the input without taking anything from the game.</summary>
     /// <param name="move">Receives the steps through the entries, down as a positive number, on any thread.</param>
-    /// <param name="scroll">Receives the notches of the wheel, down as a positive number, on the game's window thread.</param>
     /// <param name="log">Writes to the mod's log.</param>
-    public HudSelectionInput(Action<int> move, Action<int> scroll, Action<string> log)
+    public HudSelectionInput(Action<int> move, Action<string> log)
     {
         this.move = move ?? throw new ArgumentNullException(nameof(move));
-        this.scroll = scroll ?? throw new ArgumentNullException(nameof(scroll));
         this.log = log ?? throw new ArgumentNullException(nameof(log));
     }
 
@@ -52,16 +49,15 @@ internal sealed class HudSelectionInput : IDisposable
     public bool IsActive => session?.Active == true;
 
     /// <summary>Takes the mouse buttons. Does nothing while it has them already, because a held key can repeat.</summary>
-    /// <param name="takesWheel">Whether the wheel scrolls the HUD instead of reaching the game.</param>
-    public void Begin(bool takesWheel)
+    public void Begin()
     {
         lock (gate)
         {
-            BeginLocked(takesWheel);
+            BeginLocked();
         }
     }
 
-    private void BeginLocked(bool takesWheel)
+    private void BeginLocked()
     {
         if (IsActive)
         {
@@ -77,9 +73,7 @@ internal sealed class HudSelectionInput : IDisposable
         Interlocked.Exchange(ref hasClick, 0);
         var started = ToolInput.Begin(new ToolInputOptions
         {
-            Wheel = takesWheel,
             Pointer = true,
-            OnWheel = OnWheel,
             OnKey = OnKey
         });
 
@@ -108,7 +102,7 @@ internal sealed class HudSelectionInput : IDisposable
         }
     }
 
-    /// <summary>Gives the wheel and the buttons back to the game.</summary>
+    /// <summary>Gives the buttons back to the game.</summary>
     public void End()
     {
         lock (gate)
@@ -172,14 +166,6 @@ internal sealed class HudSelectionInput : IDisposable
 
     /// <inheritdoc />
     public void Dispose() => End();
-
-    private void OnWheel(ToolInputWheel wheel)
-    {
-        if (!wheel.Horizontal)
-        {
-            scroll(-wheel.Delta);
-        }
-    }
 
     private void OnKey(KeyPress press)
     {
