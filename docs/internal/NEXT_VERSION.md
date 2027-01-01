@@ -66,6 +66,12 @@ on 2026-12-31, scrolling the HUD and the ingredients per recipe together with th
   took a task on. Open: whether several players may take on the same task, and what happens when someone leaves for good.
 - [ ] **Short notices** (2026-12-30): a message such as `Anna completed "Gather wood"` appears briefly when someone else
   completes, shares, or takes on a shared task. Can be turned off. Several changes at once must not flood the screen.
+- [ ] **Sound and notice for entries that are not pinned** (2027-01-01): the sound for a completed task or recipe should also play
+  when the entry is not pinned, together with a notification on the screen. Nothing is implemented or tried.
+  - Today the HUD plays the sound, so only entries shown there are heard.
+  - The notification appears either only for entries that are not pinned, or always. This could be a setting, with an off choice.
+  - Open: where the notification appears, which Kiln service fits, and whether a recipe that is merely ready (green) counts too.
+  - Belongs together with the short notices above: one kind of notification for both, and the same limit against flooding.
 - [ ] **Note the recipe of an ingredient** (2026-12-30): a click on a missing ingredient that can be crafted, such as nails,
   notes its recipe in the amount that is missing.
   - Owner's idea: connect it with the item search of the collection tasks. After an item is chosen there, F8 could offer
