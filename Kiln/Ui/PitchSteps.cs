@@ -5,13 +5,11 @@ namespace EmberTasks.Kiln.Ui;
 /// </summary>
 /// <remarks>
 /// Kiln does not report the movement of the mouse while no pointer is shown. The camera follows the mouse, though, and
-/// Kiln reports where it looks. The selection rests on every entry for a moment, so that a quick movement skips none.
+/// Kiln reports where it looks. The selection can rest on every entry for a moment, so that a quick movement skips none.
+/// The camera must stand still meanwhile: whatever it turns during the rest is lost, and its range is limited.
 /// </remarks>
 internal sealed class PitchSteps
 {
-    /// <summary>How long the selection stays on an entry at least. Movement during this time does not count.</summary>
-    public const long RestMilliseconds = 110;
-
     private float? start;
     private long restsUntil;
 
@@ -22,18 +20,22 @@ internal sealed class PitchSteps
         restsUntil = 0;
     }
 
+    /// <summary>Returns whether the selection rests on an entry, so that the camera should stand still.</summary>
+    public bool IsResting(long tickCount) => tickCount < restsUntil;
+
     /// <summary>Returns 1 for a step down, -1 for a step up, or 0.</summary>
     /// <param name="pitch">The angle of the camera above the horizon in degrees.</param>
     /// <param name="degreesPerStep">How far the camera turns for one entry.</param>
     /// <param name="tickCount">The current time in milliseconds.</param>
-    public int Take(float pitch, float degreesPerStep, long tickCount)
+    /// <param name="restMilliseconds">How long the selection stays on the next entry at least, or 0 if the camera cannot be held.</param>
+    public int Take(float pitch, float degreesPerStep, long tickCount, long restMilliseconds)
     {
         if (!float.IsFinite(pitch))
         {
             return 0;
         }
 
-        if (start is null || tickCount < restsUntil)
+        if (start is null || IsResting(tickCount))
         {
             start = pitch;
             return 0;
@@ -48,7 +50,7 @@ internal sealed class PitchSteps
 
         // Going back takes a whole step again. Otherwise, a shaking camera could jump between two entries.
         start = pitch;
-        restsUntil = tickCount + RestMilliseconds;
+        restsUntil = tickCount + restMilliseconds;
         return MathF.Sign(turn);
     }
 }

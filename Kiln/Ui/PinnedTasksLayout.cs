@@ -10,18 +10,17 @@ internal sealed record PinnedTaskRow(PinnedTask Task, IReadOnlyList<string> Line
 }
 
 /// <summary>Contains the heading or, without headings, the line above the tasks of one list, and its position below the panel's top edge.</summary>
-/// <param name="Occurrence">How many headings of the same list stand above it. Further tasks have groups of their own.</param>
-internal sealed record PinnedTaskHeading(PinnedTaskScope Scope, float Top, int Occurrence = 0);
+internal sealed record PinnedTaskHeading(PinnedTaskScope Scope, float Top);
 
 /// <summary>
 /// Decides which pinned tasks fit into the HUD panel. All sizes are panel units at scale 1.
 /// </summary>
-/// <param name="HiddenTaskCount">How many further tasks are not shown below the rows.</param>
+/// <param name="HiddenCount">How many entries are not shown below the rows: further tasks, and after scrolling also the recipes.</param>
 /// <param name="HiddenAbove">How many tasks the player scrolled past. A note above the rows names them.</param>
 internal sealed record PinnedTasksLayout(
     IReadOnlyList<PinnedTaskHeading> Headings,
     IReadOnlyList<PinnedTaskRow> Rows,
-    int HiddenTaskCount,
+    int HiddenCount,
     float Height,
     int HiddenAbove = 0)
 {
@@ -52,38 +51,82 @@ internal sealed record PinnedTasksLayout(
     /// <summary>Returns the width for texts beside the marks. Larger text leaves fewer units, because the panel keeps its width.</summary>
     public static float GetTextWidth(float textScale) => (PanelWidth / textScale) - (2 * SidePadding) - PinnedTasksHud.MarksWidth;
 
-    /// <summary>Creates the layout for the given tasks, which are already in display order.</summary>
-    /// <param name="tasks">The open pinned tasks.</param>
+    /// <summary>Creates the overview of the most important tasks, which is shown until the player scrolls.</summary>
+    /// <param name="tasks">The open pinned tasks, the most important ones first.</param>
     /// <param name="fits">Reports whether one line of text fits the width available for titles.</param>
     /// <param name="showsHeadings">Whether every list has a heading. Otherwise only a line separates the lists.</param>
     /// <param name="fitsBesideMark">Reports the same for a title beside the people of a shared task.</param>
-    /// <param name="first">How many tasks the player scrolled past.</param>
     public static PinnedTasksLayout Create(
         IReadOnlyList<PinnedTask> tasks,
         Func<string, bool> fits,
         bool showsHeadings = true,
-        Func<string, bool>? fitsBesideMark = null,
-        int first = 0)
+        Func<string, bool>? fitsBesideMark = null)
     {
         ArgumentNullException.ThrowIfNull(tasks);
         ArgumentNullException.ThrowIfNull(fits);
 
+        // The most important tasks are chosen before grouping, so one long list cannot push out the other.
+        return Create([.. tasks.Take(MaximumTasks).OrderBy(task => task.Scope)], tasks.Count, fits, showsHeadings, fitsBesideMark ?? fits);
+    }
+
+    /// <summary>Creates the part of the whole list that is shown after scrolling. It contains as many tasks as fit.</summary>
+    /// <param name="tasks">The open pinned tasks in the order of <see cref="Order"/>.</param>
+    /// <param name="first">How many tasks the player scrolled past.</param>
+    /// <param name="sheetHeight">The height that the sheet keeps while the player scrolls.</param>
+    /// <param name="recipeCount">How many recipes follow the tasks.</param>
+    /// <param name="fits">Reports whether one line of text fits the width available for titles.</param>
+    /// <param name="showsHeadings">Whether every list has a heading. Otherwise only a line separates the lists.</param>
+    /// <param name="fitsBesideMark">Reports the same for a title beside the people of a shared task.</param>
+    public static PinnedTasksLayout CreateScrolled(
+        IReadOnlyList<PinnedTask> tasks,
+        int first,
+        float sheetHeight,
+        int recipeCount,
+        Func<string, bool> fits,
+        bool showsHeadings = true,
+        Func<string, bool>? fitsBesideMark = null)
+    {
+        ArgumentNullException.ThrowIfNull(tasks);
+        ArgumentNullException.ThrowIfNull(fits);
+
+        var created = Create([.. tasks.Skip(first)], tasks.Count - first, fits, showsHeadings, fitsBesideMark ?? fits, first, sheetHeight, recipeCount);
+
+        // Recipes come only after the last task, so a task that does not fit hides them all.
+        return created.HiddenCount > 0 ? created.HideRecipes(recipeCount, sheetHeight) : created;
+    }
+
+    /// <summary>Counts the recipes in the note below the tasks, which stands at the lower edge of the sheet.</summary>
+    public PinnedTasksLayout HideRecipes(int recipeCount, float sheetHeight) =>
+        this with { HiddenCount = HiddenCount + recipeCount, Height = MathF.Max(Height, sheetHeight) };
+
+    private static PinnedTasksLayout Create(
+        IReadOnlyList<PinnedTask> tasks,
+        int taskCount,
+        Func<string, bool> fits,
+        bool showsHeadings,
+        Func<string, bool> fitsBesideMark,
+        int first = 0,
+        float sheetHeight = float.PositiveInfinity,
+        int recipeCount = 0)
+    {
         var rows = new List<PinnedTaskRow>();
         var headings = new List<PinnedTaskHeading>();
 
         // The note about the tasks above takes one line.
         var top = Padding + (first > 0 ? LineHeight : 0);
 
-        foreach (var task in Order(tasks).Skip(first).Take(MaximumTasks))
+        foreach (var task in tasks)
         {
             var isNewGroup = rows.Count == 0 || rows[^1].Task.Scope != task.Scope;
             var gap = !isNewGroup ? 0 : showsHeadings ? ScopeHeadingHeight : rows.Count > 0 ? SeparatorHeight : 0;
-            var fitsTask = task.BelongsToEveryone ? fitsBesideMark ?? fits : fits;
+            var fitsTask = task.BelongsToEveryone ? fitsBesideMark : fits;
             var row = new PinnedTaskRow(task, Shorten(TaskTitleLayout.Wrap(task.Title, fitsTask), fitsTask), top + gap);
             var end = row.Top + row.Height + RowGap;
 
-            // Only the note above and further groups can make five tasks too high, so this never happens at the beginning.
-            if (first > 0 && rows.Count > 0 && end + LineHeight + Padding > PanelHeight)
+            // Every entry but the last one of the whole list leaves space for the note about those below.
+            var note = rows.Count == taskCount - 1 && recipeCount == 0 ? 0 : LineHeight;
+
+            if (rows.Count > 0 && end + note + Padding > sheetHeight)
             {
                 break;
             }
@@ -92,27 +135,28 @@ internal sealed record PinnedTasksLayout(
             {
                 headings.Add(new PinnedTaskHeading(
                     task.Scope,
-                    showsHeadings ? top : row.Top - SeparatorDistance,
-                    headings.Count(heading => heading.Scope == task.Scope)));
+                    showsHeadings ? top : row.Top - SeparatorDistance));
             }
 
             rows.Add(row);
             top = end;
         }
 
-        var hiddenTaskCount = tasks.Count - first - rows.Count;
-        var height = top + (hiddenTaskCount > 0 ? LineHeight : 0) + Padding;
+        var hiddenCount = taskCount - rows.Count;
+        var height = top + (hiddenCount > 0 ? LineHeight : 0) + Padding;
 
-        return new PinnedTasksLayout(headings, rows, hiddenTaskCount, height, first);
+        return new PinnedTasksLayout(headings, rows, hiddenCount, height, first);
     }
 
     /// <summary>Puts all tasks into the order in which the player scrolls through them.</summary>
     /// <remarks>
-    /// The most important tasks are chosen before grouping, so one long list cannot push out the other. The rest follows
-    /// in groups of its own, so that scrolling always removes the uppermost task.
+    /// Every list is one group. Those in the overview come first, so that the first task is the same as there.
     /// </remarks>
-    public static IEnumerable<PinnedTask> Order(IReadOnlyList<PinnedTask> tasks) =>
-        tasks.Take(MaximumTasks).OrderBy(task => task.Scope).Concat(tasks.Skip(MaximumTasks).OrderBy(task => task.Scope));
+    public static IReadOnlyList<PinnedTask> Order(IReadOnlyList<PinnedTask> tasks)
+    {
+        var scopesInOverview = tasks.Take(MaximumTasks).Select(task => task.Scope).ToHashSet();
+        return [.. tasks.OrderBy(task => !scopesInOverview.Contains(task.Scope)).ThenBy(task => task.Scope)];
+    }
 
     private static IReadOnlyList<string> Shorten(IReadOnlyList<string> lines, Func<string, bool> fits)
     {

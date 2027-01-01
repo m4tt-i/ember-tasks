@@ -454,40 +454,52 @@ internal sealed class PinnedTasksHud : IDisposable
             return;
         }
 
-        // The sheet keeps the height it has at the beginning of the list, and the recipes fill it once the tasks are gone.
-        var fullHeight = 0f;
-        var beginning = LayOut(0);
-        fullHeight = HudDock.Create(beginning.Tasks?.Height ?? 0, beginning.Recipes?.Height ?? 0, settings.ShowsHudHeadings).Height;
+        // At the beginning, an overview shows the most important entries of both parts. After scrolling, tasks and recipes are
+        // one long list instead, in which every entry keeps its form. Only the sheet keeps the height of the overview.
+        var overviewTasks = tasks.Count > 0 ? PinnedTasksLayout.Create(tasks, Fits, settings.ShowsHudHeadings, FitsBesidePeople) : null;
+        var overviewRecipes = recipesHud.CreateLayout(ui, canvas, HudDock.GetRecipeSpace(overviewTasks?.Height ?? 0, textScale, settings.ShowsHudHeadings));
+        var fullHeight = HudDock.Create(overviewTasks?.Height ?? 0, overviewRecipes?.Height ?? 0, settings.ShowsHudHeadings).Height;
+        var orderedTasks = PinnedTasksLayout.Order(tasks);
+        Guid[] recipeIds = [.. recipesHud.ItemIds];
 
-        // Tasks and recipes are one list: once the player scrolled past all tasks, the recipes have the sheet for themselves.
         (PinnedTasksLayout? Tasks, RecipesLayout? Recipes) LayOut(int first)
         {
-            var tasksLayout = first < tasks.Count
-                ? PinnedTasksLayout.Create(tasks, Fits, settings.ShowsHudHeadings, FitsBesidePeople, first)
-                : null;
-            var tasksHeight = tasksLayout?.Height ?? 0;
-            var space = first == 0
-                ? HudDock.GetRecipeSpace(tasksHeight, textScale, settings.ShowsHudHeadings)
-                : HudDock.GetScrolledRecipeSpace(tasksHeight, fullHeight, settings.ShowsHudHeadings);
-            return (tasksLayout, recipesHud.CreateLayout(ui, canvas, space, Math.Max(0, first - tasks.Count), tasksLayout is null ? first : 0));
+            if (first == 0)
+            {
+                return (overviewTasks, overviewRecipes);
+            }
+
+            if (first >= tasks.Count)
+            {
+                return (null, recipesHud.CreateScrolledLayout(ui, canvas, fullHeight, first - tasks.Count, first));
+            }
+
+            var scrolledTasks = PinnedTasksLayout.CreateScrolled(orderedTasks, first, fullHeight, recipeIds.Length, Fits, settings.ShowsHudHeadings, FitsBesidePeople);
+
+            if (scrolledTasks.HiddenCount > 0 || recipeIds.Length == 0)
+            {
+                return (scrolledTasks, recipeIds.Length == 0 ? null : RecipesLayout.Empty);
+            }
+
+            var space = HudDock.GetScrolledRecipeSpace(scrolledTasks.Height, fullHeight, settings.ShowsHudHeadings);
+            var scrolledRecipes = recipesHud.CreateScrolledLayout(ui, canvas, space, 0, 0);
+            return (scrolledRecipes is { Rows.Count: > 0 } ? scrolledTasks : scrolledTasks.HideRecipes(recipeIds.Length, fullHeight), scrolledRecipes);
         }
 
         // Nothing may move under the mouse pointer or the selection without the player's doing.
         var (shownTasks, shownRecipes) = scroll.Fit(
-            [.. PinnedTasksLayout.Order(tasks).Select(task => task.Id), .. recipesHud.ItemIds],
+            [.. orderedTasks.Select(task => task.Id), .. recipeIds],
             isSelecting,
             mayFillSpace: !isPointerShownNow,
-            first => first == 0 ? beginning : LayOut(first),
+            LayOut,
             (shown, id) => shown.Tasks?.Rows.Any(row => row.Task.Id == id) == true || shown.Recipes?.Rows.Any(row => row.Item.Id == id) == true,
-            shown => shown.Tasks?.HiddenTaskCount > 0 || shown.Recipes?.HidesEntries == true);
+            shown => shown.Tasks?.HiddenCount > 0 || shown.Recipes?.HidesEntries == true);
         layout = shownTasks;
         recipesHud.Show(shownRecipes);
         scrolledHeight = scroll.IsScrolled ? fullHeight : 0;
     }
 
-    /// <summary>Tells the headings of one list apart, which can have several groups.</summary>
-    private static (PinnedTaskScope? Heading, Guid Task) GetMotionId(PinnedTaskHeading heading) =>
-        (heading.Scope, new Guid(heading.Occurrence, 0, 0, new byte[8]));
+    private static (PinnedTaskScope? Heading, Guid Task) GetMotionId(PinnedTaskHeading heading) => (heading.Scope, Guid.Empty);
 
     /// <inheritdoc />
     public void Dispose()
@@ -770,12 +782,13 @@ internal sealed class PinnedTasksHud : IDisposable
             }
         }
 
-        if (contents.HiddenTaskCount > 0)
+        if (contents.HiddenCount > 0)
         {
+            var height = isExample ? contents.Height : motion.Height;
             canvas.Write(
                 titleLeft,
-                y + (PinnedTasksLayout.RowGap * scale),
-                $"+{contents.HiddenTaskCount} {text("hud.more")}",
+                area.Y + ((height - PinnedTasksLayout.Padding - PinnedTasksLayout.LineHeight) * scale),
+                $"+{contents.HiddenCount} {text("hud.more")}",
                 palette.FadedInk,
                 HintTextSize * scale);
         }

@@ -165,51 +165,86 @@ public sealed class HudScrollTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void Every_task_can_be_reached_and_scrolling_removes_the_uppermost_one(bool showsHeadings)
+    public void Scrolling_removes_only_the_uppermost_task_until_all_were_shown(bool showsHeadings)
     {
-        var tasks = Enumerable.Range(0, 12)
-            .Select(index => new PinnedTask(Guid.NewGuid(), "A very long title that needs two lines", TaskPriority.Low, true,
-                Scope: index % 2 == 0 ? PinnedTaskScope.World : PinnedTaskScope.Personal))
-            .ToList();
-        PinnedTasksLayout Create(int first) => PinnedTasksLayout.Create(tasks, line => line.Length <= 12, showsHeadings, null, first);
+        const float sheetHeight = 320;
+        var tasks = PinnedTasksLayout.Order(CreateTasks(12));
+        PinnedTasksLayout Create(int first) => PinnedTasksLayout.CreateScrolled(tasks, first, sheetHeight, 2, line => line.Length <= 12, showsHeadings);
 
-        var seen = new HashSet<Guid>();
-
-        for (var first = 0; first < tasks.Count; first++)
+        for (var first = 1; first < tasks.Count; first++)
         {
             var layout = Create(first);
-            seen.UnionWith(layout.Rows.Select(row => row.Task.Id));
+            var isEnd = first + layout.Rows.Count == tasks.Count;
 
-            Assert.Equal(tasks.Count, layout.HiddenAbove + layout.Rows.Count + layout.HiddenTaskCount);
-            Assert.True(layout.Height <= PinnedTasksLayout.PanelHeight, $"First {first}, height {layout.Height}");
+            // The rows are exactly those that follow, so none is skipped, and every list has one heading at most.
+            Assert.Equal(tasks.Skip(first).Take(layout.Rows.Count), layout.Rows.Select(row => row.Task));
+            Assert.Equal(isEnd ? 0 : tasks.Count - first - layout.Rows.Count + 2, layout.HiddenCount);
+            Assert.True(isEnd ? layout.Height <= sheetHeight : layout.Height == sheetHeight, $"First {first}, height {layout.Height}");
             Assert.All(layout.Rows.Zip(layout.Rows.Skip(1)), pair => Assert.True(pair.First.Top + pair.First.Height < pair.Second.Top));
-            Assert.Equal(layout.Headings.Count, layout.Headings.Select(heading => (heading.Scope, heading.Occurrence)).Distinct().Count());
-
-            if (first + 1 < tasks.Count)
-            {
-                var next = Create(first + 1).Rows.Select(row => row.Task);
-                Assert.Equal(layout.Rows.Skip(1).Select(row => row.Task), next.Take(layout.Rows.Count - 1));
-            }
+            Assert.Equal(layout.Headings.Count, layout.Headings.Select(heading => heading.Scope).Distinct().Count());
         }
+    }
 
-        Assert.Equal(tasks.Count, seen.Count);
+    [Fact]
+    public void The_whole_list_begins_with_the_first_task_of_the_overview()
+    {
+        // The list that comes first in general has no task among the most important ones.
+        var tasks = CreateTasks(7, index => index < 5 ? PinnedTaskScope.World : PinnedTaskScope.Personal);
+
+        var order = PinnedTasksLayout.Order(tasks);
+
+        Assert.Equal(PinnedTasksLayout.Create(tasks, _ => true).Rows[0].Task, order[0]);
+        Assert.Equal(tasks, order);
     }
 
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public void The_note_above_recipes_takes_one_line_of_their_space(bool showsHeadings)
+    public void Scrolled_recipes_list_all_ingredients_and_only_the_last_one_is_cut_off(bool showsHeadings)
     {
-        var items = Enumerable.Range(0, 20)
-            .Select(_ => new RecipeHudItem(Guid.NewGuid(), "Torch", 1, true, [new("Wood", "1 / 2", false)]))
-            .ToList();
-        RecipesLayout Create(int hiddenAbove) => RecipesLayout.Create(items, _ => 0, _ => 0, 160, showsHeadings: showsHeadings, hiddenAbove: hiddenAbove);
+        const float space = 300;
+        var items = CreateRecipes(4, lineCount: 5);
 
-        var (plain, scrolled) = (Create(0), Create(3));
+        var layout = CreateScrolledRecipes(items, space, showsHeadings, hiddenAbove: 3);
 
-        Assert.Equal(plain.Rows[0].Top + PinnedTasksLayout.LineHeight, scrolled.Rows[0].Top);
-        Assert.Equal(3, scrolled.HiddenAbove);
-        Assert.True(scrolled.HidesEntries);
-        Assert.True(scrolled.Height <= RecipesLayout.SmallestSpace);
+        Assert.Equal(3, layout.HiddenAbove);
+        Assert.Equal(2, layout.Rows.Count);
+        Assert.Equal((5, 0), (layout.Rows[0].Lines.Count, layout.Rows[0].HiddenLineCount));
+        Assert.InRange(layout.Rows[1].Lines.Count, 1, 4);
+        Assert.Equal(5, layout.Rows[1].Lines.Count + layout.Rows[1].HiddenLineCount);
+        Assert.True(layout.HidesEntries);
+        Assert.Equal(space, layout.Height, 0.01f);
+
+        // The last recipe fits completely, so the end is reached.
+        Assert.False(CreateScrolledRecipes(items[3..], space, showsHeadings, hiddenAbove: 6).HidesEntries);
     }
+
+    [Fact]
+    public void Without_space_for_a_recipe_only_the_top_of_the_sheet_shows_one()
+    {
+        var items = CreateRecipes(2, lineCount: 5);
+
+        Assert.Same(RecipesLayout.Empty, CreateScrolledRecipes(items, 60, true, hiddenAbove: 0));
+        Assert.Equal(5, Assert.Single(CreateScrolledRecipes(items, 60, true, hiddenAbove: 4).Rows).HiddenLineCount);
+    }
+
+    private static RecipesLayout CreateScrolledRecipes(IReadOnlyList<RecipeHudItem> items, float space, bool showsHeadings, int hiddenAbove) =>
+        RecipesLayout.CreateScrolled(items, _ => 0, _ => 0, 160, space, showsHeadings, hiddenAbove);
+
+    // Every second ingredient is complete, which the overview could leave out.
+    private static RecipeHudItem[] CreateRecipes(int count, int lineCount) =>
+    [
+        .. Enumerable.Range(0, count).Select(_ => new RecipeHudItem(
+            Guid.NewGuid(), "Torch", 1, true, [.. Enumerable.Range(0, lineCount).Select(line => new RecipeHudLine("Wood", "1 / 2", line % 2 == 0))]))
+    ];
+
+    private static PinnedTask[] CreateTasks(int count, Func<int, PinnedTaskScope>? getScope = null) =>
+    [
+        .. Enumerable.Range(0, count).Select(index => new PinnedTask(
+            Guid.NewGuid(),
+            "A very long title that needs two lines",
+            TaskPriority.Low,
+            true,
+            Scope: getScope?.Invoke(index) ?? (index % 2 == 0 ? PinnedTaskScope.World : PinnedTaskScope.Personal)))
+    ];
 }

@@ -40,7 +40,9 @@ internal sealed class ClientSettings
     private volatile bool startsTaskWithEnter;
     private volatile bool offersRemoveCompleted;
     private volatile bool scrollsHudWithWheel;
+#if KILN_1
     private volatile HudControl hudControl;
+#endif
     private volatile bool showsHudEffects;
     private volatile bool playsHudSounds;
     private volatile bool showsHudHeadings;
@@ -93,8 +95,12 @@ internal sealed class ClientSettings
     /// <summary>Gets whether the task window offers to remove all completed personal tasks.</summary>
     public bool OffersRemoveCompleted => offersRemoveCompleted;
 
-    /// <summary>Gets how entries on the HUD are ticked off while the HUD key is held.</summary>
+    /// <summary>Gets how entries on the HUD are ticked off while the HUD key is held. Kiln 0.2 offers only the pointer.</summary>
+#if KILN_1
     public HudControl HudControl => hudControl;
+#else
+    public HudControl HudControl => HudControl.Pointer;
+#endif
 
     /// <summary>Gets whether the mouse wheel scrolls the HUD while the HUD key is held.</summary>
     public bool ScrollsHudWithWheel => scrollsHudWithWheel;
@@ -182,7 +188,9 @@ internal sealed class ClientSettings
             pinsNewTasks = values.Tasks.PinNewTasks;
             startsTaskWithEnter = values.Tasks.NewTaskWithEnter;
             offersRemoveCompleted = values.Tasks.OfferRemoveCompleted;
+#if KILN_1
             hudControl = values.Hud.HudControl;
+#endif
             scrollsHudWithWheel = values.Hud.ScrollHudWithWheel;
             countsBaseChests = values.Recipes.CountBaseChests;
             hudIngredients = values.Recipes.HudIngredients;

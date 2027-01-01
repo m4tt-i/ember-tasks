@@ -45,7 +45,7 @@ internal sealed record RecipeHudShortage(uint ItemId, string Text, float Right, 
 
 /// <summary>Contains one shown recipe and its position below the panel's top edge.</summary>
 /// <param name="HasHeading">Whether the heading of the shared recipes, or the line in its place, stands above it, below the player's own ones.</param>
-/// <param name="HiddenLineCount">How many missing ingredients are not listed because space is short.</param>
+/// <param name="HiddenLineCount">How many ingredients are not listed because space is short. The overview counts only missing ones.</param>
 internal sealed record RecipeHudRow(
     RecipeHudItem Item,
     string Title,
@@ -86,7 +86,10 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
     // The most missing ingredients of each recipe that can be tried when not all of them fit.
     private const int MaximumMissingLines = 9;
 
-    /// <summary>Creates the layout for the given recipes, which are already in display order.</summary>
+    /// <summary>A layout without recipes, for a place in the list where the tasks above fill the sheet.</summary>
+    public static RecipesLayout Empty { get; } = new([], 0, 0);
+
+    /// <summary>Creates the overview of the given recipes, which are already in display order.</summary>
     /// <remarks>
     /// When space is short, ingredients are left out before a whole recipe is: first those of ready recipes, then all
     /// that are complete, and finally missing ones beyond a limit, which the row then counts. Space that is left then goes
@@ -98,18 +101,16 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
     /// <param name="textWidth">The width available beside the number of crafts.</param>
     /// <param name="space">The height that must not be exceeded.</param>
     /// <param name="showsHeadings">Whether the lists have headings. Otherwise only a line separates them.</param>
-    /// <param name="hiddenAbove">How many entries the note above the recipes names. There is none for 0.</param>
     public static RecipesLayout Create(
         IReadOnlyList<RecipeHudItem> items,
         Func<string, float> measureTitle,
         Func<string, float> measureIngredient,
         float textWidth,
         float space = SmallestSpace,
-        bool showsHeadings = true,
-        int hiddenAbove = 0)
+        bool showsHeadings = true)
     {
         RecipesLayout CreateWith(Func<RecipeHudItem, IEnumerable<RecipeHudLine>> select) =>
-            Create(items, select, measureTitle, measureIngredient, textWidth, space, showsHeadings, hiddenAbove);
+            Create(items, select, measureTitle, measureIngredient, textWidth, space, showsHeadings);
 
         Func<RecipeHudItem, IEnumerable<RecipeHudLine>>[] selections =
         [
@@ -162,6 +163,34 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
         return layout;
     }
 
+    /// <summary>Creates the part of the whole list that is shown after scrolling. Every recipe lists all its ingredients.</summary>
+    /// <remarks>
+    /// The sheet may cut off the ingredients of the last recipe, which then counts the rest. Without space for any recipe
+    /// below the tasks, the layout is <see cref="Empty"/>.
+    /// </remarks>
+    /// <param name="items">The recipes from the first one shown.</param>
+    /// <param name="measureTitle">Returns the width of a title.</param>
+    /// <param name="measureIngredient">Returns the width of an ingredient's name or count.</param>
+    /// <param name="textWidth">The width available beside the number of crafts.</param>
+    /// <param name="space">The height that the tasks leave on the sheet.</param>
+    /// <param name="showsHeadings">Whether the lists have headings. Otherwise only a line separates them.</param>
+    /// <param name="hiddenAbove">How many entries the note above the recipes names, or 0 while tasks stand there.</param>
+    public static RecipesLayout CreateScrolled(
+        IReadOnlyList<RecipeHudItem> items,
+        Func<string, float> measureTitle,
+        Func<string, float> measureIngredient,
+        float textWidth,
+        float space,
+        bool showsHeadings,
+        int hiddenAbove)
+    {
+        var created = Create(items, item => item.Lines, measureTitle, measureIngredient, textWidth, space, showsHeadings, hiddenAbove, isScrolled: true);
+
+        return created.Rows.Count == 0 ? Empty
+            : created.HiddenRecipeCount > 0 ? created with { Height = MathF.Max(created.Height, space) }
+            : created;
+    }
+
     private static RecipesLayout Create(
         IReadOnlyList<RecipeHudItem> items,
         Func<RecipeHudItem, IEnumerable<RecipeHudLine>> selectLines,
@@ -170,7 +199,8 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
         float textWidth,
         float space,
         bool showsHeadings,
-        int hiddenAbove)
+        int hiddenAbove = 0,
+        bool isScrolled = false)
     {
         var rows = new List<RecipeHudRow>();
         var top = PinnedTasksLayout.Padding
@@ -188,14 +218,31 @@ internal sealed record RecipesLayout(IReadOnlyList<RecipeHudRow> Rows, int Hidde
             var reserved = PinnedTasksLayout.Padding + PinnedTasksLayout.RowGap
                 + (rows.Count == items.Count - 1 ? 0 : PinnedTasksLayout.LineHeight);
             var lines = item.IsFolded ? [] : selectLines(item).ToList();
+            var allLineCount = lines.Count;
+
+            // At the top of the sheet, a recipe must appear in any case. Elsewhere, a name without any ingredient says too little.
+            var isForced = isScrolled && rows.Count == 0 && hiddenAbove > 0;
+
+            if (isScrolled)
+            {
+                var fittingCount = (int)MathF.Floor((space - rowTop - PinnedTasksLayout.LineHeight - reserved) / IngredientLineHeight);
+
+                if (fittingCount > 0 || isForced)
+                {
+                    lines = [.. lines.Take(Math.Max(0, fittingCount))];
+                }
+            }
+
             var height = PinnedTasksLayout.LineHeight + (lines.Count * IngredientLineHeight);
 
-            if (rowTop + height + reserved > space)
+            if (rowTop + height + reserved > space && !isForced)
             {
                 break;
             }
 
-            var hiddenLineCount = item.IsFolded ? 0 : item.Lines.Count(line => !line.IsEnough) - lines.Count(line => !line.IsEnough);
+            var hiddenLineCount = item.IsFolded ? 0
+                : isScrolled ? allLineCount - lines.Count
+                : item.Lines.Count(line => !line.IsEnough) - lines.Count(line => !line.IsEnough);
             var (shortages, shortagesWidth) = CreateShortages(item, measureIngredient);
             var titleWidth = textWidth - (item.HasSharedMark ? PinnedTasksLayout.SharedMarkWidth : 0) - shortagesWidth - (hiddenLineCount > 0 ? measureIngredient($"+{hiddenLineCount}") + CountGap : 0);
             rows.Add(new RecipeHudRow(

@@ -117,7 +117,7 @@ public sealed class PinnedTaskTests : IDisposable
         var layout = PinnedTasksLayout.Create(tasks, line => line.Length <= 12);
 
         Assert.Equal(PinnedTasksLayout.MaximumTasks, layout.Rows.Count);
-        Assert.Equal(3, layout.HiddenTaskCount);
+        Assert.Equal(3, layout.HiddenCount);
         Assert.True(layout.Height <= PinnedTasksLayout.PanelHeight, $"Height {layout.Height}");
         Assert.All(layout.Rows, row =>
         {
@@ -161,7 +161,7 @@ public sealed class PinnedTaskTests : IDisposable
 
         Assert.Equal([PinnedTaskScope.Personal, PinnedTaskScope.World], layout.Headings.Select(heading => heading.Scope));
         Assert.Equal([personal, .. world.Take(4)], layout.Rows.Select(row => row.Task));
-        Assert.Equal(1, layout.HiddenTaskCount);
+        Assert.Equal(1, layout.HiddenCount);
         Assert.True(layout.Headings[1].Top >= layout.Rows[0].Top + layout.Rows[0].Height);
         Assert.Equal(layout.Headings[1].Top + PinnedTasksLayout.ScopeHeadingHeight, layout.Rows[1].Top);
     }
@@ -202,7 +202,7 @@ public sealed class PinnedTaskTests : IDisposable
         var layout = PinnedTasksLayout.Create([Task("Gather resin", TaskPriority.Low)], line => line.Length <= 12);
 
         Assert.Equal(["Gather resin"], Assert.Single(layout.Rows).Lines);
-        Assert.Equal(0, layout.HiddenTaskCount);
+        Assert.Equal(0, layout.HiddenCount);
     }
 
     private static PinnedTask Task(string title, TaskPriority priority) => new(Guid.NewGuid(), title, priority, true);

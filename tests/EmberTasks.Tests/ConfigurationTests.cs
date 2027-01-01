@@ -14,11 +14,13 @@ public sealed class ConfigurationTests
         Assert.True(configuration.Troubleshooting.EnableRuntimeDiagnostics);
     }
 
+#if KILN_1
     [Fact]
     public void The_hud_is_used_with_a_pointer_unless_the_player_chooses_otherwise()
     {
         Assert.Equal(HudControl.Pointer, new HudSettings().HudControl);
     }
+#endif
 
     [Theory]
     [InlineData(typeof(EmberTasksClientConfiguration))]

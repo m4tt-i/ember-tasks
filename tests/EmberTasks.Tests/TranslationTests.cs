@@ -64,6 +64,10 @@ public sealed class TranslationTests
         }
 
         var english = Read("en.json").Where(entry => entry.Key.StartsWith("config.", StringComparison.Ordinal)).ToDictionary();
+#if !KILN_1
+        // Both packages contain the same translations, but only the one for Kiln 1.0 offers this setting.
+        english = english.Where(entry => !entry.Key.StartsWith("config.hud.hudControl.", StringComparison.Ordinal)).ToDictionary();
+#endif
         Assert.Equal(expected.Keys.SelectMany(key => new[] { key + ".name", key + ".description" }).Concat(captions).Concat(options).Order(), english.Keys.Order());
         Assert.All(expected, setting => Assert.Equal(setting.Value, english[setting.Key + ".description"]));
     }

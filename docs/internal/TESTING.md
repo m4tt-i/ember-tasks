@@ -2,17 +2,26 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.7). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.8). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Use the packages named in section K; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+Use the packages named in section L; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
 
-### K. 0.9.0-test.7, test build
+### L. 0.9.0-test.8, test build
 
-Packages in `bin/Release/`: `ember-tasks-0.9.0-test.7.zip` and `ember-tasks-0.9.0-test.7-for-kiln-1.0.zip`. **Automated on 2027-01-01:** 276 passed, 0 failed, 1 skipped, for each edition. Nothing of test.7 was seen in the game yet. It changes what the owner noticed in test.6.
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.8.zip` and `ember-tasks-0.9.0-test.8-for-kiln-1.0.zip`. **Automated on 2027-01-01:** 278 passed (Kiln 0.2) and 279 passed (Kiln 1.0), 0 failed, 1 skipped each. Nothing of test.8 was seen in the game yet.
 
-- [ ] **K1** With `Mouse movement`, the highlight rests on each entry for a moment, so that none is skipped, and reaching the end of a long list is not tedious.
-- [ ] **K2** The HUD keeps its height while the list is scrolled to its end, and the recipes use the space of the tasks.
-- [ ] **K3** Ticking off a task or recipe on the HUD plays a sound once, with the pointer and with mouse movement. So does a recipe that becomes ready. With `HUD sounds` off, neither does.
+- [ ] **L1** (Kiln 1.0) With `Mouse movement`, the highlight sticks to each entry for a moment while the camera stands still, and the end of a long list is reached without looking at the ground or the sky.
+- [ ] **L2** With more on the HUD than fits, scrolling with the wheel moves tasks and recipes as one list: only the uppermost entry disappears with each step, and one note above and one below count the rest. Scrolling up to the beginning brings the overview back.
+- [ ] **L3** After scrolling, a click still ticks off the right task or recipe, with the pointer and with mouse movement.
+- [ ] **L4** (Kiln 0.2) The setting for mouse movement is gone, and holding the key left of `1` shows the pointer.
+
+### K. 0.9.0-test.7, test build (replaced by test.8)
+
+**Automated on 2027-01-01:** 276 passed, 0 failed, 1 skipped, for each edition. **In the game on 2027-01-01**, client and server on Kiln 1.0 beta:
+
+- **K1** Failed: no sticking was noticeable, and the camera turned much further than before, so it reached the ground or the sky before the end of the list. Movement during the rest was discarded while the camera kept turning. Replaced by L1.
+- [x] **K2** (2027-01-01, 0.9.0-test.7, Kiln 1.0) The HUD keeps its height while scrolled. The owner found it strange that tasks and recipes each scrolled within their own part; see L2.
+- [x] **K3** (2027-01-01, 0.9.0-test.7, Kiln 1.0) Ticking off a task or recipe on the HUD plays a sound once, and so does a recipe that becomes ready. With `HUD sounds` off, neither does.
 
 ### J. 0.9.0-test.6, test build (replaced by test.7)
 

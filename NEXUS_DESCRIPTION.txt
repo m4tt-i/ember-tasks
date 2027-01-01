@@ -96,7 +96,7 @@ Note the selected recipe in a crafting menu
 [color=#e8893c][size=4][b]Hold ^[/b][/size][/color]
 [i]The key left of 1 on your keyboard, for example ` on a US layout[/i]
 Get a mouse pointer to tick off tasks and recipes while playing, and scroll with the wheel
-[i]A setting lets you do it without a pointer[/i][/center]
+[i]With Kiln 1.0, a setting lets you do it without a pointer[/i][/center]
 
 [color=#e0b25c][b]Mouse controls in the window[/b][/color] (click to open)
 [spoiler]
