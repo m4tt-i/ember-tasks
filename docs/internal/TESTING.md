@@ -8,9 +8,9 @@ Use the packages named in section Q; they include everything from 0.8.26. Sharin
 
 ### Q. 0.9.0, final build
 
-Packages in `bin/Release/`: `ember-tasks-0.9.0.zip` and `ember-tasks-0.9.0-for-kiln-1.0.zip`. The code is that of test.14; the one for Kiln 1.0 is now built with SDK 1.0.5-beta.1. **Automated on 2027-01-01:** 284 passed (Kiln 0.2) and 285 passed (Kiln 1.0), 0 failed, 1 skipped each. Neither package was seen in the game yet.
+Packages in `bin/Release/`: `ember-tasks-0.9.0.zip` and `ember-tasks-0.9.0-for-kiln-1.0.zip`. The code is that of test.14; the one for Kiln 1.0 is now built with SDK 1.0.5-beta.1. **Automated on 2027-01-01:** 284 passed (Kiln 0.2) and 285 passed (Kiln 1.0), 0 failed, 1 skipped each. **In the game on 2027-01-01:** the owner confirmed Q1. The final package for Kiln 0.2 was not tried itself; its code is that of test.14, which was.
 
-- [ ] **Q1** (Kiln 1.0.5-beta.1) The package loads, and tasks, recipes, F8, and the HUD with the key left of `1` work as before.
+- [x] **Q1** (2027-01-01, 0.9.0) (Kiln 1.0.5-beta.1) The package loads, and tasks, recipes, F8, and the HUD with the key left of `1` work as before.
 
 ### P. 0.9.0-test.14, test build
 
