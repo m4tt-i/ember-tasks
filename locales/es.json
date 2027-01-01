@@ -264,7 +264,11 @@
       },
       "showHudEffects": {
         "name": "Efectos del HUD",
-        "description": "Ilumina en pantalla las tareas completadas y las recetas listas, reproduce un sonido con las recetas listas y hace que las entradas aparezcan y se deslicen con suavidad."
+        "description": "Ilumina en pantalla las tareas completadas y las recetas listas, y hace que las entradas aparezcan y se deslicen suavemente a su sitio."
+      },
+      "playHudSounds": {
+        "name": "Sonidos del HUD",
+        "description": "Reproduce un sonido cuando se completa una tarea o receta en pantalla y cuando tienes todo para una receta. Solo funciona si los efectos del HUD están activados."
       },
       "showHudHeadings": {
         "name": "Títulos en el HUD",

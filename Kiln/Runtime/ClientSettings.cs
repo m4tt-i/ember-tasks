@@ -42,6 +42,7 @@ internal sealed class ClientSettings
     private volatile bool scrollsHudWithWheel;
     private volatile HudControl hudControl;
     private volatile bool showsHudEffects;
+    private volatile bool playsHudSounds;
     private volatile bool showsHudHeadings;
     private volatile bool logsRuntimeDiagnostics;
     private volatile bool countsBaseChests;
@@ -106,6 +107,9 @@ internal sealed class ClientSettings
 
     /// <summary>Gets whether entries on the HUD light up when they are done, fade in, and glide.</summary>
     public bool ShowsHudEffects => showsHudEffects;
+
+    /// <summary>Gets whether a sound plays when an entry on the HUD is done.</summary>
+    public bool PlaysHudSounds => playsHudSounds;
 
     /// <summary>Gets whether every group on the HUD has a heading instead of a line above it.</summary>
     public bool ShowsHudHeadings => showsHudHeadings;
@@ -183,6 +187,7 @@ internal sealed class ClientSettings
             countsBaseChests = values.Recipes.CountBaseChests;
             hudIngredients = values.Recipes.HudIngredients;
             showsHudEffects = values.Hud.ShowHudEffects;
+            playsHudSounds = values.Hud.PlayHudSounds;
             showsHudHeadings = values.Hud.ShowHudHeadings;
             logsRuntimeDiagnostics = values.Troubleshooting.EnableRuntimeDiagnostics;
             hudSheetOpacity = values.Hud.HudParchmentOpacity / 100f;

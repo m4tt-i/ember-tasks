@@ -18,6 +18,9 @@ internal sealed class HudScroll
     /// <summary>Gets whether entries are hidden above or below.</summary>
     public bool HidesEntries { get; private set; }
 
+    /// <summary>Gets whether entries are hidden above.</summary>
+    public bool IsScrolled => first > 0;
+
     /// <summary>Gets the entry a click ticks off, or null while the player selects nothing.</summary>
     public Guid? SelectedId { get; private set; }
 

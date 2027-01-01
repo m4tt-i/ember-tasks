@@ -1,11 +1,11 @@
 # Handover
 
-As of 2026-12-31. Start with [AGENTS.md](../../AGENTS.md); load further details only as a task requires.
+As of 2027-01-01. Start with [AGENTS.md](../../AGENTS.md); load further details only as a task requires.
 
 - **Repository:** `development/` is the Git root; branch `main`, remote `m4tt-i/ember-tasks`. Recheck the Git status and remote state before working. There is no blanket approval to push or release.
 - **Working state:** 0.8.26 is on `main` and published on GitHub and Nexus Mods.
-- **0.9.0-test.6 (local test build, not published; the owner confirmed the mouse movement of test.5 in the game on both Kiln versions, nothing newer):** Adds to 0.9.0-test.3, which the owner tested completely: while `^` is held, a pointer or, by the setting `hudControl`, mouse movement without one, and scrolling with the wheel (`Kiln/Ui/HudSelectionInput.cs`, `PitchSteps.cs`, `HudScroll.cs`; `UpdateLayout` in `Kiln/Ui/PinnedTasksHud.cs` lays out tasks and recipes together), `HudIngredients.Both`, eyes without a background, and the name in the notice of a noted recipe. Two packages from one code ([how](../DEVELOPMENT.md#two-packages-from-one-code)).
-  - **Next:** the owner tests the open points of [J](TESTING.md#j-090-test6-test-build). Then set the version to 0.9.0 in `EmberTasks.csproj` and both manifests, and head the changelog section `0.9.0`.
+- **0.9.0-test.7 (local test build, not published):** The owner confirmed all of test.6 in the game; test.7 adds a resting highlight, a constant height while scrolled, and a sound when something is ticked off, not yet seen in the game. Adds to 0.9.0-test.3, which the owner tested completely: while `^` is held, a pointer or, by the setting `hudControl`, mouse movement without one, and scrolling with the wheel (`Kiln/Ui/HudSelectionInput.cs`, `PitchSteps.cs`, `HudScroll.cs`; `UpdateLayout` in `Kiln/Ui/PinnedTasksHud.cs` lays out tasks and recipes together), `HudIngredients.Both`, eyes without a background, and the name in the notice of a noted recipe. Two packages from one code ([how](../DEVELOPMENT.md#two-packages-from-one-code)).
+  - **Next:** the owner tests [K1 to K3](TESTING.md#k-090-test7-test-build). Then set the version to 0.9.0 in `EmberTasks.csproj` and both manifests, and head the changelog section `0.9.0`.
   - **Before publishing:** the owner creates the second file on Nexus Mods by hand, its ID goes into `NEXUS_KILN1_FILE_ID`, and the owner approves the push and the release. The changed publishing workflow has not run yet; run it with **publish** off first.
   - **After publishing:** update the status here, in the roadmap, and in [FEATURE_REQUESTS.md](../FEATURE_REQUESTS.md).
   - Test builds are called `-test.N`, not `-beta.N`.

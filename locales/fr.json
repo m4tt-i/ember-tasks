@@ -264,7 +264,11 @@
       },
       "showHudEffects": {
         "name": "Effets du HUD",
-        "description": "Illumine à l'écran les tâches terminées et les recettes prêtes, joue un son pour les recettes prêtes, et fait apparaître et glisser les entrées en douceur."
+        "description": "Illumine à l'écran les tâches terminées et les recettes prêtes, et fait apparaître et glisser les entrées en douceur."
+      },
+      "playHudSounds": {
+        "name": "Sons du HUD",
+        "description": "Joue un son quand une tâche ou une recette à l'écran est terminée et quand vous avez tout pour une recette. Ne fonctionne que si les effets du HUD sont activés."
       },
       "showHudHeadings": {
         "name": "Titres dans le HUD",

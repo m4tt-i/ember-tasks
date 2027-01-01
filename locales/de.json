@@ -264,7 +264,11 @@
       },
       "showHudEffects": {
         "name": "HUD-Effekte",
-        "description": "Lässt erledigte Aufgaben und fertige Rezepte auf dem Bildschirm aufleuchten, spielt bei fertigen Rezepten einen Ton und lässt Einträge sanft einblenden und an ihren Platz gleiten."
+        "description": "Lässt erledigte Aufgaben und fertige Rezepte auf dem Bildschirm aufleuchten und Einträge sanft erscheinen und an ihren Platz gleiten."
+      },
+      "playHudSounds": {
+        "name": "HUD-Töne",
+        "description": "Spielt einen Ton, wenn eine Aufgabe oder ein Rezept auf dem Bildschirm abgehakt wird und wenn du alles für ein Rezept hast. Geht nur, solange die HUD-Effekte an sind."
       },
       "showHudHeadings": {
         "name": "Überschriften im HUD",

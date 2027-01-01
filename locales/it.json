@@ -264,7 +264,11 @@
       },
       "showHudEffects": {
         "name": "Effetti dell'HUD",
-        "description": "Illumina sullo schermo le attività completate e le ricette pronte, riproduce un suono per le ricette pronte e fa apparire e scorrere le voci in modo fluido."
+        "description": "Illumina sullo schermo le attività completate e le ricette pronte, e fa apparire e scivolare dolcemente le voci al loro posto."
+      },
+      "playHudSounds": {
+        "name": "Suoni dell'HUD",
+        "description": "Riproduce un suono quando un'attività o una ricetta sullo schermo viene completata e quando hai tutto per una ricetta. Funziona solo se gli effetti dell'HUD sono attivi."
       },
       "showHudHeadings": {
         "name": "Titoli nell'HUD",

@@ -109,8 +109,12 @@ public sealed class HudSettings
     public bool ScrollHudWithWheel { get; set; } = true;
 
     /// <summary>Gets or sets whether entries on the HUD light up when they are done, fade in, and glide to their places.</summary>
-    [Comment("Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places.")]
+    [Comment("Lights up completed tasks and ready recipes on the screen, and lets entries fade in and glide to their places.")]
     public bool ShowHudEffects { get; set; } = true;
+
+    /// <summary>Gets or sets whether a sound plays when an entry on the HUD is done. It belongs to the light, so it needs the effects.</summary>
+    [Comment("Plays a sound when a task or recipe on the screen is completed, and when you have everything for a recipe. Works only while the HUD effects are on.")]
+    public bool PlayHudSounds { get; set; } = true;
 
     /// <summary>Gets or sets whether every group on the HUD has a heading instead of a line above it.</summary>
     [Comment("Shows a heading above each group on the screen, such as Personal Tasks. If this is off, only a thin line separates the groups, which saves space. Two small people mark what is shared with everyone.")]

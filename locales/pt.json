@@ -264,7 +264,11 @@
       },
       "showHudEffects": {
         "name": "Efeitos do HUD",
-        "description": "Ilumina na tela as tarefas concluídas e as receitas prontas, toca um som para as receitas prontas e faz as entradas aparecerem e deslizarem suavemente."
+        "description": "Ilumina na tela as tarefas concluídas e as receitas prontas, e faz as entradas aparecerem e deslizarem suavemente até o lugar."
+      },
+      "playHudSounds": {
+        "name": "Sons do HUD",
+        "description": "Toca um som quando uma tarefa ou receita na tela é concluída e quando você tem tudo para uma receita. Só funciona com os efeitos do HUD ativados."
       },
       "showHudHeadings": {
         "name": "Títulos no HUD",

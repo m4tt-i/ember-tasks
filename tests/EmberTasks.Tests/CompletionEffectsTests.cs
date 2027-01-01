@@ -29,6 +29,27 @@ public sealed class CompletionEffectsTests
     }
 
     [Fact]
+    public void The_beginning_of_a_light_is_announced_once_for_the_sound()
+    {
+        var effects = new CompletionEffects<int>();
+        Update(effects, 0, (1, false), (2, false));
+        Assert.False(effects.TakeNewGlow(0));
+
+        Update(effects, 10, (1, true), (2, false));
+        Assert.True(effects.TakeNewGlow(10));
+        Assert.False(effects.TakeNewGlow(20));
+
+        Update(effects, 30, (1, true), (2, true));
+        Assert.True(effects.TakeNewGlow(30));
+
+        // Reopened and completed again.
+        Update(effects, 40, (1, false), (2, true));
+        Assert.False(effects.TakeNewGlow(40));
+        Update(effects, 50, (1, true), (2, true));
+        Assert.True(effects.TakeNewGlow(50));
+    }
+
+    [Fact]
     public void Entries_already_done_when_first_seen_cause_no_effect()
     {
         var effects = new CompletionEffects<int>();

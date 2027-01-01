@@ -22,6 +22,14 @@ internal static class HudDrawing
     /// <summary>Makes a colour more transparent.</summary>
     public static Color Fade(Color color, float opacity) => new(color.R, color.G, color.B, (byte)(color.A * opacity));
 
+    /// <summary>Plays the game's own notice sound, which follows the player's volume for the user interface.</summary>
+    public static void PlayDoneSound()
+    {
+#pragma warning disable KILNX033 // Experimental in Kiln. It only answers false when the sound is missing or switched off.
+        _ = UiGameLook.PlaySound(UiSound.Notice);
+#pragma warning restore KILNX033
+    }
+
     /// <summary>Marks the selected row in the colour of a row under the mouse pointer.</summary>
     public static void DrawSelection(HudArea sheet, float top, float height, float scale, Color color, RenderDraw draw)
     {

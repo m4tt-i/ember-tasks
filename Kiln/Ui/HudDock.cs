@@ -38,6 +38,13 @@ internal readonly record struct HudDock(float RecipesTop, float Height)
             RecipesLayout.SpaceForOneName,
             RecipesLayout.LargestSpace / textScale);
 
+    /// <summary>Returns how high the recipes may be after scrolling, so that the sheet neither shrinks nor grows.</summary>
+    /// <param name="tasksHeight">The height of the tasks that are still shown.</param>
+    /// <param name="fullHeight">The height of the sheet at the beginning of the list.</param>
+    /// <param name="showsHeadings">Whether the recipes have a heading.</param>
+    public static float GetScrolledRecipeSpace(float tasksHeight, float fullHeight, bool showsHeadings = true) =>
+        MathF.Max(fullHeight - GetRecipesTop(tasksHeight, showsHeadings), RecipesLayout.SpaceForOneName);
+
     // Both parts have an inner margin. Between them, one is enough, and a line needs even less.
     private static float GetRecipesTop(float tasksHeight, bool showsHeadings) => MathF.Max(
         0,

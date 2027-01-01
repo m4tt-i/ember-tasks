@@ -15,7 +15,7 @@ internal sealed class HudSelectionInput : IDisposable
     private const uint LeftMouseButton = 0x01;
 
     // How far the camera would turn for one entry if it was not slowed down.
-    private const float DegreesPerStep = 4;
+    private const float DegreesPerStep = 5;
 
 #if KILN_1
     // Slow enough to keep the view, but not still, because the camera is what tells how the mouse moves.
@@ -154,7 +154,7 @@ internal sealed class HudSelectionInput : IDisposable
         speed = cameraBrake?.Active == true ? CameraSpeed : 1;
 #endif
 
-        if (pitchSteps.Take((float)camera.Pitch, DegreesPerStep * speed) is not 0 and var steps)
+        if (pitchSteps.Take((float)camera.Pitch, DegreesPerStep * speed, Environment.TickCount64) is not 0 and var steps)
         {
             move(steps);
         }

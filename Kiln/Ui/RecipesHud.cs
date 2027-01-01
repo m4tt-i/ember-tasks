@@ -34,7 +34,6 @@ internal sealed class RecipesHud
     // second keeps a recipe that was ticked off for a moment before it leaves the HUD.
     private readonly CompletionEffects<Guid> readyEffects = new();
     private readonly CompletionEffects<Guid> completionEffects = new();
-    private HashSet<Guid> flashingIds = [];
     private HashSet<Guid> foldedIds = [];
     private readonly HudMotion<Guid> motion = new();
     private (object? Items, object? Stock, object? WatchedIds, object? ReadyIds) layoutSource;
@@ -173,7 +172,14 @@ internal sealed class RecipesHud
             tickCount,
             settings.ShowsHudEffects,
             keepsDone: false);
-        PlayReadySound(shownNow, tickCount);
+
+        // Both must be asked every time, because the answer is given only once.
+        var (isReady, isCompleted) = (readyEffects.TakeNewGlow(tickCount), completionEffects.TakeNewGlow(tickCount));
+
+        if ((isReady || isCompleted) && settings.PlaysHudSounds)
+        {
+            HudDrawing.PlayDoneSound();
+        }
 
         if (layout is not null)
         {
@@ -354,21 +360,6 @@ internal sealed class RecipesHud
         entries = [.. noted, .. list, .. others, .. sharedList];
         entriesSource = source;
         return entries;
-    }
-
-    /// <summary>Plays the game's own notice sound once for every recipe that starts to flash.</summary>
-    private void PlayReadySound(IReadOnlyList<Entry> shownNow, long tickCount)
-    {
-        var flashing = shownNow.Where(item => readyEffects.GetGlowProgress(item.Id, tickCount) is not null).Select(item => item.Id).ToHashSet();
-
-        if (flashing.Any(id => !flashingIds.Contains(id)))
-        {
-#pragma warning disable KILNX033 // Experimental in Kiln. It only answers false when the sound is missing or switched off.
-            _ = UiGameLook.PlaySound(UiSound.Notice);
-#pragma warning restore KILNX033
-        }
-
-        flashingIds = flashing;
     }
 
     /// <summary>Writes every change of the numbers that decide what is shown, while runtime diagnostics are on.</summary>

@@ -264,7 +264,11 @@
       },
       "showHudEffects": {
         "name": "HUD effects",
-        "description": "Lights up completed tasks and ready recipes on the screen, plays a sound for ready recipes, and lets entries fade in and glide to their places."
+        "description": "Lights up completed tasks and ready recipes on the screen, and lets entries fade in and glide to their places."
+      },
+      "playHudSounds": {
+        "name": "HUD sounds",
+        "description": "Plays a sound when a task or recipe on the screen is completed, and when you have everything for a recipe. Works only while the HUD effects are on."
       },
       "showHudHeadings": {
         "name": "HUD headings",

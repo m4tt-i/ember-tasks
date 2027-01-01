@@ -26,6 +26,7 @@ internal sealed class CompletionEffects<TKey>
 
     private readonly Dictionary<TKey, long> startTimes = [];
     private Dictionary<TKey, bool> knownStates = [];
+    private HashSet<TKey> announced = [];
     private long updatedAt;
 
     /// <summary>
@@ -95,6 +96,15 @@ internal sealed class CompletionEffects<TKey>
         startTimes.TryGetValue(id, out var start) && tickCount >= start && tickCount - start < GlowMilliseconds
             ? Math.Clamp((tickCount - start) / (float)GlowMilliseconds, 0, 1)
             : null;
+
+    /// <summary>Returns whether an entry began to light up since the last call, so that one sound can be played for it.</summary>
+    public bool TakeNewGlow(long tickCount)
+    {
+        var glowing = startTimes.Keys.Where(id => GetGlowProgress(id, tickCount) is not null).ToHashSet();
+        var hasNew = glowing.Any(id => !announced.Contains(id));
+        announced = glowing;
+        return hasNew;
+    }
 
     /// <summary>Returns the brightness from 0 to 1 for a progress: a quick rise and a slow end.</summary>
     public static float GetBrightness(float progress)

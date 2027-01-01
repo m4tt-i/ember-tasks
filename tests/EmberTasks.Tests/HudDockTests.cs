@@ -6,6 +6,19 @@ namespace EmberTasks.Tests;
 
 public sealed class HudDockTests
 {
+    [Theory]
+    [InlineData(0)]
+    [InlineData(60)]
+    [InlineData(200)]
+    public void A_scrolled_sheet_keeps_the_height_of_the_beginning(float tasksHeight)
+    {
+        foreach (var showsHeadings in new[] { true, false })
+        {
+            var space = HudDock.GetScrolledRecipeSpace(tasksHeight, 640, showsHeadings);
+            Assert.Equal(640, HudDock.Create(tasksHeight, space, showsHeadings).Height, 0.01f);
+        }
+    }
+
     [Fact]
     public void Recipes_follow_the_tasks_with_one_common_margin()
     {

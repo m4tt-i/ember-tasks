@@ -2,30 +2,38 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2026-12-31 (0.9.0-test.6). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.7). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Use the packages named in section J; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+Use the packages named in section K; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
 
-### J. 0.9.0-test.6, test build
+### K. 0.9.0-test.7, test build
 
-Packages in `bin/Release/`: `ember-tasks-0.9.0-test.6.zip` and `ember-tasks-0.9.0-test.6-for-kiln-1.0.zip`. **Automated on 2026-12-31:** 271 passed, 0 failed, 1 skipped, for each edition; the one for Kiln 1.0 was built with SDK 1.0.3-beta.1. Nothing of test.6 was seen in the game yet. The owner reported that the mouse movement of 0.9.0-test.5 works on both Kiln versions, without naming single points, so only J8 and J12 are ticked. J1 to J4 of 0.9.0-test.4 (Shift + mouse wheel) were dropped untested, because the controls changed.
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.7.zip` and `ember-tasks-0.9.0-test.7-for-kiln-1.0.zip`. **Automated on 2027-01-01:** 276 passed, 0 failed, 1 skipped, for each edition. Nothing of test.7 was seen in the game yet. It changes what the owner noticed in test.6.
+
+- [ ] **K1** With `Mouse movement`, the highlight rests on each entry for a moment, so that none is skipped, and reaching the end of a long list is not tedious.
+- [ ] **K2** The HUD keeps its height while the list is scrolled to its end, and the recipes use the space of the tasks.
+- [ ] **K3** Ticking off a task or recipe on the HUD plays a sound once, with the pointer and with mouse movement. So does a recipe that becomes ready. With `HUD sounds` off, neither does.
+
+### J. 0.9.0-test.6, test build (replaced by test.7)
+
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.6.zip` and `ember-tasks-0.9.0-test.6-for-kiln-1.0.zip`. **Automated on 2026-12-31:** 271 passed, 0 failed, 1 skipped, for each edition; the one for Kiln 1.0 was built with SDK 1.0.3-beta.1. **In the game on 2027-01-01:** the owner confirmed every point below. Wishes and one report went into 0.9.0-test.7 (K). The owner reported that the mouse movement of 0.9.0-test.5 works on both Kiln versions, without naming single points, so only J8 and J12 are ticked. J1 to J4 of 0.9.0-test.4 (Shift + mouse wheel) were dropped untested, because the controls changed.
 
 J8 to J13 need `Ticking off on the HUD` on `Mouse movement`.
 
-- [ ] **J5** `Ingredients on the HUD` offers `Recipe and total`: ingredients below each recipe, and from two open recipes on, a list with the total. The other two choices look as before.
-- [ ] **J6** Pointing at and clicking the eyes in F8 shows no background, for tasks and recipes.
-- [ ] **J7** Noting a recipe from another mod in the crafting menu names it in the notice.
+- [x] **J5** (2027-01-01, 0.9.0-test.6) `Ingredients on the HUD` offers `Recipe and total`: ingredients below each recipe, and from two open recipes on, a list with the total. The other two choices look as before.
+- [x] **J6** (2027-01-01, 0.9.0-test.6) Pointing at and clicking the eyes in F8 shows no background, for tasks and recipes.
+- [x] **J7** (2027-01-01, 0.9.0-test.6) Noting a recipe from another mod in the crafting menu names it in the notice.
 - [x] **J8** (2026-12-31, 0.9.0-test.5, Kiln 0.2 and 1.0) Holding the key left of `1` highlights an entry on the HUD, without a mouse pointer. Moving the mouse up and down highlights the next ones at a comfortable speed.
-- [ ] **J9** With more on the HUD than fits, it scrolls along with the highlight, `+N more` stands above and below, the HUD does not grow, and the last entry can be reached.
-- [ ] **J10** A left click ticks off exactly the highlighted task or recipe, and a second one reopens it. The character does not attack, and the slot of the action bar does not change.
-- [ ] **J11** Walking goes on meanwhile. After the key is released, the mouse, the wheel, and the attack work as before, also after opening a menu or Alt+Tab with the key held.
+- [x] **J9** (2027-01-01, 0.9.0-test.6) With more on the HUD than fits, it scrolls along with the highlight, `+N more` stands above and below, the HUD does not grow, and the last entry can be reached.
+- [x] **J10** (2027-01-01, 0.9.0-test.6) A left click ticks off exactly the highlighted task or recipe, and a second one reopens it. The character does not attack, and the slot of the action bar does not change.
+- [x] **J11** (2027-01-01, 0.9.0-test.6) Walking goes on meanwhile. After the key is released, the mouse, the wheel, and the attack work as before, also after opening a menu or Alt+Tab with the key held.
 - [x] **J12** (2026-12-31, 0.9.0-test.5, Kiln 0.2 and 1.0) The camera turns slowly on Kiln 1.0 while the key is held, and at its normal speed afterwards. On Kiln 0.2 it turns as usual. (The owner noticed the difference and rather likes the turning camera.)
-- [ ] **J13** The place stays after the key is released and after opening a menu. It moves back only when entries disappear and there would be empty space.
-- [ ] **J14** On Kiln 1.0, F2 still shows the pointer and hits the right entry, also after scrolling.
-- [ ] **J15** With `Mouse pointer` (default), holding the key left of `1` shows the pointer on both Kiln versions, and a click hits the right entry, also after scrolling.
-- [ ] **J16** The wheel scrolls the whole list with either control and with F2, without moving the highlight from entry to entry. With `Scroll the HUD with the wheel` off, it does not.
-- [ ] **J17** `New task with Enter` and `Remove completed tasks` turn these functions off and on.
-- [ ] **J18** On Kiln 1.0.3-beta.1, the package for 1.0 loads, and tasks, recipes, and the HUD work.
+- [x] **J13** (2027-01-01, 0.9.0-test.6) The place stays after the key is released and after opening a menu. It moves back only when entries disappear and there would be empty space.
+- [x] **J14** (2027-01-01, 0.9.0-test.6) On Kiln 1.0, F2 still shows the pointer and hits the right entry, also after scrolling.
+- [x] **J15** (2027-01-01, 0.9.0-test.6) With `Mouse pointer` (default), holding the key left of `1` shows the pointer on both Kiln versions, and a click hits the right entry, also after scrolling.
+- [x] **J16** (2027-01-01, 0.9.0-test.6) The wheel scrolls the whole list with either control and with F2, without moving the highlight from entry to entry. With `Scroll the HUD with the wheel` off, it does not.
+- [x] **J17** (2027-01-01, 0.9.0-test.6) `New task with Enter` and `Remove completed tasks` turn these functions off and on.
+- [x] **J18** (2027-01-01, 0.9.0-test.6) On Kiln 1.0.3-beta.1, the package for 1.0 loads, and tasks, recipes, and the HUD work.
 
 ### I. 0.9.0-test.3, test build
 

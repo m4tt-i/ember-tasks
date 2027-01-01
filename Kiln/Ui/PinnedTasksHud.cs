@@ -83,6 +83,9 @@ internal sealed class PinnedTasksHud : IDisposable
     // Whether the last task disappeared, so that the recipes get its space.
     private bool wasEmptied;
     private bool isPointerShownNow;
+
+    // The height that the sheet keeps while the player has scrolled down, or 0 at the beginning of the list.
+    private float scrolledHeight;
     private HudArea area;
 
     // The part of the panel that is really covered by the sheet in this frame.
@@ -330,6 +333,11 @@ internal sealed class PinnedTasksHud : IDisposable
             settings.ShowsHudEffects,
             keepsDone: isPointerShown);
 
+        if (effects.TakeNewGlow(tickCount) && settings.PlaysHudSounds)
+        {
+            HudDrawing.PlayDoneSound();
+        }
+
         // The regular refresh also replaces a layout that was measured before Kiln had loaded the font.
         if (!ReferenceEquals(layoutTasks, tasks) || layoutTextScale != settings.HudTextScale || tickCount >= layoutExpiresAt)
         {
@@ -359,7 +367,7 @@ internal sealed class PinnedTasksHud : IDisposable
         }
 
         var tickCount = Environment.TickCount64;
-        dockMotion.Update([(0, dock.RecipesTop)], dock.Height, tickCount, settings.ShowsHudEffects);
+        dockMotion.Update([(0, dock.RecipesTop)], MathF.Max(dock.Height, scrolledHeight), tickCount, settings.ShowsHudEffects);
         area = HudDrawing.GetArea(panel);
         var scale = HudDrawing.GetScale(area, settings.HudTextScale);
 
@@ -446,13 +454,21 @@ internal sealed class PinnedTasksHud : IDisposable
             return;
         }
 
+        // The sheet keeps the height it has at the beginning of the list, and the recipes fill it once the tasks are gone.
+        var fullHeight = 0f;
+        var beginning = LayOut(0);
+        fullHeight = HudDock.Create(beginning.Tasks?.Height ?? 0, beginning.Recipes?.Height ?? 0, settings.ShowsHudHeadings).Height;
+
         // Tasks and recipes are one list: once the player scrolled past all tasks, the recipes have the sheet for themselves.
         (PinnedTasksLayout? Tasks, RecipesLayout? Recipes) LayOut(int first)
         {
             var tasksLayout = first < tasks.Count
                 ? PinnedTasksLayout.Create(tasks, Fits, settings.ShowsHudHeadings, FitsBesidePeople, first)
                 : null;
-            var space = HudDock.GetRecipeSpace(tasksLayout?.Height ?? 0, textScale, settings.ShowsHudHeadings);
+            var tasksHeight = tasksLayout?.Height ?? 0;
+            var space = first == 0
+                ? HudDock.GetRecipeSpace(tasksHeight, textScale, settings.ShowsHudHeadings)
+                : HudDock.GetScrolledRecipeSpace(tasksHeight, fullHeight, settings.ShowsHudHeadings);
             return (tasksLayout, recipesHud.CreateLayout(ui, canvas, space, Math.Max(0, first - tasks.Count), tasksLayout is null ? first : 0));
         }
 
@@ -461,11 +477,12 @@ internal sealed class PinnedTasksHud : IDisposable
             [.. PinnedTasksLayout.Order(tasks).Select(task => task.Id), .. recipesHud.ItemIds],
             isSelecting,
             mayFillSpace: !isPointerShownNow,
-            LayOut,
+            first => first == 0 ? beginning : LayOut(first),
             (shown, id) => shown.Tasks?.Rows.Any(row => row.Task.Id == id) == true || shown.Recipes?.Rows.Any(row => row.Item.Id == id) == true,
             shown => shown.Tasks?.HiddenTaskCount > 0 || shown.Recipes?.HidesEntries == true);
         layout = shownTasks;
         recipesHud.Show(shownRecipes);
+        scrolledHeight = scroll.IsScrolled ? fullHeight : 0;
     }
 
     /// <summary>Tells the headings of one list apart, which can have several groups.</summary>

@@ -1,11 +1,12 @@
 # Changelog
 
-## 0.9.0-test.6 - test build, not published
+## 0.9.0-test.7 - test build, not published
 
 ### Added
 
-- The client setting `hudControl` chooses what holding the key left of `1` (`^` on a German keyboard) does, on both Kiln versions. `Pointer` (default) shows a mouse pointer to click entries on the HUD, as before. `MouseMovement` shows none: moving the mouse up or down highlights a task or recipe, the HUD scrolls when the highlight reaches its edge, and a left click ticks it off or reopens it. Walking goes on meanwhile, and the camera turns with the mouse, on Kiln 1.0 at a quarter of its speed.
-- While that key is held, the mouse wheel scrolls the whole list of tasks and recipes on the HUD, with either control and, on Kiln 1.0, with the shared HUD key too. The HUD keeps its size and counts hidden entries above and below, and the place stays until the player scrolls again. The client setting `scrollHudWithWheel` (default on) turns this off.
+- The client setting `hudControl` chooses what holding the key left of `1` (`^` on a German keyboard) does, on both Kiln versions. `Pointer` (default) shows a mouse pointer to click entries on the HUD, as before. `MouseMovement` shows none: moving the mouse up or down highlights a task or recipe and rests on each for a moment, so that none is skipped, the HUD scrolls when the highlight reaches its edge, and a left click ticks it off or reopens it. Walking goes on meanwhile, and the camera turns with the mouse, on Kiln 1.0 at a quarter of its speed.
+- While that key is held, the mouse wheel scrolls the whole list of tasks and recipes on the HUD, with either control and, on Kiln 1.0, with the shared HUD key too. The HUD keeps the height it has at the beginning of the list and counts hidden entries above and below, and the place stays until the player scrolls again. The client setting `scrollHudWithWheel` (default on) turns this off.
+- A sound plays when a task or recipe on the HUD is completed, as for a ready recipe before. The client setting `playHudSounds` (default on) turns both off.
 - The client settings `newTaskWithEnter` and `offerRemoveCompleted` (both default on) turn off starting a task with Enter and the line `Remove completed` in F8.
 - `Both` for the client setting `hudIngredients` shows the ingredients below each recipe and, from the second open recipe on, a list with the total below them. LynxKlaw asked for this on Nexus Mods.
 - In F8, holding Shift changes the amount of a recipe by 10 with a left click and by 100 with a right click on `-` and `+`. The key can be changed on Kiln's key page. LynxKlaw asked for faster changes on Nexus Mods.
