@@ -258,10 +258,6 @@
           "MouseMovement": "Mouse movement (experimental)"
         }
       },
-      "useSharedHudKey": {
-        "name": "Also use Kiln's HUD key",
-        "description": "Lets you click tasks and recipes on the screen with Kiln's shared key for the panels of all mods too (F2 by default). Kiln then shows a hint with this key at the list. This works only with the mouse pointer."
-      },
       "scrollHudWithWheel": {
         "name": "Scroll the HUD with the wheel",
         "description": "Scrolls the whole list on the screen with the mouse wheel while the mouse pointer is shown for it."

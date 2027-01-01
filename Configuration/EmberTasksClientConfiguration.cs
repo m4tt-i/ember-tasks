@@ -106,10 +106,6 @@ public sealed class HudSettings
     [Comment("How you tick off tasks and recipes on the screen while you hold the HUD key. Pointer: click them with a mouse pointer. Mouse movement (experimental): no pointer; move the mouse up or down to highlight an entry and left-click. The view turns a little with it.")]
     public HudControl HudControl { get; set; } = HudControl.Pointer;
 
-    /// <summary>Gets or sets whether the HUD also takes part in Kiln's shared HUD key, beside which Kiln draws a hint.</summary>
-    [Comment("Lets you click tasks and recipes on the screen with Kiln's shared key for the panels of all mods too (F2 by default). Kiln then shows a hint with this key at the list. This works only with the mouse pointer.")]
-    public bool UseSharedHudKey { get; set; }
-
 #endif
     /// <summary>Gets or sets whether the mouse wheel scrolls the HUD while a pointer is shown for it.</summary>
     [Comment("Scrolls the whole list on the screen with the mouse wheel while the mouse pointer is shown for it.")]

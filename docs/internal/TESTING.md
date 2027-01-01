@@ -2,18 +2,24 @@
 
 ## Open in-game tests
 
-**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.12). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
+**This is the only current list of what still has to be confirmed in the game**, as of 2027-01-01 (0.9.0-test.13). The version sections below are records: a "Check that" there is open only if it is repeated here. When the owner reports a result, tick the item with date and version, record problems in the version section, and add new points here. Numbers stay the same, so they can be named in a chat; do not reuse them.
 
-Use the packages named in section O; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
+Use the packages named in section P; they include everything from 0.8.26. Sharing tasks as a player who is not an admin (C15, C16) needs 0.8.25 on the server. Everything else works with 0.8.8 or later there.
 
-### O. 0.9.0-test.12, test build
+### P. 0.9.0-test.13, test build
 
-Packages in `bin/Release/`: `ember-tasks-0.9.0-test.12.zip` and `ember-tasks-0.9.0-test.12-for-kiln-1.0.zip`. **Automated on 2027-01-01:** 280 passed (Kiln 0.2) and 281 passed (Kiln 1.0), 0 failed, 1 skipped each. Nothing new in test.12 was seen in the game yet.
+Packages in `bin/Release/`: `ember-tasks-0.9.0-test.13.zip` and `ember-tasks-0.9.0-test.13-for-kiln-1.0.zip`. **Automated on 2027-01-01:** 280 passed (Kiln 0.2) and 281 passed (Kiln 1.0), 0 failed, 1 skipped each. Not seen in the game yet.
 
-- [ ] **O1** After scrolling down and releasing the key, the same entry stays on top, and the recipes show the short form with `+N` and without green ingredients. The sheet keeps its height. Holding the key again shows the long form at the same place.
-- [ ] **O2** (Kiln 1.0) By default, the hint `Hold F2 - Mouse` is gone, and F2 does nothing on the HUD.
-- [ ] **O3** (Kiln 1.0) With `Also use Kiln's HUD key` on and the mouse pointer chosen, the hint and F2 work as before.
-- [ ] **O4** (Kiln 1.0) With that setting on and `Mouse movement (experimental)` chosen, there is no hint, and F2 does nothing on the HUD.
+- [ ] **P1** (Kiln 1.0) The setting for Kiln's HUD key is gone, and F2 does nothing on the HUD. The key left of `1` still works with the pointer and with mouse movement.
+
+### O. 0.9.0-test.12, test build (replaced by test.13)
+
+**Automated on 2027-01-01:** 280 passed (Kiln 0.2) and 281 passed (Kiln 1.0), 0 failed, 1 skipped each. **In the game on 2027-01-01:** the owner confirmed O1 to O4 and asked to remove F2 completely.
+
+- [x] **O1** (2027-01-01, 0.9.0-test.12) After scrolling down and releasing the key, the same entry stays on top, and the recipes show the short form with `+N` and without green ingredients. The sheet keeps its height. Holding the key again shows the long form at the same place.
+- [x] **O2** (2027-01-01, 0.9.0-test.12) (Kiln 1.0) By default, the hint `Hold F2 - Mouse` is gone, and F2 does nothing on the HUD.
+- [x] **O3** (2027-01-01, 0.9.0-test.12) (Kiln 1.0) With `Also use Kiln's HUD key` on and the mouse pointer chosen, the hint and F2 work as before.
+- [x] **O4** (2027-01-01, 0.9.0-test.12) (Kiln 1.0) With that setting on and `Mouse movement (experimental)` chosen, there is no hint, and F2 does nothing on the HUD.
 
 ### N. 0.9.0-test.11, test build (replaced by test.12)
 

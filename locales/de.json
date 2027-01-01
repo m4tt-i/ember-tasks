@@ -258,10 +258,6 @@
           "MouseMovement": "Mausbewegung (experimentell)"
         }
       },
-      "useSharedHudKey": {
-        "name": "Auch Kilns HUD-Taste verwenden",
-        "description": "Lässt dich Aufgaben und Rezepte auf dem Bildschirm auch mit Kilns gemeinsamer Taste für die Anzeigen aller Mods anklicken (standardmäßig F2). Kiln zeigt dann an der Liste einen Hinweis mit dieser Taste. Das geht nur mit dem Mauszeiger."
-      },
       "scrollHudWithWheel": {
         "name": "HUD mit dem Mausrad scrollen",
         "description": "Scrollt die ganze Liste auf dem Bildschirm mit dem Mausrad, während der Mauszeiger dafür erscheint."

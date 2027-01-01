@@ -1,5 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
+using EmberTasks.Configuration;
 using Xunit;
 
 namespace EmberTasks.Tests;
@@ -30,13 +31,13 @@ public sealed class PackageTests
     }
 
     [Fact]
-    public void Only_the_package_for_Kiln_1_0_contains_the_shared_HUD_key()
+    public void Only_the_package_for_Kiln_1_0_offers_mouse_movement()
     {
-        var hudMouse = typeof(EmberTasksMod).Assembly.GetType("EmberTasks.Kiln.Ui.HudMouseWindow");
+        var setting = typeof(HudSettings).GetProperty("HudControl");
 #if KILN_1
-        Assert.NotNull(hudMouse);
+        Assert.NotNull(setting);
 #else
-        Assert.Null(hudMouse);
+        Assert.Null(setting);
 #endif
     }
 

@@ -258,10 +258,6 @@
           "MouseMovement": "Mouvement de la souris (expérimental)"
         }
       },
-      "useSharedHudKey": {
-        "name": "Utiliser aussi la touche HUD de Kiln",
-        "description": "Vous permet aussi de cliquer sur les tâches et les recettes à l'écran avec la touche commune de Kiln pour les panneaux de tous les mods (F2 par défaut). Kiln affiche alors cette touche près de la liste. Fonctionne uniquement avec le pointeur de la souris."
-      },
       "scrollHudWithWheel": {
         "name": "Faire défiler le HUD avec la molette",
         "description": "Fait défiler toute la liste à l'écran avec la molette pendant que le pointeur de la souris est affiché pour elle."
